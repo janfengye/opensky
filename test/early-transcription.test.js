@@ -135,6 +135,19 @@ test("a Simplified Whisper transcript stays local with Traditional Chinese selec
   assert.deepEqual(actions, [{ action: "scroll", dy: 600 }]);
 });
 
+test("a Chinese Chrome transcript opens locally without a frame or gateway request", async () => {
+  const { client, input, signals, actions, errors } = setup(
+    CustomGateway,
+    () => "打开 Chrome。",
+  );
+  client.language = "zh-Hant";
+  input(13);
+  await tick();
+  assert.deepEqual(errors, []);
+  assert.equal(signals.length, 1);
+  assert.deepEqual(actions, [{ action: "open", text: "chrome" }]);
+});
+
 test("an early timeout is discarded if the speaker resumes", async () => {
   const { input, signals, actions, errors } = setup(LocalVision, (n) => {
     if (n === 1) throw new DOMException("deadline", "TimeoutError");

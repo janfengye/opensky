@@ -70,6 +70,37 @@ test("allow only named folders and apps, including polite spoken requests", () =
   );
 });
 
+test("exact Chinese Chrome requests use the same local app as open Chrome", () => {
+  for (const language of ["auto", "zh", "zh-Hans", "zh-Hant"]) {
+    for (const input of [
+      "打开chrome",
+      "  打開 Chrome。 ",
+      "开启 Google Chrome!",
+      "開啟Google Chrome！",
+    ]) {
+      const step = local(input, language);
+      assert.deepEqual(step, { action: "open", text: "chrome" }, input);
+      validate([step]);
+    }
+    for (const input of [
+      "不要打开Chrome",
+      "打開 Chrome？",
+      "打开 Chrome 设置",
+      "開啟 Chrome 然後搜尋",
+      "打开Chrome.exe",
+      "打开Chrome https://example.com",
+      "打开企业微信",
+    ])
+      assert.equal(local(input, language), undefined, input);
+    assert.deepEqual(local("打开浏览器", language), {
+      action: "open",
+      text: "browser",
+    });
+  }
+  assert.equal(local("打开chrome", "en"), undefined);
+  assert.equal(local("開啟 Chrome", "ja"), undefined);
+});
+
 test("Chinese arrow commands send one key only for an exact request", () => {
   for (const language of ["auto", "zh", "zh-Hans", "zh-Hant"]) {
     for (const [direction, text] of [
