@@ -22,19 +22,19 @@
 
 ## הורדה
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | מערכת | הורדה | התקנה |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | פתחו את DMG וגררו את Opensky אל **Applications**. |
-| Windows · x64 · 0.7.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | הפעילו `Setup.exe`. בגרסת ZIP חלצו את כל התיקייה ופתחו את `Opensky.exe`. |
-| Linux · x64 · 0.7.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | התקינו את [כלי שולחן העבודה](../linux.md), חלצו את הארכיון והריצו `./opensky`. להפעלת AppImage (`chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | פתחו את DMG וגררו את Opensky אל **Applications**. |
+| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | הפעילו `Setup.exe`. בגרסת ZIP חלצו את כל התיקייה ופתחו את `Opensky.exe`. |
+| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | התקינו את [כלי שולחן העבודה](../linux.md), חלצו את הארכיון והריצו `./opensky`. להפעלת AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
 
 ההורדות ל־Mac ול־Windows חתומות. Apple אישרה את האפליקציה ואת תמונת הדיסק ל־Mac. ב־X11 נדרש `xdotool`. ב־Omarchy ניתן להגדיר סרגל צף וקיצורים באמצעות מדריך Hyprland. ב־Hyprland יש להשאיר רק צג אחד פעיל.
 
-[GNOME / Wayland · בנייה מהמקור](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 בדקו עדכונים ב־**Settings → Preferences → Check for Updates** או במגש המערכת. אפשר להפעיל **Check GitHub daily for updates**. ב־Mac וב־Linux AppImage אפשר להתקין את העדכון מתוך היישום. עדכנו חבילות tar.gz ידנית.
 

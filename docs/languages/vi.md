@@ -22,21 +22,21 @@
 
 ## Tải xuống
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Kiểm tra qua **Settings → Preferences → Check for Updates** hoặc khay hệ thống. Có thể bật **Check GitHub daily for updates**. Mac và Linux AppImage cài bản cập nhật ngay trong ứng dụng. Với `tar.gz`, hãy cập nhật thủ công.
 
 | OS | Tải xuống | Cài đặt |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
-| Windows · x64 · 0.7.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
-| Linux · x64 · 0.7.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
+| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
+| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
 
 Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng ứng dụng và ảnh đĩa Mac. Khi dùng Omarchy / Hyprland, chỉ bật một màn hình. X11 dùng `xdotool`.
 
-[GNOME / Wayland · Biên dịch từ mã nguồn](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
 ## Mua sắm bằng giọng nói
 

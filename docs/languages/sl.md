@@ -22,21 +22,21 @@
 
 ## Prenos in namestitev
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
 
 | Platforma | Prenesite | Vgradnja |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.7.0-linux-x64.AppImage` → `./Opensky-0.7.0-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Preveri posodobitve v **Settings → Preferences → Check for Updates** ali v sistemski vrstici. Omogočiš lahko dnevno preverjanje na GitHubu. Namestitev iz aplikacije deluje v macOS in z Linux AppImage. Arhiv `tar.gz` posodobi ročno.
 
 Datoteke za macOS in Windows so digitalno podpisane. Apple je preveril aplikacijo za Mac in sliko diska s svojo storitvijo notarizacije. Za X11 namesti `xdotool`. V sistemu Omarchy s Hyprlandom naj bo dejaven samo en zaslon. [Omarchy / Hyprland](../linux.md)
 
-[GNOME / Wayland · Gradnja iz izvorne kode](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
 ## Predstavitev
 

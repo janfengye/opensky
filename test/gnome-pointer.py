@@ -9,6 +9,40 @@ with patch.dict("sys.modules", {"gi": gi, "gi.repository": gi.repository}):
     portal = runpy.run_path(str(Path(__file__).parents[1] / "app/gnome-portal.py"))
 
 
+class FrameTest(unittest.TestCase):
+    def setUp(self):
+        self.desktop = object.__new__(portal["Desktop"])
+        self.desktop.sample = None
+        self.desktop.origin = (0, 0)
+        self.desktop.size = (2, 1)
+        self.desktop.cursor = (1, 0)
+
+    def push(self, pixels, meta=None):
+        sample = Mock()
+        caps = sample.get_caps().get_structure()
+        caps.get_value.side_effect = {"width": 2, "height": 1}.get
+        data = sample.get_buffer()
+        data.get_size.return_value = len(pixels)
+        data.extract_dup.return_value = pixels
+        portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = meta
+        self.desktop.update(sample, 3)
+
+    def test_cursor_only_update_preserves_pixels(self):
+        self.push(b"")
+        self.assertIsNone(self.desktop.sample)
+        self.push(b"abcdefgh")
+        self.push(b"", Mock(x=1, y=0))
+        self.assertEqual(self.desktop.observed, 3)
+        self.assertEqual(self.desktop.frame({})[1], b"abcdefgh")
+        self.push(b"12345678")
+        self.assertEqual(self.desktop.frame({})[1], b"12345678")
+
+    def test_incomplete_frame_is_rejected(self):
+        self.push(b"abc")
+        with self.assertRaises(RuntimeError):
+            self.desktop.frame({})
+
+
 class PointerTest(unittest.TestCase):
     request = {"x": 320, "y": 100, "button": "left", "count": 1}
 

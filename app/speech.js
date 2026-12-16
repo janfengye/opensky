@@ -20,6 +20,12 @@ function isLoud(data) {
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
   return power > (data.length / 2) * 380 ** 2;
 }
+function noTranscript(client) {
+  // Clear any provisional words so they don't look like an accepted command.
+  client.partial?.("");
+  const message = "Whisper didn’t recognize a command. Try again or type it.";
+  client.done(client.tr?.(message) ?? message);
+}
 class Speech {
   constructor(start, submit, prepare, rate = 24000) {
     this.rate = rate;
@@ -140,4 +146,4 @@ class Speech {
     }
   }
 }
-module.exports = { Speech, wave, isLoud };
+module.exports = { Speech, wave, isLoud, noTranscript };

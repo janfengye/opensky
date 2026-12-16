@@ -355,6 +355,7 @@ test("Windows typing pauses spare the live deadline only during input", async (t
             bot.typingPause(ms);
             t.mock.timers.tick(ms);
           },
+          1n,
         );
       },
     });

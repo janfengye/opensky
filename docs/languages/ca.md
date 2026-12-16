@@ -22,21 +22,21 @@
 
 ## Baixada i instal·lació
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Compilació des del codi font](#build-from-source)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Compilació des del codi font](#build-from-source)
 
 | Plataforma | Descargar | Installació |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Al Mac, arrossega l’Opensky del DMG a **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Al Windows, executa `Setup.exe`. Per a la ZIP portàtil, extraure tota la carpeta i iniciar `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.7.0-linux-x64.AppImage` → `./Opensky-0.7.0-linux-x64.AppImage`. **tar.gz** — Al Linux, instal·la les eines, descomprimeix l’arxiu i executa `./opensky`. [Guia Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Al Mac, arrossega l’Opensky del DMG a **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Al Windows, executa `Setup.exe`. Per a la ZIP portàtil, extraure tota la carpeta i iniciar `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — Al Linux, instal·la les eines, descomprimeix l’arxiu i executa `./opensky`. [Guia Linux](../linux.md) |
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Comprova si hi ha actualitzacions a **Settings → Preferences → Check for Updates** o des de la safata del sistema. Pots activar una comprovació diària a GitHub. L’aplicació pot instal·lar l’actualització a macOS i amb l’AppImage de Linux. Si fas servir el `tar.gz`, actualitza’l manualment.
 
 Els fitxers per a macOS i Windows estan signats. Apple ha validat l’aplicació per a Mac i la imatge de disc mitjançant el seu servei de notarització. A Linux, instal·la l’eina per a X11 o segueix la guia d’Omarchy per fer servir Hyprland amb una sola pantalla activa. `xdotool` (X11) · [Omarchy / Hyprland](../linux.md)
 
-[GNOME / Wayland · Compilació des del codi font](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
 ## Demostració
 

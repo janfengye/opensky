@@ -6,6 +6,7 @@ const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-gallery-"));
 app.setPath("userData", dir);
+app.setVersion(require("../package.json").version);
 app.getPreferredSystemLanguages = () => ["en-US"];
 for (const name of [
   "OPENAI_API_KEY",
@@ -13,6 +14,8 @@ for (const name of [
   "OPENSKY_CUSTOM_API_KEY",
   "OPENSKY_CUSTOM_BASE_URL",
   "OPENROUTER_API_KEY",
+  "DEEPSEEK_API_KEY",
+  "TRUSTEDROUTER_API_KEY",
   "GEMINI_API_KEY",
   "HYPRLAND_INSTANCE_SIGNATURE",
   "OPENSKY_MODEL",
@@ -56,6 +59,11 @@ require("../app/local-services").ready = async () => true;
 require("../app/local-services").discover = async (provider) => ({
   models: provider === "studio" ? ["Qwen4-35B-A3B-4bit"] : [],
   speech: true,
+  error: "",
+});
+require("../app/login").Login.prototype.status = () => ({
+  available: true,
+  enabled: false,
   error: "",
 });
 require("../app/main");
@@ -110,7 +118,15 @@ app
     nativeTheme.themeSource = "dark";
     await shot("minicpm", '$("provider").value="minicpm";loadProvider()');
     nativeTheme.themeSource = "light";
-    await shot("preferences", '$("tabOptions").click()');
+    await run('$("provider").value="chatgpt";loadProvider()');
+    await shot(
+      "preferences",
+      '$("tabOptions").click(); $("updateRow").hidden=false',
+    );
+    await shot(
+      "approval",
+      '$("settings").scrollTop=$("settings").scrollHeight',
+    );
     const bounds = await run(
       'const b=$("slow").getBoundingClientRect();[b.left,b.top,b.right,b.bottom].map(x=>x*devicePixelRatio)',
     );

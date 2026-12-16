@@ -49,7 +49,13 @@ const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
-const { ready, discover, localSetup } = require("./local-services");
+const {
+  ready,
+  discover,
+  localSetup,
+  endpoint,
+  WhisperUnavailable,
+} = require("./local-services");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
 const { TrustedRouter, trustedRouterModels } = require("./trustedrouter");
@@ -73,7 +79,7 @@ const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
-const { isWorkflow, workflow } = require("./workflows");
+const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
 const {
   approve,
   patchMatches,
@@ -540,7 +546,11 @@ function listeningTip() {
     : tr("Opensky · Listening");
 }
 function finish(message) {
-  if (guard.unverified)
+  if (guard.unverifiedClick)
+    message = tr(
+      "No visible change near the click. Check the result before continuing.",
+    );
+  else if (guard.unverified)
     message = tr("No visible change. Check the result before continuing.");
   guard.reset(numbers.active);
   visibility?.restore();
@@ -695,6 +705,16 @@ async function runBatch(steps, localOnly, resolveStep) {
     if (executing === token) executing = undefined;
   }
 }
+async function keyboardTarget(signal) {
+  signal.throwIfAborted();
+  let target;
+  if (process.platform === "win32") target = driver.active();
+  else if (driver.keyboardTarget) target = await driver.keyboardTarget(signal);
+  else return null;
+  signal.throwIfAborted();
+  if (!target) throw Error(tr("Paused · The target changed. Ask again."));
+  return target;
+}
 async function execute(steps, localOnly, resolveStep) {
   disarm();
   if (!localOnly) shortcuts.reset();
@@ -743,6 +763,22 @@ async function execute(steps, localOnly, resolveStep) {
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
     }
+    // Bind each key step before review. An earlier click may legitimately
+    // select a window, but approval must never transfer to another one.
+    const target =
+      a === "type" || a === "press" ? await keyboardTarget(signal) : null;
+    const checkKeys = async () => {
+      if (
+        target &&
+        process.platform !== "win32" &&
+        (await keyboardTarget(signal)) !== target
+      )
+        throw Error(tr("Paused · The target changed. Ask again."));
+      // A focus lookup can itself await a helper. Check takeover again.
+      await check();
+      if (process.platform === "win32" && driver.active() !== target)
+        throw Error(tr("Paused · The target changed. Ask again."));
+    };
     const before = localOnly
       ? {}
       : await guard.before(s, check, { requireReview: !!resolveStep });
@@ -859,6 +895,7 @@ async function execute(steps, localOnly, resolveStep) {
       await driver.scroll(s.dy);
     }
     if (a === "press") {
+      await checkKeys();
       // Otherwise our global stop shortcut intercepts Escape before it
       // reaches the active app (e.g. leaving a text box in Excalidraw).
       const sendEscape =
@@ -866,7 +903,7 @@ async function execute(steps, localOnly, resolveStep) {
         globalShortcut.isRegistered("Escape");
       if (sendEscape) globalShortcut.unregister("Escape");
       try {
-        await driver.press(s.text);
+        await driver.press(s.text, signal);
       } finally {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
@@ -879,7 +916,7 @@ async function execute(steps, localOnly, resolveStep) {
         signal,
         beforeSend: async () => {
           await delay(60);
-          await check();
+          await checkKeys();
         },
         send: async () => {
           await driver.paste();
@@ -887,16 +924,22 @@ async function execute(steps, localOnly, resolveStep) {
         },
       });
     else if (a === "type" && process.platform === "win32")
-      await typeWindowsText(s.text, driver, check, (ms) => {
-        if (!localOnly && token === epoch) live?.typingPause?.(ms);
-        return delay(ms);
-      });
+      await typeWindowsText(
+        s.text,
+        driver,
+        check,
+        (ms) => {
+          if (!localOnly && token === epoch) live?.typingPause?.(ms);
+          return delay(ms);
+        },
+        target,
+      );
     else if (a === "type") {
       for (const chunk of linux && !driver.gnome
         ? [s.text]
         : s.text.match(/.{1,60}/gsu)) {
-        await check();
-        await driver.type(chunk);
+        await checkKeys();
+        await driver.type(chunk, signal);
         await delay(12);
       }
     }
@@ -1020,9 +1063,17 @@ function connect() {
 ipcMain.handle("settings", settings);
 setupHandler("localModels", (_, id) => discover(id));
 setupHandler("localSetup", () => localSetup());
-setupHandler("localGuide", () =>
+function whisperMessage(error) {
+  if (!(error instanceof WhisperUnavailable)) throw error;
+  return tr(error.text, { url: endpoint("whisper") });
+}
+setupHandler("checkWhisper", () =>
+  ready("whisper").then(() => null, whisperMessage),
+);
+setupHandler("localGuide", (_, section) =>
   shell.openExternal(
-    "https://github.com/saadkamal/opensky/blob/main/docs/local.md",
+    "https://github.com/saadkamal/opensky/blob/main/docs/local.md" +
+      (section === "whisper" ? "#add-voice-with-whisper" : ""),
   ),
 );
 setupHandler("getKey", (_, id) => {
@@ -1065,7 +1116,15 @@ ipcMain.on("resize", (event, height, settings) => {
   showingSettings = settings;
   position(height);
 });
-ipcMain.on("stop", () => stop());
+ipcMain.on("stop", (event, reason) => {
+  if (event.sender === bar?.webContents && reason === "microphone")
+    return stop(
+      tr(
+        "Voice stopped. Check your microphone and try again, or type a command.",
+      ),
+    );
+  stop();
+});
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();
 });
@@ -1125,9 +1184,18 @@ ipcMain.handle("voice", async (_, automatic = false) => {
               ? tr("Loading MiniCPM Live…")
               : tr("Checking local Whisper…"),
     );
-    await client.voiceReady();
+    try {
+      await client.voiceReady();
+    } catch (error) {
+      if (requested !== epoch) return;
+      const message = whisperMessage(error);
+      stop();
+      ui("whisperUnavailable", message);
+      return;
+    }
   }
   if (requested !== epoch) return;
+  const target = previous;
   try {
     await release();
   } catch (e) {
@@ -1135,6 +1203,22 @@ ipcMain.handle("voice", async (_, automatic = false) => {
     if (requested === epoch) throw e;
   }
   if (requested !== epoch) return;
+  // Windows can leave the bar focused after blur and SetForegroundWindow.
+  // Yield once before listening; a later refocus must still interrupt the turn.
+  if (
+    process.platform === "win32" &&
+    !bar.isDestroyed() &&
+    bar.isVisible() &&
+    bar.isFocused()
+  ) {
+    bar.hide();
+    if (requested !== epoch || bar.isDestroyed()) return;
+    bar.showInactive();
+    if (!target || bar.isFocused() || driver.active() !== target) {
+      stop(tr("Paused · Focus the intended window and try voice again."));
+      return;
+    }
+  }
   voice = true;
   ui("busy", false);
   tray.setToolTip(listeningTip());
@@ -1256,6 +1340,8 @@ ipcMain.on("command", async (event, input) => {
       : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
+  // File operations stay local on GNOME. Replay still requests sharing.
+  const localWorkflow = driver.gnome && saved && managesWorkflows(input);
   if (!saved && !step && !configured() && !target) {
     ui("setup", input);
     return;
@@ -1273,7 +1359,8 @@ ipcMain.on("command", async (event, input) => {
     const enterHeld = driver.enterHeld?.();
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (command === undefined || !compositor) await release();
+    if (!localWorkflow && (command === undefined || !compositor))
+      await release();
     if (token !== epoch) return;
     if (enterHeld) {
       await waitInputRelease(token);

@@ -22,19 +22,19 @@
 
 ## Soo dejiso
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Nidaamka | Soo dejiso | Rakibidda |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
-| Windows · x64 · 0.7.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
-| Linux · x64 · 0.7.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
+| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
+| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
 
 Xidhmooyinka Mac iyo Windows waa la saxeexay. Apple waxay ansixisay barnaamijka Mac iyo sawirka diskiisa. X11 wuxuu adeegsadaa `xdotool`. Omarchy, ka eeg hagaha Hyprland sida loo sabbeeyo baarka loona dejiyo furayaasha gaagaaban. Hyprland wuxuu u baahan yahay hal shaashad oo shaqaynaysa.
 
-[GNOME / Wayland · Ka dhis koodhka isha](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 Ka hubi cusboonaysiinta **Settings → Preferences → Check for Updates** ama saxanka nidaamka. Haddii aad rabto, shid **Check GitHub daily for updates**. Mac iyo Linux AppImage waxay cusboonaysiinta ka rakibi karaan barnaamijka gudihiisa. Xidhmada tar.gz gacanta ku cusboonaysii.
 

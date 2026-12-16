@@ -216,17 +216,26 @@ svg {
   font-weight: 600;
 }
 #response {
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   padding: 6px 0 8px;
 }
 #answer {
+  flex: 1;
+  min-width: 0;
   user-select: text;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-height: 180px;
   overflow: auto;
   padding-top: 3px;
+}
+#whisperHelp {
+  flex-basis: 100%;
+}
+#whisperHelp button {
+  color: var(--blue);
 }
 #dismiss {
   font-size: 19px;
@@ -369,9 +378,35 @@ header small {
   font-size: 20px;
   line-height: 1;
 }
+.preferenceTools {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
 #quit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
   white-space: nowrap;
-  color: var(--ink);
+  scroll-margin-bottom: 80px;
+}
+#quit svg {
+  width: 15px;
+  height: 15px;
+}
+#quit:hover,
+#quit:focus-visible {
+  color: light-dark(#ac2536, #ffabb2);
+  background: light-dark(#c826390e, #ff7b901a);
+}
+#quit:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
 }
 nav {
   display: flex;

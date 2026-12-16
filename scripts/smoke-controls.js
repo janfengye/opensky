@@ -9,6 +9,11 @@ const { translate } = require("../app/i18n");
 const { portalDisplay } = require("../app/gnome");
 
 module.exports = async function checkControls(bar) {
+  const isolated = (window) =>
+    window.webContents.executeJavaScript(
+      "typeof require === 'undefined' && typeof process === 'undefined' && typeof ipcRenderer === 'undefined'",
+    );
+  assert(await isolated(bar), "The bar must not expose Node or raw IPC");
   const step = { action: "click", x: 500, y: 500 };
   const image = (value) =>
     nativeImage
@@ -60,6 +65,10 @@ module.exports = async function checkControls(bar) {
       assert(result, "Approval panel closed before rendering");
       const panel = BrowserWindow.fromWebContents(result[0].sender);
       assert(panel?.webContents.getURL().endsWith("/review.html"));
+      assert(
+        await isolated(panel),
+        "The review must not expose Node or raw IPC",
+      );
       if (!panel.isVisible()) {
         await once(panel, "show", { signal }).catch((error) => {
           throw Error("Approval panel rendered but stayed hidden", {
@@ -107,6 +116,11 @@ module.exports = async function checkControls(bar) {
       ipcMain.emit(
         "opensky:review",
         { sender: bar.webContents, senderFrame: bar.webContents.mainFrame },
+        true,
+      );
+      ipcMain.emit(
+        "opensky:review",
+        { sender: panel.webContents, senderFrame: bar.webContents.mainFrame },
         true,
       );
       await wait(30);

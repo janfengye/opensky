@@ -22,19 +22,19 @@
 
 ## دانلود
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | سیستم‌عامل | دانلود | نصب |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
-| Windows · x64 · 0.7.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
-| Linux · x64 · 0.7.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
+| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
+| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
 
 بسته‌های مک و ویندوز امضاشده‌اند. اپل برنامهٔ مک و تصویر دیسک را تأیید کرده است. X11 به `xdotool` نیاز دارد. در Omarchy از راهنمای Hyprland برای شناورسازی نوار و تنظیم میان‌برها استفاده کنید. در Hyprland فقط یک نمایشگر را فعال نگه دارید.
 
-[GNOME / Wayland · ساخت از کد منبع](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 به‌روزرسانی‌ها را از **Settings → Preferences → Check for Updates** یا سینی سیستم بررسی کنید. در صورت تمایل **Check GitHub daily for updates** را روشن کنید. در مک و AppImage لینوکس، نصب از داخل برنامه ممکن است. بستهٔ tar.gz را دستی به‌روز کنید.
 

@@ -13,8 +13,10 @@ const { findLabel, hit } = require("./controls/map");
 // Reserve these prefixes even on a typo in the arguments. Never forward a
 // malformed definition or a missing workflow's inputs to the model.
 const request = (text) => withoutCommandPrefix(text.trim());
+const managesWorkflows = (text) =>
+  /^(?:(?:save|delete)\s+workflow|list\s+workflows)\b/i.test(request(text));
 const isWorkflow = (text) =>
-  /^(?:(?:run|save|delete)\s+workflow|list\s+workflows)\b/i.test(request(text));
+  managesWorkflows(text) || /^run\s+workflow\b/i.test(request(text));
 
 function json(text) {
   try {
@@ -230,4 +232,4 @@ async function workflow(text, options) {
   return replay(bind(compile(workflows[name]), argument, single), options);
 }
 
-module.exports = { isWorkflow, workflow };
+module.exports = { isWorkflow, managesWorkflows, workflow };

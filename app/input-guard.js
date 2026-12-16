@@ -72,8 +72,8 @@ function windowsTyping(held) {
 
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
 // receiving window time to process each code point, including surrogate pairs.
-async function typeWindowsText(text, driver, check, delay) {
-  const target = driver.active();
+// The caller must supply the window selected before any approval wait.
+async function typeWindowsText(text, driver, check, delay, target) {
   for (const character of text) {
     await check();
     if (!target || driver.active() !== target)

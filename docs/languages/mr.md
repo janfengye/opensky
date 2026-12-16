@@ -22,21 +22,21 @@
 
 ## डाउनलोड
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 **Settings → Preferences → Check for Updates** किंवा ट्रेमधून अपडेट तपासा. हवे असल्यास **Check GitHub daily for updates** चालू करा. Mac आणि Linux AppImage वर अ‍ॅपमधून अपडेट करता येते. `tar.gz` स्वतः अपडेट करा.
 
 | OS | डाउनलोड | इंस्टॉल करा |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | DMG उघडून Opensky **Applications** फोल्डरमध्ये ओढा. |
-| Windows · x64 · 0.7.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | इंस्टॉलर चालवा. ZIP असल्यास संपूर्ण फोल्डर उघडून `Opensky.exe` चालवा. |
-| Linux · x64 · 0.7.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | AppImage साठी `chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`. **tar.gz** · [डेस्कटॉप साधने](../linux.md) इंस्टॉल करा, संग्रहातील फाइल काढा आणि `./opensky` चालवा. |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG उघडून Opensky **Applications** फोल्डरमध्ये ओढा. |
+| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | इंस्टॉलर चालवा. ZIP असल्यास संपूर्ण फोल्डर उघडून `Opensky.exe` चालवा. |
+| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage साठी `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [डेस्कटॉप साधने](../linux.md) इंस्टॉल करा, संग्रहातील फाइल काढा आणि `./opensky` चालवा. |
 
 Mac आणि Windows डाउनलोडवर डिजिटल स्वाक्षरी आहे. Apple ने Mac अ‍ॅप आणि डिस्क इमेजचे नोटरीकरण केले आहे. Omarchy / Hyprland मध्ये एकच डिस्प्ले सक्रिय ठेवा. X11 साठी `xdotool` वापरले जाते.
 
-[GNOME / Wayland · स्रोत कोडवरून तयार करा](../linux.md#gnome-on-wayland)
+[GNOME / Wayland](../linux.md#gnome-on-wayland)
 
 ## बोलून खरेदी
 

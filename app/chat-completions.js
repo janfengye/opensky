@@ -1,6 +1,6 @@
 const { conversation } = require("./conversation");
-const { Speech } = require("./speech");
-const { readMessage } = require("./chat-stream");
+const { Speech, noTranscript } = require("./speech");
+const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { instructions } = require("./realtime");
 const { tool, validate, LocalCommands } = require("./commands");
 
@@ -25,6 +25,8 @@ function desktopAsText(content) {
 // key contains a line break. Match only known causes. Never show the raw error.
 function requestFailure(error) {
   if (error?.name === "TimeoutError") return "{provider} timed out. Try again.";
+  if (error instanceof IncompleteResponseError)
+    return "The response from {provider} ended early. Check your connection.";
   switch (error?.cause?.code) {
     case "ENOTFOUND":
     case "EAI_AGAIN":
@@ -89,8 +91,8 @@ class ChatCompletions {
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, turn.signal, pending);
         if (turn.signal.aborted) return;
-        if (text) this.partial?.(text);
-        if (!text) return this.done("Listening…");
+        if (!text) return noTranscript(this);
+        this.partial?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;
@@ -248,7 +250,11 @@ class ChatCompletions {
       throw Error("Paused after 20 steps.");
     } catch (e) {
       if (turn.signal.aborted) return;
-      this.fail(e?.name === "TimeoutError" ? this.failure(e) : e.message);
+      this.fail(
+        e?.name === "TimeoutError" || e instanceof IncompleteResponseError
+          ? this.failure(e)
+          : e.message,
+      );
     }
   }
   failure(error) {

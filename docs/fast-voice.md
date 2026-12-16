@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.7.0](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
+[Opensky 0.8.0](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
 
 Open **Settings → Connection → Help me choose**. Pick a goal, review the suggested model, then choose **Review setup**. You can change the model before saving. The guide checks connection details without using your camera, microphone or desktop. It won’t install a model or enable automatic listening.
 

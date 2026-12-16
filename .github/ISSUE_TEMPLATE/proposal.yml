@@ -1,0 +1,25 @@
+name: Improvement proposal
+description: Discuss an idea and agree on a small first step before writing code.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/saadkamal/opensky/blob/main/ROADMAP.md) and existing issues first.
+        Use invented examples. [Report vulnerabilities privately](https://github.com/saadkamal/opensky/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task is hard today?
+      description: Give one example, the desktop you use and what you would like Opensky to do.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What is the smallest improvement we could test?
+      description: Mention any new permissions or data sharing, and how the user could stop or undo it.
+  - type: input
+    id: help
+    attributes:
+      label: Would you like to help test, document or implement it?
+      description: Optional. Wait for agreement on scope before starting a large change.

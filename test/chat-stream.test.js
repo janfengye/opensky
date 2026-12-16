@@ -229,6 +229,24 @@ test("Stop cancels an idle reader and prevents a buffered finish from escaping",
   }
 });
 
+test("an aborted stream read preserves the request deadline", async () => {
+  const deadline = new AbortController();
+  const response = new Response(
+    new ReadableStream({
+      start(controller) {
+        deadline.signal.addEventListener("abort", () => {
+          controller.error(new DOMException("aborted", "AbortError"));
+        });
+      },
+    }),
+    { headers },
+  );
+  const reading = readMessage(response, deadline.signal);
+  deadline.abort(new DOMException("deadline", "TimeoutError"));
+  await assert.rejects(reading, { name: "TimeoutError" });
+  assert.equal(response.body.locked, false);
+});
+
 test("oversized streams stop before buffering an unterminated event", async () => {
   const stream = streaming();
   const read = readMessage(stream.response);

@@ -1,8 +1,8 @@
 # Run Opensky locally
 
-If you want to say “scroll down” or point to a button without a cloud account, start with **Ollama and Whisper**. If you already use [MonstarX Studio](https://github.com/saadkamal/monstarx-studio), load a vision model there and skip Ollama. For live questions about a changing screen, try **MiniCPM Live**.
+If you want to say “scroll down” or point to a button without a cloud account, start with **Ollama and Whisper**. If you already use [MonstarX Studio](https://github.com/saadkamal/monstarx-studio), load a vision model there and skip Ollama. On Apple silicon you can also serve one with **Rapid-MLX** and connect through the OpenAI-compatible API. For live questions about a changing screen, try **MiniCPM Live**.
 
-Once the models are downloaded, all three routes can run with the internet disconnected. There’s no API key or per-minute charge. The local servers run separately from Opensky. Choose one route and follow its setup below.
+Once the models are downloaded, all of these routes can run with the internet disconnected. There’s no API key or per-minute charge. The local servers run separately from Opensky. Choose one route and follow its setup below.
 
 ## Ollama
 
@@ -21,6 +21,12 @@ I’d try [Qwen3-VL 2B Instruct](https://ollama.com/library/qwen3-vl:2b-instruct
 3. Save and try `highlight the Save button`. For a first test, use a window with sample data.
 
 For fast responses, keep Qwen4 in memory if it fits. In the latest Studio source the 10 GB Memory Saver preset can also read screenshots with compatible Qwen4 weights. It was much slower on my Mac. The 5 GB preset is for text. With Studio 0.6.0, switch Memory Saver off for images.
+
+## Rapid-MLX
+
+1. On a Mac with Apple silicon, install [Rapid-MLX](https://github.com/raullenchai/Rapid-MLX) with `pip install rapid-mlx` and run `rapid-mlx --no-telemetry serve qwen3.5-4b-4bit --port 8000`. Official Rapid-MLX builds send anonymous usage metadata by default; `--no-telemetry` turns that off for this run only, without changing your saved preference, so screenshots and requests stay on your Mac. This Qwen3.5 model reads screenshots and returns tool calls. With `--port` set, the server exits instead of moving to another port when 8000 is busy, so check that startup succeeded and that `http://127.0.0.1:8000/v1/models` lists the model before you continue. If you pick another port, use it in the base URL and the models URL below.
+2. In Opensky open **Settings → Connection** and choose **OpenAI-compatible API**. Set the base URL to `http://127.0.0.1:8000/v1` and the model to `mlx-community/Qwen3.5-4B-MLX-4bit`, the ID listed at `http://127.0.0.1:8000/v1/models`. Leave the key blank.
+3. Save and try `highlight the Save button`. For a first test, use a window with sample data.
 
 ## Follow-up questions about the conversation
 
@@ -52,6 +58,14 @@ Allow microphone access and try “scroll down” in a test window. With Ollama 
 **If a spoken command feels slow**, try typing the same [built-in command](commands.md) first. A match like “scroll down” runs locally. If Whisper hears different words, Opensky may ask the vision model instead. With a cloud model, an action and a follow-up check of the updated screen can take two network round trips after transcription.
 
 Whisper can mishear you. A spoken command can click or type as soon as it’s recognized. Stay at the keyboard and use **Stop** to end listening.
+
+**If voice seems stuck**, press **Stop** and type `label Hello`. If the label appears, check **Whisper ready** and try speaking again. In source builds after 0.8.0, the bar shows **Starting mic…** until the first audio arrives. Check for a microphone permission prompt if it stays there.
+
+If the microphone disconnects or stops delivering audio for five seconds, Opensky ends the session and releases screen sharing. A quiet room is fine. If Whisper receives audio but can’t recognize a command, Opensky keeps listening and lets you try again or type it.
+
+If starting voice fails, the bar distinguishes an unreachable Whisper server, a timeout and a service that did not report ready. The `127.0.0.1` address is on your computer, not a download link. Choose **Local setup guide** for installation instructions or **Refresh** to check only Whisper’s `/health` endpoint. Refresh does not start listening or capture your screen. When Whisper is ready, press the microphone to start, or keep typing.
+
+On Windows, if the bar keeps focus when voice starts, Opensky briefly hides it and shows it again without activating it. If Opensky cannot confirm that focus returned to the intended window, it pauses before opening the microphone. Select the target window and try again. Returning to the bar during a command still pauses it.
 
 ### Using Whisper with a ChatGPT subscription
 

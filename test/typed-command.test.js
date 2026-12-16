@@ -1,11 +1,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 
 function loadCommand(t, Client, driver = {}, cursor) {
   const ipcMain = new EventEmitter();
   ipcMain.handle = () => {};
+  if (driver.gnome) t.after(() => ipcMain.emit("stop", {}));
   // Load the real command handler with no desktop, credentials, or provider.
   function stub(name, exports) {
     const id = require.resolve(name);
@@ -18,7 +22,14 @@ function loadCommand(t, Client, driver = {}, cursor) {
   }
   stub("electron", {
     ipcMain,
-    app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+    app: {
+      commandLine: { appendSwitch() {} },
+      relaunch() {},
+      exit() {},
+      requestSingleInstanceLock: () => false,
+      quit() {},
+      on() {},
+    },
     globalShortcut: { isRegistered: () => true, unregister() {} },
     screen: { getCursorScreenPoint: cursor },
   });
@@ -124,4 +135,38 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
     "Describe the third picture",
     "Describe the fourth picture",
   ]);
+});
+
+test("GNOME asks to share for workflow replay only", async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, "workflows.json");
+  let requests = 0;
+  const driver = {
+    gnome: true,
+    ready: () => true,
+    async open() {
+      requests++;
+      throw Error("Sharing declined");
+    },
+  };
+  const command = loadCommand(t, null, driver);
+  const getPath = t.mock.fn(() => directory);
+  require("electron").app.getPath = getPath;
+  await command(null, 'save workflow demo ["scroll down"]');
+  await command(null, "Please list workflows");
+  await command(null, "delete workflow");
+  assert.equal(requests, 0);
+  assert.equal(getPath.mock.callCount(), 3);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), {
+    demo: ["scroll down"],
+  });
+
+  await command(null, "Run workflow demo");
+  assert.equal(requests, 1);
+  assert.equal(getPath.mock.callCount(), 3);
+
+  await command(null, "delete workflow demo");
+  assert.equal(requests, 1);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), {});
 });

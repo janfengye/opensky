@@ -13,20 +13,20 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.7.0](../README.md#download) supports the original English commands. For [numbered navigation](#choose-a-control-by-number), including ChatGPT with local Whisper, use a [source build](../README.md#build-from-source).
+[Opensky 0.8.0](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
 - **Typed commands.** Opensky checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, use **Skip for now** with no provider configured. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.
 - **Voice with local Whisper.** With Ollama, MonstarX Studio, Vercel AI Gateway, DeepSeek, TrustedRouter or an OpenAI-compatible API, Opensky checks the local transcript before requesting a screenshot or asking the vision model. Other requests go to the selected model or gateway. Check [Whisper setup](local.md#add-voice-with-whisper) for supported languages.
-- **ChatGPT with local Whisper.** [Opensky 0.7.0](fast-voice.md) handles exact scrolls, opening known apps and folders, and common navigation shortcuts locally. Try “go to the next tab” or “zoom in”. Other requests, including clicks and typing, send the transcript and a screenshot to ChatGPT.
+- **ChatGPT with local Whisper.** [Opensky 0.8.0](fast-voice.md) handles exact scrolls, opening known apps and folders, and common navigation shortcuts locally. Try “go to the next tab” or “zoom in”. Recognized numbered selections and workflow requests stay local too. For requests that need ChatGPT, Opensky sends the transcript and a screenshot.
 - **Other voice connections** process audio through the selected connection. Gemini Live and MiniCPM Live keep receiving audio and screen updates during a session. The latter runs locally. [Privacy details](../SECURITY.md)
 
 Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
 
 ## Save and replay a workflow
 
-In a source build, type each line separately in the bar. The first line saves the definition without running it. Bring the browser window you want to search to the front before running the second line.
+Type each line separately in the bar. The first line saves the definition without running it. Bring the browser window you want to search to the front before running the second line.
 
 ```text
 save workflow find-text ["find on page","type {{query}}"]
@@ -57,9 +57,9 @@ Opensky stores names and step templates as plain text in `workflows.json` in its
 | --- | --- |
 | `open browser` · `open chrome` · `open files` | Launch the configured browser, Chrome or the file manager. Linux uses Chromium for `open chrome`. |
 | `open calculator` · `open calendar` · `open notes` | Open the corresponding app if installed. See the [Mac and Windows list](../app/commands.js) or [Linux list](../app/linux.js). |
-| `open safari` · `open finder` · `open up the calculator app` | In a [source build](../README.md#build-from-source), common names such as Safari, Finder, File Explorer, Google Chrome and System Settings map to the entries above. `open up` and a trailing `app` are optional. |
-| `open edge` · `open word` · `open excel` · `open vs code` | On Windows, a [source build](../README.md#build-from-source) looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
-| `open whatsapp` · `open teams` | On Windows, a source build opens the packaged version registered for your account. |
+| `open safari` · `open finder` · `open up the calculator app` | Common names such as Safari, Finder, File Explorer, Google Chrome and System Settings map to the entries above. `open up` and a trailing `app` are optional. |
+| `open edge` · `open word` · `open excel` · `open vs code` | On Windows, Opensky looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
+| `open whatsapp` · `open teams` | On Windows, Opensky opens the packaged version registered for your account. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
 
 ## Move around
@@ -71,8 +71,8 @@ Opensky stores names and step templates as plain text in `workflows.json` in its
 | `a little more` · `a bit more` | Scroll another 200 in the same direction within 15 seconds of a successful local scroll. An intervening command or **Stop** clears the direction. |
 | `再滚动一点` · `再滾動一點` · `再捲動一點` | The same follow-up works with **Language** set to Automatic or Chinese. Try `向下滚动`, then `再滚动一点`. |
 | `scroll to the top` · `scroll to the bottom` | Jump to the beginning or end in the focused app. |
-| `page up` · `page down` · `press the left arrow key` | Send a page key or any of the four arrows. In source builds, ChatGPT with local Whisper can send a single arrow key without taking a screenshot. |
-| `按向左键` · `按下向右鍵` | In source builds, set **Language** to Automatic or Chinese to send one arrow key. Use 左, 右, 上 or 下 in either script. |
+| `page up` · `page down` · `press the left arrow key` | Send a page key or any of the four arrows. ChatGPT with local Whisper can send a single arrow key without taking a screenshot. |
+| `按向左键` · `按下向右鍵` | Set **Language** to Automatic or Chinese to send one arrow key. Use 左, 右, 上 or 下 in either script. |
 | `click` · `double click` · `right click` | Click at the current pointer. Place the pointer first, then submit with Enter. |
 | `switch apps` | Send Command+Tab on Mac or Alt+Tab on Windows and Linux. |
 
@@ -102,7 +102,7 @@ Focus a scratch document before testing. Commands use the active application's k
 
 ## Gamepads and pointer drift
 
-If Opensky says “Paused · You took control” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [Opensky 0.7.0](../README.md#download) on all three desktops.
+If Opensky says “Paused · You took control” while your hands are off the stick, open **Settings → Preferences → Pointer tolerance**. Changes apply immediately, even if you skipped connection setup. This setting is available in [Opensky 0.8.0](../README.md#download) on all three desktops.
 
 | Setting | When to use it |
 | --- | --- |
@@ -126,7 +126,7 @@ If input goes to the wrong window, use **Stop**, refocus the app and try a singl
 
 ## Choose a control by number
 
-In a source build, try this in a window with several buttons on your primary display. Type the commands or say them with [local Whisper](local.md#add-voice-with-whisper) on a supported connection. Stop other live voice sessions first. Typed commands work without a model.
+Try this in a window with several buttons on your primary display. Type the commands or say them with [local Whisper](local.md#add-voice-with-whisper) on a supported connection. Stop other live voice sessions first. Typed commands work without a model.
 
 1. Enter `show numbers`. Opensky numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
 2. Enter `click 2` or say “click number two”. Check the number, name and picture in the review panel. Choose **Allow once** or use the keyboard shortcut shown there. **Cancel** dismisses the request.
@@ -138,7 +138,7 @@ Numbering uses the [same desktop support as local pointing](#how-opensky-checks-
 
 ## How Opensky checks a target
 
-In Opensky 0.7.0, open a window with a visible Search button and type **point to the Search button**. If Opensky finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
+Open a window with a visible Search button and type **point to the Search button**. If Opensky finds a single matching control and can verify its location, it marks it locally. An exact match also works with local Whisper on supported connections. If the lookup fails, your configured model can still receive a screenshot to help locate it. Use **Stop** first to end any live stream.
 
 With **Language** set to Automatic or Chinese, try **指出静音按钮** for a button named **静音**, or **指出靜音按鈕** for **靜音**. The name must match the button's accessibility label. If the local lookup fails, Ollama and Studio can return coordinates for a marker. Opensky rejects click instructions from these models for a pointing request.
 
@@ -152,10 +152,10 @@ When the model targets the center of a supported button in the active window, Op
 
 If a review appears, check the proposed input and the active app. **Allow once** applies to that action alone. The keyboard shortcut on the panel works only while it is visible. **Cancel**, **Stop** or waiting for the panel to close cancels the proposed action. On desktops that support global shortcuts, **Esc** cancels too. After an uncertain native button press, Opensky stops to avoid clicking twice.
 
-In **Settings → Preferences → Action approval**, the default is **Ask for every action**. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
+In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**: clicks, typing, recording, copying a screen region and most shortcuts require approval. Opening apps, moving the pointer, scrolling and safe navigation keys do not. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
 
 Numbered selections always require approval. Switching providers or changing the custom API root restores the default. Opensky still checks the target and pauses if you take control or an action has no visible effect.
 
-After an input that should affect the screen, Opensky checks for a visible response. If the screen stays the same it samples again, skips dependent steps and asks the model to inspect the new image. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
+After an input that should affect the screen, Opensky checks for a visible response. For a click with coordinates it checks the area around the click, so an animation elsewhere doesn't count as feedback. If that area stays the same after a second sample, Opensky skips dependent steps and asks the model to inspect the new image. The click may have worked elsewhere on the screen. A changed image alone cannot prove that a payment, save or other operation succeeded. Check the result in the app.
 
 **Share control names with the model** in **Settings → Preferences** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

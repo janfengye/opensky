@@ -258,12 +258,18 @@ function codexModels(data) {
         Number(b.preferred) - Number(a.preferred),
     );
 }
+// One malformed catalog entry should not hide the other models. Strings also
+// have includes(), but only an array can declare individual capabilities.
+function hasCapability(list, name) {
+  return Array.isArray(list) && list.includes(name);
+}
 function routerModels(data) {
   return data
     .filter(
       (m) =>
-        m.architecture?.input_modalities?.includes("image") &&
-        m.supported_parameters?.includes("tools") &&
+        validModel("openrouter", m?.id) &&
+        hasCapability(m.architecture?.input_modalities, "image") &&
+        hasCapability(m.supported_parameters, "tools") &&
         !m.id.endsWith(":batch"),
     )
     .map((m) => ({
@@ -281,6 +287,8 @@ module.exports = {
   credentials,
   readKey,
   saveConfig,
+  validModel,
+  hasCapability,
   codexModels,
   routerModels,
   liveModels,

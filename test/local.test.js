@@ -7,6 +7,7 @@ const {
   localSetup,
   endpoint,
   ready,
+  WhisperUnavailable,
   studioModel,
   verifyOllama,
 } = require("../app/local-services");
@@ -27,6 +28,33 @@ const studio = (vision = true) =>
 const liveHealth = () =>
   ok({ status: "ok", engine: "comni", opensky_local: true });
 const frame = "data:image/jpeg;base64,YWJj";
+
+test("Whisper health checks distinguish connection, timeout and readiness failures", async () => {
+  for (const [reply, reason] of [
+    [new TypeError("private"), /Cannot reach/],
+    [new DOMException("private", "TimeoutError"), /timed out/],
+    [new Response("private", { status: 503 }), /did not report ready/],
+    [new Response("private"), /did not report ready/],
+    [ok({ status: "loading" }), /did not report ready/],
+  ]) {
+    await assert.rejects(
+      ready("whisper", async (url, options) => {
+        assert.equal(url, endpoint("whisper") + "/health");
+        assert.equal(options.redirect, "error");
+        assert.equal(options.body, undefined);
+        if (reply instanceof Error) throw reply;
+        return reply;
+      }),
+      (error) => {
+        assert(error instanceof WhisperUnavailable);
+        assert.match(error.message, reason);
+        assert(error.message.includes(endpoint("whisper")));
+        assert.doesNotMatch(error.message, /private/);
+        return true;
+      },
+    );
+  }
+});
 
 test("setup verifies local vision metadata and prefers the tested small model", async () => {
   const checked = [];
@@ -56,6 +84,53 @@ test("setup verifies local vision metadata and prefers the tested small model", 
     ollama: "qwen3-vl:2b-instruct",
     studio: "Qwen 4+test",
   });
+});
+
+test("setup finds the fifth Ollama model and stops after its batch", async () => {
+  const models = Array.from({ length: 100 }, (_, i) => ({
+    name: "model-" + i,
+  }));
+  let active = 0,
+    peak = 0;
+  const checked = [];
+  const result = await localSetup(async (url, options) => {
+    if (url.endsWith("/api/tags")) return ok({ models });
+    if (!url.endsWith("/api/show")) throw Error("offline");
+    const { model } = JSON.parse(options.body);
+    checked.push(model);
+    peak = Math.max(peak, ++active);
+    await tick();
+    active--;
+    if (model === "model-0") throw Error("unavailable");
+    if (model === "model-1")
+      return ok({ capabilities: ["vision"], remote_model: "remote" });
+    return ok({
+      capabilities: model === "model-4" ? ["vision"] : ["completion"],
+    });
+  });
+  assert.equal(result.ollama, "model-4");
+  assert(peak <= 4);
+  assert.deepEqual(
+    checked,
+    models.slice(0, 8).map((m) => m.name),
+  );
+});
+
+test("setup stops checking Ollama models when the metadata deadline expires", async (t) => {
+  const deadline = new AbortController();
+  t.mock.method(AbortSignal, "timeout", () => deadline.signal);
+  let checked = 0;
+  const result = await localSetup(async (url) => {
+    if (url.endsWith("/api/tags"))
+      return ok({ models: Array.from("abcdefgh", (name) => ({ name })) });
+    if (!url.endsWith("/api/show")) throw Error("offline");
+    checked++;
+    await tick();
+    deadline.abort();
+    throw Error("timeout");
+  });
+  assert.equal(result.ollama, "");
+  assert.equal(checked, 4);
 });
 
 test("setup never suggests remote Ollama tags or a text-only model", async () => {

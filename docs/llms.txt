@@ -9,6 +9,8 @@ Opensky is an independent project maintained at [saadkamal/opensky](https://gith
 - [Downloads and installation](https://github.com/saadkamal/opensky#download) — Signed downloads for Apple Silicon Macs and Windows x64, plus an AppImage and tar.gz for Linux x64. Apple notarized the Mac app and disk image.
 - [Latest release and checksums](https://github.com/saadkamal/opensky/releases/latest)
 - [First command](https://github.com/saadkamal/opensky/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
+- [Choose a control by number](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#choose-a-control-by-number) — Use `show numbers` and review a numbered selection on macOS, Windows or X11.
+- [Save and replay local workflows](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#save-and-replay-a-workflow) — Reuse up to eight commands with optional inputs and approval for sensitive steps.
 - [Opensky vs. OpenAI Skydive](https://github.com/saadkamal/opensky#opensky-vs-openai-skydive) — Platforms, access, model choice and screen sharing.
 
 ## Choose a setup

@@ -3,6 +3,8 @@ const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
+const uncertainClick =
+  "No visible change near the click. Inspect the new image for effects elsewhere. Do not repeat the click or assume it worked.";
 const changed =
   "The screen changed. Check the result in the new image before continuing.";
 const safeKey =
@@ -28,15 +30,21 @@ const mutates = (s) =>
   s.action.includes("click") ||
   ["type", "press", "scroll", "open"].includes(s.action);
 function signature({ action, x, y, dy, text }, item) {
-  if (action.includes("click"))
-    return JSON.stringify([
-      action,
-      ...(item
-        ? [item.target.window, item.target.control.id]
-        : [Math.round(x / 5), Math.round(y / 5)]),
-    ]);
+  if (action.includes("click")) {
+    if (!item) return { action, x, y };
+    return JSON.stringify([action, item.target.window, item.target.control.id]);
+  }
   if (action === "scroll") return JSON.stringify([action, dy]);
   return JSON.stringify([action, text]);
+}
+function repeats(attempt, retry) {
+  if (!retry || typeof retry !== "object" || typeof attempt !== "object")
+    return attempt === retry;
+  return (
+    attempt.action === retry.action &&
+    Math.abs(attempt.x - retry.x) < 5 &&
+    Math.abs(attempt.y - retry.y) < 5
+  );
 }
 const stale = () => {
   throw Error("Paused · The target changed. Ask again.");
@@ -81,6 +89,7 @@ class Guard {
     if (!keepAccess) this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
     this.unverified = false;
+    this.unverifiedClick = false;
   }
   get signal() {
     return this.controller.signal;
@@ -153,7 +162,7 @@ class Guard {
     signal.throwIfAborted();
     if (mutates(step)) {
       this.attempt = signature(step, item);
-      if (this.attempt === this.retry)
+      if (repeats(this.attempt, this.retry))
         throw Error("Paused · That action had no visible effect.");
     }
     const review = needsReview(step, item);
@@ -233,20 +242,30 @@ class Guard {
       if (!frame) throw Error("No current screen. Paused.");
       return frame;
     };
+    const local =
+      step.action.includes("click") &&
+      Number.isFinite(step.x) &&
+      Number.isFinite(step.y);
+    const unchanged = (frame) =>
+      frame === observation.frame ||
+      (local && this.patchMatches(observation.frame, frame, step));
     let frame = await next();
-    // Pay for another sample only if the first frame looks unchanged.
-    if (frame === observation.frame) {
+    let same = unchanged(frame);
+    if (same) {
       await this.delay(120);
       frame = await next();
+      same = unchanged(frame);
     }
-    this.unverified = frame === observation.frame;
+    this.unverified = same;
+    this.unverifiedClick = same && local;
     this.retry = this.unverified ? this.attempt : null;
     this.cached = { frame, at: performance.now() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };
     return this.unverified
-      ? uncertain + (more ? " Remaining actions were skipped." : "")
+      ? (local ? uncertainClick : uncertain) +
+          (more ? " Remaining actions were skipped." : "")
       : changed;
   }
 }

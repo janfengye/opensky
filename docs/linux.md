@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.7.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. The source build adds [GNOME on Wayland](#gnome-on-wayland) support and an opt-in mode for [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.8.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -23,7 +23,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,8 +36,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.7.0-linux-x64.AppImage
-./Opensky-0.7.0-linux-x64.AppImage
+chmod +x Opensky-0.8.0-linux-x64.AppImage
+./Opensky-0.8.0-linux-x64.AppImage
 ```
 
 Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. Opensky asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -48,8 +48,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.7.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.7.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.8.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.8.0-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -68,7 +68,7 @@ If Opensky is outside your `PATH`, use the absolute path in both bindings. Try t
 
 ## GNOME on Wayland
 
-Use a checkout of `main` with Node.js 24 and npm. From the project directory, run `npm ci` and then `npm start`. To make your own Linux x64 packages, run `npm run dist:linux`. The 0.7.0 downloads above predate this feature.
+Open the AppImage or run `opensky` from the extracted archive. Install the portal dependencies listed above first.
 
 Opensky asks GNOME for permission through the desktop portal. It doesn’t need root, a shell extension or access to raw input devices.
 
@@ -90,14 +90,13 @@ Opensky waits for GNOME to confirm the pointer position before clicking. Recordi
 
 This experimental mode accepts `scroll`, `screenshot`, `open` and `label` in the bar on **one active display**. It skips connection setup, automatic listening and model requests. Quit any running copy of Opensky first.
 
-Use Node.js 24 and npm in a source checkout. Check that `XDG_CURRENT_DESKTOP` includes `niri` or `sway` and that `niri msg` or `swaymsg` works in the current session. Install `wlrctl` for scrolling and `grim` and `wl-clipboard` for screenshots.
+Use the full path to the AppImage in place of `opensky` if you installed that version. Check that `XDG_CURRENT_DESKTOP` includes `niri` or `sway` and that `niri msg` or `swaymsg` works in the current session. Install `wlrctl` for scrolling and `grim` and `wl-clipboard` for screenshots.
 
 ```sh
-npm ci
-OPENSKY_WAYLAND_LOCAL=1 npm start -- . --ozone-platform=wayland
+OPENSKY_WAYLAND_LOCAL=1 opensky --ozone-platform=wayland
 ```
 
-1. From the tray, choose **Show Opensky** and check for **Wayland · Local commands only**. Try `label Hello` or `open calculator`. Esc hides the focused bar. Use **Stop** in the tray or run `npm start -- . --ozone-platform=wayland --stop` from the checkout. Global Esc is unavailable.
+1. From the tray, choose **Show Opensky** and check for **Wayland · Local commands only**. Try `label Hello` or `open calculator`. Esc hides the focused bar. Use **Stop** in the tray or run `opensky --ozone-platform=wayland --stop`. Global Esc is unavailable.
 2. Focus a scrollable page and summon the bar again from the tray or a compositor shortcut bound to the launch command. Type `scroll down` and place the pointer on the visible part of the page outside the bar before pressing Enter. Opensky waits for focus to return to the original window. **Scrolling goes to the pointer**, which can be over a different window.
 3. Hide private content before trying `screenshot`. It copies the whole display to the clipboard without a portal prompt. Clipboard history may keep the image. At fractional scales, the image from `grim` can differ from the display mode by a pixel.
 
@@ -122,7 +121,7 @@ For a desktop launcher that works while Opensky is closed, save `~/.local/share/
 Type=Application
 Name=Opensky
 Comment=Control your desktop by voice or text
-Exec=/home/you/Applications/Opensky-0.6.2-linux-x64.AppImage
+Exec=/home/you/Applications/Opensky-0.8.0-linux-x64.AppImage
 Icon=opensky
 Terminal=false
 ```

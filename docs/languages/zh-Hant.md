@@ -22,23 +22,25 @@
 
 ## 下載
 
-[Opensky 0.7.0](https://github.com/saadkamal/opensky/releases/tag/v0.7.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.7.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.7.0 安裝版支援中文指令與回覆，介面僅提供英文和韓文。如需繁體或簡體中文介面，請[從最新原始碼建置](#build-from-source)。Opensky 會依照系統的語言偏好設定顯示介面。
+0.8.0 安裝版支援繁體中文、簡體中文、英文和韓文介面。Opensky 會依照系統的語言偏好設定顯示介面。
 
-**Windows 0.7.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
 從 **Settings → Preferences → Check for Updates** 或系統匣檢查更新。需要時可開啟 **Check GitHub daily for updates**。Mac 和 Linux AppImage 可在應用程式內安裝更新，`tar.gz` 須手動更新。
 
 | OS | 下載 | 安裝 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.7.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-mac-arm64.zip) | 開啟 DMG，將 Opensky 拖曳至「應用程式」（**Applications**）。 |
-| Windows · x64 · 0.7.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-win-x64.zip) | 執行安裝程式。使用 ZIP 時，先解壓縮整個資料夾，再開啟 `Opensky.exe`。 |
-| Linux · x64 · 0.7.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.7.0/Opensky-0.7.0-linux-x64.tar.gz) | 使用 AppImage 時請執行 `chmod +x Opensky-0.7.0-linux-x64.AppImage && ./Opensky-0.7.0-linux-x64.AppImage`. **tar.gz** · 安裝[桌面工具](../linux.md)，解壓縮後在資料夾內執行 `./opensky`。 |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | 開啟 DMG，將 Opensky 拖曳至「應用程式」（**Applications**）。 |
+| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | 執行安裝程式。使用 ZIP 時，先解壓縮整個資料夾，再開啟 `Opensky.exe`。 |
+| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | 使用 AppImage 時請執行 `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · 安裝[桌面工具](../linux.md)，解壓縮後在資料夾內執行 `./opensky`。 |
 
 Mac 與 Windows 下載檔均已簽署，Apple 也已對 Mac 應用程式及磁碟映像檔完成公證。X11 使用 `xdotool`。使用 Omarchy / Hyprland 時，請只啟用一台顯示器。
 
-[GNOME / Wayland · 從原始碼建置](../linux.md#gnome-on-wayland)
+在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Opensky 會向系統要求分享螢幕與控制桌面的權限。在授權視窗中選擇要分享的螢幕，啟用 **Allow Remote Interaction**，再按 **Share**。按下 Opensky 的 **Stop** 即可停止分享。
+
+在 niri 或 Sway 上試用[實驗性本機模式](../linux.md#niri-and-sway)時，請只啟用一台螢幕。指令列只支援四類本機指令，例如 `label Hello`、`open calculator`、`scroll down` 和 `screenshot`。此模式不支援點按、鍵盤操作、語音或模型請求。執行 `screenshot` 前請先隱藏私人內容。全螢幕截圖會直接複製到剪貼簿，不會跳出授權視窗。
 
 ## 用語音購物
 
@@ -56,14 +58,18 @@ Mac 與 Windows 下載檔均已簽署，Apple 也已對 Mac 應用程式及磁�
 
 無須帳號即可試用。選擇 **Skip for now**，輸入 `label 你好`，按下 <kbd>Enter</kbd>，螢幕上就會短暫出現標籤。輸入 `open downloads` 即可開啟下載資料夾。
 
-1. 若要使用語音或詢問螢幕內容，請開啟設定精靈中的 **Connection**。有 Google AI Studio 金鑰時，預設是 **Gemini 4 Live**。Opensky 也能偵測已設定的服務或在 Codex 中登入的 ChatGPT，兩者皆未設定時會優先提供 Gemini 4 Live。語音需選有 **Voice** 或 **Live audio + video** 標記的模型。
-2. 選擇 **Continue → Check all permissions**。Mac 需允許 **Accessibility** 和 **Screen Recording**，並依提示重新開啟應用程式。Windows 無法控制以提升權限執行的視窗。Linux 會檢查桌面工具；使用語音需允許 **Microphone**。
-3. 選擇 **Start listening** 或 **Use text only**，文字模型選 **Save changes**。輸入欄下顯示供應商與模型，可在 **Settings → Connection** 更改。按 <kbd>Ctrl</kbd> + <kbd>Space</kbd>，或在系統匣選 **Show Opensky**。處理作業時指令列會讓出畫面。快速鍵衝突時請查看 **Preferences**。
+1. 在 **Settings → Connection** 選擇連線與模型。若不確定如何選擇，請點選 **Help me choose**（幫我選擇）查看建議。Opensky 可偵測現有的 ChatGPT 登入狀態或 API 金鑰。若要使用語音，請選擇標有 **Voice** 或 **Live audio + video** 的模型，或為支援本機轉錄的連線設定 [Whisper](../local.md#add-voice-with-whisper)。
+2. 選擇 **Continue → Check all permissions**。Mac 需允許 **Accessibility** 和 **Screen Recording**，並依提示重新開啟應用程式。在 Windows 上，Opensky 無法控制以系統管理員身分執行的視窗。Linux 會檢查桌面工具；使用語音需允許 **Microphone**。
+3. 選擇 **Start listening** 或 **Use text only**，文字模型選 **Save changes**。輸入欄下顯示供應商與模型，可在 **Settings → Connection** 更改。按 <kbd>Ctrl</kbd> + <kbd>Space</kbd>，或在系統匣選 **Show Opensky**。快速鍵衝突時請查看 **Preferences**。
 
 在 Mac 上選擇 **Settings → Permissions → Microphone → Allow**。如果先前拒絕存取，請在 macOS 的 **Privacy & Security → Microphone** 開啟 Opensky 的權限，完整結束應用程式後重新開啟。
 
+開啟 **Settings → Preferences → Start Opensky at login** 後，Opensky 會在登入系統時於系統匣靜默啟動。即使開啟了 **Listen automatically on launch**，開機啟動也不會開啟麥克風或螢幕分享。如要使用語音，請開啟指令列，在指令列為空白時點選麥克風按鈕，Opensky 才會開始聆聽。輸入文字不會開啟麥克風。
+
+需要核准的操作會先跳出確認提示，你可以檢視 Opensky 準備執行的操作，再選擇 **Allow once** 或 **Cancel**。
+
 > [!IMPORTANT]
-> 使用指令列或系統匣的 **Stop** 結束工作階段。若支援全域快速鍵，按 <kbd>Esc</kbd> 停止工作，一秒內再按一次可隱藏指令列。Hyprland 可為 `opensky --stop` 設定 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**Gemini Live 與 MiniCPM Live 在安靜時也持續共享麥克風與主螢幕。** MiniCPM 在本機處理。啟用 **Listen automatically on launch** 時，一開啟應用程式就開始共享。請關閉包含私人資料的視窗、留意每個動作。已發出的點按或按鍵無法用停止功能復原。
+> 使用指令列或系統匣的 **Stop** 結束工作階段。若支援全域快速鍵，按 <kbd>Esc</kbd> 停止工作，一秒內再按一次可隱藏指令列。Hyprland 可為 `opensky --stop` 設定 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你沒有說話，Gemini Live 與 MiniCPM Live 也會持續分享麥克風與主螢幕。** MiniCPM 在本機處理。啟用 **Listen automatically on launch** 時，一開啟應用程式就開始分享。請關閉包含私人資料的視窗、留意每個動作。已發出的點按或按鍵無法用停止功能復原。
 
 [Opensky · Security](../../SECURITY.md)
 
@@ -112,13 +118,24 @@ Mac 與 Windows 下載檔均已簽署，Apple 也已對 Mac 應用程式及磁�
 | Gemini Live · Google AI Studio | 串流傳送音訊與畫面更新，預設 `gemini-4-live`。回覆顯示於指令列，純文字模式則依需要傳送畫面。 | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 預設 `gpt-realtime-2.1`，短指令也可試試 mini。開口時傳送一張截圖，停頓時若畫面有變，再傳送一張。費用與 ChatGPT 分開計算。 | [OpenAI API](https://platform.openai.com/api-keys) |
+| DeepSeek API | 預設使用 `deepseek-flash`，並關閉思考模式。可選擇支援影像輸入的模型。 | [DeepSeek API 金鑰](https://platform.deepseek.com/api_keys) |
 | Vercel AI Gateway | 傳送文字及必要的螢幕畫面。預設為單價較高的 `google/gemini-4-neon-fast`，可選擇支援影像與工具呼叫的模型或自訂 `provider/model`。Whisper 在本機轉錄語音，Vercel 和模型供應商會收到轉錄文字及畫面。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
 | OpenRouter API | 有提供時預設使用 `google/gemini-4-neon`。請選支援影像與工具呼叫的模型。語音要有 **Voice** 標記。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| TrustedRouter API | 預設使用 `anthropic/claude-haiku-5.5`。可選擇支援影像輸入與工具呼叫的模型，或輸入模型 ID。 | [TrustedRouter 金鑰](https://trustedrouter.com/console/api-keys) |
+| [OpenAI-compatible API](../screenshots/custom.png) · 0.7.0 | 連接自己的 Chat Completions 伺服器。請選擇支援影像輸入與工具呼叫的模型。 | [伺服器會收到哪些資料](../../SECURITY.md#custom-gateways) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
 
-以 **Sign in** 或 `codex login` 登入 ChatGPT。Opensky 讓 Codex 保持就緒。某些模型的 **Fast** 或 **Ultrafast** 可將判定指令結束的停頓從 360 ms 縮為 260 ms，也可能增加額度用量。常在句中停頓時可用 **Use Codex settings**。連線失敗時不會改用付費 API。可在設定貼金鑰，或在啟動前設定 `GEMINI_API_KEY`、`OPENROUTER_API_KEY`、`AI_GATEWAY_API_KEY`、`OPENAI_API_KEY`。OpenRouter 的兩種連線共用一把金鑰。切換供應商會關閉自動聆聽。
+以 **Sign in** 或 `codex login` 登入 ChatGPT。Opensky 讓 Codex 保持就緒。某些模型的 **Fast** 或 **Ultrafast** 可將判定指令結束的停頓從 360 ms 縮為 260 ms，也可能增加額度用量。常在句中停頓時可用 **Use Codex settings**。連線失敗時不會改用付費 API。
+
+可在設定貼金鑰，或在啟動前設定 `GEMINI_API_KEY`、`OPENROUTER_API_KEY`、`TRUSTEDROUTER_API_KEY`、`AI_GATEWAY_API_KEY`、`DEEPSEEK_API_KEY`、`OPENAI_API_KEY`。OpenRouter 的兩種連線共用一把金鑰。切換供應商會關閉自動聆聽。
+
+**DeepSeek 與 TrustedRouter 的語音輸入。** 輸入文字即可使用這兩種連線。如要使用語音，請啟動[本機 Whisper](../local.md#add-voice-with-whisper)，再按 **Refresh**。音訊留在本機。需要模型時，Opensky 會將轉錄文字和必要的螢幕截圖傳給 DeepSeek，或傳給 TrustedRouter 及所選模型的供應商。
+
+**自訂模型伺服器。** 在 **Settings → Connection** 選擇 **OpenAI-compatible API**（相容於 OpenAI 的 API）。在 **Base URL** 填入伺服器的基底網址，例如 `https://gateway.example.com/v1`。Opensky 會自動加上 `/chat/completions`。在 **Model** 填入伺服器提供的模型 ID。若伺服器允許匿名存取，**API key** 可留空。
+
+只連接你信任的伺服器，它會收到請求內容及必要的螢幕截圖。遠端連線請使用 HTTPS。本機伺服器可用 `http://127.0.0.1:8080/v1`，請依實際設定調整連接埠。若要使用語音，請啟動[本機 Whisper](../local.md#add-voice-with-whisper)，再按 **Refresh**。
 
 <a id="local"></a>
 
@@ -176,22 +193,25 @@ MiniCPM Live 在六次預熱測試都辨識出新的顏色，文字回覆中位�
 
 ## 使用費用
 
-Opensky 免費。內建指令與本機模型沒有 API 費用。ChatGPT 使用 Codex 額度。下表以每小時 30 條、每條 6 秒的一次動作與一次後續回覆、每三條重開一個工作階段估算美元費用。兩種 Gemini Live 情境執行一樣多的指令，費用差異在共享時間。
+Opensky 免費。內建指令與本機模型沒有 API 費用。ChatGPT 使用 Codex 額度。下表以每小時 30 條、每條 6 秒的一次動作與一次後續回覆、每三條重開一個工作階段估算美元費用。兩種 Gemini Live 情境執行一樣多的指令，費用差異在分享時間。
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
 | OpenAI · GPT-Realtime-2.1 mini | $0.22 | $1.10 | $1.76 |
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
+| DeepSeek · V4.1 Flash（離峰） | $0.02 | $0.12 | $0.20 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
 | Gemini Live · 10 min / h | $0.63 | $3.15 | $5.04 |
 | Gemini Live · 60 min / h | $3.08 | $15.39 | $24.63 |
 
-[USD](../costs.md)
+DeepSeek 的估算採用離峰費率。週一至週五（中國法定假日除外）09:00–12:00 和 14:00–18:00（UTC+8）為尖峰時段，費率是離峰的兩倍。TrustedRouter 的費用依[所選模型](https://trustedrouter.com/models)而定。
+
+[查看費率與估算方式](../costs.md)
 
 ## 內建指令
 
-如果仍在共享音訊或畫面，先按 **Stop**，再將指令輸入指令列。`open calculator`、`open files`、`open browser` 可開啟環境中對應的應用程式。`scroll down`、`scroll up 400` 與 `scroll down a little` 捲動游標下方區域。
+如果正在分享螢幕或麥克風，請先按 **Stop** 結束分享，再在指令列輸入指令。`open calculator`、`open files`、`open browser` 可開啟環境中對應的應用程式。`scroll down`、`scroll up 400` 與 `scroll down a little` 捲動游標下方區域。
 
 也可試 `next tab`、`zoom in`、`open downloads`、`select all` 和 `bold the selection`。`click` 用 <kbd>Enter</kbd> 送出，在指標所在處點按。`type Hello` 輸入到使用中的應用程式。`press primary+a` 在 Mac 是 Command+A，在 Windows 與 Linux 是 Ctrl+A。`label Look here` 可短暫顯示標籤。
 
@@ -203,7 +223,7 @@ Opensky 免費。內建指令與本機模型沒有 API 費用。ChatGPT 使用 C
 
 **Windows 上反應慢？** 開啟一個能向下捲動的長網頁，把滑鼠游標移到內文上，在指令列輸入 `scroll down`，按 <kbd>Enter</kbd>。這一步不需要語音辨識或模型。如果這一步也慢，回報時請註明。若只有使用模型時慢，請附上連線方式、模型、輸入方式（文字或語音），以及等到第一個動作大約花了多久。
 
-點按不準時，用空白文件檢查顯示比例及視窗焦點。Hyprland 需 XWayland、`grim`、`wtype`、`wlrctl`。目前無法操控其他 Wayland 桌面。Linux 需要狀態通知服務才能顯示系統匣圖示，儲存金鑰要解鎖 Secret Service 或 KWallet。模型清單空白時啟動本機服務再按 **Refresh**，出現 **Text only** 則檢查 Whisper。Omarchy 使用前請先測試停止快速鍵，以一般使用者身分執行。
+點按不準時，用空白文件檢查顯示比例及視窗焦點。Hyprland 需 XWayland、`grim`、`wtype`、`wlrctl`。Linux 需要狀態通知服務才能顯示系統匣圖示，儲存金鑰要解鎖 Secret Service 或 KWallet。模型清單空白時啟動本機服務再按 **Refresh**，出現 **Text only** 則檢查 Whisper。Omarchy 使用前請先測試停止快速鍵，以一般使用者身分執行。
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

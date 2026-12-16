@@ -112,7 +112,7 @@ test("ChatGPT pairs each hint with its own image and preserves the tool result",
   await assert.rejects(bot.receive(tool), /Duplicate/);
 });
 
-test("ChatGPT omits only consecutive identical images within one turn", async () => {
+test("ChatGPT omits consecutive identical images after labels within one turn", async () => {
   const blue = screenshot("blue");
   const red = screenshot("red");
   const frames = [blue, blue, red, red, blue, blue];
@@ -153,6 +153,68 @@ test("ChatGPT omits only consecutive identical images within one turn", async ()
   await bot.ask("check again");
   assert.equal(bot.server.messages.at(-1).p.input[0].url, blue);
   assert.deepEqual(observed, [blue, blue, red, red, blue, blue]);
+  bot.close();
+});
+
+function desktopCall(id, ...steps) {
+  return { ...tool, id, params: { ...tool.params, arguments: { steps } } };
+}
+
+test("ChatGPT shows a changed screen again on the first unchanged wait only", async () => {
+  const blue = screenshot("blue");
+  const red = screenshot("red");
+  const wait = { action: "wait" };
+  const click = { action: "click", x: 800, y: 200 };
+  const frames = [blue, blue, red, red, red, blue, blue, blue];
+  const { bot, events } = client(Mock, {
+    frame: async () => frames.shift(),
+    observe: async () => "frames left " + frames.length,
+  });
+  await bot.ask("open the next view and wait");
+  for (const [id, steps, image] of [
+    [1, [wait], null],
+    [2, [click], red],
+    [3, [wait, wait], red],
+    [4, [wait], null],
+    [5, [wait], blue],
+    [6, [wait, ...tool.params.arguments.steps], null],
+    [7, [wait], null],
+  ]) {
+    await bot.receive(desktopCall(id, ...steps));
+    const items = bot.server.messages.at(-1).result.contentItems;
+    assert.deepEqual(
+      items.slice(1),
+      image ? [{ type: "inputImage", imageUrl: image }] : [],
+    );
+    assert.ok(items[0].text.endsWith("frames left " + (7 - id)));
+    if (id === 3) assert.doesNotMatch(items[0].text, /Refer to the last image/);
+  }
+  assert.deepEqual(
+    events.flat().filter((s) => s.action === "click"),
+    [click],
+  );
+  assert.equal(frames.length, 0);
+  bot.close();
+});
+
+test("ChatGPT drops a pending wait image on Stop and starts the next turn fresh", async () => {
+  const late = Promise.withResolvers();
+  const red = screenshot("red");
+  const frames = [screenshot("blue"), red, late.promise, red, red];
+  const { bot } = client(Mock, { frame: async () => frames.shift() });
+  const wait = { action: "wait" };
+  await bot.ask("open the next view");
+  await bot.receive(desktopCall(1, { action: "click", x: 800, y: 200 }));
+  const pending = bot.receive(desktopCall(2, wait));
+  await tick();
+  bot.interrupt();
+  const count = bot.server.messages.length;
+  late.resolve(red);
+  await pending;
+  assert.equal(bot.server.messages.length, count);
+  await bot.ask("watch this view");
+  await bot.receive(desktopCall(3, wait));
+  assert.equal(bot.server.messages.at(-1).result.contentItems.length, 1);
   bot.close();
 });
 
@@ -239,6 +301,18 @@ function withWhisper(recognize, Transport = VisionOnly) {
   };
   return { bot, events, signals, push };
 }
+test("ChatGPT explains unrecognized local speech without sending a turn", async () => {
+  const { bot, events, push } = withWhisper(() => "[BLANK_AUDIO]");
+  const { translate } = require("../app/i18n");
+  bot.tr = (text) => translate("zh-Hans", text);
+  await bot.voiceReady();
+  push(10, true);
+  push(13);
+  await tick();
+  assert.deepEqual(events, ["Whisper 未能识别指令。请再说一次或输入指令。"]);
+  assert(!bot.server.messages.some((m) => m.method === "turn/start"));
+});
+
 test("ChatGPT reports a local Whisper deadline without starting another request", async () => {
   const { bot, events, signals, push } = withWhisper(() => {
     throw new DOMException("deadline", "TimeoutError");

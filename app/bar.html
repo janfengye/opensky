@@ -63,6 +63,10 @@
       <section id="response" hidden>
         <div role="status" id="answer" dir="auto"></div>
         <button id="dismiss" title="Dismiss">×</button>
+        <div id="whisperHelp" hidden>
+          <button type="button" id="whisperGuide">Local setup guide ↗</button>
+          <button type="button" id="whisperCheck">Refresh</button>
+        </div>
       </section>
       <form id="settings" hidden>
         <header>
@@ -71,7 +75,6 @@
             <strong id="title">Welcome to Opensky</strong
             ><small id="subtitle">Set up your desktop assistant</small>
           </div>
-          <button type="button" id="quit">Quit Opensky</button>
           <button type="button" id="back" aria-label="Close settings">×</button>
         </header>
         <nav id="settingsTabs">
@@ -315,7 +318,7 @@
           <label class="row" for="reviewMode"
             >Action approval
             <select id="reviewMode" aria-describedby="reviewHint">
-              <option value="all">Ask for every action</option>
+              <option value="all">Ask for sensitive actions</option>
               <option value="clicks">Ask for clicks only</option>
               <option value="never">Never ask</option>
             </select>
@@ -341,14 +344,22 @@
             While working, Opensky moves to the tray. Use the shortcut to bring
             it back, or choose Stop from the tray.
           </p>
-          <details>
-            <summary>Local commands & shortcuts</summary>
-            <p>
-              Try “open calculator”, “scroll down”, “press primary+a”, “type
-              Hello”, “label Look here”, “screenshot” or “record 3”. Drag the
-              logo to move the bar. Press Esc twice to stop and hide.
-            </p>
-          </details>
+          <div class="preferenceTools">
+            <details>
+              <summary>Local commands & shortcuts</summary>
+              <p>
+                Try “open calculator”, “scroll down”, “press primary+a”, “type
+                Hello”, “label Look here”, “screenshot” or “record 3”. Drag the
+                logo to move the bar. Press Esc twice to stop and hide.
+              </p>
+            </details>
+            <button type="button" id="quit">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v9M6.3 5.7a9 9 0 1 0 11.4 0" />
+              </svg>
+              <span id="quitLabel">Quit Opensky</span>
+            </button>
+          </div>
         </section>
         <p role="alert" hidden id="setupError"></p>
         <footer id="settingsActions">

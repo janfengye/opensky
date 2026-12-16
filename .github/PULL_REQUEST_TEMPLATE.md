@@ -1,9 +1,14 @@
 ## What changes for users?
 
-## How did you test it?
+<!-- Link the issue if applicable. Describe the old and new behavior in one example. -->
 
-Include the OS, desktop session and display scale for input or overlay changes. Use synthetic data for any screenshots.
+## What did you verify?
 
-- [ ] `npm run check` passes
-- [ ] I tested interruption and failure handling where relevant
-- [ ] I updated the docs for new permissions, dependencies or data sharing
+<!-- Include npm run check for code and npm run smoke for desktop changes. List results and skipped checks. For a bug, show how the test fails before the fix. For desktop changes, include OS, session, scale and what happens on Stop or failure. Use synthetic data. -->
+
+## Does this change access or trust?
+
+<!-- State "No" or describe changes to permissions, data destinations, local storage, dependencies, approvals, CI or releases. Explain the failure case and link updated docs. Report vulnerabilities privately through SECURITY.md. -->
+
+- [ ] I reviewed the full diff, including any generated or assistant-written changes.
+- [ ] I checked the relevant cases in [SECURITY.md](https://github.com/saadkamal/opensky/blob/main/SECURITY.md#reviewing-contributions) and listed anything still untested.

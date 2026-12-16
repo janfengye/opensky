@@ -75,6 +75,43 @@ test("LocalVision explains a local model timeout instead of the abort message", 
   assert.deepEqual(done, []);
 });
 
+for (const provider of ["ollama", "studio"]) {
+  test(
+    provider + " reports a timeout while reading a typed reply",
+    async (t) => {
+      const deadline = new AbortController();
+      const timeout = AbortSignal.timeout;
+      t.mock.method(AbortSignal, "timeout", (ms) =>
+        ms === 120000 ? deadline.signal : timeout(ms),
+      );
+      let requestSignal;
+      const { client, errors, done } = setup(
+        { provider, model: provider === "studio" ? "Qwen 4+test" : "test" },
+        async (url, options) => {
+          if (url.endsWith("/v1/models")) return studioInfo();
+          if (url.endsWith("/api/show"))
+            return ok({ capabilities: ["vision"] });
+          requestSignal = options.signal;
+          return {
+            ok: true,
+            async json() {
+              // The body reader can throw AbortError even when the combined
+              // request signal still carries the original timeout reason.
+              deadline.abort(new DOMException("deadline", "TimeoutError"));
+              throw new DOMException("aborted", "AbortError");
+            },
+          };
+        },
+      );
+      await client.ask("Describe this page");
+      assert.equal(requestSignal.reason, deadline.signal.reason);
+      assert.equal(errors.length, 1);
+      assert.match(errors[0], /local model took more than 120 seconds/);
+      assert.deepEqual(done, []);
+    },
+  );
+}
+
 test("LocalVision accepts completed replies with or without a stop reason", async () => {
   const message = { content: "[120,190]" };
   for (const reply of [

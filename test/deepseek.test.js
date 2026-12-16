@@ -143,8 +143,13 @@ test("model list keeps only image models and sends the key", async () => {
     assert(init.signal);
     return json({
       data: [
+        null,
+        { id: 17, input_modalities: ["image"] },
+        { id: "bad id", input_modalities: ["image"] },
+        { id: "wrong-input", input_modalities: "image" },
         { id: "deepseek-v4-pro", input_modalities: ["text"] },
         { id: "deepseek-flash", input_modalities: ["text", "image"] },
+        { id: "broken", input_modalities: {} },
         { id: "deepseek-chat" },
         { id: "deepseek-a-vision", input_modalities: ["image", "text"] },
       ],

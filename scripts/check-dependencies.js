@@ -1,16 +1,9 @@
 // npm's automatic peer installation also pulls in Squirrel.Windows. We ship
 // NSIS, so .npmrc leaves peer installation to us. Check every other peer.
 const { spawnSync } = require("node:child_process");
-const { packages } = require("../package-lock.json");
+const { checkProject } = require("./check-lockfile");
 
-for (const [name, pkg] of Object.entries(packages)) {
-  if (!name) continue;
-  if (
-    !pkg.resolved?.startsWith("https://registry.npmjs.org/") ||
-    !pkg.integrity?.startsWith("sha512-")
-  )
-    throw Error("Check the registry URL and integrity for " + name);
-}
+checkProject();
 
 const result = spawnSync(
   process.execPath,

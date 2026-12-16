@@ -12,6 +12,25 @@ test("Korean regional variants select Korean and unsupported UI locales fall bac
   assert.equal(translate("ko", "External diagnostic"), "External diagnostic");
 });
 
+test("the approval reset notice uses the localized Settings option", () => {
+  const html = require("node:fs").readFileSync(
+    require.resolve("../app/bar.html"),
+    "utf8",
+  );
+  const label = html.match(/<option value="all">([^<]+)<\/option>/)[1];
+  const notice =
+    "Connection changed. Action approval was reset to {mode}. You can change it in Settings.";
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const mode = translate(locale, label);
+    const message = translate(locale, notice, { mode });
+    assert.ok(message.includes(mode));
+    if (locale !== "en") {
+      assert.notEqual(mode, label);
+      assert.notEqual(message, translate("en", notice, { mode }));
+    }
+  }
+});
+
 test("Chinese UI honors the script before the region and survives a second lookup", () => {
   for (const locale of [
     "zh",
@@ -36,7 +55,7 @@ test("Chinese privacy and review prompts preserve recipients, consent and diagno
   for (const [locale, privacy, allow] of [
     [
       "zh-Hans",
-      /麦克风音频和主屏幕画面.*OpenRouter 和 Google.*直到你停止监听.*API 费用/,
+      /麦克风音频和主屏幕画面.*OpenRouter 和 Google.*直到你停止聆听.*API 费用/,
       "仅允许一次",
     ],
     [

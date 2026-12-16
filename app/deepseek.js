@@ -1,4 +1,5 @@
 const { WhisperGateway } = require("./vercel");
+const { validModel, hasCapability } = require("./providers");
 
 const base = "https://api.deepseek.com";
 async function deepseekModels(key, request = fetch) {
@@ -11,7 +12,11 @@ async function deepseekModels(key, request = fetch) {
   if (!response.ok) throw Error("DeepSeek model list unavailable.");
   const { data } = await response.json();
   return data
-    .filter((m) => m.input_modalities?.includes("image"))
+    .filter(
+      (m) =>
+        validModel("deepseek", m?.id) &&
+        hasCapability(m.input_modalities, "image"),
+    )
     .map(({ id }) => ({ id }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }

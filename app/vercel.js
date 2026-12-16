@@ -1,6 +1,7 @@
 const ChatCompletions = require("./chat-completions");
 const { ready, transcribe } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
+const { validModel, hasCapability } = require("./providers");
 
 const base = "https://ai-gateway.vercel.sh/v1";
 async function gatewayModels(request = fetch) {
@@ -13,11 +14,13 @@ async function gatewayModels(request = fetch) {
   return data
     .filter(
       (m) =>
+        validModel("vercel", m?.id) &&
         m.type === "language" &&
-        m.modalities?.input?.includes("image") &&
-        m.modalities?.output?.includes("text") &&
-        (m.supported_parameters?.includes("tools") ??
-          m.tags?.includes("tool-use")) &&
+        hasCapability(m.modalities?.input, "image") &&
+        hasCapability(m.modalities?.output, "text") &&
+        (m.supported_parameters == null
+          ? hasCapability(m.tags, "tool-use")
+          : hasCapability(m.supported_parameters, "tools")) &&
         !/(?:-|:|\/)batch$/.test(m.id),
     )
     .map(({ id }) => ({ id }))

@@ -37,6 +37,7 @@ test("Windows types one Unicode code point per turn with a fresh check", async (
     { active: () => 1n, type: (value) => events.push(value) },
     () => events.push("check"),
     (ms) => events.push(ms),
+    1n,
   );
   assert.deepEqual(
     events,
@@ -53,10 +54,16 @@ test("Stop or takeover during a Windows typing pause prevents further input", as
       if (stopped) throw Error(reason);
     };
     await assert.rejects(
-      typeWindowsText("abc", driver, check, async () => {
-        await Promise.resolve();
-        stopped = true;
-      }),
+      typeWindowsText(
+        "abc",
+        driver,
+        check,
+        async () => {
+          await Promise.resolve();
+          stopped = true;
+        },
+        1n,
+      ),
       { message: reason },
     );
     assert.deepEqual(typed, ["a"]);
@@ -76,16 +83,19 @@ test("Windows never sends the rest of a string to another window", async () => {
         () => {
           active = next;
         },
+        1n,
       ),
       /target changed/,
     );
     assert.deepEqual(typed, ["a"]);
   }
-  const missing = { active: () => null, type: assert.fail };
-  await assert.rejects(
-    typeWindowsText("abc", missing, () => {}, assert.fail),
-    /target changed/,
-  );
+  for (const target of [null, undefined, 1n]) {
+    const driver = { active: () => 2n, type: assert.fail };
+    await assert.rejects(
+      typeWindowsText("abc", driver, () => {}, assert.fail, target),
+      /target changed/,
+    );
+  }
 });
 
 function keySamples(waitForRelease, samples, { interruptAt, stopAt } = {}) {

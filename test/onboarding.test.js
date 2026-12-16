@@ -126,7 +126,13 @@ test("catalogs prefer voice, require vision, and exclude batch-only or tool-less
   });
   assert.deepEqual(
     routerModels([
+      null,
+      router(null),
+      router("bad id"),
+      { ...router("wrong-input"), architecture: { input_modalities: "image" } },
+      { ...router("wrong-tools"), supported_parameters: "tools" },
       router("abc"),
+      { ...router("broken"), supported_parameters: {} },
       router("abc:batch"),
       { ...router("bad"), supported_parameters: [] },
     ]),

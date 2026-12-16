@@ -386,10 +386,11 @@ class Desktop:
         return Gst.FlowReturn.OK
 
     def update(self, sample, received):
-        self.sample = sample
-        meta = GstVideo.buffer_get_video_region_of_interest_meta_id(
-            sample.get_buffer(), 0
-        )
+        data = sample.get_buffer()
+        # Cursor-only updates must not replace the last screen image.
+        if data.get_size():
+            self.sample = sample
+        meta = GstVideo.buffer_get_video_region_of_interest_meta_id(data, 0)
         if meta:
             self.observed = received
             caps = sample.get_caps().get_structure(0)
@@ -457,6 +458,8 @@ class Desktop:
         width, height = caps.get_value("width"), caps.get_value("height")
         data = self.sample.get_buffer()
         payload = data.extract_dup(0, data.get_size())
+        if len(payload) < width * height * 4 or len(payload) % height:
+            raise RuntimeError("Invalid GNOME screen frame.")
         stride = len(payload) // height
         if stride != width * 4:
             payload = b"".join(

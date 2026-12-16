@@ -3,7 +3,7 @@ const { LocalCommands, validate, tool } = require("./commands");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
-const { Speech } = require("./speech");
+const { Speech, noTranscript } = require("./speech");
 const {
   endpoint,
   ready,
@@ -93,20 +93,26 @@ class LocalVision {
           think: false,
           options: { temperature: 0, num_predict: point ? 80 : 384 },
         };
-    const response = await this.request(url, {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(modelTimeout)]),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }).catch((error) => {
-      throw timeoutError(
-        error,
+    const requestSignal = AbortSignal.any([
+      signal,
+      AbortSignal.timeout(modelTimeout),
+    ]);
+    const requestError = (error) =>
+      timeoutError(
+        requestSignal.reason ?? error,
         signal,
         modelTimeout,
         "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.",
         this.tr,
       );
+    const response = await this.request(url, {
+      method: "POST",
+      redirect: "error",
+      signal: requestSignal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).catch((error) => {
+      throw requestError(error);
     });
     if (!response.ok)
       throw Error(
@@ -118,7 +124,9 @@ class LocalVision {
     let data;
     try {
       data = await response.json();
-    } catch {
+    } catch (error) {
+      if (requestSignal.aborted || error?.name === "TimeoutError")
+        throw requestError(error);
       throw Error("Invalid local model response.");
     }
     const choice = data?.choices?.[0];
@@ -146,8 +154,8 @@ class LocalVision {
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, signal, pending);
         if (signal.aborted) return;
-        if (text) this.partial?.(text);
-        if (!text) return this.done("Listening…");
+        if (!text) return noTranscript(this);
+        this.partial?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;

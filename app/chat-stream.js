@@ -1,5 +1,7 @@
 const maxBytes = 1024 * 1024;
 
+class IncompleteResponseError extends Error {}
+
 function invalid() {
   throw Error("The model sent an invalid response.");
 }
@@ -31,8 +33,18 @@ async function* events(body, signal) {
   try {
     while (true) {
       signal?.throwIfAborted();
-      const { done, value } = await reader.read();
+      let chunk;
+      try {
+        chunk = await reader.read();
+      } catch (error) {
+        // A read can reject with AbortError even when the deadline fired.
+        signal?.throwIfAborted();
+        if (error?.name === "TimeoutError") throw error;
+        // A dropped connection is an early end, just like EOF before a finish.
+        break;
+      }
       signal?.throwIfAborted();
+      const { done, value } = chunk;
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) throw Error("The model response was too large.");
@@ -198,7 +210,7 @@ async function readMessage(response, signal, onText, label = "the model") {
     } else if (choice.finish_reason !== "stop") invalid();
     return message;
   }
-  throw Error("The model response ended early.");
+  throw new IncompleteResponseError("The model response ended early.");
 }
 
-module.exports = { readMessage };
+module.exports = { readMessage, IncompleteResponseError };
