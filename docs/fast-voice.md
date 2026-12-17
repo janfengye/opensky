@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.9.0](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.1](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">

@@ -1,7 +1,7 @@
 [← زبان‌ها](README.md) · فارسی · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
 </p>
 
 # Opensky — بهترین جایگزین متن‌باز برای OpenAI Skydive
@@ -22,21 +22,19 @@
 
 ## دانلود
 
-[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | سیستم‌عامل | دانلود | نصب |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
-| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
-| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
 
 بسته‌های مک و ویندوز امضاشده‌اند. اپل برنامهٔ مک و تصویر دیسک را تأیید کرده است. X11 به `xdotool` نیاز دارد. در Omarchy از راهنمای Hyprland برای شناورسازی نوار و تنظیم میان‌برها استفاده کنید. در Hyprland فقط یک نمایشگر را فعال نگه دارید.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
-
-به‌روزرسانی‌ها را از سینی سیستم یا **Settings → More → Updates** پیدا کنید. Opensky می‌تواند روزی یک بار GitHub را بررسی کند و اول از شما می‌پرسد. فایل `tar.gz` را خودتان به‌روز کنید.
+به‌روزرسانی‌ها را از سینی سیستم یا **Settings → More → Updates** پیدا کنید. Opensky روزی یک بار نسخه‌های جدید را از GitHub می‌گیرد و وقتی آن را ببندید نصب می‌کند. فایل `tar.gz` را خودتان به‌روز کنید.
 
 <a id="quick-start"></a>
 

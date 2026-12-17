@@ -1,7 +1,7 @@
 [← Språk](README.md) · svenska · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
 </p>
 
 # Opensky — Det bästa alternativet till OpenAI Skydive med öppen källkod
@@ -22,17 +22,15 @@
 
 ## Nedladdning och installation
 
-[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Bygg från källkoden](#build-from-source)
+[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Bygg från källkoden](#build-from-source)
 
 | Plattform | Ladda ner | Installation |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Öppna DMG-filen på Mac och dra Opensky till **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Kör `Setup.exe` i Windows. För den bärbara ZIP, ta ut hela mappen och starta `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — På Linux installerar du verktygen, packar upp arkivet och kör `./opensky`. [Linux-guide](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Öppna DMG-filen på Mac och dra Opensky till **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Kör `Setup.exe` i Windows. För den bärbara ZIP, ta ut hela mappen och starta `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.1-linux-x64.AppImage` → `./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** — På Linux installerar du verktygen, packar upp arkivet och kör `./opensky`. [Linux-guide](../linux.md) |
 
-**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
-
-Sök efter uppdateringar i systemfältet eller under **Settings → More → Updates**. Opensky kan kontrollera GitHub en gång om dagen och frågar först. Du uppdaterar `tar.gz`-arkivet själv.
+Sök efter uppdateringar i systemfältet eller under **Settings → More → Updates**. Opensky hämtar nya versioner från GitHub en gång om dagen och installerar dem när du avslutar. Du uppdaterar `tar.gz`-arkivet själv.
 
 Nedladdningarna för macOS och Windows är signerade. Apple har notariserat både Mac-appen och skivavbilden. Installera `xdotool` för X11. Använd bara en aktiv skärm i Omarchy med Hyprland. [Omarchy / Hyprland](../linux.md)
 

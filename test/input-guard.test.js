@@ -6,6 +6,7 @@ const {
   watchMovement,
   alignWindowsPointer,
   windowsTyping,
+  windowsClick,
   typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,
@@ -27,6 +28,26 @@ test("Windows gamepad state cannot masquerade as typing or mask real keys", () =
     windowsTyping(() => 1),
     false,
   );
+});
+
+test("a Windows click carries its own position, on any display", () => {
+  // Two displays side by side, the first one left of the main one.
+  const area = [-1920, 0, 4480, 1440];
+  for (const [x, y] of [
+    [0, 0],
+    [-1920, 1439],
+    [1279, 719],
+    [2559, 1],
+  ]) {
+    const events = windowsClick({ x, y }, area, 2, 2);
+    const flags = [...Array(events.length / 40).keys()].map((i) =>
+      events.readUInt32LE(i * 40 + 20),
+    );
+    assert.deepEqual(flags, [0xc001, 2, 4, 2, 4]);
+    const pixel = (at, size) =>
+      Math.floor((events.readInt32LE(at) * size) / 65536);
+    assert.deepEqual([pixel(8, 4480) - 1920, pixel(12, 1440)], [x, y]);
+  }
 });
 
 test("Windows types one Unicode code point per turn with a fresh check", async () => {

@@ -1,7 +1,7 @@
 [← Zilankhulo](README.md) · Chichewa · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
 </p>
 
 # Opensky — Pulogalamu yabwino kwambiri ya khodi yotseguka yolowa m’malo mwa OpenAI Skydive
@@ -22,21 +22,19 @@
 
 ## Tsitsani pulogalamu
 
-[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Makina | Tsitsani pulogalamu | Kuyika |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Tsegulani DMG ndi kukokera Opensky ku **Applications**. |
-| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Yambitsani `Setup.exe`. Pa ZIP, tulutsani chikwatu chonse ndi kutsegula `Opensky.exe`. |
-| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Ikani [zida za pa desiki](../linux.md), tulutsani mafayilo ndi kuyambitsa `./opensky`. Kuti muyambitse AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.1 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | Tsegulani DMG ndi kukokera Opensky ku **Applications**. |
+| Windows · x64 · 0.9.1 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | Yambitsani `Setup.exe`. Pa ZIP, tulutsani chikwatu chonse ndi kutsegula `Opensky.exe`. |
+| Linux · x64 · 0.9.1 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | Ikani [zida za pa desiki](../linux.md), tulutsani mafayilo ndi kuyambitsa `./opensky`. Kuti muyambitse AppImage (`chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`). |
 
 Mapaketi a Mac ndi Windows asainidwa. Apple yatsimikizira pulogalamu ya Mac ndi chithunzi cha disiki. X11 imagwiritsa ntchito `xdotool`. Pa Omarchy tsatirani kalozera wa Hyprland kuti bala iyandame ndi kukhazikitsa njira zachidule. Hyprland imafuna chophimba chimodzi chogwira ntchito.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
-
-Pezani zosintha mu tray kapena pa **Settings → More → Updates**. Opensky ikhoza kuyang’ana GitHub kamodzi patsiku, ndipo imafunsa kaye. Sinthani nokha fayilo ya `tar.gz`.
+Pezani zosintha mu tray kapena pa **Settings → More → Updates**. Opensky imatenga mitundu yatsopano ku GitHub kamodzi patsiku, ndipo imayiika mukatseka. Sinthani nokha fayilo ya `tar.gz`.
 
 <a id="quick-start"></a>
 

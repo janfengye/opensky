@@ -67,10 +67,24 @@ test("the component guide describes the prototype", () => {
   }
 });
 
+test("the product guide has every screen, and each rule has its own name", () => {
+  const guide = app("PRODUCT.md");
+  for (const { id } of items)
+    assert.ok(
+      guide.includes(`"design/screens/${id}.jpg"`),
+      `Add ${id} to PRODUCT.md, under the feature it belongs to.`,
+    );
+  const rules = [...guide.matchAll(/^\| \*\*([A-Z]+-\d+)\*\* \|/gm)];
+  const names = rules.map(([, name]) => name);
+  assert.ok(names.length > 0);
+  assert.equal(new Set(names).size, names.length, "Two rules share a name.");
+});
+
 test("links in the design documents work", () => {
   for (const [name, text] of [
     ["DESIGN.md", app("DESIGN.md")],
     ["AGENTS.md", app("AGENTS.md")],
+    ["PRODUCT.md", app("PRODUCT.md")],
     ["design/FLOWS.md", design.read("FLOWS.md")],
     ["design/COMPONENTS.md", design.read("COMPONENTS.md")],
   ])

@@ -216,7 +216,7 @@ test("changed or declined targets never activate or fall back to coordinates", a
 });
 
 test("numbered selections always show review, and declining prevents activation", async (t) => {
-  for (const mode of ["all", "clicks", "never"]) {
+  for (const mode of ["all", "matters", "never"]) {
     const declined = setup(t, undefined, mode);
     await declined.numbers.run("show");
     declined.state.allow = false;

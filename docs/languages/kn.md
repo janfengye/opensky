@@ -1,7 +1,7 @@
 [← ಭಾಷೆಗಳು](README.md) · ಕನ್ನಡ · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../social.png" width="600" alt="Opensky"></a>
 </p>
 
 # Opensky — OpenAI Skydive ಗೆ ಅತ್ಯುತ್ತಮ ಮುಕ್ತ ಮೂಲದ ಪರ್ಯಾಯ
@@ -22,17 +22,15 @@
 
 ## ಡೌನ್‌ಲೋಡ್
 
-[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.1](https://github.com/saadkamal/opensky/releases/tag/v0.9.1) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.1/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
-
-ಟ್ರೇಯಿಂದ ಅಥವಾ **Settings → More → Updates** ನಲ್ಲಿ ಅಪ್‌ಡೇಟ್ ಹುಡುಕಿ. Opensky ದಿನಕ್ಕೊಮ್ಮೆ GitHub ಪರಿಶೀಲಿಸಬಹುದು, ಮೊದಲು ಕೇಳುತ್ತದೆ. `tar.gz` ಅನ್ನು ನೀವೇ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.
+ಟ್ರೇಯಿಂದ ಅಥವಾ **Settings → More → Updates** ನಲ್ಲಿ ಅಪ್‌ಡೇಟ್ ಹುಡುಕಿ. Opensky ದಿನಕ್ಕೊಮ್ಮೆ GitHub ನಿಂದ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಪಡೆಯುತ್ತದೆ ಮತ್ತು ನೀವು ಅದನ್ನು ಮುಚ್ಚಿದಾಗ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡುತ್ತದೆ. `tar.gz` ಅನ್ನು ನೀವೇ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.
 
 | OS | ಡೌನ್‌ಲೋಡ್ | ಸ್ಥಾಪನೆ |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG ತೆರೆದು Opensky ಅನ್ನು **Applications** ಫೋಲ್ಡರ್‌ಗೆ ಎಳೆಯಿರಿ. |
-| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | ಸ್ಥಾಪಕವನ್ನು ಚಲಾಯಿಸಿ. ZIP ಆಗಿದ್ದರೆ ಪೂರ್ತಿ ಫೋಲ್ಡರ್ ಹೊರತೆಗೆದು `Opensky.exe` ತೆರೆಯಿರಿ. |
-| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage ಗಾಗಿ `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [ಡೆಸ್ಕ್‌ಟಾಪ್ ಉಪಕರಣಗಳನ್ನು](../linux.md) ಸ್ಥಾಪಿಸಿ, ಆರ್ಕೈವ್ ಬಿಚ್ಚಿ `./opensky` ಚಲಾಯಿಸಿ. |
+| macOS · Apple Silicon · 0.9.1 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-mac-arm64.zip) | DMG ತೆರೆದು Opensky ಅನ್ನು **Applications** ಫೋಲ್ಡರ್‌ಗೆ ಎಳೆಯಿರಿ. |
+| Windows · x64 · 0.9.1 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-win-x64.zip) | ಸ್ಥಾಪಕವನ್ನು ಚಲಾಯಿಸಿ. ZIP ಆಗಿದ್ದರೆ ಪೂರ್ತಿ ಫೋಲ್ಡರ್ ಹೊರತೆಗೆದು `Opensky.exe` ತೆರೆಯಿರಿ. |
+| Linux · x64 · 0.9.1 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.1/Opensky-0.9.1-linux-x64.tar.gz) | AppImage ಗಾಗಿ `chmod +x Opensky-0.9.1-linux-x64.AppImage && ./Opensky-0.9.1-linux-x64.AppImage`. **tar.gz** · [ಡೆಸ್ಕ್‌ಟಾಪ್ ಉಪಕರಣಗಳನ್ನು](../linux.md) ಸ್ಥಾಪಿಸಿ, ಆರ್ಕೈವ್ ಬಿಚ್ಚಿ `./opensky` ಚಲಾಯಿಸಿ. |
 
 Mac ಮತ್ತು Windows ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಡಿಜಿಟಲ್ ಸಹಿ ಇದೆ. Mac ಆ್ಯಪ್ ಮತ್ತು ಡಿಸ್ಕ್ ಇಮೇಜ್ ಅನ್ನು Apple ನೋಟರೈಸ್ ಮಾಡಿದೆ. Omarchy / Hyprland ನಲ್ಲಿ ಒಂದೇ ಪರದೆಯನ್ನು ಸಕ್ರಿಯವಾಗಿಡಿ. X11 ಗೆ `xdotool` ಬಳಕೆಯಾಗುತ್ತದೆ.
 

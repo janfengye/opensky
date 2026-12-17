@@ -75,7 +75,7 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), Opensky 
 
 ### When Opensky asks first
 
-**Only when it matters** is the default for new setups. Opensky asks before a step that could pay, order, send, post, share, delete, move, record, run a command, install something or accept terms. It doesn’t ask for other clicks, typing or shortcuts. If you set up an earlier version, you keep the level you had.
+**Only when it matters** is the default for new setups. Opensky asks before a step that could pay, order, send, post, share, delete, move, record, run a command, install something or accept terms. It doesn’t ask for other clicks, typing or shortcuts. An earlier version also had a level called “Clicks and typing”. That level is gone, and anyone who had it now has this one. Version 0.8.0 saved **Every click and keystroke** for everyone, so 0.9.1 moves it to this level once, and a message in the bar says so. If you choose it again, it stays. **Never** isn’t changed.
 
 Opensky decides on this computer, using:
 
@@ -93,7 +93,9 @@ While voice is on, you can say **Allow** or the other button. Speech is recogniz
 
 Numbered selections and sensitive workflow steps ask at every level. Checks for target changes, your own input, repeated actions and cancellation also run at every level. Switching to another connection changes **Never** back to **Only when it matters**. Model replies and tool results can’t change this setting. Built-in commands that you say or type yourself run without a question.
 
-On Windows and X11, Opensky checks which window has keyboard focus before a typing or shortcut step and again before sending input. A missing or different window pauses the step, even if the screen looks the same. The window identifier stays on your computer. A previous click can select a window for the next step. Focus can still change after a check, so stay at the keyboard.
+On Mac, Windows and X11, Opensky checks which window has keyboard focus before a typing or shortcut step and again before sending input. A missing or different window pauses the step, even if the screen looks the same. The window identifier stays on your computer. A previous click can select a window for the next step. Focus can still change after a check, so stay at the keyboard.
+
+On Mac and Windows, moving your mouse doesn’t pause Opensky. Typing, opening the bar, **Stop** and <kbd>Esc</kbd> do. Just before each click, Opensky checks that the target looks the same, then sends the click to that exact place. [How it shares the mouse](docs/commands.md#your-mouse-and-opensky)
 
 For a request such as “point to the pause button”, Opensky can check for an exact English text match in a frame it has already shared. The text reader runs locally with bundled files. A match can reposition a visual label. It cannot trigger a click. Treat the marker as a suggestion, especially on a changing screen.
 
@@ -101,9 +103,11 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 ### When Opensky starts
 
-**Settings → Voice → Start listening when Opensky opens** is optional. If you turn it on, the microphone starts when Opensky opens. With a live conversation, screen sharing starts too. Switching to another AI turns it off.
+On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar turns it off. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Opensky opens**. If you set up an earlier version and it was off there, it stays off.
 
-**Settings → Open at login** is also optional. It registers an XDG autostart entry on Linux, a login item on macOS or a Run entry on Windows, depending on your system. Opensky then starts in the tray without showing the bar. A login start never turns on the microphone or screen sharing, even when **Start listening when Opensky opens** is on; voice only starts after you open the bar and ask. Opensky records no separate copy of this setting, so **Quit Opensky** leaves the OS entry in place until you turn the option off.
+**A live conversation doesn’t start by itself,** because it sends your voice and your primary screen to that company. Neither does ChatGPT when it hears you directly. You can turn it on in the same place. Switching to another AI turns it off again.
+
+**Settings → Open at login** is also optional. It registers an XDG autostart entry on Linux, a login item on macOS or a Run entry on Windows, depending on your system. Opensky then starts in the tray without showing the bar. A login start never turns on the microphone or screen sharing, even when **Start listening when Opensky opens** is on; voice only starts after you open the bar. Opensky records no separate copy of this setting, so **Quit Opensky** leaves the OS entry in place until you turn the option off.
 
 ## What setup downloads
 
@@ -132,9 +136,11 @@ To repair an old entry, Opensky runs Apple’s `tccutil reset` when you press th
 
 ## Update checks
 
-**Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. The installed app can also check shortly after launch and every 24 hours while running. Before the first of these checks, a message in the bar names GitHub and offers **Keep on** or **Turn off**. Nothing is sent until you choose, and Opensky asks again later if you don’t. If you already chose in an earlier version, that choice stays and there’s no message. Change it under **Settings → More → Updates → Check every day**.
+The installed app asks GitHub for public releases shortly after it starts and every 24 hours while it runs. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. Before the first check, a message in the bar names GitHub and offers **Keep on** or **Turn off**. Nothing is sent until that message has been on your screen. If you don’t answer, updates stay on. If you turned checks off in an earlier version, they stay off. Change it under **Settings → More → Updates → Update automatically**.
 
-Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+When there’s a new version, Opensky downloads it in the background without asking. It installs when you quit Opensky or press **Restart**, and never restarts by itself. If you turn updates off after a download, that version can still install when you quit on a Mac. A copy that can’t replace itself, such as the Windows ZIP or the Linux archive, only shows a link. **Check for updates** works either way and asks before it downloads.
+
+The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature, and Windows updates one from the same publisher. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
 
 ## Where keys and settings live
 

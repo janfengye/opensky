@@ -139,14 +139,15 @@ Each task can be skipped. If there are no screenshots on the desktop, task 3 mak
 ```mermaid
 stateDiagram-v2
   [*] --> Idle
-  Idle --> Listening: microphone or shortcut
+  [*] --> Listening: opened with the shortcut, tray or Dock
+  Idle --> Listening: microphone
   Idle --> Working: type and press Return
   Listening --> Working: you stop talking
   Listening --> Idle: nothing heard
   Working --> Asking: the next action could cost something
   Asking --> Working: Allow
   Asking --> Idle: no, or 24 seconds
-  Working --> Paused: you move the mouse
+  Working --> Paused: you start typing
   Paused --> Working: Carry on
   Working --> Reply
   Working --> Done
@@ -160,12 +161,12 @@ Stop works from every state and goes straight to Idle.
 
 | State | Starts when | Ends when | Screen |
 | --- | --- | --- | --- |
-| Idle | The shortcut, the tray or the Dock icon opens it | The shortcut or Escape hides it | `bar` |
+| Idle | It opens and listening is off, or Stop was pressed | The shortcut or Escape hides it | `bar` |
 | Typing | Someone points at it or types | They press Return or Escape | `bar-typing` |
-| Listening | The microphone is pressed | They stop talking for a moment | `bar-listening` |
+| Listening | The bar opens, or the microphone is pressed. Never in the tray or at login | They stop talking for a moment, or start typing | `bar-listening` |
 | Didn’t catch that | Nothing useful was heard | They press the microphone or type | `bar-missed` |
-| Working | There’s something to do | It finishes, asks or is stopped | `bar-working` |
-| Paused | The person moves the mouse or types | **Carry on** or Stop | `bar-paused` |
+| Working | There’s something to do | It finishes, asks or is stopped | `bar-working`, `bar-pointer` |
+| Paused | The person types, or opens the bar. Moving the mouse doesn’t pause, except on Linux | **Carry on** or Stop | `bar-paused` |
 | Recording | They asked to record | Time’s up or Stop | `bar-recording` |
 | Done | It worked and there’s nothing to say | After 2 seconds | `bar-done` |
 | Reply | There’s an answer | They ask again or hide it | `bar-reply`, `bar-long` |
@@ -228,7 +229,7 @@ flowchart LR
   settings-more --> settings-updates
 ```
 
-Settings opens inside the bar, one page at a time. Changes apply at once, so there’s no Save, except for instructions.
+Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Changes apply at once, so there’s no Save, except for instructions.
 
 | Page | Contains | Screen |
 | --- | --- | --- |
@@ -240,7 +241,7 @@ Settings opens inside the bar, one page at a time. Changes apply at once, so the
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Each permission, and one test for all of them | `settings-access` |
 | Shortcut | The keys. Press new ones to change them | `settings-shortcut`, `settings-shortcut-record`, `settings-shortcut-taken` |
-| More | Phrases, instructions, mouse sensitivity, updates, setup | `settings-more` |
+| More | Phrases, instructions, slower mouse, updates, setup. On Linux, also mouse sensitivity | `settings-more` |
 | What you can say | Commands that skip the AI | `settings-commands` |
 | Instructions | Text sent with every request | `settings-instructions` |
 | Updates | Version and last check | `settings-updates` |
@@ -266,7 +267,10 @@ After any of these, the original request is kept, so nobody has to say it again.
 
 | Step | Opensky | Screen |
 | --- | --- | --- |
-| They open the bar after setup, or after updating from 0.8.0 | Says that it checks GitHub once a day, before the first check. **Keep on** or **Turn off**. Not answered: no checks, and it asks again later | `update-daily` |
+| They open the bar after updating, and the earlier version had saved **Every click and keystroke** | Says once that it now asks only when it matters. **Change** opens Ask before | `update-asks-less` |
+| They open the bar after setup, or after updating from an earlier version | Says that it gets new versions from GitHub once a day, before the first check. **Keep on** or **Turn off**. Not answered: it stays on | `update-daily` |
 | There’s a new version | Downloads it quietly. Shown only if they asked to check | `update-getting` |
-| It’s ready | **Restart** or **Later**. Never restarts by itself | `update-ready` |
-| They choose Later | Installs it the next time Opensky quits | |
+| It’s ready | Says so the next time the bar has nothing else to show. **Restart** or **Later**. Never restarts by itself | `update-ready` |
+| They choose Later, or say nothing | Installs it when Opensky quits. The menu says **Restart to update** | |
+| This copy can’t replace itself | Says there’s a new version. **View release** or **Later** | `update-manual` |
+| The daily check or download fails | Says nothing and tries again the next day, or the next time Opensky starts | |

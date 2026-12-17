@@ -70,6 +70,24 @@ function windowsTyping(held) {
   return !windowsKeys(held).next().done;
 }
 
+// MOUSEINPUT records: one that places the pointer, then each press and release.
+// Windows counts positions across all displays in 65,536 steps. Rounding up
+// lands on the same pixel when Windows rounds down.
+function windowsClick({ x, y }, [left, top, width, height], flag, count) {
+  const step = (value, size) => Math.ceil((value * 65536) / size);
+  const flags = [0xc001]; // Move, absolute, all displays.
+  for (let i = 0; i < count; i++) flags.push(flag, flag * 2);
+  const events = Buffer.alloc(flags.length * 40);
+  flags.forEach((value, i) => {
+    if (!i) {
+      events.writeInt32LE(step(x - left, width), 8);
+      events.writeInt32LE(step(y - top, height), 12);
+    }
+    events.writeUInt32LE(value, i * 40 + 20);
+  });
+  return events;
+}
+
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
 // receiving window time to process each code point, including surrogate pairs.
 // The caller must supply the window selected before any approval wait.
@@ -128,6 +146,7 @@ module.exports = {
   watchMovement,
   alignWindowsPointer,
   windowsTyping,
+  windowsClick,
   typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,

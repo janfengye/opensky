@@ -51,10 +51,15 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await send('save workflow twice ["scroll down","scroll down"]');
     await check('said==="Saved twice"');
     await send("run workflow twice");
-    await check('mode==="paused" && said==="Paused. You took over."');
-    assert.deepEqual(scrolls, [600]);
-    assert.equal(frame, 2);
-    console.log("Pointer takeover stopped workflow replay after one scroll");
+    if (process.platform === "linux") {
+      await check('mode==="paused" && said==="Paused. You took over."');
+      assert.deepEqual(scrolls, [600]);
+      assert.equal(frame, 2);
+    } else {
+      await check('said==="Workflow complete"');
+      assert.deepEqual(scrolls, [600, 600]);
+    }
+    console.log("A moving mouse pauses a workflow only on Linux");
   } finally {
     driver.scroll = original.scroll;
     driver.move = original.move;

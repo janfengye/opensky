@@ -113,7 +113,7 @@ The same sheet with a heading, one or two sentences and two buttons. For anythin
 
 `.ph2` is its header · see `settings-ai`, `settings-voice`
 
-A sheet whose first row is a 30 back button and a `heading` title. The main page keeps the bar instead. Pages never nest more than three deep. Each is made of rows, choice lists and at most one pair of buttons.
+A sheet whose first row is a 30 back button, a `heading` title and a 30 close button. The main page keeps the bar instead, and its settings button becomes the close button. A click anywhere else closes Settings too, in the bar or in another app. It stays open while that would lose something: unsaved instructions, a shortcut being recorded, or a permission someone is turning on in the system’s settings. Pages never nest more than three deep. Each is made of rows, choice lists and at most one pair of buttons.
 
 ## Menu
 
@@ -295,9 +295,15 @@ They appear in 500 ms, take no clicks and are left out of Opensky’s own screen
 
 ## Cursor
 
-`#cur` · see `practice-1`
+`#cur` · see `practice-1`, `bar-pointer`
 
-The logo’s peak as a pointer, 34 across. It shows where Opensky is about to click, gets there before the click, and dips as it presses. It’s separate from the person’s own pointer, and disappears as soon as they move the mouse.
+The logo’s peak as a pointer, 34 across. Blue and slightly see-through with a glow, so nobody mistakes it for their own. It shows where Opensky is about to act, glides there before the click, and dips as it presses.
+
+People keep their own pointer and can use it while Opensky works. Moving the mouse never stops anything. The pointer stays between steps and leaves just after the last one. It’s left out of screenshots. With Reduce Motion it appears in place.
+
+A Mac and Windows have one real pointer. When a button can’t be pressed directly, Opensky borrows it for a moment, clicks, and puts it back. On Linux it still drives the real one, so there’s no second pointer and moving the mouse pauses.
+
+**In the app.** `app/pointer.js`, `app/overlay.js`, `app/label.css`.
 
 ## Highlight ring
 

@@ -49,6 +49,8 @@ module.exports = async function checkControls(bar) {
       {
         ...(allow ? { display, globalKeys: false, locale: "zh-Hans" } : {}),
         onVisible: (visible) => visibility.push(visible),
+        // What the app passes while it isn't listening.
+        listen: false,
       },
     );
     try {

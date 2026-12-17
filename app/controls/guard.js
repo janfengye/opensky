@@ -88,7 +88,6 @@ class Guard {
     if (mode === "never") return false;
     // Ask when a mistake would pay, send, delete, move or record something.
     if (mode === "matters") return !!kind;
-    if (mode === "clicks") return step.action.includes("click");
     return true;
   }
   reset(keepAccess = false) {
@@ -304,7 +303,10 @@ class Guard {
     signal.throwIfAborted();
     if (!this.patchMatches(frame, now, step)) stale();
   }
-  async after(step, more) {
+  // `arrived` means the pointer was on the target when the click went out. Then
+  // an unchanged picture doesn't stop what follows, such as typing into the box
+  // that was clicked. The same click still can't be sent again.
+  async after(step, more, { arrived = false, settle = false } = {}) {
     if (!mutates(step)) return "";
     // Any other input can send the words or open another conversation.
     if (!["type", "scroll"].includes(step.action)) this.typed = null;
@@ -331,13 +333,27 @@ class Guard {
       frame = await next();
       same = unchanged(frame);
     }
-    this.unverified = same;
-    this.unverifiedClick = same && local;
-    this.retry = this.unverified ? this.attempt : null;
+    // A click can fade something in, such as the ring around a text box. Let it
+    // finish, or the next step takes it for a change made by someone else.
+    if (settle && local && (arrived || !same))
+      for (let i = 0; i < 6; i++) {
+        await this.delay(100);
+        const last = frame;
+        frame = await next();
+        same &&= unchanged(frame);
+        const still =
+          frame === last || this.patchMatches(last, frame, { action: "wait" });
+        if (still && (!same || i > 1)) break;
+      }
+    const sent = same && local && arrived;
+    this.unverified = same && !sent;
+    this.unverifiedClick = this.unverified && local;
+    this.retry = same ? this.attempt : null;
     this.cached = { frame, at: performance.now() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null };
+    if (sent) return uncertainClick;
     return this.unverified
       ? (local ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")

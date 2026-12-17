@@ -120,7 +120,7 @@ With Reduce Motion on, things appear in place, the sky doesn’t move, and the v
 
 ### Icons
 
-Draw icons on a 24 px grid with a 1.8 px rounded line and no fill. Always pair an icon with words, except for these four: microphone, stop, back and settings. Those still need an accessible name.
+Draw icons on a 24 px grid with a 1.8 px rounded line and no fill. Always pair an icon with words, except for these five: microphone, stop, back, close and settings. Those still need an accessible name.
 
 ## Accessibility
 
@@ -210,7 +210,8 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Opensky waits 24 seconds, then cancels | Nobody should come back to find something was sent |
 | Practice happens on the real desktop | Dark mode and tidying screenshots are useful, and easy to undo |
 | Opensky never restarts by itself to update | It could be in the middle of something |
-| Daily update checks start after one message that names GitHub | Most people never find the switch, and nobody should learn later that it contacted someone |
+| Updates are on for everyone, after one message that names GitHub | Most people never look for one, and a notification is easy to miss. Nobody should learn later that Opensky contacted someone |
+| A waiting update installs when Opensky quits | Nobody has to do anything, and nothing gets interrupted |
 
 ## What’s built
 

@@ -1,5 +1,15 @@
 <!-- Thank you for helping! Until 31 December 2026 we’re focusing on fixing bugs. For a new feature, please open an issue instead and let me build it for you. Here’s why: https://github.com/saadkamal/opensky/blob/main/ANNOUNCEMENT.md -->
 
+<!-- Please start the title with one of these, so it’s easy to see what your PR is about:
+[BUG - WIN]    a bug on Windows
+[BUG - MACOS]  a bug on a Mac
+[BUG - LINUX]  a bug on Linux
+[BUG - GEN]    a bug on more than one system, or not tied to one
+[FEATURE]      something new
+[DOCS]         only changes guides or translations
+[TEST]         only changes tests
+Example: [BUG - WIN] Open Chrome when it isn’t on PATH -->
+
 ## What changes for users?
 
 <!-- Link the issue if applicable. Describe the old and new behavior in one example. -->

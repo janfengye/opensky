@@ -2,7 +2,22 @@ const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
 // “clicks” is from earlier versions. Settings no longer offers it.
-const reviewModes = ["matters", "all", "clicks", "never"];
+const reviewModes = ["matters", "all", "never"];
+// Earlier versions also had “clicks”, or saved no answer at all. Both ask only
+// when it matters, like a new setup.
+const reviewLevel = (config) =>
+  reviewModes.includes(config.reviewMode) ? config.reviewMode : "matters";
+// 0.8.0 saved “all” for everyone, so it doesn't show what somebody wants. Move
+// it once. `asksLess` is false until the bar has said so, and true after that or
+// after any choice in Settings, which then stays.
+const askLess = (config) =>
+  config.reviewMode === "all" && config.asksLess === undefined
+    ? { ...config, reviewMode: "matters", asksLess: false }
+    : config;
+// Opening the bar starts listening, unless someone turned that off. A live
+// conversation sends sound and the screen away, so there it waits for a yes.
+const listensOnOpen = (config, { voiceHere, direct }) =>
+  config.voice !== false && (config.autoListen ?? (voiceHere && !direct));
 const names = {
   openai: "OpenAI",
   google: "Google",
@@ -170,11 +185,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
     slow: !!prefs.slow,
     reviewMode: reviewModes.includes(prefs.reviewMode)
       ? prefs.reviewMode
-      : reviewModes.includes(config.reviewMode)
-        ? config.reviewMode
-        : config.onboarded
-          ? "all"
-          : "matters",
+      : reviewLevel(config),
     shareControls: id !== "minicpm" && prefs.shareControls === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
@@ -189,9 +200,12 @@ function saveConfig(config, prefs, storage, env = process.env) {
     language: languageCode(prefs.language ?? config.language),
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
-    autoListen: !!prefs.autoListen,
+    autoListen:
+      typeof prefs.autoListen === "boolean"
+        ? prefs.autoListen
+        : config.autoListen,
   };
-  if (connectionChanged && ["clicks", "never"].includes(next.reviewMode))
+  if (connectionChanged && next.reviewMode === "never")
     next.reviewMode = "matters";
   if (id === "custom") {
     next.customBaseUrl = customRoot;
@@ -309,4 +323,7 @@ module.exports = {
   defaults,
   slots,
   reviewModes,
+  reviewLevel,
+  askLess,
+  listensOnOpen,
 };

@@ -32,6 +32,14 @@ const containers = new Set([
   "AXGrid",
   "AXMenu",
 ]);
+// macOS draws these without a title. A screen reader gets the name from the
+// kind of button.
+const windowButtons = new Map([
+  ["AXCloseButton", "Close"],
+  ["AXMinimizeButton", "Minimize"],
+  ["AXZoomButton", "Zoom"],
+  ["AXFullScreenButton", "Full screen"],
+]);
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
@@ -266,7 +274,9 @@ function createAdapter(lib) {
           box.y + box.height > rect.y + rect.height
         )
           return null;
-        const name = cleanName(string(title) || string(description));
+        const name = cleanName(
+          string(title) || string(description) || windowButtons.get(subrole),
+        );
         if (!name) return null;
         // System-wide AX hit testing respects z order, including other apps.
         if (!hitControl(el, box.x + box.width / 2, box.y + box.height / 2))

@@ -7,6 +7,7 @@ const {
   nativeImage,
 } = require("electron");
 const { question } = require("./question");
+const { everywhere } = require("../visibility");
 
 // Compare the same patch of the proposed and current view. This catches a
 // moving target even when the app offers no usable accessibility metadata.
@@ -193,16 +194,17 @@ function approve(
         });
       // Start after the question is on screen. Only a whole “Allow” counts,
       // and paying, deleting and running commands can’t be allowed this way.
-      voice = listen?.({
-        words: { yes: words.yes, no: words.no },
-        answer: (yes) => {
-          if (pending !== panel) return;
-          if (!yes) finish(false, "no");
-          else if (words.spoken && read) finish(true, "allow");
-        },
-        level: (value) =>
-          panel.isDestroyed() || panel.webContents.send("level", value),
-      });
+      if (listen)
+        voice = listen({
+          words: { yes: words.yes, no: words.no },
+          answer: (yes) => {
+            if (pending !== panel) return;
+            if (!yes) finish(false, "no");
+            else if (words.spoken && read) finish(true, "allow");
+          },
+          level: (value) =>
+            panel.isDestroyed() || panel.webContents.send("level", value),
+        });
     };
     const finish = (answer = false, why = "gone") => {
       if (pending !== panel) return;
@@ -235,7 +237,7 @@ function approve(
     panel.webContents.on("will-navigate", (e) => e.preventDefault());
     panel.setContentProtection(true);
     panel.setAlwaysOnTop(true, "floating");
-    panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    everywhere(panel);
     panel
       .loadFile(path.join(__dirname, "review.html"))
       .then(() => {

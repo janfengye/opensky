@@ -342,6 +342,7 @@ test("one setting changes at a time and unknown values are refused", () => {
   const config = { reviewMode: "all", secret: "kept" };
   assert.deepEqual(setOption(config, "reviewMode", "matters"), {
     reviewMode: "matters",
+    asksLess: true,
     secret: "kept",
   });
   for (const [name, value] of [

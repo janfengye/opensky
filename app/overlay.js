@@ -31,8 +31,34 @@ function drawLine(el, x, y, w, h) {
   svg.innerHTML = '<line x2="100%" y2="100%"/>';
   el.append(svg);
 }
+// Opensky's own pointer, the peak of its logo. The tip is the exact place. It
+// glides there from where it last was, and dips as it presses.
+let peak;
+function movePointer({ x, y, slow }) {
+  const at = `translate(${(x * innerWidth) / 1000}px, ${(y * innerHeight) / 1000}px)`;
+  if (!peak?.isConnected) {
+    peak = document.createElement("div");
+    peak.innerHTML =
+      '<svg viewBox="12 20 102 80"><path d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>';
+    peak.className = "pointer";
+    document.body.append(peak);
+    // The first time, it comes up from a little below.
+    peak.style.transform = at + " translate(40px, 60px)";
+    void peak.offsetWidth;
+  }
+  peak.className = slow ? "pointer slow" : "pointer";
+  peak.style.transform = at;
+}
+function tapPointer() {
+  if (!peak) return;
+  peak.classList.remove("tap");
+  void peak.offsetWidth;
+  peak.classList.add("tap");
+}
 sky.on("clear", () => document.body.replaceChildren());
 sky.on("mark", (s) => {
+  if (s.action === "pointer") return movePointer(s);
+  if (s.action === "tap") return tapPointer();
   if (s.action === "numbers") {
     document.body.replaceChildren();
     for (const [i, { x, y }] of s.points.entries()) {

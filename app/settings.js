@@ -30,7 +30,6 @@ const languageName = (id) => {
 const askNames = {
   matters: "Moving, sending, buying, deleting",
   all: "Every click and keystroke",
-  clicks: "Clicks and typing",
   never: "Never asks",
 };
 function accessRows() {
@@ -492,20 +491,22 @@ const pages = {
         tr("Instructions"),
         tr("How Opensky should work with you"),
       ),
-      row(
-        tr("Pause when I move the mouse"),
-        "",
-        segments(
+      // Elsewhere Opensky has its own pointer, so there is nothing to pause.
+      prefs.platform === "linux" &&
+        row(
           tr("Pause when I move the mouse"),
-          [
-            ["sensitive", tr("Easily")],
-            ["standard", tr("Normal")],
-            ["controller", tr("Less")],
-          ],
-          prefs.pointerMode,
-          attempt((mode) => set("pointerMode", mode)),
+          "",
+          segments(
+            tr("Pause when I move the mouse"),
+            [
+              ["sensitive", tr("Easily")],
+              ["standard", tr("Normal")],
+              ["controller", tr("Less")],
+            ],
+            prefs.pointerMode,
+            attempt((mode) => set("pointerMode", mode)),
+          ),
         ),
-      ),
       toggles(
         tr("Slower mouse"),
         tr("So you can follow along"),
@@ -583,7 +584,7 @@ const pages = {
       row("Opensky " + prefs.version, prefs.updateProgress, ""),
       prefs.packaged &&
         toggles(
-          tr("Check every day"),
+          tr(prefs.updatesItself ? "Update automatically" : "Check every day"),
           "",
           prefs.automaticUpdates,
           attempt((on) => set("automaticUpdates", on)),
@@ -723,6 +724,7 @@ function draw1(title, back, ...nodes) {
               { role: "heading", "aria-level": "1", tabindex: "-1" },
               tr(title),
             ),
+            round("", tr("Close"), "close", closeSettings),
           ),
         ]),
     ...nodes.flat().filter(Boolean),
@@ -791,6 +793,21 @@ function applyPrefs(next) {
 
 $("gear").onclick = () =>
   $("settings").hidden ? openSettings() : closeSettings();
+// Clicking anywhere else closes Settings, in the bar or in another app. Not
+// while that would lose something: text that isn't saved, keys being recorded
+// or a permission people are turning on in the system's own settings.
+function leaveSettings() {
+  if ($("settings").hidden || recording) return;
+  const area = $("settings").querySelector("textarea");
+  if (area && area.value !== prefs.preferences) return;
+  if (page === "access" && accessRows().some((r) => r.off)) return;
+  closeSettings();
+}
+window.addEventListener("blur", leaveSettings);
+panel.addEventListener("pointerdown", ({ target }) => {
+  if (!$("settings").contains(target) && !$("gear").contains(target))
+    leaveSettings();
+});
 sky
   .invoke("settings")
   .then(async (saved) => {
@@ -799,11 +816,16 @@ sky
     applyPrefs(saved);
     // A login launch stays quiet: no microphone, screen or ChatGPT process
     // until the bar is opened and the person asks.
-    if (!saved.wayland && !saved.startedAtLogin && saved.onboarded) {
-      if (saved.autoListen && saved.voice) await beginVoice(true);
-      else if (saved.provider === "chatgpt") sky.send("warm");
-    }
+    if (
+      !saved.wayland &&
+      !saved.startedAtLogin &&
+      saved.onboarded &&
+      !saved.autoListen &&
+      saved.provider === "chatgpt"
+    )
+      sky.send("warm");
     settled = true;
     offer();
+    await listenOnOpen();
   })
   .catch(fail);

@@ -1,5 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { EventEmitter } = require("node:events");
+const { readFileSync } = require("node:fs");
+const { createRequire } = require("node:module");
+const path = require("node:path");
+const { compileFunction } = require("node:vm");
 const { Presence, entries, beside } = require("../app/presence");
 
 const tr = (text) => text;
@@ -74,4 +79,53 @@ test("the menu opens next to its icon and stays on that screen", () => {
     screen(0, 0, 852),
   );
   assert(above.y + size.height <= 852 - 10);
+});
+test("the hidden window behind the Windows taskbar button lets Opensky quit", () => {
+  const app = new EventEmitter();
+  const windows = [];
+  const electron = {
+    app,
+    ipcMain: new EventEmitter(),
+    BrowserWindow: class extends EventEmitter {
+      constructor() {
+        super();
+        windows.push(this);
+      }
+      setOpacity() {}
+      minimize() {}
+      isDestroyed = () => false;
+    },
+  };
+  const file = require.resolve("../app/presence");
+  const load = createRequire(file);
+  const module = { exports: {} };
+  compileFunction(
+    readFileSync(file, "utf8"),
+    ["require", "module", "process", "__dirname"],
+    { filename: file },
+  )(
+    (name) => (name === "electron" ? electron : load(name)),
+    module,
+    { platform: "win32", execPath: "Opensky.exe" },
+    path.dirname(file),
+  );
+  const chosen = [];
+  new module.exports.Presence({
+    state: () => ({}),
+    choose: (id) => chosen.push(id),
+    open() {},
+    tr,
+  }).taskbar(true);
+  const close = () => {
+    let stayed = false;
+    windows[0].emit("close", { preventDefault: () => (stayed = true) });
+    return stayed;
+  };
+  // “Close window” in the taskbar means Quit.
+  assert.equal(close(), true);
+  assert.deepEqual(chosen, ["quit"]);
+  // Quitting closes every window, and this one must not refuse.
+  app.emit("before-quit");
+  assert.equal(close(), false);
+  assert.deepEqual(chosen, ["quit"]);
 });

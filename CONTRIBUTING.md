@@ -36,6 +36,8 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 
 ## Find your way around
 
+New here? Start with the [product guide](PRODUCT.md). It explains every feature, the rules it follows, what it looks like and which files are behind it. If you change how something behaves, update the guide in the same pull request.
+
 | Area | Start here |
 | --- | --- |
 | Command recognition, tool contract and batch validation | [commands.js](app/commands.js) |

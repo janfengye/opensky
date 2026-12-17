@@ -1,7 +1,36 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { setTimeout: delay } = require("node:timers/promises");
-const { Visibility, watchActiveWindow } = require("../app/visibility");
+const { EventEmitter } = require("node:events");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  Visibility,
+  everywhere,
+  letGo,
+  mail,
+  watchActiveWindow,
+} = require("../app/visibility");
+
+test("showing a window over full-screen apps keeps the Dock icon", () => {
+  const calls = [];
+  everywhere({ setVisibleOnAllWorkspaces: (...args) => calls.push(args) });
+  assert.deepEqual(calls, [
+    [true, { visibleOnFullScreen: true, skipTransformProcessType: true }],
+  ]);
+  // Without that option, macOS turns Opensky into an app without a Dock icon
+  // each time a window is made. So nothing may call it directly.
+  const folder = path.join(__dirname, "../app");
+  const direct = fs
+    .readdirSync(folder, { recursive: true })
+    .filter((file) => file.endsWith(".js") && file !== "visibility.js")
+    .filter((file) =>
+      fs
+        .readFileSync(path.join(folder, file), "utf8")
+        .includes("setVisibleOnAllWorkspaces"),
+    );
+  assert.deepEqual(direct, []);
+});
 
 function fakeWindow() {
   let destroyed = false;
@@ -77,6 +106,36 @@ test("ordinary Windows launches and other platforms still activate the bar", () 
   }
 });
 
+test("the bar really gives the keyboard back on Windows", () => {
+  const calls = [];
+  const focus = (window) => calls.push(window);
+  // Windows can say the bar still has the keyboard after another window got it.
+  // Every typed request would then pause as if the person had taken over.
+  const win = fakeWindow();
+  win.blur = () => {};
+  win.setFocused(true);
+  const { hide } = win;
+  win.hide = () => (hide(), win.setFocused(false));
+  assert.equal(letGo(win, "notes", focus, "win32"), true);
+  assert.equal(win.isFocused(), false);
+  assert.equal(win.isVisible(), true);
+  assert.deepEqual(calls, ["notes", "notes"]);
+  // No flicker when blur was enough, and none on a Mac.
+  for (const platform of ["win32", "darwin"]) {
+    const other = fakeWindow();
+    other.setFocused(true);
+    other.blur = () => platform === "win32" && other.setFocused(false);
+    other.hide = () => assert.fail("The bar disappeared");
+    assert.equal(letGo(other, null, focus, platform), false);
+  }
+  // A bar already hidden for a screenshot stays hidden.
+  const parked = fakeWindow();
+  parked.blur = () => {};
+  parked.hide();
+  parked.setFocused(true);
+  assert.equal(letGo(parked, null, focus, "win32"), false);
+  assert.equal(parked.isVisible(), false);
+});
 test("review reveals only a parked bar and preserves focus takeover", () => {
   const win = fakeWindow();
   const visibility = new Visibility(win);
@@ -149,4 +208,22 @@ test("watchActiveWindow cleanup stops polling immediately", async () => {
   stop();
   await delay(30);
   assert.equal(reads, 0);
+});
+
+test("what the app says before the bar can listen arrives once it can", () => {
+  const got = [];
+  const page = new EventEmitter();
+  page.send = (...args) => got.push(args);
+  const send = mail(page);
+  // The bar can be painted, and shown, before its scripts run.
+  send("ui", "offer", { title: "Opensky asks less now" });
+  send("ui", "opened");
+  assert.deepEqual(got, []);
+  page.emit("did-finish-load");
+  send("ui", "busy", true);
+  assert.deepEqual(got, [
+    ["ui", "offer", { title: "Opensky asks less now" }],
+    ["ui", "opened"],
+    ["ui", "busy", true],
+  ]);
 });

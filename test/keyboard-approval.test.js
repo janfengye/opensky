@@ -9,19 +9,28 @@ const { linux } = require("../app/linux");
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
 function desktop(platform) {
-  const state = { focus: "editor", frame: 1, keys: [], approvals: [], x: 500 };
+  const state = {
+    focus: "editor",
+    frame: 1,
+    keys: [],
+    approvals: [],
+    moves: [],
+    clicks: [],
+    x: 500,
+  };
   const driver = {
     typing: () => false,
-    move() {},
-    click() {
+    move: (p) => state.moves.push([p.x, p.y]),
+    pressing: () => false,
+    click(p) {
+      state.clicks.push([p.x, p.y]);
       state.focus = "editor";
       state.frame++;
     },
     press: (key) => state.keys.push([state.focus, key]),
     type: (text) => state.keys.push([state.focus, text]),
-    ...(platform === "win32"
-      ? { active: () => state.focus }
-      : { keyboardTarget: async () => state.focus }),
+    ...(platform === "win32" && { active: () => state.focus }),
+    ...(platform === "linux" && { keyboardTarget: async () => state.focus }),
   };
   const ipcMain = new EventEmitter();
   ipcMain.handle = () => {};
@@ -30,7 +39,8 @@ function desktop(platform) {
     electron: {
       app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
       ipcMain,
-      globalShortcut: { unregister() {} },
+      globalShortcut: { unregister() {}, isRegistered: () => false },
+      systemPreferences: { isTrustedAccessibilityClient: () => true },
       screen: {
         getPrimaryDisplay: () => ({ bounds }),
         getCursorScreenPoint: () => ({ x: state.x, y: 500 }),
@@ -41,7 +51,11 @@ function desktop(platform) {
     "./linux": { linux: () => driver },
     "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
-    "./controls/front": { frontApp: () => null },
+    "./controls/front": {
+      ...require("../app/controls/front"),
+      frontApp: () => null,
+      frontWindow: () => state.answers?.shift() ?? state.focus,
+    },
     "./controls/review": {
       reviewing: () => false,
       patchMatches: (a, b) => a === b,
@@ -78,7 +92,7 @@ function desktop(platform) {
 const click = { action: "click", x: 500, y: 500 };
 const type = { action: "type", text: "hello" };
 const press = { action: "press", text: "enter" };
-for (const platform of ["win32", "linux"]) {
+for (const platform of ["win32", "darwin", "linux"]) {
   for (const step of [type, press]) {
     test(
       platform + " blocks " + step.action + " if focus moves during approval",
@@ -206,4 +220,69 @@ test("Stop and pointer takeover during a pending focus lookup prevent dispatch",
     await assert.rejects(pending, stop ? /aborted|Cancelled/ : /took control/);
     assert.deepEqual(desk.keys, []);
   }
+});
+
+// Opensky has its own pointer on a Mac and on Windows.
+for (const platform of ["win32", "darwin"])
+  test(platform + " keeps working while people move their mouse", async () => {
+    const desk = desktop(platform);
+    desk.onReview = () => (desk.x += 200);
+    const far = { action: "click", x: 700, y: 300 };
+    await desk.act([far, type]);
+    assert.deepEqual(desk.clicks, [[700, 300]]);
+    assert.equal(desk.keys.map(([, text]) => text).join(""), "hello");
+    // The last move hands the mouse back. It isn't left on the target.
+    assert.notDeepEqual(desk.moves.at(-1), [700, 300]);
+  });
+test("typing by hand, or a click into another window, still stops it", async () => {
+  for (const platform of ["win32", "darwin"]) {
+    const typing = desktop(platform);
+    typing.driver.typing = () => typing.approvals.length > 0;
+    await assert.rejects(typing.act([click]), /You took control/);
+    assert.deepEqual(typing.clicks, []);
+    const other = desktop(platform);
+    other.onReview = () => {
+      other.x += 200;
+      other.focus = "chat";
+    };
+    await assert.rejects(other.act([type]), /target changed/);
+    assert.deepEqual(other.keys, []);
+  }
+});
+// A busy app can fail to name its window for a moment, often after a click.
+test("darwin asks again when an app is too busy to name its window", async () => {
+  for (const late of [0, 1]) {
+    const desk = desktop("darwin");
+    desk.focus = "7:3";
+    desk.onReview = () => late && (desk.answers = ["7:0", "7:0"]);
+    if (!late) desk.answers = ["7:0", "7:0"];
+    await desk.act([type]);
+    assert.deepEqual(desk.keys, [["7:3", "hello"]]);
+  }
+});
+test("darwin still stops when the window is another one or stays unknown", async () => {
+  for (const focus of ["7:4", "8:3", "7:0"]) {
+    const desk = desktop("darwin");
+    desk.focus = "7:3";
+    desk.onReview = () => {
+      desk.answers = ["7:0"];
+      desk.focus = focus;
+    };
+    await assert.rejects(desk.act([type]), /target changed/);
+    assert.deepEqual(desk.keys, []);
+  }
+});
+test("darwin can type in an app that never names its window", async () => {
+  const desk = desktop("darwin");
+  desk.focus = "7:0";
+  await desk.act([type]);
+  assert.deepEqual(desk.keys, [["7:0", "hello"]]);
+});
+test("linux still stops when the mouse moves, because there is only one", async () => {
+  const desk = desktop("linux");
+  const { press } = desk.driver;
+  desk.driver.press = (key) => (press(key), (desk.x += 200), desk.frame++);
+  const tab = { action: "press", text: "tab" };
+  await assert.rejects(desk.act([tab, tab]), /You took control/);
+  assert.equal(desk.keys.length, 1);
 });

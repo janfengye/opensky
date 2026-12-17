@@ -11,8 +11,6 @@ const korean = {
     "현재 버전은 {version}입니다. 호환되는 새 버전이 없습니다.",
   "Opensky {version} is available":
     "Opensky {version}을(를) 사용할 수 있습니다",
-  "Review the update or install it later from the tray.":
-    "업데이트를 확인하거나 나중에 트레이에서 설치하세요.",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "현재 버전은 {version}입니다. 지금 업데이트를 다운로드할까요? 다시 시작할 시점은 직접 정할 수 있습니다.",
   "Current version {version}. Open the release page to update this installation manually.":
@@ -358,6 +356,9 @@ const korean = {
   Later: "나중에",
   "You can keep working.": "계속 작업하셔도 됩니다.",
   "Opensky asks again": "Opensky가 다시 확인을 요청합니다",
+  "Opensky asks less now": "Opensky가 이제 덜 묻습니다",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "결제나 삭제처럼 중요한 작업 전에만 확인합니다. 모든 단계를 승인하는 방식으로 되돌릴 수 있습니다.",
   "You switched AI, so it checks with you before anything that matters.":
     "AI를 바꾸셨으므로 중요한 작업 전에 먼저 확인합니다.",
   Change: "변경",
@@ -475,7 +476,6 @@ const korean = {
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
   "Never asks": "확인하지 않음",
-  "Clicks and typing": "클릭과 입력",
   "Opensky acts without checking with you.": "Opensky가 확인 없이 작업합니다.",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "잘못 클릭하면 전송, 구매 또는 삭제될 수 있습니다. 언제든지 중지할 수 있습니다.",
@@ -510,6 +510,13 @@ const korean = {
     "요청과 함께 {service}(으)로 전송됩니다. 비밀번호는 입력하지 마세요.",
   Save: "저장",
   "Check every day": "매일 확인",
+  "Opensky keeps itself up to date": "Opensky가 스스로 최신 상태를 유지합니다",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "하루에 한 번 GitHub에서 새 버전을 받아 종료할 때 설치합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
+  "This copy can’t update itself. Download the new one.":
+    "이 앱은 스스로 업데이트할 수 없습니다. 새 버전을 다운로드하세요.",
+  "Update automatically": "자동으로 업데이트",
+  "Restart to update": "다시 시작하여 업데이트",
   "Opensky checks for updates": "Opensky가 업데이트를 확인합니다",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. GitHub에는 인터넷 주소만 보이고, 말하거나 하는 일은 전달되지 않습니다.",
@@ -681,6 +688,7 @@ const korean = {
   "Ask Opensky…": "Opensky에 요청하세요…",
   Command: "명령",
   Settings: "설정",
+  Close: "닫기",
   Stop: "중지",
 
   Model: "모델",
@@ -1088,6 +1096,9 @@ const simplifiedChinese = {
   "Carry on": "继续",
   "You can keep working.": "你可以继续工作。",
   "Opensky asks again": "Opensky 会重新询问",
+  "Opensky asks less now": "Opensky 现在会少问一些",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "只在重要操作前询问你，例如付款或删除。你可以改回逐步批准。",
   "You switched AI, so it checks with you before anything that matters.":
     "你更换了 AI，因此在执行重要操作前会先询问你。",
   Change: "更改",
@@ -1197,7 +1208,6 @@ const simplifiedChinese = {
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
   "Never asks": "从不询问",
-  "Clicks and typing": "点按和输入操作",
   "Opensky acts without checking with you.": "Opensky 会直接操作，不再询问。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "误点可能会发送、购买或删除内容。你仍可随时停止。",
@@ -1230,6 +1240,13 @@ const simplifiedChinese = {
     "会随你的请求发送给 {service}。请勿填写密码。",
   Save: "保存",
   "Check every day": "每天检查",
+  "Opensky keeps itself up to date": "Opensky 会自动保持最新",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "每天从 GitHub 获取一次新版本，并在你退出时安装。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
+  "This copy can’t update itself. Download the new one.":
+    "这个副本无法自行更新。请下载新版本。",
+  "Update automatically": "自动更新",
+  "Restart to update": "重新启动以更新",
   "Opensky checks for updates": "Opensky 会检查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 询问一次是否有新版本。GitHub 能看到你的网络地址，但看不到你说了什么或做了什么。",
@@ -1387,6 +1404,7 @@ const simplifiedChinese = {
   "Ask Opensky…": "问问 Opensky…",
   Command: "指令",
   Settings: "设置",
+  Close: "关闭",
   Stop: "停止",
 
   Model: "模型",
@@ -1484,8 +1502,6 @@ const simplifiedChinese = {
   "You’re running {version}. No newer compatible download is available.":
     "当前版本为 {version}，没有可用的兼容更新。",
   "Opensky {version} is available": "Opensky {version} 已发布",
-  "Review the update or install it later from the tray.":
-    "查看此次更新，或稍后从系统托盘安装。",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "当前版本为 {version}。现在下载更新吗？你可以自行选择重启时间。",
   "Current version {version}. Open the release page to update this installation manually.":
@@ -1860,6 +1876,9 @@ const traditionalChinese = {
   "Carry on": "繼續",
   "You can keep working.": "你可以繼續工作。",
   "Opensky asks again": "Opensky 會重新詢問",
+  "Opensky asks less now": "Opensky 現在會少問一些",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "只在重要操作前詢問你，例如付款或刪除。你可以改回逐步核准。",
   "You switched AI, so it checks with you before anything that matters.":
     "你更換了 AI，因此在執行重要操作前會先詢問你。",
   Change: "更改",
@@ -1969,7 +1988,6 @@ const traditionalChinese = {
   "Slower. You approve each step.": "較慢。每一步都由你核准。",
   Never: "永不",
   "Never asks": "永不詢問",
-  "Clicks and typing": "點按和輸入操作",
   "Opensky acts without checking with you.": "Opensky 會直接操作，不再詢問。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
@@ -2003,6 +2021,13 @@ const traditionalChinese = {
     "會隨你的請求傳送給 {service}。請勿填寫密碼。",
   Save: "儲存",
   "Check every day": "每天檢查",
+  "Opensky keeps itself up to date": "Opensky 會自動保持最新",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "每天從 GitHub 取得一次新版本，並在你結束時安裝。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
+  "This copy can’t update itself. Download the new one.":
+    "這個副本無法自行更新。請下載新版本。",
+  "Update automatically": "自動更新",
+  "Restart to update": "重新啟動以更新",
   "Opensky checks for updates": "Opensky 會檢查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
     "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
@@ -2160,6 +2185,7 @@ const traditionalChinese = {
   "Ask Opensky…": "問問 Opensky…",
   Command: "指令",
   Settings: "設定",
+  Close: "關閉",
   Stop: "停止",
 
   Model: "模型",
@@ -2257,8 +2283,6 @@ const traditionalChinese = {
   "You’re running {version}. No newer compatible download is available.":
     "目前版本為 {version}，沒有可用的相容更新。",
   "Opensky {version} is available": "Opensky {version} 已推出",
-  "Review the update or install it later from the tray.":
-    "查看這次更新，或稍後從系統匣安裝。",
   "Current version {version}. Download the update now? You’ll choose when to restart.":
     "目前版本為 {version}。要立即下載更新嗎？你可以自行選擇重新啟動的時間。",
   "Current version {version}. Open the release page to update this installation manually.":

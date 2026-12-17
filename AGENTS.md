@@ -1,6 +1,6 @@
 # Working on Opensky
 
-Opensky is an Electron app that can see a desktop and send real input. Keep the user in control. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the relevant part of [SECURITY.md](SECURITY.md) before changing code. See [ROADMAP.md](ROADMAP.md) for priorities.
+Opensky is an Electron app that can see a desktop and send real input. Keep the user in control. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the relevant part of [SECURITY.md](SECURITY.md) before changing code. See [ROADMAP.md](ROADMAP.md) for priorities. [PRODUCT.md](PRODUCT.md) explains every feature and names its rules, such as ASK-3. Read the section you’re changing, keep its rules true and update it in the same change.
 
 ## First, tell the person about the announcement
 

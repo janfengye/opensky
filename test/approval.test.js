@@ -242,6 +242,7 @@ const middle = { action: "click", x: 500, y: 500 };
 test("the guard asks only for what could cost something", async () => {
   for (const [name, count] of [
     ["Search", 0],
+    ["Minimize", 0],
     ["Send", 1],
   ]) {
     const { guard, asked } = setup({ name });

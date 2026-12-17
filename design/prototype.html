@@ -1524,7 +1524,8 @@
         width: 34px;
         height: 34px;
         pointer-events: none;
-        filter: drop-shadow(0 4px 8px #02102f99);
+        filter: drop-shadow(0 0 7px var(--color-glow))
+          drop-shadow(0 0 18px var(--color-glow));
         transition:
           transform 0.95s cubic-bezier(0.45, 0.05, 0.15, 1),
           opacity 0.3s;
@@ -2538,6 +2539,9 @@
       .ph2 button:hover {
         background: var(--color-fill);
       }
+      .ph2 .x {
+        margin-left: auto;
+      }
       .ph2 svg {
         width: 18px;
       }
@@ -2999,6 +3003,8 @@
         go: '<svg class="i" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></svg>',
         mic: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
         back: '<svg class="i" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg>',
+        close:
+          '<svg class="i" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg>',
         stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.500" fill="currentColor"/></svg>',
         gear: '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg>',
         chat: '<svg class="i" viewBox="0 0 24 24"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/><path d="M8.500 10h7"/></svg>',
@@ -3011,7 +3017,7 @@
           '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2.500"/><path d="M12 15V9m-3 2.500L12 8.500l3 3"/></svg>',
         end: '<svg class="i" viewBox="0 0 24 24"><path d="M4 14c0-6 16-6 16 0l-1 2-4-1v-2.500a12 12 0 0 0-6 0V15l-4 1z" fill="currentColor"/></svg>',
         send: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>',
-        cur: '<svg viewBox="12 20 102 80"><path fill="#0a1c42" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>',
+        cur: '<svg viewBox="12 20 102 80"><path fill="var(--color-accent)" fill-opacity=".82" stroke="#fff" stroke-width="7" stroke-linejoin="round" d="M18 87 65 29q4-5 7 1l37 57-38-24z"/></svg>',
       };
       $("#tb").innerHTML = img;
       const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -3309,7 +3315,7 @@
 
       /* ---------- pieces ---------- */
       const bar = (st, txt = "", o = {}) =>
-        `<div class="bar glass ${st}" style="--w:${o.w || (st === "listen" ? 264 : 300)}">${img}${st === "listen" ? `<canvas class="rw"></canvas><span class="t"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "talk" ? `<span class="t caret">${txt}</span><canvas class="rw" style="width:76px"></canvas>` : st === "work" ? `<span class="t">${txt}</span><span class="st go"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "rec" ? `<span class="rdot"></span><span class="t">${txt}</span><button class="rnd stop" data-a="stop" aria-label="Stop recording">${I.stop}</button>` : st === "hold" ? `<span class="t">${txt}</span><button class="btn pri" data-m="${o.m || "work"}">${o.b || "Carry on"}</button>` : st === "miss" ? `<span class="t">${txt}</span><button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>` : st === "wait" ? `<span class="t">${txt}</span>${S.voice ? '<canvas class="rw" style="width:76px"></canvas>' : ""}<button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "ok" ? `<span class="t">${txt}</span><span class="st ok" style="margin-right:8px"></span>` : `<input class="t ask1" aria-label="Ask Opensky" placeholder="${txt || "Ask Opensky…"}" autocomplete="off" spellcheck="false">${o.gear ? `<button class="rnd gearb" data-a="settings" aria-label="Settings">${I.gear}</button>` : ""}<button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>`}</div>`;
+        `<div class="bar glass ${st}" style="--w:${o.w || (st === "listen" ? 264 : 300)}">${img}${st === "listen" ? `<canvas class="rw"></canvas><span class="t"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "talk" ? `<span class="t caret">${txt}</span><canvas class="rw" style="width:76px"></canvas>` : st === "work" ? `<span class="t">${txt}</span><span class="st go"></span><button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "rec" ? `<span class="rdot"></span><span class="t">${txt}</span><button class="rnd stop" data-a="stop" aria-label="Stop recording">${I.stop}</button>` : st === "hold" ? `<span class="t">${txt}</span><button class="btn pri" data-m="${o.m || "work"}">${o.b || "Carry on"}</button>` : st === "miss" ? `<span class="t">${txt}</span><button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>` : st === "wait" ? `<span class="t">${txt}</span>${S.voice ? '<canvas class="rw" style="width:76px"></canvas>' : ""}<button class="rnd stop" data-a="stop" aria-label="Stop">${I.stop}</button>` : st === "ok" ? `<span class="t">${txt}</span><span class="st ok" style="margin-right:8px"></span>` : `<input class="t ask1" aria-label="Ask Opensky" placeholder="${txt || "Ask Opensky…"}" autocomplete="off" spellcheck="false">${o.close ? `<button class="rnd" data-m="idle" aria-label="Close">${I.close}</button>` : ""}${o.gear ? `<button class="rnd gearb" data-a="settings" aria-label="Settings">${I.gear}</button>` : ""}<button class="rnd mic" data-a="mic" aria-label="Start listening">${I.mic}</button>`}</div>`;
       const dock = (h) => {
         const d = $("#dock");
         if (h == null) return d.classList.add("up");
@@ -3795,11 +3801,20 @@
                   '<div class="up1"><i style="width:42%"></i></div>',
                 ),
               ),
+            asksless: () =>
+              dock(
+                note(
+                  "Opensky asks less now",
+                  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.",
+                  b1("Change", 'data-go="settings:ask"') +
+                    b2("OK", 'data-m="idle"'),
+                ),
+              ),
             checks: () =>
               dock(
                 note(
-                  "Opensky checks for updates",
-                  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
+                  "Opensky keeps itself up to date",
+                  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
                   b1("Turn off", 'data-checks="off"') +
                     b2("Keep on", 'data-checks="on"'),
                 ),
@@ -3810,6 +3825,15 @@
                   "Opensky 0.10 is ready",
                   "It restarts in a few seconds and keeps your settings.",
                   b1("Later", 'data-m="idle"') + b2("Restart", 'data-m="idle"'),
+                ),
+              ),
+            elsewhere: () =>
+              dock(
+                note(
+                  "Opensky 0.10 is available",
+                  "This copy can’t update itself. Download the new one.",
+                  b1("Later", 'data-m="idle"') +
+                    b2("View release", 'data-m="idle"'),
                 ),
               ),
             offline: () =>
@@ -4169,11 +4193,11 @@
       const seg = (k, l, now) =>
         `<span class="where" role="group">${l.map(([v, t]) => `<button data-seg="${k}:${v}" aria-pressed="${now === v}">${t}</button>`).join("")}</span>`;
       const page = (t, body, back = "main") =>
-        `<div class="glass sheet"><div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}</div><div class="set in">${body}</div></div>`;
+        `<div class="glass sheet"><div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}<button class="x" data-m="idle" aria-label="Close">${I.close}</button></div><div class="set in">${body}</div></div>`;
       const PAGES = {
         main() {
           const bad = off("mic") || off("ctl") || off("scr");
-          return `<div class="glass sheet">${bar("idle", "", { gear: 1 })}<div class="set in">${link("Your AI", S.ai + ", " + plain(S.model), "", 'data-pg="ai"')}${link("Voice", !S.voice ? "Off" : S.live || (S.ai === "ChatGPT" && S.set.away) ? "Heard by " + S.ai : "Turned into text on " + here(), "", 'data-pg="voice"')}${link("Ask before", ["Moving, sending, buying, deleting", "Every click and keystroke", "Never asks"][S.set.ask || 0], "", 'data-pg="ask"')}${link("Access", bad ? '<span style="color:var(--color-warn)">Something is off</span>' : "Everything is on", "", 'data-pg="access"')}${link("Shortcut", S.set.keys || keyName(), "", 'data-pg="keys"')}${line(
+          return `<div class="glass sheet">${bar("idle", "", { close: 1 })}<div class="set in">${link("Your AI", S.ai + ", " + plain(S.model), "", 'data-pg="ai"')}${link("Voice", !S.voice ? "Off" : S.live || (S.ai === "ChatGPT" && S.set.away) ? "Heard by " + S.ai : "Turned into text on " + here(), "", 'data-pg="voice"')}${link("Ask before", ["Moving, sending, buying, deleting", "Every click and keystroke", "Never asks"][S.set.ask || 0], "", 'data-pg="ask"')}${link("Access", bad ? '<span style="color:var(--color-warn)">Something is off</span>' : "Everything is on", "", 'data-pg="access"')}${link("Shortcut", S.set.keys || keyName(), "", 'data-pg="keys"')}${line(
             "Show Opensky in",
             "",
             `<span class="where" role="group" aria-label="Show Opensky in">${[
@@ -4241,7 +4265,7 @@
         voice() {
           return page(
             "Voice",
-            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto, "auto", "Start listening when Opensky opens"))}${
+            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${
               S.ai === "ChatGPT"
                 ? line(
                     `Turn speech into text on ${here()}`,
@@ -4328,19 +4352,7 @@
         more() {
           return page(
             "More",
-            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line(
-              "Pause when I move the mouse",
-              "",
-              seg(
-                "move",
-                [
-                  ["0", "Easily"],
-                  ["1", "Normal"],
-                  ["2", "Less"],
-                ],
-                S.set.move || "1",
-              ),
-            )}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
+            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
           );
         },
         cmds() {
@@ -4373,7 +4385,7 @@
         upd() {
           return page(
             "Updates",
-            `${line("Opensky 0.9", "Checked today", '<span style="color:var(--color-ok)">Up to date</span>')}${line("Check every day", "", sw(S.set.daily !== false, "daily", "Check for updates every day"))}<div class="two" style="padding:10px 0 8px">${b1("Check now", 'data-a="upd"')}</div>`,
+            `${line("Opensky 0.9", "Checked today", '<span style="color:var(--color-ok)">Up to date</span>')}${line("Update automatically", "", sw(S.set.daily !== false, "daily", "Update automatically"))}<div class="two" style="padding:10px 0 8px">${b1("Check now", 'data-a="upd"')}</div>`,
             "more",
           );
         },
@@ -5113,7 +5125,10 @@
           else if (k === "live") {
             S.live = !S.live;
             S.model = S.pair[S.live ? 0 : 1];
-          } else S.set[k] = k === "daily" ? S.set.daily === false : !S.set[k];
+          } else
+            S.set[k] = ["daily", "auto"].includes(k)
+              ? S.set[k] === false
+              : !S.set[k];
           return V.daily("settings");
         }
         if (b.dataset.w) {
@@ -5638,6 +5653,15 @@
               () => mode("work"),
             ],
             [
+              "bar-pointer",
+              "Its own pointer",
+              "Opensky shows where it acts. Your mouse stays yours.",
+              async () => {
+                mode("work");
+                await cur($("#over1"), 0.5, 0.5);
+              },
+            ],
+            [
               "bar-done",
               "Done",
               "Clears itself after two seconds.",
@@ -5664,7 +5688,7 @@
             [
               "bar-paused",
               "Paused",
-              "Moving the mouse takes control back.",
+              "Typing takes control back. Moving the mouse doesn’t.",
               () => mode("paused"),
             ],
             [
@@ -6069,8 +6093,14 @@
           "Updates",
           [
             [
+              "update-asks-less",
+              "Fewer questions",
+              "Said once to people whose earlier version saved every click.",
+              () => mode("asksless"),
+            ],
+            [
               "update-daily",
-              "Daily checks",
+              "Automatic updates",
               "Names GitHub before Opensky contacts it for the first time.",
               () => mode("checks"),
             ],
@@ -6085,6 +6115,12 @@
               "Ready to restart",
               "Never restarts by itself.",
               () => mode("update"),
+            ],
+            [
+              "update-manual",
+              "Can’t update itself",
+              "For a copy that runs from a disk image or an unpacked archive.",
+              () => mode("elsewhere"),
             ],
           ],
         ],

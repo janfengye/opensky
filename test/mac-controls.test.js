@@ -151,6 +151,22 @@ test("macOS returns stable opaque IDs and absolute logical coordinates", (t) => 
   assert.equal(ax.press(first), false);
 });
 
+test("macOS names the window buttons, which have no title of their own", (t) => {
+  const ax = fixture(t);
+  for (const AXSubrole of [
+    "AXCloseButton",
+    "AXMinimizeButton",
+    "AXZoomButton",
+    "AXFullScreenButton",
+    "AXSortButton",
+  ])
+    ax.add({ AXTitle: undefined, AXSubrole });
+  assert.deepEqual(
+    ax.snapshot().controls.map((c) => c.name),
+    ["Save", "Close", "Minimize", "Zoom", "Full screen"],
+  );
+});
+
 test("macOS omits sensitive labels, fields, hidden and off-window controls", (t) => {
   const ax = fixture(t);
   const field = ax.add({

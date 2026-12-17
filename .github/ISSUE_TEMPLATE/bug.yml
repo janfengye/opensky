@@ -1,5 +1,6 @@
-name: Bug report
-description: Tell us what failed, including problems installing or opening Opensky.
+name: 🐞 Bug on more than one system, or not sure
+description: Something doesn’t work, and it isn’t only about Windows, Mac or Linux.
+title: "[BUG - GEN] "
 body:
   - type: markdown
     attributes:
@@ -12,7 +13,7 @@ body:
     attributes:
       label: Which build and desktop did you try?
       description: Include the download version and package or the source commit, OS, architecture, desktop session and display scale if known.
-      placeholder: Windows 11, x64, one display at 125%, downloaded ZIP, version …
+      placeholder: Windows 11 and macOS 27, one display each, version …
     validations:
       required: true
   - type: dropdown
@@ -35,6 +36,24 @@ body:
         - Ollama
         - MiniCPM Live
         - Other or unknown
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority: how important is this to you?"
+      description: Your own view, from 10 to 100. There’s no wrong answer. It helps me decide what to look at first.
+      options:
+        - 100 · I can’t use Opensky at all
+        - 90 · It did something it shouldn’t have
+        - 80 · Something I need every day doesn’t work
+        - 70 · It fails most of the time
+        - 60 · It fails now and then
+        - 50 · There’s a way around it, but it’s annoying
+        - 40 · It slows me down a little
+        - 30 · It looks or reads wrong
+        - 20 · A small detail
+        - 10 · Just so you know
+    validations:
+      required: true
   - type: textarea
     id: steps
     attributes:

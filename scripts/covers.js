@@ -1,4 +1,4 @@
-// Draws the link preview and the README banner from the website's opening view.
+// Draws the link preview, also the README header, from the website's opening view.
 const { app, BrowserWindow } = require("electron");
 const { readFileSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -33,19 +33,6 @@ const covers = [
     words: "Your computer, by voice",
     request: "Show me my next meeting",
     more: "Open source. Use your ChatGPT plan, your own key or local AI.",
-  },
-  {
-    file: "banner.png",
-    width: 1800,
-    height: 563,
-    css: `.hero { border-radius: 56px; overflow: hidden }
-      .stage { place-items: start end; padding: 92px 110px 0 }
-      .pitch { margin: 0 110px; padding-bottom: 72px; width: auto }
-      h1 { font-size: 148px }
-      .pitch p { font-size: 40px; max-width: none }
-      .hero .bar { font-size: 38px; width: 20.5em }`,
-    title: "Opensky",
-    words: "Your computer, by voice. Free and open source.",
   },
 ];
 async function draw({

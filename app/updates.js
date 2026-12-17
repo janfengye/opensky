@@ -1,3 +1,5 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const { translate } = require("./i18n");
 const repository = "saadkamal/opensky";
 const github = "https://github.com/" + repository + "/releases";
@@ -84,19 +86,43 @@ function verifyManifest(info, target) {
     throw Error("The update manifest does not match the release.");
 }
 
+// Can this copy replace itself? Not from a disk image, an unpacked archive or
+// a folder Opensky can’t write to. Those get a link to the new version.
+function installsItself({
+  platform = process.platform,
+  execPath = process.execPath,
+  env = process.env,
+  exists = fs.existsSync,
+  writable = (folder) => {
+    try {
+      fs.accessSync(folder, fs.constants.W_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+} = {}) {
+  if (platform === "darwin")
+    return !/^\/Volumes\/|\/AppTranslocation\//.test(execPath);
+  if (platform === "win32")
+    return exists(path.join(path.dirname(execPath), "Uninstall Opensky.exe"));
+  return !!env.APPIMAGE && writable(path.dirname(env.APPIMAGE));
+}
+
 class Updates {
   constructor({
     tr = (text, values) => translate("en", text, values),
     app,
     ask,
     shell,
-    Notification,
     busy,
     beforeRestart,
     request = fetch,
     platform = process.platform,
     arch = process.arch,
     progress = () => {},
+    offered = () => {},
+    installs = installsItself,
     engine = () => require("electron-updater").autoUpdater,
   }) {
     Object.assign(this, {
@@ -104,7 +130,6 @@ class Updates {
       app,
       ask,
       shell,
-      Notification,
       busy,
       beforeRestart,
       request,
@@ -112,23 +137,44 @@ class Updates {
       arch,
       engine,
       progress,
+      offered,
+      installs,
     });
+    this.offer = null;
     this.current = app.getVersion();
   }
-  // Only a saved “on” starts the daily check. Without a saved choice, people
-  // are told about GitHub first, and nothing is sent until they answer.
+  // Only a saved “on” starts the daily check. Until Opensky has said that it
+  // asks GitHub, nothing is sent.
   schedule(choice) {
-    clearTimeout(this.launchTimer);
-    clearInterval(this.timer);
+    this.close();
     this.enabled = choice === true && this.app.isPackaged;
+    if (this.updater) this.updater.autoInstallOnAppQuit = this.enabled;
     if (!this.enabled) return;
     this.launchTimer = setTimeout(() => this.check(false), 30000);
     this.timer = setInterval(() => this.check(false), day);
     this.launchTimer.unref();
     this.timer.unref();
   }
+  // Quitting stops the timers. A downloaded update still installs.
+  close() {
+    clearTimeout(this.launchTimer);
+    clearInterval(this.timer);
+  }
   shouldTell(choice) {
-    return typeof choice !== "boolean" && this.app.isPackaged && !this.later;
+    return typeof choice !== "boolean" && this.app.isPackaged;
+  }
+  // What the bar can mention when it has nothing else to say.
+  propose(update) {
+    this.offer = update;
+    this.offered();
+  }
+  later() {
+    this.offer = null;
+  }
+  page(update = this.offer) {
+    return this.shell.openExternal(
+      github + (update ? "/tag/v" + update.version : ""),
+    );
   }
   async latest() {
     const response = await this.request(catalog, {
@@ -155,40 +201,43 @@ class Updates {
     });
     return !!action && accepted === true;
   }
+  // A daily check is quiet: it downloads the update and leaves an offer.
+  // Someone who asks while that runs joins it instead of starting another.
   async check(manual = true) {
-    if (this.checking) return;
+    if (this.checking) {
+      if (!manual || !this.quiet) return;
+      this.quiet = false;
+      if (!this.getting) return this.progress(this.tr("Checking for updates…"));
+      this.report(0);
+      if (this.percent) this.report(this.percent);
+      return;
+    }
     this.checking = true;
+    this.quiet = !manual;
     if (manual) this.progress(this.tr("Checking for updates…"));
     try {
       const update = this.ready || (await this.latest());
-      if (!update) {
-        if (manual)
-          await this.confirm(
-            this.tr("Opensky is up to date"),
-            this.tr(
-              "You’re running {version}. No newer compatible download is available.",
-              { version: this.current },
-            ),
-          );
-        return;
+      if (this.quiet) {
+        if (!update || !this.enabled) return;
+        if (!this.ready) {
+          if (!update.automatic || !this.installs())
+            return this.propose(update);
+          await this.download(update);
+          if (this.quiet && !this.enabled) return;
+          this.ready = update;
+        }
+        if (this.quiet) return this.propose(update);
       }
-      const available = this.tr("Opensky {version} is available", {
-        version: update.version,
-      });
-      if (!manual) {
-        if (
-          !this.enabled ||
-          this.notified === update.version ||
-          !this.Notification.isSupported()
-        )
-          return;
-        const notice = new this.Notification({
-          title: available,
-          body: this.tr("Review the update or install it later from the tray."),
-        });
-        notice.on("click", () => this.check());
-        notice.show();
-        this.notified = update.version;
+      // This answer replaces an offer that’s still waiting.
+      this.offer = null;
+      if (!update) {
+        await this.confirm(
+          this.tr("Opensky is up to date"),
+          this.tr(
+            "You’re running {version}. No newer compatible download is available.",
+            { version: this.current },
+          ),
+        );
         return;
       }
       if (!this.ready) {
@@ -197,7 +246,9 @@ class Updates {
           update.automatic &&
           (this.platform !== "linux" || !!process.env.APPIMAGE);
         const accept = await this.confirm(
-          available,
+          this.tr("Opensky {version} is available", {
+            version: update.version,
+          }),
           this.tr(
             canInstall
               ? "Current version {version}. Download the update now? You’ll choose when to restart."
@@ -207,10 +258,7 @@ class Updates {
           canInstall ? "Download update" : "View release",
         );
         if (!accept) return;
-        if (!canInstall)
-          return await this.shell.openExternal(
-            github + "/tag/v" + update.version,
-          );
+        if (!canInstall) return await this.page(update);
         await this.download(update);
         this.ready = update;
       }
@@ -230,20 +278,27 @@ class Updates {
       ) {
         // An updater error can clear the download while the dialog is open.
         if (this.ready !== update) return;
-        if (this.busy())
-          return await this.confirm(
-            this.tr("A session is active"),
-            this.tr("Stop the session before restarting."),
-          );
-        this.beforeRestart();
-        this.updater.quitAndInstall();
+        await this.restart();
       }
     } catch {
-      if (manual) await this.failure();
+      if (!this.quiet) await this.failure();
     } finally {
       this.checking = false;
-      if (manual) this.progress("");
+      this.getting = null;
+      this.progress("");
     }
+  }
+  // Only a press on Restart gets here. The offer may be older than the task.
+  async restart() {
+    if (!this.ready) return;
+    if (this.busy())
+      return await this.confirm(
+        this.tr("A session is active"),
+        this.tr("Stop the session before restarting."),
+      );
+    this.quiet = false;
+    this.beforeRestart();
+    this.updater.quitAndInstall();
   }
   async failure() {
     if (
@@ -253,31 +308,35 @@ class Updates {
         "View releases",
       )
     )
-      await this.shell.openExternal(github);
+      await this.page(null);
+  }
+  report(percent) {
+    this.percent = percent;
+    const text = this.tr("Getting Opensky {version}", {
+      version: this.getting,
+    });
+    if (this.quiet) this.progress(text);
+    else this.progress(text, percent);
   }
   async download(update) {
     if (!this.updater) {
       const engine = (this.updater = this.engine());
       engine.autoDownload = false;
-      engine.autoInstallOnAppQuit = false;
+      engine.autoInstallOnAppQuit = !!this.enabled;
       engine.allowDowngrade = false;
       engine.allowPrerelease = false;
       engine.disableDifferentialDownload = true;
       engine.on("download-progress", (info) => {
         const percent = info?.percent;
         if (typeof percent !== "number" || !Number.isFinite(percent)) return;
-        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-        this.progress(
-          this.tr("Getting Opensky {version}", { version: this.getting }),
-          clamped,
-        );
+        this.report(Math.max(0, Math.min(100, Math.round(percent))));
       });
       // Squirrel can still reject the signature after quitAndInstall is called.
       engine.on("error", () => {
-        if (this.ready) {
-          this.ready = null;
-          this.failure().catch(() => {});
-        }
+        if (!this.ready) return;
+        this.ready = null;
+        if (this.offer) this.propose(null);
+        if (!this.quiet) this.failure().catch(() => {});
       });
     }
     const engine = this.updater;
@@ -290,12 +349,9 @@ class Updates {
     if (!check?.isUpdateAvailable) throw Error("Update unavailable");
     verifyManifest(check.updateInfo, update);
     this.getting = update.version;
-    this.progress(
-      this.tr("Getting Opensky {version}", { version: update.version }),
-      0,
-    );
+    this.report(0);
     await engine.downloadUpdate();
     this.progress("");
   }
 }
-module.exports = { findUpdate, verifyManifest, Updates };
+module.exports = { findUpdate, installsItself, verifyManifest, Updates };

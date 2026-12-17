@@ -198,6 +198,18 @@ app
         ),
       );
 
+    // Opening a window once removed the Dock icon until the next start.
+    if (process.platform === "darwin") {
+      await run('sky.invoke("set", "show", "both")');
+      await app.dock.show();
+      const { everywhere } = require("../app/visibility");
+      const extra = new BrowserWindow({ show: false, type: "panel" });
+      everywhere(extra);
+      await wait(800);
+      assert(app.dock.isVisible(), "The Dock icon disappeared");
+      extra.destroy();
+      console.log("The Dock icon survives a new window");
+    }
     // Settings, one page at a time. The whole row is the control.
     const open = async (page) => {
       await run(`openSettings("${page}")`);
@@ -293,14 +305,34 @@ app
     );
     await run(row("Only when") + ".click()");
     await check('prefs.reviewMode === "matters"');
-    await open("more");
-    assert.equal(
-      (await prefs()).pointerMode,
-      process.platform === "win32" ? "standard" : "sensitive",
-    );
+    // Any click outside closes Settings. So do the two close buttons.
+    for (const leave of [
+      '$("gear").click()',
+      `$("settings").querySelector('[aria-label="Close"]').click()`,
+      'input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))',
+      'window.dispatchEvent(new Event("blur"))',
+    ]) {
+      await open(leave.includes("gear") ? "main" : "voice");
+      await run(leave);
+      await check('$("settings").hidden && !page');
+    }
+    await open("main");
+    assert.equal(await run('$("gear").ariaLabel'), "Close");
+    await check('$("gear").offsetWidth >= 30');
+    // Clicks inside it don't, and nothing that isn't saved gets lost.
     await run(
-      '[...$("settings").querySelectorAll(".seg button")].find((b) => b.textContent === "Less").click()',
+      '$("settings").querySelector("button").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))',
     );
+    await open("instructions");
+    await run(
+      '$("settings").querySelector("textarea").value = "half a thought"; window.dispatchEvent(new Event("blur"))',
+    );
+    assert.equal(await run("page"), "instructions");
+    // Only Linux shares one pointer with the person.
+    await open("more");
+    const pause = row("Pause when I move the mouse");
+    assert.equal(await run(`!!${pause}`), process.platform === "linux");
+    await run('sky.invoke("set", "pointerMode", "controller")');
     await check('prefs.pointerMode === "controller"');
     assert.equal(saved().pointerMode, "controller");
     // A value the app doesn't offer is refused, and nothing changes.
@@ -488,46 +520,73 @@ app
       check(
         `$("sheet").dataset.kind === "notice" && $("sheet").innerText.includes(${JSON.stringify(text)})`,
       );
-    // GitHub is named before the first daily check. Only an answer counts, and
-    // the message never covers Settings or what someone is typing.
+    // Opensky says that it updates itself before it asks GitHub anything. The
+    // message never covers Settings or what someone is typing.
     {
       const shown = `!$("sheet").hidden && $("sheet").dataset.kind === "offer"`;
       const { Updates } = require("../app/updates");
-      const { shouldTell } = Updates.prototype;
+      const { shouldTell, schedule } = Updates.prototype;
       const reopen = async () => {
         app.emit("second-instance", {}, [], "", {});
         await wait(300);
       };
+      let updates;
       await run('closeSheet();show("idle")');
       await reopen();
-      assert(!(await run(shown)), "Only an installed app checks every day");
+      assert(!(await run(shown)), "Only an installed app updates itself");
       // Pretend to be an installed app that starts after setup. The real
       // schedule still sees an app that isn't installed and stays off.
       Updates.prototype.shouldTell = (choice) => typeof choice !== "boolean";
+      Updates.prototype.schedule = function (choice) {
+        updates = this;
+        return schedule.call(this, choice);
+      };
       assert.equal(saved().automaticUpdates, undefined);
-      assert.equal((await prefs()).automaticUpdates, false);
       await run('closeSheet();show("idle");openSettings()');
       await reopen();
       assert(!(await run(shown)), "The message covered Settings");
       await run('closeSettings();input.value="half a request"');
       await reopen();
       assert(!(await run(shown)), "The message covered typing");
+      assert.equal(saved().automaticUpdates, undefined);
       await run('input.value="";refresh()');
       await reopen();
       await check(shown);
       assert.match(await run('$("sheet").innerText'), /GitHub/);
-      assert.equal(saved().automaticUpdates, undefined);
-      await run('$("sheet").querySelector(".pri").click()');
       await check("prefs.automaticUpdates === true");
       assert.equal(saved().automaticUpdates, true);
+      await run('$("sheet").querySelector(".pri").click()');
       await reopen();
-      assert(!(await run(shown)), "The message came back after an answer");
-      // A leftover message can't undo a choice made since.
-      await run('sky.send("next", "daily:off")');
+      assert(!(await run(shown)), "The message came back");
+      // A message that shows up late can't undo a choice made since.
+      await run('set("automaticUpdates", false)');
+      await run('sky.send("next", "daily:on")');
       await wait(100);
-      assert.equal(saved().automaticUpdates, true);
-      Updates.prototype.shouldTell = shouldTell;
-      console.log("Daily update checks name GitHub and wait for an answer");
+      assert.equal(saved().automaticUpdates, false);
+      // A waiting update shows in an idle bar. Only Restart installs it.
+      const pressed = [];
+      updates.restart = () => pressed.push("restart");
+      updates.ready = { version: "99.0.0" };
+      updates.propose(updates.ready);
+      await check(shown);
+      assert.match(await run('$("sheet").innerText'), /99\.0\.0/);
+      await run('$("sheet").querySelector(".sec").click()');
+      await wait(100);
+      assert.equal(updates.offer, null);
+      assert.deepEqual(pressed, []);
+      updates.propose(updates.ready);
+      await check(shown);
+      await run('$("sheet").querySelector(".pri").click()');
+      await wait(100);
+      assert.deepEqual(pressed, ["restart"]);
+      updates.propose(updates.ready);
+      await check(shown);
+      updates.ready = null;
+      updates.propose(null);
+      await check('$("sheet").hidden');
+      delete updates.restart;
+      Object.assign(Updates.prototype, { shouldTell, schedule });
+      console.log("Updates are explained first and wait for Restart");
     }
     const t = performance.now();
     await send("label Hello");
@@ -617,6 +676,21 @@ app
         return inside && visible;
       })`),
     );
+    // Opensky's own pointer: one at a time, with its tip on the exact place.
+    overlay.webContents.send("mark", { action: "pointer", x: 100, y: 100 });
+    overlay.webContents.send("mark", { action: "pointer", x: 500, y: 400 });
+    overlay.webContents.send("mark", { action: "tap" });
+    await wait(500);
+    const tip = await overlay.webContents.executeJavaScript(`(() => {
+      const all = document.querySelectorAll(".pointer");
+      const path = all[0].querySelector("path");
+      // Where the two edges meet at the top of the drawing.
+      const at = new DOMPoint(68, 26).matrixTransform(path.getScreenCTM());
+      return [all.length, at.x - innerWidth / 2, at.y - innerHeight * 0.4];
+    })()`);
+    assert.equal(tip[0], 1);
+    assert(Math.hypot(tip[1], tip[2]) < 4, "The tip is off by " + tip.slice(1));
+    overlay.webContents.send("clear");
     // Level and upright lines are thinner than their stroke. Don't clip them.
     const line = { action: "line", x: 300, y: 300 };
     overlay.webContents.send("mark", { ...line, w: 400, h: 1 });
@@ -970,11 +1044,23 @@ app
       offset = 17;
       items = null;
       await send("screenshot");
+      if (process.platform === "linux") {
+        await check('mode==="paused" && said==="Paused. You took over."');
+        assert.equal(items, null);
+      } else {
+        await until(() => items, "a screenshot while the mouse moves");
+        await check('said==="Screenshot copied"');
+      }
+      // Typing takes over everywhere.
+      firstRead = true;
+      offset = 0;
+      items = null;
+      driver.typing = () => true;
+      await send("screenshot");
       await check('mode==="paused" && said==="Paused. You took over."');
       assert.equal(items, null);
-      console.log(
-        "Controller drift accepted and deliberate takeover stopped input",
-      );
+      driver.typing = () => false;
+      console.log("Moving the mouse is fine, and typing takes over");
       await require("./smoke-workflows")({ bar, driver, send, check });
     } finally {
       screen.getCursorScreenPoint = originalCursor;
@@ -1070,8 +1156,28 @@ app
     );
     bar.reload();
     await loaded;
+    // The microphone can't be read on every test machine, so say it's allowed.
+    await check("settled && prefs.autoListen");
+    await run('prefs.permissions.mic = "ready"; prefs.configured = true');
+    bar.webContents.send("ui", "opened");
     await check('voice && audioReady && mode === "listening"');
-    assert.ok(voiceCalls > voiceBefore, "manual launch should call voice");
+    assert.ok(voiceCalls > voiceBefore, "opening the bar should call voice");
+    // Typing instead stops listening, and no letter gets lost.
+    await run(
+      'document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "o", bubbles: true }))',
+    );
+    await check('!voice && !stream && mode === "idle" && input.value === "o"');
+    await run('input.value = ""; refresh()');
+    // Coming back to a bar that's already open doesn't start it again.
+    const callsSoFar = voiceCalls;
+    secondLaunch([], false);
+    await wait(300);
+    assert.equal(voiceCalls, callsSoFar);
+    await run(
+      'prefs.permissions.mic = "ready"; prefs.configured = true; prefs.autoListen = true',
+    );
+    bar.webContents.send("ui", "opened");
+    await check('voice && audioReady && mode === "listening"');
     // Listening is visible and Stop is always in reach.
     await check(
       'innerHeight === 42 && !$("wave").hidden && !$("stop").hidden && $("stop").getBoundingClientRect().right <= innerWidth',
@@ -1259,8 +1365,9 @@ app
       entries({ tr: (text) => text, keys: [], settings: true }).at(-1).id,
       "quit",
     );
+    // Every window has to close first. One that refuses keeps Opensky running.
     const quitting = new Promise((resolve) =>
-      app.once("before-quit", (event) => {
+      app.once("will-quit", (event) => {
         event.preventDefault();
         resolve();
       }),

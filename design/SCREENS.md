@@ -2,19 +2,19 @@
 
 # Every screen
 
-103 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+106 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
-- [The bar](#the-bar) (10)
+- [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (18)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (14)
-- [Updates](#updates) (3)
+- [Updates](#updates) (5)
 - [Windows](#windows) (6)
 
 ## Setup
@@ -255,6 +255,12 @@
 
 <img src="screens/bar-working.jpg" width="500" alt="Working" />
 
+### Its own pointer
+
+`bar-pointer` · Opensky shows where it acts. Your mouse stays yours.
+
+<img src="screens/bar-pointer.jpg" width="500" alt="Its own pointer" />
+
 ### Done
 
 `bar-done` · Clears itself after two seconds.
@@ -281,7 +287,7 @@
 
 ### Paused
 
-`bar-paused` · Moving the mouse takes control back.
+`bar-paused` · Typing takes control back. Moving the mouse doesn’t.
 
 <img src="screens/bar-paused.jpg" width="500" alt="Paused" />
 
@@ -603,11 +609,17 @@
 
 ## Updates
 
-### Daily checks
+### Fewer questions
+
+`update-asks-less` · Said once to people whose earlier version saved every click.
+
+<img src="screens/update-asks-less.jpg" width="500" alt="Fewer questions" />
+
+### Automatic updates
 
 `update-daily` · Names GitHub before Opensky contacts it for the first time.
 
-<img src="screens/update-daily.jpg" width="500" alt="Daily checks" />
+<img src="screens/update-daily.jpg" width="500" alt="Automatic updates" />
 
 ### Downloading
 
@@ -620,6 +632,12 @@
 `update-ready` · Never restarts by itself.
 
 <img src="screens/update-ready.jpg" width="500" alt="Ready to restart" />
+
+### Can’t update itself
+
+`update-manual` · For a copy that runs from a disk image or an unpacked archive.
+
+<img src="screens/update-manual.jpg" width="500" alt="Can’t update itself" />
 
 ## Windows
 
