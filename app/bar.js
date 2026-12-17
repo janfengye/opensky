@@ -176,6 +176,27 @@ function reply(text) {
   }
   return node;
 }
+// Keep the scroll container and unchanged paragraphs while the answer grows.
+// Replacing the sheet on each update drops keyboard focus and text selection.
+function showReply(text) {
+  const next = reply(text);
+  const current = document.querySelector("#sheet .reply");
+  if (!current) return openSheet("reply", next);
+  const top = current.scrollTop;
+  const focused = current.contains(document.activeElement);
+  current.lang = next.lang;
+  let index = 0;
+  for (const child of [...next.children]) {
+    const old = current.children[index++];
+    if (!old) current.append(child);
+    else if (!old.isEqualNode(child)) old.replaceWith(child);
+  }
+  while (current.children.length > index) current.lastChild.remove();
+  if (focused && !current.contains(document.activeElement))
+    current.focus({ preventScroll: true });
+  current.scrollTop = top;
+  refresh();
+}
 // A problem or a decision. The main process sends the words and names the
 // action behind each button. Nothing here can approve anything.
 function notice({ title, text, left, right, progress }) {
@@ -200,6 +221,19 @@ function notice({ title, text, left, right, progress }) {
   );
   announce(title + ". " + text);
 }
+// Something to say when the bar has nothing else to show. It never covers a
+// reply, a problem or Settings, and never interrupts listening.
+let offered,
+  settled = false;
+function offer(data = offered) {
+  offered = data;
+  if (!data || !settled) return;
+  if (voice || busy || starting !== undefined || mode !== "idle") return;
+  if (!$("settings").hidden || !$("sheet").hidden || input.value.trim()) return;
+  offered = undefined;
+  notice(data);
+  $("sheet").dataset.kind = "offer";
+}
 function fail(e) {
   notice({
     title: tr("That didn’t work"),
@@ -221,10 +255,8 @@ function finish({ kind, text, notice: problem }) {
     return refresh();
   }
   if (kind === "reply") {
-    const at = document.querySelector(".reply")?.scrollTop || 0;
     show(voice ? "listening" : "idle");
-    openSheet("reply", reply(text));
-    $("sheet").firstChild.scrollTop = at;
+    showReply(text);
     return announce(text);
   }
   show("done", text);
@@ -355,6 +387,7 @@ let startErrorTimer;
 async function beginVoice(automatic = false) {
   if (starting === version) return;
   clearTimeout(startErrorTimer);
+  if ($("sheet").dataset.kind === "offer") closeSheet();
   const requested = (starting = version);
   try {
     await startVoice(automatic);
@@ -374,7 +407,9 @@ document.onkeydown = (e) => {
   if (e.isComposing || e.key !== "Escape") return;
   if (!$("settings").hidden) settingsBack();
   else if (!$("sheet").hidden) {
-    if ($("sheet").dataset.kind === "notice") sky.send("next", "dismiss");
+    const { kind } = $("sheet").dataset;
+    if (kind === "notice") sky.send("next", "dismiss");
+    if (kind === "offer") sky.send("next", "daily:later");
     closeSheet();
     refresh();
   } else sky.send("hide");
@@ -383,10 +418,12 @@ function capture() {
   if (opening) return opening;
   const v = displayVersion;
   opening = (async () => {
-    const s = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 24 },
-      audio: false,
-    });
+    const s = await navigator.mediaDevices
+      .getDisplayMedia({ video: { frameRate: 24 }, audio: false })
+      .catch((cause) => {
+        if (v !== displayVersion) throw Error("Cancelled");
+        throw Error("Opensky couldn’t see the screen.", { cause });
+      });
     if (v !== displayVersion) {
       s.getTracks().forEach((t) => t.stop());
       throw Error("Cancelled");
@@ -398,6 +435,10 @@ function capture() {
     video.srcObject = s;
     await video.play();
   })();
+  // The next request starts over instead of repeating an old failure.
+  opening.catch(() => {
+    if (v === displayVersion) releaseDisplay();
+  });
   return opening;
 }
 const frameCanvas = document.createElement("canvas");
@@ -502,11 +543,9 @@ sky.on("ui", async (name, data) => {
     case "answering": {
       clearTimeout(startErrorTimer);
       // A reply that is still being written.
-      const at = document.querySelector(".reply")?.scrollTop || 0;
       mode = "working";
       said = tr("Answering");
-      openSheet("reply", reply(data));
-      $("sheet").firstChild.scrollTop = at;
+      showReply(data);
       break;
     }
     case "partial":
@@ -526,6 +565,9 @@ sky.on("ui", async (name, data) => {
       if (!busy && ["working", "recording", "waiting"].includes(mode))
         show(voice ? "listening" : "idle");
       refresh();
+      break;
+    case "offer":
+      offer(data);
       break;
     case "update":
       // Progress stays where it is. Closing it doesn't stop the download.

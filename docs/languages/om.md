@@ -22,37 +22,39 @@
 
 ## Buufadhaa
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sirna | Buufadhaa | Fe’uu |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG banaatii Opensky gara **Applications** harkisaa. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | `Setup.exe` kaasaa. ZIP yoo filattan, galmee guutuu baasuun `Opensky.exe` banaa. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | [Meeshaalee deeskitooppii](../linux.md) fe’aa, faayila hiikaatii `./opensky` kaasaa. AppImage kaasuuf (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG banaatii Opensky gara **Applications** harkisaa. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | `Setup.exe` kaasaa. ZIP yoo filattan, galmee guutuu baasuun `Opensky.exe` banaa. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | [Meeshaalee deeskitooppii](../linux.md) fe’aa, faayila hiikaatii `./opensky` kaasaa. AppImage kaasuuf (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Paakeejjiin Mac fi Windows mallatteeffaman. Apple sagantaa Mac fi fakkii diskii mirkaneesse. X11 `xdotool` fayyadama. Omarchy irratti qajeelfama Hyprland hordofaa, barruu ol kaasuuf fi furtuu gabaabaa qindeessuuf. Hyprland iskiriinii hojii irra jiru tokko barbaada.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Haaromsa **Settings → Preferences → Check for Updates** ykn bakka mallattoolee sirnaa keessaa ilaalaa. Yoo barbaaddan **Check GitHub daily for updates** banaa. Mac fi Linux AppImage haaromsa keessaa fe’uu danda’u. Paakeejjii tar.gz harkaan haaromsaa.
+Haaromsa tray keessaa yookaan **Settings → More → Updates** jalaa barbaadi. Opensky guyyaatti si’a tokko GitHub ilaaluu danda’a, duraan dursee si gaafata. `tar.gz` ofumaan haaromsi.
 
 <a id="quick-start"></a>
 
 ## Jalqaba itti fayyadamaa
 
-1. Herrega malee yaaluuf **Skip for now** filadhaa. `label Akkam` barreessaatii <kbd>Enter</kbd> tuqaa. “Akkam” iskiriinii irratti mul’ata. Galmee Downloads banuuf `open downloads` barreessaa.
-2. Sagaleedhaan ajajuuf ykn waa’ee iskiriinii gaafachuuf **Settings → Connection** banaatii moodeela **Voice** ykn **Live audio + video** filadhaa. Furtuu Google AI Studio waliin Gemini 4 Live filannoo jalqabaa dha. Opensky seensa ChatGPT kan Codex beekuu danda’a. **Continue → Check all permissions** filadhaa. Mac irratti **Accessibility** fi **Screen Recording** hayyamaa, yoo gaafatamtan deebisaa banaa. Sagaleef **Microphone** hayyamaa. Windows foddaawwan hayyama bulchaa qaban hin to’atu. Linux meeshaalee deeskitooppii sakatta’a.
-3. **Start listening** ykn **Use text only** filadhaa. Moodeela barreeffamaaf **Save changes** tuqaa. Dhiyeessaa fi moodeelli bakka galmee jala mul’atu. <kbd>Ctrl</kbd> + <kbd>Space</kbd> ykn **Show Opensky** fayyadamuun barruu banaa. Hojii irratti barruun ni dhokata. Yoo furtuun gabaabaan walitti bu’e **Preferences** ilaalaa.
+1. Opensky banii qindaa’ina hordofi. Maayikiroofoonii kee yaala, AI filachuuf si gargaara, hayyama barbaachisus si gaafata.
+2. Herrega hin qabduu? **Decide later** filiitii qindaa’ina xumuri. Sana booda kabala keessatti `label Akkam` barreessiitii <kbd>Enter</kbd> cuqaasi. Asxaan yeroo gabaabaaf mul’ata. [`open downloads`](../commands.md) galmee buufataa kee bana.
+3. Opensky waa erguu, bituu, haquu, sochoosuu yookaan waraabuu dura si gaafata. **Allow** cuqaasi yookaan jedhi. Kaffaluu yookaan haquuf cuqaasuu yookaan furtuu fayyadamuu qabda.
 
-Mac irratti **Settings → Permissions → Microphone → Allow** filadhaa. Hayyamni yoo didame, macOS keessatti **Privacy & Security → Microphone** jalatti Opensky hayyamaa. Sagantaa guutummaatti cufaa deebisaa banaa.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Sagaleen Mac fi Windows irratti ni argama. Achitti, dubbiin kee akka durtiitti kompiitara kee irratti gara barreeffamaatti jijjiirama. Haasaa kallattii keessatti sagaleen kee gara AI sanaa deema. ChatGPT illee yoo **Turn speech into text on this computer** dhaamaa ta’e kallattiin si dhaga’a, akkuma jalqaba Linux irratti ta’utti. Osoo hin dubbatin dura **Settings → Voice** ilaali. Yoo maayikiroofooniin dhaamaa ta’e, **Settings → Access** bani.
 
 ### Afaan keessan fayyadamaa
 
-**Settings → Connection → Language** banaa. Afaan jijjiiruuf **Automatic** filadhaa ykn Afaan Oromoo filadhaa. Moodeela Afaan Oromoo hubatuun `Iskiriinii irratti maaltu mul’ata?` yaalaa. Ajajoonni armaan gadii moodeela malee hojjetu.
+**Settings → Voice → Language** banaa. Afaan jijjiiruuf **Automatic** filadhaa ykn Afaan Oromoo filadhaa. Moodeela Afaan Oromoo hubatuun `Iskiriinii irratti maaltu mul’ata?` yaalaa. Ajajoonni armaan gadii moodeela malee hojjetu.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Agarsiisa keessatti Opensky Instax Mini 13 halluu roosii JB Hi-Fi irraa argate, 
 
 ### Foddaawwan Opensky
 
-| Ajaja | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Ajaja](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Agarsiisa keessatti Opensky Instax Mini 13 halluu roosii JB Hi-Fi irraa argate, 
 
 **ChatGPT na barbaachisaa?** Lakki. Ajajoonni saganticha keessa jiran herrega malee ni hojjetu. Tajaajilli duumessaa kaffaltii dabalataa gaafachuu danda’a.
 
-**Intarneetii malee sagaleedhaan ajajuu nan danda’aa?** Eeyyee. Moodeela suuraa hubatuufi Whisper afaanota hedduu deeggaru buufadhu. Lamaanuu kompiitara kee irratti hojjechiisiitii tajaajila duumessaa Ollama dhaamsi. [Moodeelota kompiitaraa](#local)
+**Intarneetii malee sagaleedhaan ajajuu nan danda’aa?** Eeyyee. **Keep it on this Mac** / **this PC** — Erga 1.9 GB si’a tokko buufattee booda dhuunfaa fi bilisa. [Moodeelota kompiitaraa](#local)
 
 **Opensky maal gaafachuu nan danda’a?** “Qabduu maayikiroofonii dhaamsitu natti agarsiisi.”
 
@@ -117,23 +119,32 @@ Agarsiisa keessatti Opensky Instax Mini 13 halluu roosii JB Hi-Fi irraa argate, 
 
 ## Walqunnamtii filadhaa
 
-| Walqunnamtii | Hojii fi wanta barbaachisu |
+| **Settings → Your AI** | Walqunnamtii filadhaa |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | **Sign in** filadhaa ykn `codex login` kaasaa. Sagalee fi fakkii erga yeroo gabaabaa callistanii booda erga. Moodeela deeggaru irratti **Fast** fi **Ultrafast** yeroo eegumsaa 360 irraa 260 ms godhu, qooda Codex dabalataa fayyadamuu danda’u. Gaaffiin kufe kaffaltii APItti ofumaan hin ce’u. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Yeroo dhaggeeffatu sagalee fi iskiriinii jalqabaa erga. `gemini-4-live` furtuu Google waliin ykn `google/gemini-3.8-live` furtuu OpenRouter hayyama realtime (alpha) waliin fayyadamaa. Barreeffama qofaan fakkiin yeroo barbaachisu ergamee deema. |
-| OpenAI API · Realtime | Furtuu OpenAI API addaa kan Realtime hayyamame fayyadamaa. Filannoon jalqabaa `gpt-realtime-2.1` dha. Ajaja gabaabaaf mini yaalaa. Yeroo dubbachuu jalqabdan fakkii erga, iskiriiniin yoo jijjiirame kan biraa erga. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Furtuu gateway galchaa, `openai/gpt-6.1-terra`, moodeela fakkii fi meeshaa fudhatu, ykn ID `provider/model` filadhaa. Whisper sagalee kompiitara irratti barreessa. Vercel fi dhiyeessaan moodeelaa barreeffama fi fakkii barbaachisu argatu. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | Yoo jiraate `openai/gpt-6.1-terra` jalqabatti filata. Moodeela fakkii fi meeshaalee fudhatu filadhaa. **Voice** kutaa sagalee fudhata. OpenRouter fi dhiyeessaan moodeelaa gaaffii argatu. |
+| **Use ChatGPT** | Karoora ChatGPT kee fayyadama. |
+| **Keep it on this Mac** / **this PC** | Erga 1.9 GB si’a tokko buufattee booda dhuunfaa fi bilisa. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Furtuu **Settings → Connection** keessatti galchaa ykn dura jijjiiramaa sirnaa fayyadamaa. Walqunnamtiin OpenRouter lamaan furtuu tokko fayyadamu. Dhiyeessaa jijjiiruun dhaggeeffannaa ofumaan cufa. [Ollama](https://ollama.com/download) irratti duumessa cufaa, `ollama pull qwen3-vl:2b-instruct` kaasaa, moodeela `127.0.0.1:11434` irratti filadhaa. [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) Mac ykn Windows irratti Qwen4 fakkaatu fe’aa, qoodinsa neetworkii cufaa, API `127.0.0.1:8080` irratti dhiisaa, **Refresh** tuqaa.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Moodeelota kompiitaraa
 
-Moodeelota buufattanii booda interneetii malee ni hojjetu. Ollama, Studio ykn Vercel irratti sagaleef Whisper koodii Studio keessaa fayyadamaa. Node.js 22.18+ ykn 24, CMake, C++, curl fi tar barbaachisu. Fe’iinsi `base` afaanota hedduu qabu (148 MB) buusa. 488 MB filachuuf fe’iinsa irratti `--small` dabalaa. Sarvarii banaa dhiisaa, **Refresh** tuquun **Whisper ready** mirkaneeffadhaa. Ajajni gabaabaan sirriitti beekame moodeela fakkii hin waamu. Whisper afaan keessan yoo hin qabne, barreessaa ykn moodeela sagalee afaanicha hubatu filadhaa.
+- **Keep it on this Mac** / **this PC** — Erga 1.9 GB si’a tokko buufattee booda dhuunfaa fi bilisa.
+- **Connect your own server** — Linux irratti, yookaan moodeela mataa keetiif, sarvara jalqabiitii teessoo isaa galchi. Sagaleen Linux irratti Whisper barbaada.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** sarvarii MiniCPM-o 4.5 kompiitara keessan irratti fayyadama (gara 6.8 GB). Callistanii illee sekondii tokkoon tokkoon sagalee fi fakkii fudhata, barreeffamaan deebisa. Sagaleedhaan cuqaasuu fi barreessuuf moodeela fakkii fi Whisper fayyadamaa. Ajajoota itti aanan galmee Studio keessaa kaasaa.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Iccitii
 
-Gemini Live fi MiniCPM Live callistanii illee maayikiroofonii fi iskiriinii jalqabaa qoodu. MiniCPM kompiitara keessa hojjeta, yeroo addaan citu faayila yeroodhaa dhiisuu danda’a. **Listen automatically on launch** yeroo banaa qoodinsa jalqaba. Foddaawwan iccitii cufaa, gocha hunda ilaalaa. Moodeelli bakka dogoggoraa filachuu ykn barruu fuulaa akka ajajaatti dubbisuu danda’a.
+Gemini Live fi MiniCPM Live callistanii illee maayikiroofonii fi iskiriinii jalqabaa qoodu. MiniCPM kompiitara keessa hojjeta, yeroo addaan citu faayila yeroodhaa dhiisuu danda’a. **Start listening when Opensky opens** yeroo banaa qoodinsa jalqaba. Foddaawwan iccitii cufaa, gocha hunda ilaalaa. Moodeelli bakka dogoggoraa filachuu ykn barruu fuulaa akka ajajaatti dubbisuu danda’a.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky bilisa. Ajajootaa fi moodeelota kompiitaraa irratti kaffaltiin API hin j
 
 ## Rakkoo furuu
 
-Tarreen duwwaa yoo ta’e sarvarii kaasaa **Refresh** tuqaa. **Text only** yoo mul’ate Whisper fi hayyama maayikiroofonii mirkaneeffadhaa. Mac irratti hayyama booda deebisaa banaa. Linux irratti meeshaalee fi bakka mallattoolee ilaalaa, furtuu ol kaa’uuf Secret Service ykn KWallet banaa. Cuqaasni yoo dogoggore dhaabaa. MiniCPM yoo hin fe’amne moodeelota gurguddoo biroo yaadannoo keessaa baasaa.
+Sagaleen Mac fi Windows irratti ni argama. Achitti, dubbiin kee akka durtiitti kompiitara kee irratti gara barreeffamaatti jijjiirama. Haasaa kallattii keessatti sagaleen kee gara AI sanaa deema. ChatGPT illee yoo **Turn speech into text on this computer** dhaamaa ta’e kallattiin si dhaga’a, akkuma jalqaba Linux irratti ta’utti. Osoo hin dubbatin dura **Settings → Voice** ilaali. Yoo maayikiroofooniin dhaamaa ta’e, **Settings → Access** bani. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

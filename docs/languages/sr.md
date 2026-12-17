@@ -22,17 +22,17 @@
 
 ## Преузимање и инсталација
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Компајлирање из изворног кода](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Компајлирање из изворног кода](#build-from-source)
 
 | Платформа | Преузмите | Инсталација |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | На Mac рачунару превуци Opensky из DMG датотеке у фасциклу **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | На Windows-у покрени `Setup.exe`. За преносиви ZIP, извадите целу фасцину и покренуте `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — На Linux-у инсталирај потребне алате, распакуј архиву и покрени `./opensky`. [Линукс водич](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | На Mac рачунару превуци Opensky из DMG датотеке у фасциклу **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | На Windows-у покрени `Setup.exe`. За преносиви ZIP, извадите целу фасцину и покренуте `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — На Linux-у инсталирај потребне алате, распакуј архиву и покрени `./opensky`. [Линукс водич](../linux.md) |
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Провери ажурирања у **Settings → Preferences → Check for Updates** или менију на системској траци. Можеш да укључиш дневну проверу на GitHub-у. Инсталирање из апликације ради на macOS-у и уз AppImage на Linux-у. Архиву `tar.gz` ажурирај ручно.
+Ажурирања потражите у системској палети или у **Settings → More → Updates**. Opensky може једном дневно да провери GitHub и прво пита. Архиву `tar.gz` ажурирате сами.
 
 Датотеке за macOS и Windows имају дигитални потпис. Apple је проверио апликацију за Mac и слику диска путем своје услуге нотаризације. За X11 инсталирај `xdotool`. У систему Omarchy са Hyprland-ом остави активан само један екран. [Omarchy / Hyprland](../linux.md)
 
@@ -52,24 +52,22 @@
 
 ## Прво покретање
 
-За пробу без налога изабери **Skip for now**, унеси `label Здраво` и притисни <kbd>Enter</kbd>. Видећеш поздрав. Унеси `open downloads` да отвориш фасциклу са преузетим датотекама.
+1. Отворите Opensky и пратите подешавање. Испробаће микрофон, помоћи вам да изаберете AI и затражити потребан приступ.
+2. Немате налог? Изаберите **Decide later** и довршите подешавање. Затим у траку укуцајте `label Здраво` и притисните <kbd>Enter</kbd>. Накратко се појави ознака. [`open downloads`](../commands.md) отвара фасциклу са преузимањима.
+3. Opensky пита пре него што нешто пошаље, купи, обрише, премести или сними. Притисните или реците **Allow**. За плаћање или брисање морате да кликнете или притиснете тастере.
 
-1. **Connection** — Изабери пружаоца услуге и модел при подешавању или у **Settings**. Opensky може да пронађе постојећу конфигурацију или пријаву у ChatGPT преко Codex-а. Без конфигурације прво нуди Gemini 4 Live. За говор потражи **Voice** или **Live audio + video**.
-2. **Continue → Check all permissions** — На Mac-у дозволи **Accessibility** и **Screen Recording**. Поново отвори Opensky ако систем то затражи. За говор дозволи **Microphone**. На Windows-у апликација не може да управља прозорима са повишеним овлашћењима. На Linux-у проверава потребне алате.
-3. **Start listening** / **Use text only** — Изабери глас или текст. За текстуални модел сачувај подешавања преко **Save changes**. Пружалац услуге и модел приказани су испод поља за унос и мењају се у **Settings → Connection**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-На Mac-у отвори **Settings → Permissions → Microphone → Allow**. Ако си одбио приступ, дозволи Opensky у подешавањима macOS-а, у **Privacy & Security → Microphone**. Потпуно затвори апликацију и покрени је поново.
-
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Прикажи траку преко пречице или менија на системској траци. Трака се склања док Opensky ради. Ако пречицу користи друга апликација, промени је у **Preferences**.
+Глас је укључен на Mac-у и Windows-у. Тамо се говор подразумевано претвара у текст на вашем рачунару. У разговору уживо ваш глас иде тој AI. И ChatGPT вас чује директно ако је **Turn speech into text on this computer** искључено, као што је у почетку на Linux-у. Пре него што проговорите, погледајте **Settings → Voice**. Ако је микрофон искључен, отворите **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Заврши сесију на траци или у менију на системској траци. Gemini Live и MiniCPM Live деле звук микрофона и слику главног екрана чак и док ћутиш. MiniCPM обрађује пренос локално. **Listen automatically on launch** — Уз ову поставку дељење почиње чим отвориш Opensky. Затвори прозоре с приватним садржајем и прати радње. [Конфиденциалност и потоци података](../../SECURITY.md)
+> **Stop** — Заврши сесију на траци или у менију на системској траци. Gemini Live и MiniCPM Live деле звук микрофона и слику главног екрана чак и док ћутиш. MiniCPM обрађује пренос локално. **Start listening when Opensky opens** — Уз ову поставку дељење почиње чим отвориш Opensky. Затвори прозоре с приватним садржајем и прати радње. [Конфиденциалност и потоци података](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Током задатка притисни једном за заустављање и још једном у року од једне секунде да сакријеш траку. За Omarchy користи правила за плутајући прозор и пречице из водича. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
 ### Језик и локалне команде
 
-**Settings → Connection → Language** — Изаберите свој језик за кратке гласне команде и одговоре, или користите аутоматски детектор за мењање језика. **Automatic** · [Компајлирање из изворног кода](#build-from-source) · [Избор језика](../screenshots/languages.png)
+**Settings → Voice → Language** — Изаберите свој језик за кратке гласне команде и одговоре, или користите аутоматски детектор за мењање језика. **Automatic** · [Компајлирање из изворног кода](#build-from-source) · [Избор језика](../screenshots/settings-voice.png)
 
 Унеси ове примере у траку да их извршиш без модела. `Помери се надоле` · `Помери се нагоре` · `Отвори калкулатор` · `Отвори прегледач`
 
@@ -90,14 +88,13 @@
 
 Дужи захтеви зависе од модела. За офлајн говор користите вишејезични Виспер када подржава језик. Шепње може погрешно чути говор и препозната команда може одмах да делује, тако да останете на клавиатури. [Whisper](../benchmarks/whisper.md)
 
-<table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
-<tr><td>Уписати захтев</td><td>Питајте јако.</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
-<tr><td>Изаберете повезаност и модел</td><td>Проверите дозволе за рачун и микрофон</td></tr>
-</table>
+| **Ask Opensky** | **Settings** |
+| --- | --- |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-Ови скриншотови приказују примерне податке о macOS-у. Проверка дозвола варира у зависности од оперативног система. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -111,7 +108,7 @@
 
 **Да ли ми треба ChatGPT?** Не. Уграђене команде раде без налога. Услуге у облаку могу се додатно наплаћивати.
 
-**Могу ли да користим гласовне команде без интернета?** Да. Преузми модел који разуме слике и вишејезичну верзију Whisper-а. Покрени оба на свом рачунару и искључи функције у облаку у апликацији Ollama. [Локални модели](#local)
+**Могу ли да користим гласовне команде без интернета?** Да. **Keep it on this Mac** / **this PC** — Приватно и бесплатно после једног преузимања од 1.9 GB. [Локални модели](#local)
 
 **Шта могу да затражим од апликације Opensky?** „Покажи ми дугме за искључивање микрофона.“
 
@@ -121,35 +118,32 @@
 
 ## Избор везе
 
-**Settings → Connection** — Gemini Live је користан када се екран мења док говорите. Ако је Codex већ пријављен на ChatGPT, гласни модел може користити квоту плана без одвојених кредита API-а. Изаберите локалну опцију након преузимања модела за рад офлајн.
-
-| Спрема | Како то ради и шта ти је потребно |
+| **Settings → Your AI** | Избор везе |
 | --- | --- |
-| ChatGPT · Codex | Пошаље кратку гласову клип и скриншот након паузе. Упишите се са ChatGPT-ом и одаберете модел који може да говори. [Codex CLI](https://developers.openai.com/codex/cli/) · **Sign in** / `codex login` |
-| Gemini Live · Google AI Studio | Струј аудио и екрана ажурирања користећи дефолт модел испод. `gemini-4-live` · [Google Gemini API кључ](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Преводи аудио и екранске ажурирања кроз OpenRouter. Кључ треба приступ у реалном времену, тренутно у алфа. `google/gemini-3.8-live` · [OpenRouter API кључ](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Струми аудио и шаље скриншот када се говор почиње, плус свежа слика на крају ако се екран промени. Користите OpenAI API кључ са приступам у реалном времену. Ово се рачуна одвојено од ChatGPT-а. `gpt-realtime-2.1` · [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) |
-| Vercel AI Gateway | По потреби шаље текст и снимак екрана. За гласовне команде користи локални Whisper. Подразумевани модел има вишу цену. `openai/gpt-6.1-terra` · [Кључ API портала](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Пошаље текстово захтев или гласни клип са снимком екрана. Изаберите модел који подржава слике и инструменталне позиве, и проверите да ли подржава глас пре употребе говора. `openai/gpt-6.1-terra` · [Каталог модела](https://openrouter.ai/models) |
-| Ollama | Користи инсталиран локални модел видјења. [Whisper](../local.md#add-voice-with-whisper) · [Ollama](https://ollama.com/) |
-| MonstarX Studio | Користи модел визије нагруђен у студиј апликацији на овом рачунару. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
-| MiniCPM Live | Локално обрађује звук са микрофона и слику екрана. Одговара текстом без додатног модела или API кључа. [MiniCPM Live](../local.md#minicpm-live) |
+| **Use ChatGPT** | Користи вашу ChatGPT претплату. |
+| **Keep it on this Mac** / **this PC** | Приватно и бесплатно после једног преузимања од 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-- **ChatGPT** — Opensky чува Codex спреман између захтева. Са подржаним моделама као што је ГПТ-6.3 Астра, брже подешавања сусу паузу која завршава команду од 360 до 260 мс и могу користити више од вашег дозволе. За дуже паузе у реченицама, користите подешавање кодес. Непоспјешно захтев не прелази на платну АПИ фактуризацију. **Fast** · **Ultrafast** · **Use Codex settings**
-- **Gemini Live** — Почни да делиш са микрофоном. Стоп завршава оба струја. Текстови режим šalје слике на захтев, а одговори се појављују у траци.
-- **OpenAI Realtime** — Изаберете или унесете идентификатор образа. Сачувани модел има приоритет над променљивом средине. `OPENSKY_MODEL`
-- **Vercel AI Gateway** — У **Settings → Connection** унеси API кључ и изабери модел који прихвата слике и подржава позиве алата. За говор покрени Whisper и кликни **Refresh**. Звук остаје на рачунару. Кад је потребан модел, Vercel и изабрани пружалац добијају препис и снимке екрана. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
-- Налепи API кључ у **Settings** или постави променљиву окружења пре покретања. Обе опције OpenRouter користе исти кључ. Промена пружаоца услуге искључује аутоматско слушање. `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Локални модели
 
-Преузмите датотеке модели. Локалне услуге се покрећу одвојено од Опенскија и могу радити без интернета или API таксама након постављања. Opensky се повезује са локалном машином и не прелази на облачни провајдер ако локални сервер не успе. [Попуна локална водица за подешавање](../local.md)
-
-- **Ollama** — Покрени Ollama и искључи функције у облаку. Преузми модел који прима слике, изабери га у **Settings → Connection → Ollama** и сачувај подешавања. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — На Mac-у или Windows-у учитај у MonstarX Studio модел који прима слике, нпр. 4-битни Qwen4 35B-A3B. Остави дељење преко мреже искључено. После промене модела кликни **Refresh** у Opensky-ју. У Студију 0.6.0 искључи **Memory Saver** за рад са сликама. `127.0.0.1:8080`
-- **Whisper** — Команде испод компајлирају whisper.cpp и преузимају вишејезични модел `base` (148 MB). Модел `small` заузима 488 MB. Потребни су Node.js 22.18 или новији, CMake, C++ алати, curl и tar. Сервер је испробан на Apple Silicon-у. Помоћне сервере за Windows и Linux тек треба тестирати. `127.0.0.1:8178`
+- **Keep it on this Mac** / **this PC** — Приватно и бесплатно после једног преузимања од 1.9 GB.
+- **Connect your own server** — На Linux-у или за сопствени модел покрените сервер и унесите његову адресу. Глас на Linux-у захтева Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -158,14 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Остави сервер покренут. У **Settings → Connection** изабери Ollama, MonstarX Studio или Vercel AI Gateway и кликни **Refresh**. Провери да ли пише **Whisper ready**. Дозволи микрофон и испробај команду за померање. Ако се препис подудара са уграђеном командом, Opensky прескаче снимак екрана и визуелни модел. `npm run setup:opensky -- whisper --small`
-
-- **MiniCPM Live** — Покрени команде испод у клонираном репозиторијуму Студија. Датотеке модела заузимају око 6,8 GB. Изабери **MiniCPM Live** и кликни **Start listening**. Сервер прима по једну секунду звука и један JPEG, чак и током тишине. Одговор стиже као текст. **Stop** завршава сесију и ослобађа модел из меморије у режиму **Memory Saver**. Заустави сервер у терминалу пречицом <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,7 +204,6 @@ Opensky је бесплатан. Уграђене команде и локалн
 
 - Ако се лента не отвара, користите мени на талину да бисте проверили прескок клавиатуре. Хиперланд може прихватити дефолтне кључеве. Следите Omarchy водич и тестирајте прекид за заустављање пре делегације десктоп акција. [Линукс водич](../linux.md)
 - Ако не успете да кликнете, да пишете или да улазите, проверите дозволе на макосу и потребним настолним алатима на Линуксу. Проба против празног документа и проверите упоређивање указателя ако користите скалирање дисплеја. На Линуксу, Opensky може приметити покрет указника током задатка, али не може поуздано открити када почнете да пишете.
-- Ако је листа празна, покрени локални сервер и кликни **Refresh**. Ако видиш **Text only**, провери Whisper и дозволу за микрофон. За MiniCPM ослободи меморију коју заузимају други велики модели и сачекај прво учитавање.
 - Доставници облака могу добити снимке екрана, аудио или транскрипте, у зависности од везе. Локалне службе користе адресе за повратак. Други софтвер на рачунару може се претставити локалним сервером, а заустављен процес МиниЦПМ може оставити привремени медијски датотеке иза себе. [Безбедност и приватност](../../SECURITY.md)
 
 <a name="build-from-source"></a>

@@ -22,17 +22,17 @@
 
 ## பதிவிறக்கம்
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-**Settings → Preferences → Check for Updates** அல்லது கணினித் தட்டு மூலம் புதுப்பிப்பைச் சரிபார்க்கவும். வேண்டுமானால் **Check GitHub daily for updates** இயக்கவும். Mac மற்றும் Linux AppImage ஐச் செயலியிலேயே புதுப்பிக்கலாம். `tar.gz` ஐக் கைமுறையாகப் புதுப்பிக்கவும்.
+ட்ரேயில் அல்லது **Settings → More → Updates** இல் புதுப்பிப்புகளைத் தேடுங்கள். Opensky தினமும் ஒருமுறை GitHub-ஐப் பார்க்கலாம், முதலில் கேட்கும். `tar.gz`-ஐ நீங்களே புதுப்பிக்க வேண்டும்.
 
 | OS | பதிவிறக்கம் | நிறுவுதல் |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG கோப்பைத் திறந்து Opensky ஐ **Applications** கோப்புறைக்கு இழுக்கவும். |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | நிறுவியை இயக்கவும். ZIP என்றால் முழுக் கோப்புறையையும் பிரித்த பின் `Opensky.exe` இயக்கவும். |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage இயக்க `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [டெஸ்க்டாப் கருவிகளை](../linux.md) நிறுவி, கோப்புகளைப் பிரித்து `./opensky` இயக்கவும். |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG கோப்பைத் திறந்து Opensky ஐ **Applications** கோப்புறைக்கு இழுக்கவும். |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | நிறுவியை இயக்கவும். ZIP என்றால் முழுக் கோப்புறையையும் பிரித்த பின் `Opensky.exe` இயக்கவும். |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage இயக்க `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [டெஸ்க்டாப் கருவிகளை](../linux.md) நிறுவி, கோப்புகளைப் பிரித்து `./opensky` இயக்கவும். |
 
 Mac மற்றும் Windows கோப்புகள் மின்னணுக் கையொப்பம் பெற்றவை. Mac செயலியையும் வட்டு படிமத்தையும் Apple சான்றளித்துள்ளது. Omarchy / Hyprland பயன்படுத்தும்போது ஒரே ஒரு திரையை மட்டும் இயக்கவும். X11 இல் `xdotool` பயன்படுகிறது.
 
@@ -52,35 +52,34 @@ JB Hi-Fi தளத்தில் இளஞ்சிவப்பு Instax Mini 
 
 ## விரைவாகத் தொடங்குங்கள்
 
-கணக்கு இல்லாமல் முயற்சிக்க **Skip for now** தேர்ந்தெடுத்து `label வணக்கம்` எனத் தட்டச்சிட்டு <kbd>Enter</kbd> அழுத்தவும். திரையில் சிறிது நேரம் ஒரு குறியீடு தோன்றும். பதிவிறக்கக் கோப்புறையைத் திறக்க `open downloads` எனத் தட்டச்சு செய்யுங்கள்.
+1. Opensky-ஐத் திறந்து அமைப்பைப் பின்பற்றுங்கள். அது மைக்ரோஃபோனைச் சோதிக்கும், AI தேர்வு செய்ய உதவும், தேவையான அனுமதியைக் கேட்கும்.
+2. கணக்கு இல்லையா? **Decide later** தேர்ந்தெடுத்து அமைப்பை முடிக்கவும். பிறகு பட்டியில் `label வணக்கம்` எனத் தட்டச்சு செய்து <kbd>Enter</kbd> அழுத்தவும். ஒரு லேபிள் சிறிது நேரம் தோன்றும். [`open downloads`](../commands.md) உங்கள் பதிவிறக்கக் கோப்புறையைத் திறக்கும்.
+3. எதையாவது அனுப்ப, வாங்க, நீக்க, நகர்த்த அல்லது பதிவு செய்யும் முன் Opensky கேட்கும். **Allow** அழுத்துங்கள் அல்லது சொல்லுங்கள். பணம் செலுத்த அல்லது நீக்க, கிளிக் செய்ய வேண்டும் அல்லது விசைகளை அழுத்த வேண்டும்.
 
-1. பேச அல்லது திரையைப் பற்றிக் கேட்க **Connection** திறக்கவும். Google AI Studio விசை இருந்தால் முதலில் **Gemini 4 Live** கிடைக்கும். ஏற்கெனவே அமைத்த சேவை அல்லது Codex இல் ChatGPT உள்நுழைவையும் செயலி கண்டுபிடிக்கும். குரலுக்கு **Voice** அல்லது **Live audio + video** உள்ள மாதிரி வேண்டும்.
-2. **Continue → Check all permissions** தேர்வு செய்யவும். Mac இல் **Accessibility**, **Screen Recording** அனுமதித்து, கேட்டால் செயலியை மீண்டும் திறக்கவும். Windows இல் நிர்வாகி அனுமதியுடன் இயங்கும் சாளரங்களைக் கட்டுப்படுத்த இயலாது. Linux இல் டெஸ்க்டாப் கருவிகள் சரிபார்க்கப்படும். குரலுக்கு **Microphone** அனுமதி கொடுக்கவும்.
-3. **Start listening** அல்லது **Use text only** தேர்வு செய்யவும். எழுத்து மாதிரியில் **Save changes** அழுத்தவும். மாதிரி உள்ளீட்டுக் கட்டத்துக்குக் கீழே தெரியும், அதை **Settings → Connection** இல் மாற்றலாம். <kbd>Ctrl</kbd> + <kbd>Space</kbd> அழுத்தவும் அல்லது கணினித் தட்டில் **Show Opensky** தேர்வு செய்யவும். செயல்படும்போது பட்டை விலகும். குறுக்குவிசை வேறு செயலியில் இருந்தால் **Preferences** பார்க்கவும்.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac இல் **Settings → Permissions → Microphone → Allow** தேர்வு செய்யவும். முன்னர் அனுமதி மறுக்கப்பட்டிருந்தால் macOS இன் **Privacy & Security → Microphone** பகுதியில் Opensky ஐ அனுமதிக்கவும். பிறகு செயலியை முழுமையாக மூடித் திறக்கவும்.
+Mac மற்றும் Windows இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். Linux இல் தொடக்கத்தில் அது அணைந்திருக்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும்.
 
 > [!IMPORTANT]
-> பட்டை அல்லது கணினித் தட்டில் **Stop** அமர்வை முடிக்கும். கணினி முழுவதும் குறுக்குவிசை இயங்கினால் <kbd>Esc</kbd> வேலை நிறுத்தும், ஒரு வினாடிக்குள் மீண்டும் அழுத்தினால் பட்டை மறையும். Hyprland இல் <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> உடன் `opensky --stop` இணைக்கலாம். **பேசாத நேரத்திலும் Gemini Live மற்றும் MiniCPM Live மைக்ரோஃபோனையும் முதன்மைத் திரையையும் பகிரும்.** MiniCPM இதே கணினியில் செயலாக்கும். **Listen automatically on launch** இருந்தால் செயலியைத் திறந்ததுமே பகிர்வு தொடங்கும். தனிப்பட்ட சாளரங்களை மூடி ஒவ்வொரு செயலையும் கவனிக்கவும். ஏற்கெனவே நடந்த செயலை **Stop** திரும்பப் பெறாது.
+> பட்டை அல்லது கணினித் தட்டில் **Stop** அமர்வை முடிக்கும். கணினி முழுவதும் குறுக்குவிசை இயங்கினால் <kbd>Esc</kbd> வேலை நிறுத்தும், ஒரு வினாடிக்குள் மீண்டும் அழுத்தினால் பட்டை மறையும். Hyprland இல் <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> உடன் `opensky --stop` இணைக்கலாம். **பேசாத நேரத்திலும் Gemini Live மற்றும் MiniCPM Live மைக்ரோஃபோனையும் முதன்மைத் திரையையும் பகிரும்.** MiniCPM இதே கணினியில் செயலாக்கும். **Start listening when Opensky opens** இருந்தால் செயலியைத் திறந்ததுமே பகிர்வு தொடங்கும். தனிப்பட்ட சாளரங்களை மூடி ஒவ்வொரு செயலையும் கவனிக்கவும். ஏற்கெனவே நடந்த செயலை **Stop** திரும்பப் பெறாது.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### தமிழில் பயன்படுத்துதல்
 
-**Settings → Connection → Language** திறக்கவும். மொழி மாறினால் **Automatic** வைக்கவும் அல்லது சிறிய குரல் கட்டளைகளுக்கும் பதில்களுக்கும் தமிழ் தேர்வு செய்யவும். `கீழே உருட்டு` · `மேலே உருட்டு` · `கணிப்பானைத் திற` · `உலாவியைத் திற` தட்டச்சிட்டால் கணினியிலேயே நடக்கும். சிக்கலான கோரிக்கையும் குரலும் மாதிரியைப் பொறுத்தது.
+**Settings → Voice → Language** திறக்கவும். மொழி மாறினால் **Automatic** வைக்கவும் அல்லது சிறிய குரல் கட்டளைகளுக்கும் பதில்களுக்கும் தமிழ் தேர்வு செய்யவும். `கீழே உருட்டு` · `மேலே உருட்டு` · `கணிப்பானைத் திற` · `உலாவியைத் திற` தட்டச்சிட்டால் கணினியிலேயே நடக்கும். சிக்கலான கோரிக்கையும் குரலும் மாதிரியைப் பொறுத்தது.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## திரைப் படங்கள்
 
-macOS படங்களில் மாதிரித் தரவு உள்ளது. அனுமதிச் சரிபார்ப்பு முறை தளத்திற்கு மாறும். குறுக்குவிசை, சுட்டியின் வேகம், தனிப்பட்ட அறிவுறுத்தல்களை **Preferences** இல் அமைக்கவும்.
-
-| விரைவாகத் தொடங்குங்கள் | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ macOS படங்களில் மாதிரித் தரவு உள�
 
 **ChatGPT தேவையா?** இல்லை. செயலியில் உள்ள கட்டளைகளுக்குக் கணக்கு தேவையில்லை. கிளவுட் சேவைகளுக்குத் தனியாகக் கட்டணம் விதிக்கப்படலாம்.
 
-**இணையம் இல்லாமல் குரல் மூலம் இயக்க முடியுமா?** முடியும். படங்களைப் புரிந்துகொள்ளும் மாடலையும் Whisper இன் பன்மொழிப் பதிப்பையும் பதிவிறக்குங்கள். இரண்டையும் உங்கள் கணினியில் இயக்கி, Ollama இன் கிளவுட் வசதிகளை முடக்குங்கள். [உங்கள் கணினியிலேயே இயக்குதல்](#local)
+**இணையம் இல்லாமல் குரல் மூலம் இயக்க முடியுமா?** முடியும். **Keep it on this Mac** / **this PC** — ஒருமுறை 1.9 GB பதிவிறக்கிய பிறகு தனிப்பட்டது, இலவசம். [உங்கள் கணினியிலேயே இயக்குதல்](#local)
 
 **Opensky-யிடம் என்ன கேட்கலாம்?** “மைக்ரோஃபோனை முடக்கும் பொத்தானைக் காட்டு.”
 
@@ -104,27 +103,32 @@ macOS படங்களில் மாதிரித் தரவு உள�
 
 ## இணைப்பும் மாதிரியும்
 
-| **Settings → Connection** | இணைப்பும் மாதிரியும் | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Codex இல் ChatGPT கணக்கில் நுழையவும். பேச்சு இடைநின்றதும் குரல் பகுதியும் திரைப் படமும் அனுப்பப்படும். குரலுக்கு **Voice** மாதிரி தேர்வு செய்யவும். | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | ஒலியையும் திரை மாற்றங்களையும் தொடர்ந்து அனுப்பும். இயல்புநிலை `gemini-4-live`. எழுத்து மட்டும் என்றால் தேவைக்குப் படம் அனுப்பும். | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | இயல்புநிலை `gpt-realtime-2.1`. சிறிய கட்டளைகளுக்கு mini முயற்சிக்கவும். பேசத் தொடங்கும்போது படமும், நின்றதும் திரை மாறியிருந்தால் புதுப் படமும் அனுப்பும். கட்டணம் ChatGPT இலிருந்து தனி. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | உரை மற்றும் தேவைப்படும் திரைப் படத்தை அனுப்பும். இயல்புநிலை `openai/gpt-6.1-terra` அதிகக் கட்டணமுடையது. படத்தையும் கருவி அழைப்புகளையும் ஏற்கும் மாதிரி அல்லது `provider/model` பயன்படுத்தவும். Whisper கணினியிலேயே குரலை எழுத்தாக்கும்; அந்த உரையும் படமும் Vercel, மாதிரி வழங்குநருக்குச் செல்லும். | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | கிடைத்தால் இயல்புநிலை `openai/gpt-6.1-terra`. படம் மற்றும் கருவி அழைப்புகளை ஆதரிக்கும் மாதிரியைத் தேர்வு செய்யவும். குரலுக்கு **Voice** பார்க்கவும். | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | இணைப்பும் மாதிரியும் |
+| --- | --- |
+| **Use ChatGPT** | உங்கள் ChatGPT திட்டத்தைப் பயன்படுத்தும். |
+| **Keep it on this Mac** / **this PC** | ஒருமுறை 1.9 GB பதிவிறக்கிய பிறகு தனிப்பட்டது, இலவசம். |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-ChatGPT க்கு **Sign in** அல்லது `codex login` பயன்படுத்தவும். Opensky Codex ஐத் தயாராக வைக்கும். ஆதரிக்கும் மாதிரிகளில் **Fast**, **Ultrafast** கட்டளை முடியும் இடைவெளியை 360 இலிருந்து 260 ms ஆகக் குறைக்கும், அதிக ஒதுக்கீடு தேவைப்படலாம். வாக்கியத்தின் நடுவில் நிறுத்தினால் **Use Codex settings** வைக்கவும். தோல்வியான கோரிக்கை API கட்டணத்திற்கு மாறாது. அமைப்பில் விசையை இடவும் அல்லது திறக்குமுன் `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY` அமைக்கவும். OpenRouter இரண்டு இணைப்புகளுக்கும் ஒரே விசை. சேவையை மாற்றும்போது தானாகக் கேட்பது நிற்கும்.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## உங்கள் கணினியிலேயே இயக்குதல்
 
-- **Ollama.** Ollama தொடங்கி `ollama pull qwen3-vl:2b-instruct` இயக்கி, **Settings → Connection** இல் மாதிரியைத் தேர்வு செய்யவும். இயல்புநிலை முகவரி `127.0.0.1:11434`. இணைப்பில்லாமல் பயன்படுத்த Ollama கிளவுட் அம்சங்களை நிறுத்தவும்.
-- **MonstarX Studio.** Mac அல்லது Windows இல் Studio வில் படம் ஏற்கும் மாதிரியை ஏற்றவும். பிணையப் பகிர்வை நிறுத்தி உள்ளூர் API யை `8080` இல் வைக்கவும். Opensky இல் **MonstarX Studio**, **Refresh** தேர்ந்தெடுத்து சேமிக்கவும். Studio 0.6.0 இல் படங்களைப் படிக்க **Memory Saver** நிறுத்தவும்.
-- **Whisper.** கீழுள்ள கட்டளைகளுக்கு Node.js 22.18+ அல்லது 24, CMake, C++ கருவிகள், curl, tar தேவை. பன்மொழி `base` 148 MB. நிறுவும்போது `--small` சேர்த்தால் 488 MB மாதிரி வரும். சேவையகத்தை இயக்கி **Refresh** அழுத்தி **Whisper ready** பார்க்கவும். உரை உள்ளமைக்கப்பட்ட கட்டளையோடு பொருந்தினால் படமும் பார்வை மாதிரியும் தேவையில்லை. Whisper தவறாகக் கேட்கலாம், **Stop** அழுத்தத் தயாராக இருங்கள்.
+- **Keep it on this Mac** / **this PC** — ஒருமுறை 1.9 GB பதிவிறக்கிய பிறகு தனிப்பட்டது, இலவசம்.
+- **Connect your own server** — Linux இல் அல்லது உங்கள் சொந்த மாடலுக்கு, ஒரு சர்வரைத் தொடங்கி அதன் முகவரியை உள்ளிடுங்கள். Linux இல் குரலுக்கு Whisper தேவை.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Studio மூலக் கோப்புறையில் கீழுள்ள கட்டளைகளை இயக்கவும். மாதிரி சுமார் 6.8 GB. **MiniCPM Live** தேர்வு செய்து திரையைப் பற்றிக் கேட்டு எழுத்துப் பதில் பெறலாம். அமைதியிலும் ஒவ்வொரு வினாடிக்கும் ஒலியும் ஒரு JPEG உம் உள்ளூர் சேவையகத்திற்குச் செல்கிறது. டெஸ்க்டாப் இயக்க பார்வை மாதிரியுடன் Whisper பயன்படுத்தவும். **Stop** அமர்வை நிறுத்தும், `--memory-saver` பயன்படுத்தினால் மாதிரி நினைவகத்திலிருந்து விடுவிக்கப்படும். சேவையகத்தை <kbd>Ctrl</kbd> + <kbd>C</kbd> மூலம் நிறுத்தவும்.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky இலவசம். உள்ளமைக்கப்பட்ட கட
 
 ## சிக்கல் தீர்வு
 
-கிளிக் இடம் தவறினால் வெற்று ஆவணத்தில் காட்சி அளவையும் செயல் சாளரத்தையும் பார்க்கவும். Hyprland க்கு XWayland, `grim`, `wtype`, `wlrctl` தேவை. பிற Wayland டெஸ்க்டாப்பைக் கட்டுப்படுத்த முடியாது. Linux தட்டுக்கு நிலை அறிவிப்புச் சேவையும் விசை சேமிக்க Secret Service அல்லது KWallet உம் தேவை. மாதிரிப் பட்டியல் வெறுமையாக இருந்தால் சேவையகத்தைத் தொடங்கி **Refresh** அழுத்தவும். **Text only** வந்தால் Whisper பார்க்கவும். Omarchy நிறுத்தும் குறுக்குவிசையைச் சோதித்து வழக்கமான பயனராக இயக்கவும்.
+Mac மற்றும் Windows இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். Linux இல் தொடக்கத்தில் அது அணைந்திருக்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும். [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

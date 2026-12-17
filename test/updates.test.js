@@ -189,6 +189,57 @@ test("daily checks notify once and never trigger a download or modal", async () 
   assert.deepEqual(events, []);
 });
 
+test("GitHub hears nothing until someone has chosen daily checks", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  const asked = (choice, packaged = true) => {
+    let requests = 0;
+    const { client } = fixture([], {
+      app: { getVersion: () => "0.8.0", isPackaged: packaged },
+      Notification: { isSupported: () => false },
+      request: async () => {
+        requests++;
+        return Response.json([]);
+      },
+    });
+    return {
+      client,
+      start: () => client.schedule(choice),
+      count: () => requests,
+    };
+  };
+  // A missing value is someone who was never told. It starts the same way
+  // from a click and at login, so neither may send anything.
+  for (const [choice, first, tell] of [
+    [undefined, 0, true],
+    ["true", 0, true],
+    [false, 0, false],
+    [true, 1, false],
+  ]) {
+    const { client, start, count } = asked(choice);
+    start();
+    t.mock.timers.tick(30000);
+    await new Promise(setImmediate);
+    assert.equal(count(), first, String(choice));
+    t.mock.timers.tick(24 * 60 * 60 * 1000);
+    await new Promise(setImmediate);
+    assert.equal(count(), first * 2, String(choice));
+    assert.equal(client.shouldTell(choice), tell, String(choice));
+    client.schedule(false);
+  }
+  const { client, start, count } = asked(true, false);
+  start();
+  t.mock.timers.tick(30000);
+  assert.equal(count(), 0);
+  assert.equal(client.shouldTell(undefined), false);
+});
+
+test("closing the message about daily checks waits for another start", () => {
+  const { client } = fixture([]);
+  assert.equal(client.shouldTell(undefined), true);
+  client.later = true;
+  assert.equal(client.shouldTell(undefined), false);
+});
+
 test("findUpdate skips malformed releases without aborting the check", () => {
   const found = findUpdate(
     [

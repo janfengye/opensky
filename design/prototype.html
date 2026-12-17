@@ -2984,6 +2984,9 @@
       <div id="modes"></div>
     </div>
     <script>
+      // What someone typed shows as it is, never as markup.
+      const plain = (value) =>
+        String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
       const $ = (s) => document.querySelector(s),
         $$ = (s) => [...document.querySelectorAll(s)];
       const ICON =
@@ -3488,7 +3491,7 @@
         server() {
           S.srv = "";
           view(
-            `${copy("Connect your own server", "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.", "top")}<div class="card glass in d2"><div class="keyw"><input class="key" id="u" aria-label="Server address" placeholder="http://192.168.1.20:11434/v1" autocomplete="off" spellcheck="false"><span class="tag" id="tag"></span></div><input class="key" id="uk" style="height:44px;margin:10px 0 0" type="password" aria-label="API key, if your server needs one" placeholder="Key, only if your server needs one" autocomplete="off"><div class="safe" id="safe"></div><div id="kb"></div></div><div class="foot in d3"><button class="back" data-a="back" aria-label="Back">${I.back}</button><button class="proto" data-u="http://192.168.1.20:11434/v1">Mock: home server</button><button class="proto" data-u="http://192.168.1.99:1234/v1">Mock: wrong address</button><span class="sp"></span><button class="btn pri" id="nx" data-a="conn" disabled>Connect</button></div>`,
+            `${copy("Connect your own server", "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.", "top")}<div class="card glass in d2"><div class="keyw"><input class="key" id="u" aria-label="Server address" placeholder="http://192.168.1.20:11434/v1" autocomplete="off" spellcheck="false"><span class="tag" id="tag"></span></div><input class="key" id="uk" style="height:44px;margin:10px 0 0" type="password" aria-label="API key, if your server needs one" placeholder="Key, only if your server needs one" autocomplete="off"><input class="key" id="um" hidden style="height:44px;margin:10px 0 0" aria-label="Model name, if it isn’t listed" placeholder="Model name, if it isn’t listed" autocomplete="off" spellcheck="false"><div class="safe" id="safe"></div><div id="kb"></div></div><div class="foot in d3"><button class="back" data-a="back" aria-label="Back">${I.back}</button><button class="proto" data-u="http://192.168.1.20:11434/v1">Mock: home server</button><button class="proto" data-u="https://work.example.com/v1">Mock: nothing listed</button><button class="proto" data-u="http://192.168.1.99:1234/v1">Mock: wrong address</button><span class="sp"></span><button class="btn pri" id="nx" data-a="conn" disabled>Connect</button></div>`,
           );
           $("#u").oninput = () => addr();
           addr();
@@ -3509,19 +3512,31 @@
           }
           $("#tag").innerHTML = '<i class="st go"></i>Testing';
           await sleep(900);
+          const named = $("#um").value.trim();
+          $("#um").hidden = false;
+          if (/example/.test(u) && !named) {
+            $("#tag").innerHTML = '<i class="st no"></i>Not connected';
+            $("#kb").innerHTML =
+              '<div class="from">None of its models can see pictures. Load one that can, or type its name.</div>';
+            b.disabled = false;
+            return;
+          }
           $("#tag").innerHTML = '<i class="st ok"></i>Connected';
           $("#uk").hidden = true;
           S.prov = "Your server";
-          models([
-            ["qwen3-vl:8b", "Can see your screen. Passed a quick test."],
-            ["gemma3:12b", "Can see your screen, slower to answer."],
-            [
-              "llama3.2:3b",
-              "Can’t see pictures, so it can’t help on screen.",
-              0,
-              1,
-            ],
-          ]);
+          if (named)
+            models([[named, "Can see your screen. Passed a quick test."]]);
+          else
+            models([
+              ["qwen3-vl:8b", "Can see your screen. Passed a quick test."],
+              ["gemma3:12b", "Can see your screen, slower to answer."],
+              [
+                "llama3.2:3b",
+                "Can’t see pictures, so it can’t help on screen.",
+                0,
+                1,
+              ],
+            ]);
           b.textContent = "Continue";
           b.dataset.a = "next";
         },
@@ -3778,6 +3793,15 @@
                   "You can keep working.",
                   "",
                   '<div class="up1"><i style="width:42%"></i></div>',
+                ),
+              ),
+            checks: () =>
+              dock(
+                note(
+                  "Opensky checks for updates",
+                  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
+                  b1("Turn off", 'data-checks="off"') +
+                    b2("Keep on", 'data-checks="on"'),
                 ),
               ),
             update: () =>
@@ -4149,7 +4173,7 @@
       const PAGES = {
         main() {
           const bad = off("mic") || off("ctl") || off("scr");
-          return `<div class="glass sheet">${bar("idle", "", { gear: 1 })}<div class="set in">${link("Your AI", S.ai + ", " + S.model, "", 'data-pg="ai"')}${link("Voice", !S.voice ? "Off" : S.live ? "Heard by " + S.ai : "Turned into text on " + here(), "", 'data-pg="voice"')}${link("Ask before", ["Moving, sending, buying, deleting", "Every click and keystroke", "Never asks"][S.set.ask || 0], "", 'data-pg="ask"')}${link("Access", bad ? '<span style="color:var(--color-warn)">Something is off</span>' : "Everything is on", "", 'data-pg="access"')}${link("Shortcut", S.set.keys || keyName(), "", 'data-pg="keys"')}${line(
+          return `<div class="glass sheet">${bar("idle", "", { gear: 1 })}<div class="set in">${link("Your AI", S.ai + ", " + plain(S.model), "", 'data-pg="ai"')}${link("Voice", !S.voice ? "Off" : S.live || (S.ai === "ChatGPT" && S.set.away) ? "Heard by " + S.ai : "Turned into text on " + here(), "", 'data-pg="voice"')}${link("Ask before", ["Moving, sending, buying, deleting", "Every click and keystroke", "Never asks"][S.set.ask || 0], "", 'data-pg="ask"')}${link("Access", bad ? '<span style="color:var(--color-warn)">Something is off</span>' : "Everything is on", "", 'data-pg="access"')}${link("Shortcut", S.set.keys || keyName(), "", 'data-pg="keys"')}${line(
             "Show Opensky in",
             "",
             `<span class="where" role="group" aria-label="Show Opensky in">${[
@@ -4184,7 +4208,7 @@
                 ]
               : (
                   PROV.find((x) => x[1] === S.ai)?.[2] || [
-                    [S.model, "Runs on " + here() + "."],
+                    [plain(S.model), "Runs on " + here() + "."],
                   ]
                 ).map((m, i) => [m[0], m[1], i ? "" : "Suggested"]);
           return page(
@@ -4217,7 +4241,21 @@
         voice() {
           return page(
             "Voice",
-            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto, "auto", "Start listening when Opensky opens"))}<p class="tip">${S.live ? `${S.ai} hears you directly while Live conversation is on.` : `Speech is turned into text on ${here()}. The sound is never saved or sent.`}</p>`,
+            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto, "auto", "Start listening when Opensky opens"))}${
+              S.ai === "ChatGPT"
+                ? line(
+                    `Turn speech into text on ${here()}`,
+                    S.set.away
+                      ? "Off. ChatGPT hears you directly."
+                      : "The sound is never saved or sent",
+                    sw(
+                      !S.set.away,
+                      "away",
+                      `Turn speech into text on ${here()}`,
+                    ),
+                  )
+                : `<p class="tip">${S.live ? `${S.ai} hears you directly while Live conversation is on.` : `Speech is turned into text on ${here()}. The sound is never saved or sent.`}</p>`
+            }`,
           );
         },
         lang() {
@@ -4501,7 +4539,7 @@
       function models(l) {
         mlist = l;
         $("#kb").innerHTML =
-          `<div class="mds" role="group" aria-label="Model">${l.map((m, i) => `<button class="md" data-md="${i}" ${m[3] ? "disabled" : ""}><i></i><span>${m[0]}<small>${m[1]}</small></span>${i ? "" : "<em>Suggested</em>"}</button>`).join("")}</div>`;
+          `<div class="mds" role="group" aria-label="Model">${l.map((m, i) => `<button class="md" data-md="${i}" ${m[3] ? "disabled" : ""}><i></i><span>${plain(m[0])}<small>${m[1]}</small></span>${i ? "" : "<em>Suggested</em>"}</button>`).join("")}</div>`;
         pickModel(0);
       }
       function pickModel(i) {
@@ -5082,6 +5120,10 @@
           S.where = b.dataset.w;
           return V.daily("settings");
         }
+        if (b.dataset.checks) {
+          S.set.daily = b.dataset.checks === "on";
+          return V.daily("idle");
+        }
         if (b.dataset.m) return V.daily(b.dataset.m);
         if (b.dataset.p) {
           const k = b.dataset.p,
@@ -5434,6 +5476,18 @@
               },
             ],
             [
+              "server-name",
+              "Your own server: type the model",
+              "Some services list models under names that don’t work.",
+              async () => {
+                at("ai");
+                A.server();
+                press('[data-u*="example"]');
+                press("#nx");
+                await until("#tag .st.no");
+              },
+            ],
+            [
               "server-none",
               "Your own server: no answer",
               "Three things to check, and one button.",
@@ -5735,6 +5789,24 @@
               () => sett("voice"),
             ],
             [
+              "settings-voice-chatgpt",
+              "Voice heard by ChatGPT",
+              "Only with ChatGPT. On Linux it starts this way.",
+              () => {
+                S.set.away = 1;
+                sett("voice");
+              },
+            ],
+            [
+              "settings-voice-google",
+              "Voice with a live conversation",
+              "Any other AI: one line says who hears you.",
+              () => {
+                google();
+                sett("voice");
+              },
+            ],
+            [
               "settings-language",
               "Language",
               "Each language in its own script. Search for the rest.",
@@ -5996,6 +6068,12 @@
         [
           "Updates",
           [
+            [
+              "update-daily",
+              "Daily checks",
+              "Names GitHub before Opensky contacts it for the first time.",
+              () => mode("checks"),
+            ],
             [
               "update-getting",
               "Downloading",

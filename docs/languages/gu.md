@@ -22,17 +22,17 @@
 
 ## ડાઉનલોડ
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-**Settings → Preferences → Check for Updates** અથવા ટ્રેમાંથી અપડેટ તપાસો. ઇચ્છો તો **Check GitHub daily for updates** ચાલુ કરો. Mac અને Linux AppImage ઍપમાંથી અપડેટ થાય છે. `tar.gz` જાતે અપડેટ કરો.
+ટ્રેમાંથી અથવા **Settings → More → Updates** માં અપડેટ શોધો. Opensky દિવસમાં એક વાર GitHub તપાસી શકે છે અને પહેલાં પૂછે છે. `tar.gz` તમે જાતે અપડેટ કરો.
 
 | OS | ડાઉનલોડ | ઇન્સ્ટૉલેશન |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG ખોલો અને Opensky ને **Applications** ફોલ્ડરમાં ખેંચો. |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Opensky.exe` ચલાવો. |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG ખોલો અને Opensky ને **Applications** ફોલ્ડરમાં ખેંચો. |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Opensky.exe` ચલાવો. |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
 
 Mac અને Windows ડાઉનલોડ ડિજિટલ રીતે સહી કરેલા છે. Apple એ Mac ઍપ અને ડિસ્ક ઇમેજ નોટરાઇઝ કર્યાં છે. Omarchy / Hyprland માં એક જ ડિસ્પ્લે સક્રિય રાખો. X11 માટે `xdotool` વપરાય છે.
 
@@ -52,35 +52,34 @@ Mac અને Windows ડાઉનલોડ ડિજિટલ રીતે સ�
 
 ## ઝડપી શરૂઆત
 
-ખાતા વિના અજમાવવા **Skip for now** પસંદ કરો. `label નમસ્તે` લખીને <kbd>Enter</kbd> દબાવો. સ્ક્રીન પર થોડી વાર લેબલ દેખાશે. ડાઉનલોડ્સ ફોલ્ડર ખોલવા માટે `open downloads` લખો.
+1. Opensky ખોલો અને સેટઅપ અનુસરો. તે માઇક્રોફોન ચકાસે છે, AI પસંદ કરવામાં મદદ કરે છે અને જરૂરી પરવાનગી માગે છે.
+2. ખાતું નથી? **Decide later** પસંદ કરો અને સેટઅપ પૂરું કરો. પછી બારમાં `label નમસ્તે` લખો અને <kbd>Enter</kbd> દબાવો. થોડી વાર લેબલ દેખાશે. [`open downloads`](../commands.md) તમારું ડાઉનલોડ ફોલ્ડર ખોલે છે.
+3. કંઈ મોકલતાં, ખરીદતાં, ડિલીટ કરતાં, ખસેડતાં કે રેકોર્ડ કરતાં પહેલાં Opensky પૂછે છે. **Allow** દબાવો કે બોલો. ચૂકવવા કે ડિલીટ કરવા ક્લિક કરવું અથવા કી દબાવવી પડે.
 
-1. બોલીને સૂચના આપવા કે સ્ક્રીન વિશે પૂછવા **Connection** ખોલો. Google AI Studio કી હોય તો **Gemini 4 Live** પ્રારંભિક પસંદગી છે. ઍપ અગાઉ સેટ કરેલી સેવા અથવા Codex માં ChatGPT લૉગિન પણ શોધે છે. અવાજ માટે **Voice** અથવા **Live audio + video** જુઓ.
-2. **Continue → Check all permissions** પસંદ કરો. Mac પર **Accessibility** અને **Screen Recording** મંજૂર કરો અને કહેવામાં આવે તો ઍપ ફરી ખોલો. Windows પર ઍડમિન હકવાળી વિન્ડો ચલાવી શકાતી નથી. Linux પર ડેસ્કટોપ ટૂલ્સ તપાસાય છે. અવાજ માટે **Microphone** મંજૂર કરો.
-3. **Start listening** કે **Use text only** પસંદ કરો. ટેક્સ્ટ મોડેલ માટે **Save changes** કરો. મોડેલ ઇનપુટ નીચે દેખાય છે અને **Settings → Connection** માં બદલી શકાય છે. <kbd>Ctrl</kbd> + <kbd>Space</kbd> અથવા ટ્રેમાંથી **Show Opensky** પસંદ કરો. કામ વખતે બાર ખસી જાય છે. શૉર્ટકટ અથડાય તો **Preferences** જુઓ.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac પર **Settings → Permissions → Microphone → Allow** પસંદ કરો. પહેલાં પરવાનગી ન આપી હોય તો macOS ના **Privacy & Security → Microphone** માં Opensky ને પરવાનગી આપો. પછી ઍપ સંપૂર્ણ બંધ કરીને ફરી ખોલો.
+Mac અને Windows પર અવાજ સામેલ છે. ત્યાં તમારી વાત ડિફૉલ્ટ રૂપે તમારા કમ્પ્યુટર પર જ લખાણમાં ફેરવાય છે. લાઇવ વાતચીતમાં તમારો અવાજ તે AI પાસે જાય છે. **Turn speech into text on this computer** બંધ હોય ત્યારે ChatGPT પણ તમને સીધું સાંભળે છે, Linux પર શરૂઆતમાં તે બંધ હોય છે. બોલતાં પહેલાં **Settings → Voice** જુઓ. માઇક્રોફોન બંધ હોય તો **Settings → Access** ખોલો.
 
 > [!IMPORTANT]
-> બાર અથવા ટ્રેમાં **Stop** સત્ર પૂરું કરે છે. ગ્લોબલ શૉર્ટકટ ચાલે તો <kbd>Esc</kbd> થી કામ રોકો, એક સેકન્ડમાં ફરી દબાવી બાર છુપાવો. Hyprland માં <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> માટે `opensky --stop` ગોઠવી શકો. **Gemini Live અને MiniCPM Live મૌન દરમિયાન પણ માઇક અને મુખ્ય સ્ક્રીન શેર કરે છે.** MiniCPM તમારા કમ્પ્યુટર પર પ્રક્રિયા કરે છે. **Listen automatically on launch** સક્રિય હોય તો ખોલતાં જ શેરિંગ શરૂ થાય છે. ખાનગી વિન્ડો બંધ રાખો અને કામ જુઓ. થયેલા ક્લિકને **Stop** પાછું ફેરવતું નથી.
+> બાર અથવા ટ્રેમાં **Stop** સત્ર પૂરું કરે છે. ગ્લોબલ શૉર્ટકટ ચાલે તો <kbd>Esc</kbd> થી કામ રોકો, એક સેકન્ડમાં ફરી દબાવી બાર છુપાવો. Hyprland માં <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> માટે `opensky --stop` ગોઠવી શકો. **Gemini Live અને MiniCPM Live મૌન દરમિયાન પણ માઇક અને મુખ્ય સ્ક્રીન શેર કરે છે.** MiniCPM તમારા કમ્પ્યુટર પર પ્રક્રિયા કરે છે. **Start listening when Opensky opens** સક્રિય હોય તો ખોલતાં જ શેરિંગ શરૂ થાય છે. ખાનગી વિન્ડો બંધ રાખો અને કામ જુઓ. થયેલા ક્લિકને **Stop** પાછું ફેરવતું નથી.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### ગુજરાતીમાં વાપરો
 
-**Settings → Connection → Language** ખોલો. ભાષા બદલવા **Automatic** રાખો અથવા ટૂંકા અવાજના આદેશો અને જવાબ માટે ગુજરાતી પસંદ કરો. `નીચે સ્ક્રોલ કરો` · `ઉપર સ્ક્રોલ કરો` · `કેલ્ક્યુલેટર ખોલો` · `બ્રાઉઝર ખોલો` લખવાથી આદેશ સ્થાનિક રીતે ચાલે છે. જટિલ વિનંતીઓ અને બોલીનો આધાર મોડેલ પર છે.
+**Settings → Voice → Language** ખોલો. ભાષા બદલવા **Automatic** રાખો અથવા ટૂંકા અવાજના આદેશો અને જવાબ માટે ગુજરાતી પસંદ કરો. `નીચે સ્ક્રોલ કરો` · `ઉપર સ્ક્રોલ કરો` · `કેલ્ક્યુલેટર ખોલો` · `બ્રાઉઝર ખોલો` લખવાથી આદેશ સ્થાનિક રીતે ચાલે છે. જટિલ વિનંતીઓ અને બોલીનો આધાર મોડેલ પર છે.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## સ્ક્રીનશૉટ
 
-સ્ક્રીનશૉટ macOS પર નમૂનાના ડેટાથી લીધેલા છે. પરવાનગીની તપાસ સિસ્ટમ પ્રમાણે બદલાય છે. **Preferences** માં શૉર્ટકટ, માઉસની ઝડપ અને પોતાની સૂચના સેટ કરો.
-
-| ઝડપી શરૂઆત | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ Mac પર **Settings → Permissions → Microphone → Allow** પસંદ �
 
 **શું મારે ChatGPT જોઈએ?** ના. બિલ્ટ-ઇન કમાન્ડ ખાતા વિના ચાલે છે. ક્લાઉડ સેવાઓ માટે અલગથી શુલ્ક લાગી શકે છે.
 
-**શું ઇન્ટરનેટ વિના બોલીને કામ કરી શકું?** હા. ચિત્રો સમજી શકે એવું મોડલ અને Whisperનું બહુભાષી સંસ્કરણ ડાઉનલોડ કરો. બંનેને તમારા કમ્પ્યુટર પર ચલાવો અને Ollamaની ક્લાઉડ સુવિધાઓ બંધ કરો. [પોતાના કમ્પ્યુટર પર ચલાવો](#local)
+**શું ઇન્ટરનેટ વિના બોલીને કામ કરી શકું?** હા. **Keep it on this Mac** / **this PC** — એક વાર 1.9 GB ડાઉનલોડ પછી ખાનગી અને મફત. [પોતાના કમ્પ્યુટર પર ચલાવો](#local)
 
 **હું Opensky ને શું કહી શકું?** “માઇક બંધ કરવાનું બટન બતાવ.”
 
@@ -104,27 +103,32 @@ Mac પર **Settings → Permissions → Microphone → Allow** પસંદ �
 
 ## કનેક્શન અને મોડેલ
 
-| **Settings → Connection** | કનેક્શન અને મોડેલ | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Codex માં ChatGPT વડે સાઇન ઇન કરો. બોલવાનું અટકે ત્યારે અવાજ અને સ્ક્રીનશૉટ જાય છે. અવાજ માટે **Voice** પસંદ કરો. | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | અવાજ અને સ્ક્રીન અપડેટ સ્ટ્રીમ કરે છે. ડિફૉલ્ટ `gemini-4-live` છે. ફક્ત ટેક્સ્ટમાં જરૂર પડે ત્યારે છબી જાય છે. | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | ડિફૉલ્ટ `gpt-realtime-2.1` છે, નાના આદેશ માટે mini અજમાવો. બોલવાનું શરૂ થાય ત્યારે અને અટકતાં સ્ક્રીન બદલાઈ હોય તો નવી છબી જાય છે. ChatGPT થી અલગ બિલ છે. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | જરૂર પ્રમાણે ટેક્સ્ટ અને છબી મોકલે છે. `openai/gpt-6.1-terra` ડિફૉલ્ટ છે અને વધુ ખર્ચાળ છે. છબી અને ટૂલ કૉલ લેતું મોડેલ અથવા `provider/model` પસંદ કરો. Whisper અવાજ સ્થાનિક રીતે લખાણમાં ફેરવે છે; Vercel અને મોડેલ સેવા લખાણ અને છબી મેળવે છે. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | ઉપલબ્ધ હોય તો `openai/gpt-6.1-terra` ડિફૉલ્ટ છે. છબી અને ટૂલ કૉલ્સવાળું મોડેલ લો. અવાજ માટે **Voice** જુઓ. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | કનેક્શન અને મોડેલ |
+| --- | --- |
+| **Use ChatGPT** | તમારો ChatGPT પ્લાન વાપરે છે. |
+| **Keep it on this Mac** / **this PC** | એક વાર 1.9 GB ડાઉનલોડ પછી ખાનગી અને મફત. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-ChatGPT માટે **Sign in** અથવા `codex login` કરો. Opensky Codex ને તૈયાર રાખે છે. યોગ્ય મોડેલમાં **Fast** અને **Ultrafast** આદેશ પૂરો થયો ગણવાનો વિરામ 360 થી 260 ms કરે છે, વધુ ક્વોટા લાગી શકે છે. વાક્ય વચ્ચે વિરામ માટે **Use Codex settings** રાખો. નિષ્ફળ વિનંતી પર API બિલિંગ ચાલુ થતું નથી. સેટિંગ્સમાં કી મૂકો અથવા ચાલુ કરતાં પહેલાં `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` કે `OPENAI_API_KEY` સેટ કરો. બંને OpenRouter કનેક્શન એક કી વાપરે છે. સેવા બદલતાં સ્વયં સાંભળવું બંધ થાય છે.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## પોતાના કમ્પ્યુટર પર ચલાવો
 
-- **Ollama.** Ollama શરૂ કરી `ollama pull qwen3-vl:2b-instruct` ચલાવો અને **Settings → Connection** માં મોડેલ લો. સરનામું `127.0.0.1:11434` છે. ઑફલાઇન ઉપયોગ માટે Ollama ક્લાઉડ સુવિધા બંધ કરો.
-- **MonstarX Studio.** Mac કે Windows માં Studio માં છબી લેતું મોડેલ લોડ કરો. નેટવર્ક શેરિંગ બંધ અને સ્થાનિક API પોર્ટ `8080` રાખો. Opensky માં **MonstarX Studio** પસંદ કરીને **Refresh** દબાવો અને સાચવો. Studio 0.6.0 માં છબી માટે **Memory Saver** બંધ કરો.
-- **Whisper.** નીચેની કમાન્ડ માટે Node.js 22.18+ અથવા 24, CMake, C++ ટૂલ્સ, curl અને tar જોઈએ. બહુભાષી `base` 148 MB છે. સેટઅપમાં `--small` ઉમેરતાં 488 MB મોડેલ મળે છે. સર્વર ચલાવી **Refresh** કરીને **Whisper ready** જુઓ. લખાણ બિલ્ટ-ઇન આદેશ સાથે બરાબર મળે તો સ્ક્રીનશૉટ કે વિઝન મોડેલ જરૂરી નથી. Whisper ખોટું સાંભળીને આદેશ ચલાવી શકે, તેથી **Stop** માટે તૈયાર રહો.
+- **Keep it on this Mac** / **this PC** — એક વાર 1.9 GB ડાઉનલોડ પછી ખાનગી અને મફત.
+- **Connect your own server** — Linux પર અથવા તમારા પોતાના મોડેલ માટે સર્વર શરૂ કરો અને તેનું સરનામું લખો. Linux પર અવાજ માટે Whisper જોઈએ.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** નીચેના આદેશ Studio ના સોર્સ ફોલ્ડરમાં ચલાવો. મોડેલ લગભગ 6.8 GB છે. **MiniCPM Live** પસંદ કરી સ્ક્રીન વિશે લખિત જવાબ મેળવો. મૌન હોય ત્યારે પણ સ્થાનિક સર્વરને સેકન્ડનો અવાજ અને એક JPEG મળે છે. ડેસ્કટોપની ક્રિયા માટે વિઝન મોડેલ અને Whisper લો. **Stop** સત્ર પૂરું કરે છે અને `--memory-saver` માં મોડેલ છોડે છે. <kbd>Ctrl</kbd> + <kbd>C</kbd> થી સર્વર રોકો.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky મફત છે. બિલ્ટ-ઇન આદેશ અને સ્�
 
 ## સમસ્યા ઉકેલો
 
-ક્લિક ખોટી જગ્યાએ જાય તો ખાલી દસ્તાવેજમાં સ્કેલિંગ અને ફોકસ તપાસો. Hyprland માટે XWayland, `grim`, `wtype`, `wlrctl` જોઈએ. બીજા Wayland ડેસ્કટોપ હજુ ચલાવી શકાતા નથી. Linux ટ્રે માટે સ્ટેટસ સેવા અને કી સાચવવા Secret Service કે KWallet જોઈએ. મોડેલ ન દેખાય તો સર્વર ચાલુ કરીને **Refresh** કરો. **Text only** દેખાય તો Whisper તપાસો. Omarchy માં રોકવાનો શૉર્ટકટ ચકાસો અને સામાન્ય વપરાશકર્તાથી ચલાવો.
+Mac અને Windows પર અવાજ સામેલ છે. ત્યાં તમારી વાત ડિફૉલ્ટ રૂપે તમારા કમ્પ્યુટર પર જ લખાણમાં ફેરવાય છે. લાઇવ વાતચીતમાં તમારો અવાજ તે AI પાસે જાય છે. **Turn speech into text on this computer** બંધ હોય ત્યારે ChatGPT પણ તમને સીધું સાંભળે છે, Linux પર શરૂઆતમાં તે બંધ હોય છે. બોલતાં પહેલાં **Settings → Voice** જુઓ. માઇક્રોફોન બંધ હોય તો **Settings → Access** ખોલો. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

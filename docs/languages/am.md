@@ -22,37 +22,39 @@
 
 ## ማውረድ
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | ስርዓት | ማውረድ | መጫን |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG ይክፈቱና Openskyን ወደ **Applications** ይጎትቱ። |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Opensky.exe` ይክፈቱ። |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG ይክፈቱና Openskyን ወደ **Applications** ይጎትቱ። |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Opensky.exe` ይክፈቱ። |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 የMac እና Windows ጥቅሎች በዲጂታል ተፈርመዋል። Apple የMac ፕሮግራሙንና የዲስክ ምስሉን አረጋግጧል። X11 ላይ `xdotool` ያስፈልጋል። Omarchy ላይ ተንሳፋፊ አሞሌና አቋራጮችን ለማዘጋጀት የHyprland መመሪያውን ይከተሉ። Hyprland አንድ ንቁ ማሳያ ይጠይቃል።
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-ዝማኔዎችን በ**Settings → Preferences → Check for Updates** ወይም በስርዓት ትሪው ይፈትሹ። ከፈለጉ **Check GitHub daily for updates** ያብሩ። Mac እና Linux AppImage ዝማኔውን ከፕሮግራሙ ይጭናሉ። የtar.gz ጥቅልን በእጅ ያዘምኑ።
+ዝማኔዎችን በትሬው ውስጥ ወይም በ**Settings → More → Updates** ይፈልጉ። Opensky GitHubን በቀን አንዴ ማየት ይችላል፣ አስቀድሞም ይጠይቅዎታል። `tar.gz` ፋይሉን እራስዎ ያዘምኑ።
 
 <a id="quick-start"></a>
 
 ## የመጀመሪያ ማዋቀር
 
-1. ያለ መለያ ለመሞከር **Skip for now** ይምረጡ። `label ሰላም` ጽፈው <kbd>Enter</kbd> ይጫኑ። «ሰላም» የሚል ጽሑፍ በማያ ገጹ ላይ ይታያል። የወረዱ ፋይሎችን አቃፊ ለመክፈት `open downloads` ብለው ይጻፉ።
-2. ለድምፅና ለማያ ገጽ ጥያቄ **Settings → Connection** ይክፈቱ። **Voice** ወይም **Live audio + video** ያለውን ሞዴል ይምረጡ። Google AI Studio ቁልፍ ካለ Gemini 4 Live የመጀመሪያ ምርጫ ነው። ነባር ግንኙነት ወይም የCodex ChatGPT መግቢያ ሊገኝ ይችላል። **Continue → Check all permissions** ይጫኑ። በMac **Accessibility** እና **Screen Recording** ይፍቀዱና ካስፈለገ ዳግም ይክፈቱ። ለድምፅ **Microphone** ይፍቀዱ። Windows ላይ በአስተዳዳሪ ፈቃድ የተከፈቱ መስኮቶች አይቆጣጠሩም። Linux የዴስክቶፕ መሣሪያዎችን ይፈትሻል።
-3. **Start listening** ወይም **Use text only** ይምረጡ። ለጽሑፍ ሞዴል **Save changes** ይጫኑ። አገልግሎቱና ሞዴሉ ከግቤት ሳጥኑ በታች ይታያሉ። አሞሌውን በ<kbd>Ctrl</kbd> + <kbd>Space</kbd> ወይም በስርዓት ትሪው **Show Opensky** ይክፈቱ። በሥራ ላይ ይደበቃል። አቋራጩ ከተያዘ **Preferences** ይመልከቱ።
+1. Openskyን ይክፈቱና ማዋቀሩን ይከተሉ። ማይክሮፎንዎን ይሞክራል፣ AI እንዲመርጡ ይረዳዎታል፣ የሚያስፈልገውንም ፈቃድ ይጠይቃል።
+2. መለያ የለዎትም? **Decide later**ን ይምረጡና ማዋቀሩን ይጨርሱ። ከዚያ በአሞሌው ውስጥ `label ሰላም` ብለው ይጻፉና <kbd>Enter</kbd>ን ይጫኑ። መለያ ጽሑፍ ለአጭር ጊዜ ይታያል። [`open downloads`](../commands.md) የውርዶች አቃፊዎን ይከፍታል።
+3. Opensky አንድ ነገር ከመላኩ፣ ከመግዛቱ፣ ከመሰረዙ፣ ከማዛወሩ ወይም ከመቅዳቱ በፊት ይጠይቃል። **Allow**ን ይጫኑ ወይም ይናገሩ። ለመክፈል ወይም ለመሰረዝ ጠቅ ማድረግ ወይም ቁልፎቹን መጫን አለብዎት።
 
-በMac ላይ **Settings → Permissions → Microphone → Allow** ይምረጡ። ፈቃድ ከተከለከለ በmacOS **Privacy & Security → Microphone** ውስጥ Openskyን ይፍቀዱ፣ ከዚያ ፕሮግራሙን ሙሉ በሙሉ ዘግተው ደግመው ይክፈቱ።
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+ድምፅ በMac እና Windows ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ በLinux መጀመሪያ ላይ እንደሚሆነው፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ።
 
 ### የእርስዎን ቋንቋ ይጠቀሙ
 
-**Settings → Connection → Language** ይክፈቱ። ቋንቋ ለመቀየር **Automatic**፣ ለአጭር ትዕዛዝና ምላሽ አማርኛ ይምረጡ። `ወደ ታች ሸብልል` ያለ ሞዴል ይሸብልላል። ረዘም ያለ ጥያቄ አማርኛ የሚረዳ ሞዴል ይፈልጋል።
+**Settings → Voice → Language** ይክፈቱ። ቋንቋ ለመቀየር **Automatic**፣ ለአጭር ትዕዛዝና ምላሽ አማርኛ ይምረጡ። `ወደ ታች ሸብልል` ያለ ሞዴል ይሸብልላል። ረዘም ያለ ጥያቄ አማርኛ የሚረዳ ሞዴል ይፈልጋል።
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@
 
 ### የOpensky መስኮቶች
 
-| ትዕዛዝ | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![ትዕዛዝ](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@
 
 **ChatGPT ያስፈልገኛል?** አይ። አብረው የተካተቱት ትዕዛዞች ያለ መለያ ይሠራሉ። የደመና አገልግሎቶች ክፍያ ሊጠይቁ ይችላሉ።
 
-**ያለ በይነመረብ በድምፅ ማዘዝ እችላለሁ?** አዎ። ምስሎችን የሚያውቅ ሞዴል እና ብዙ ቋንቋዎችን የሚደግፈውን Whisper ያውርዱ። ሁለቱንም በኮምፒውተርዎ ላይ ያስኪዱና የOllama የደመና ባህሪያትን ያጥፉ። [በኮምፒውተርዎ ላይ ሞዴል ማስኬድ](#local)
+**ያለ በይነመረብ በድምፅ ማዘዝ እችላለሁ?** አዎ። **Keep it on this Mac** / **this PC** — ከአንድ የ1.9 GB ማውረድ በኋላ የግል እና ነጻ ነው። [በኮምፒውተርዎ ላይ ሞዴል ማስኬድ](#local)
 
 **ምን ብዬ መጠየቅ እችላለሁ?** “ማይክሮፎኑን የማጠፊያ ቁልፍ አሳየኝ።”
 
@@ -117,23 +119,32 @@
 
 ## ግንኙነት መምረጥ
 
-| ግንኙነት | አጠቃቀምና መስፈርት |
+| **Settings → Your AI** | ግንኙነት መምረጥ |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | **Sign in** ይምረጡ ወይም `codex login` ያስኪዱ። ከቆሙ በኋላ ድምፅና ምስል ይላካሉ። **Fast** እና **Ultrafast** በሚደግፉ ሞዴሎች የቆይታ ገደቡን ከ360 ወደ 260 ms ያሳጥራሉ። ተጨማሪ የCodex ድርሻ ሊጠቀሙ ይችላሉ። ስህተት ሲኖር ወደ ክፍያ API በራሱ አይቀየርም። |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | ሲያዳምጥ ድምፅና ዋናውን ማያ ይልካል። በGoogle ቁልፍ `gemini-4-live`፣ በOpenRouter realtime መዳረሻ (አልፋ) `google/gemini-3.8-live` ይጠቀሙ። በጽሑፍ ሁነታ ምስል ሲያስፈልግ ይላካል። |
-| OpenAI API · Realtime | የተለየ የOpenAI API ቁልፍ ከRealtime መዳረሻ ጋር ይጠቀሙ። ነባሪው `gpt-realtime-2.1` ነው። ለአጭር ትዕዛዞች mini ይሞክሩ። ሲጀምሩ እና ማያው ከተለወጠ የማያ ገጽ ምስል ከድምፅ ጋር ይላካል። |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | የgateway ቁልፍ ያስገቡ። `openai/gpt-6.1-terra` ወይም ምስልና የመሣሪያ ጥሪ የሚደግፍ ሞዴል ይምረጡ። `provider/model` መለያ ማስገባት ይቻላል። Whisper ድምፅን በኮምፒውተሩ ይጽፋል። ጽሑፍና ምስል ወደ Vercel እና ሞዴል አቅራቢው ይላካሉ። |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | ከተገኘ `openai/gpt-6.1-terra` ነባሪ ነው። ምስልና መሣሪያ የሚደግፍ ሞዴል ይምረጡ። **Voice** ያለው የድምፅ ቅንጣት ይቀበላል። ጥያቄውን OpenRouter እና የሞዴል አቅራቢው ይቀበላሉ። |
+| **Use ChatGPT** | የChatGPT ዕቅድዎን ይጠቀማል። |
+| **Keep it on this Mac** / **this PC** | ከአንድ የ1.9 GB ማውረድ በኋላ የግል እና ነጻ ነው። |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-ቁልፎችን በ**Settings → Connection** ወይም ከመነሳቱ በፊት በአካባቢ ተለዋዋጮች ያስገቡ። ሁለቱ OpenRouter አንድ ቁልፍ ይጋራሉ። አቅራቢ ሲለወጥ ራስሰር ማዳመጥ ይጠፋል። [Ollama](https://ollama.com/download) ጫኑ፣ የደመና ባህሪያቱን ያጥፉ፣ `ollama pull qwen3-vl:2b-instruct` ያስኪዱና **Ollama** ላይ `127.0.0.1:11434` ሞዴሉን ይምረጡ። Mac ወይም Windows ላይ [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) ውስጥ Qwen4 የመሰለ ሞዴል ይጫኑ፣ የኔትወርክ መጋራት ያጥፉና `127.0.0.1:8080` በሚገኝበት API **Refresh** ይጫኑ።
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## በኮምፒውተርዎ ላይ ሞዴል ማስኬድ
 
-ሞዴሎችን ካወረዱ በኋላ ያለ ኢንተርኔት ይሠራሉ። ከOllama፣ Studio ወይም Vercel ጋር ድምፅ ለመጨመር ከStudio ምንጭ Whisper ያስኪዱ። Node.js 22.18+ ወይም 24፣ CMake፣ C++፣ curl እና tar ያስፈልጋሉ። መጫኛው ባለብዙ ቋንቋ `base` (148 MB) ያወርዳል። 488 MB ሞዴል ለማግኘት `--small` ይጨምሩ። አገልጋዩን ክፍት ያድርጉ፣ **Refresh** ይጫኑና **Whisper ready** ይፈልጉ። በትክክል የታወቀ የአካባቢ ትዕዛዝ የምስል ሞዴልን አይጠራም።
+- **Keep it on this Mac** / **this PC** — ከአንድ የ1.9 GB ማውረድ በኋላ የግል እና ነጻ ነው።
+- **Connect your own server** — በLinux ላይ ወይም ለራስዎ ሞዴል ሰርቨር ያስጀምሩና አድራሻውን ያስገቡ። በLinux ላይ ድምፅ Whisperን ይፈልጋል።
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** በኮምፒውተርዎ ላይ MiniCPM-o 4.5 ያስኬዳል። ሞዴሉ ወደ 6.8 GB ነው። ጸጥታ ሳለም በሰከንድ አንድ ምስልና ድምፅ ይቀበላል፣ በጽሑፍም ይመልሳል። በድምፅ ለመጫንና ለመጻፍ የምስል ሞዴል ከWhisper ጋር ይምረጡ። በStudio ማኅደር ከታች ያሉትን ያስኪዱና የአዝራር ቀለም ይጠይቁ።
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## ግላዊነት
 
-Gemini Live እና MiniCPM Live ጸጥ ሲሉም ድምፅና ዋና ማያ ያጋራሉ። MiniCPM በዚሁ ኮምፒውተር ያከናውናል። ሲቋረጥ ጊዜያዊ ፋይሎች ሊቀሩ ይችላሉ። **Listen automatically on launch** ሲከፈት ወዲያው መጋራት ይጀምራል። የግል መስኮቶችን ይዝጉና እርምጃዎችን ይመልከቱ። ሞዴል የተሳሳተ መስኮት ሊመርጥ ወይም የገጽ ጽሑፍን ትዕዛዝ ሊመስለው ይችላል።
+Gemini Live እና MiniCPM Live ጸጥ ሲሉም ድምፅና ዋና ማያ ያጋራሉ። MiniCPM በዚሁ ኮምፒውተር ያከናውናል። ሲቋረጥ ጊዜያዊ ፋይሎች ሊቀሩ ይችላሉ። **Start listening when Opensky opens** ሲከፈት ወዲያው መጋራት ይጀምራል። የግል መስኮቶችን ይዝጉና እርምጃዎችን ይመልከቱ። ሞዴል የተሳሳተ መስኮት ሊመርጥ ወይም የገጽ ጽሑፍን ትዕዛዝ ሊመስለው ይችላል።
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky ነፃ ነው። የአካባቢ ትዕዛዝና ሞዴል የAPI ክፍ
 
 ## ችግር መፍታት
 
-የሞዴል ዝርዝር ባዶ ከሆነ አገልጋዩን ያስነሱና **Refresh** ይጫኑ። **Text only** ከታየ Whisper እና የማይክ ፈቃድ ይፈትሹ። Mac ላይ ፈቃድ ከሰጡ በኋላ ዳግም ይክፈቱ። Linux ላይ መሣሪያዎችን ይፈትሹ እና ቁልፍ ለመቆጠብ Secret Service ወይም KWallet ይክፈቱ። ጠቅታ ከተሳሳተ ያቁሙ። MiniCPM ካልተጫነ ሌሎች ትልልቅ ሞዴሎችን ያስወግዱ።
+ድምፅ በMac እና Windows ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ በLinux መጀመሪያ ላይ እንደሚሆነው፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ። [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

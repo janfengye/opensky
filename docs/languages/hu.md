@@ -22,17 +22,17 @@
 
 ## Letöltés és telepítés
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Fordítás forráskódból](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Fordítás forráskódból](#build-from-source)
 
 | Platform | Letöltés | Beépítés |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Macen húzd az Openskyt a DMG-fájlból az **Applications** mappába. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Windowson futtasd a `Setup.exe` fájlt. A hordozható ZIP-re, húzza ki az egész mappát és indítsa `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — Linuxon telepítsd az eszközöket, majd kicsomagolás után futtasd a `./opensky` parancsot. [Linux útmutató](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Macen húzd az Openskyt a DMG-fájlból az **Applications** mappába. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Windowson futtasd a `Setup.exe` fájlt. A hordozható ZIP-re, húzza ki az egész mappát és indítsa `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — Linuxon telepítsd az eszközöket, majd kicsomagolás után futtasd a `./opensky` parancsot. [Linux útmutató](../linux.md) |
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Frissítést a **Settings → Preferences → Check for Updates** menüpontban vagy az értesítési területről kereshetsz. A napi GitHub-ellenőrzés bekapcsolható. Az alkalmazáson belüli telepítés macOS-en és Linux AppImage esetén működik. A `tar.gz` csomagot kézzel frissítsd.
+Frissítést a tálcán vagy itt kereshet: **Settings → More → Updates**. Az Opensky naponta egyszer ellenőrizheti a GitHubot, és előbb megkérdezi Önt. A `tar.gz` archívumot kézzel kell frissíteni.
 
 A macOS- és Windows-letöltések digitálisan alá vannak írva. A Mac-alkalmazást és a lemezképet az Apple notarizációs szolgáltatása is ellenőrizte. X11-hez telepítsd az `xdotool` eszközt. Ha Omarchy alatt Hyprlandet használsz, csak egy kijelző legyen aktív. [Omarchy / Hyprland](../linux.md)
 
@@ -52,24 +52,22 @@ A bemutatóban az Opensky talál egy rózsaszín Instax Mini 13 fényképezőgé
 
 ## Első indítás
 
-Fiók nélkül válaszd a **Skip for now** lehetőséget, írd be a `label Szia` parancsot, majd nyomj <kbd>Enter</kbd>-t. A Letöltések mappát az `open downloads` paranccsal nyithatod meg.
+1. Nyissa meg az Openskyt, és kövesse a beállítást. Kipróbálja a mikrofont, segít MI-t választani, és kéri a szükséges hozzáférést.
+2. Nincs fiókja? Válassza ezt: **Decide later**, és fejezze be a beállítást. Ezután írja be a sávba: `label Szia`, majd nyomja meg az <kbd>Enter</kbd>t. Rövid időre megjelenik egy címke. Az [`open downloads`](../commands.md) megnyitja a Letöltések mappát.
+3. Az Opensky kérdez, mielőtt bármit elküld, megvesz, töröl, áthelyez vagy rögzít. Nyomja meg vagy mondja ki: **Allow**. Fizetéshez és törléshez kattintani kell, vagy a billentyűket használni.
 
-1. **Connection** — A beállításkor vagy a **Settings** menüben válassz szolgáltatót és modellt. Az Opensky felismerheti a meglévő beállításokat és a Codexen keresztüli ChatGPT-bejelentkezést. Beállítások nélkül elsőként a Gemini 4 Live modellt ajánlja. Hanghoz keress **Voice** vagy **Live audio + video** jelzést.
-2. **Continue → Check all permissions** — Macen engedélyezd az **Accessibility** és **Screen Recording** hozzáférést, majd szükség esetén nyisd meg újra az Openskyt. Beszédhez engedélyezd a **Microphone** hozzáférést. Windowson a rendszergazdai ablakok nem vezérelhetők. Linuxon az app ellenőrzi az eszközöket.
-3. **Start listening** / **Use text only** — Válassz hangot vagy szöveget. A szöveges modell beállításait a **Save changes** gombbal mentsd. A szolgáltató és a modell a beviteli mező alatt látható és a **Settings → Connection** menüben módosítható.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Macen válaszd a **Settings → Permissions → Microphone → Allow** lehetőséget. Ha korábban megtagadtad a hozzáférést, engedélyezd az Openskyt a macOS **Privacy & Security → Microphone** beállításánál. Lépj ki teljesen az alkalmazásból, majd indítsd újra.
-
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — A sávot billentyűparanccsal vagy az értesítési területről hozhatod elő. Munka közben a sáv félreáll. Ütközés esetén módosítsd a billentyűparancsot a **Preferences** menüben.
+A hang a Macen és a Windowson az alkalmazás része. Ott a beszéd alapértelmezés szerint az Ön gépén alakul szöveggé. Élő beszélgetésnél a hangja az adott MI-hez kerül. A ChatGPT is közvetlenül hallja Önt, ha a **Turn speech into text on this computer** ki van kapcsolva, ahogy Linuxon kezdetben van. Beszéd előtt nézze meg itt: **Settings → Voice**. Ha a mikrofon ki van kapcsolva, nyissa meg ezt: **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — A sávból vagy az értesítési terület menüjéből leállíthatod a munkamenetet. A Gemini Live és a MiniCPM Live csendben is továbbítja a mikrofonhangot és az elsődleges képernyő képét. A MiniCPM helyben dolgozza fel ezeket. **Listen automatically on launch** — Bekapcsolva az Opensky megnyitásakor rögtön elindul a megosztás. Zárd be a bizalmas tartalmú ablakokat, és figyeld a műveleteket. [A magánélet és az adatáramlás](../../SECURITY.md)
+> **Stop** — A sávból vagy az értesítési terület menüjéből leállíthatod a munkamenetet. A Gemini Live és a MiniCPM Live csendben is továbbítja a mikrofonhangot és az elsődleges képernyő képét. A MiniCPM helyben dolgozza fel ezeket. **Start listening when Opensky opens** — Bekapcsolva az Opensky megnyitásakor rögtön elindul a megosztás. Zárd be a bizalmas tartalmú ablakokat, és figyeld a műveleteket. [A magánélet és az adatáramlás](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Futó feladatnál nyomd meg egyszer a leállításhoz, majd egy másodpercen belül ismét a sáv elrejtéséhez. Omarchyn használd az útmutató lebegőablak-szabályait és billentyűparancsait. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
 ### Nyelv és helyi parancsok
 
-**Settings → Connection → Language** — Válassza ki a nyelvét a rövid hangparancsokra és válaszokra, vagy használja az automatikus észlelést a nyelvek cseréjére. **Automatic** · [Fordítás forráskódból](#build-from-source) · [Nyelvválasztó](../screenshots/languages.png)
+**Settings → Voice → Language** — Válassza ki a nyelvét a rövid hangparancsokra és válaszokra, vagy használja az automatikus észlelést a nyelvek cseréjére. **Automatic** · [Fordítás forráskódból](#build-from-source) · [Nyelvválasztó](../screenshots/settings-voice.png)
 
 Írd be ezeket a példákat a sávba, ha modell nélkül szeretnéd futtatni őket. `Görgess lefelé` · `Görgess felfelé` · `Nyisd meg a számológépet` · `Nyisd meg a böngészőt`
 
@@ -90,14 +88,13 @@ Macen válaszd a **Settings → Permissions → Microphone → Allow** lehetős�
 
 A hosszabb igények a modelltől függnek. Offline beszédhez használd a többnyelvű Whisper-t, ha támogatja a nyelvet. A suttogás rosszul hallhatja a beszédet, és egy felismerett parancs azonnal felléphet, ezért maradjon a billentyűzetnél. [Whisper](../benchmarks/whisper.md)
 
-<table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
-<tr><td>Írja be a kérést</td><td>Kérdezd hangosan!</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
-<tr><td>Válasszon kapcsolatot és modellt</td><td>Ellenőrizze az asztali és a mikrofon engedélyeit</td></tr>
-</table>
+| **Ask Opensky** | **Settings** |
+| --- | --- |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-Ezek a képernyőfelvételek bemutatják a macOS példákat. Az engedélyezési ellenőrzések az operációs rendszerektől eltérnek. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -111,7 +108,7 @@ Ezek a képernyőfelvételek bemutatják a macOS példákat. Az engedélyezési 
 
 **Szükségem van a ChatGPT-re?** Nem. A beépített parancsok fiók nélkül is működnek. A felhőszolgáltatásokért külön díjat számíthatnak fel.
 
-**Működik a hangvezérlés internet nélkül?** Igen. Tölts le egy képeket értelmező modellt és a Whisper többnyelvű változatát. Mindkettőt a saját gépeden futtasd, és kapcsold ki az Ollama felhőfunkcióit. [Helyi modellek](#local)
+**Működik a hangvezérlés internet nélkül?** Igen. **Keep it on this Mac** / **this PC** — Privát és ingyenes egyetlen 1.9 GB-os letöltés után. [Helyi modellek](#local)
 
 **Mit kérhetek az Opensky alkalmazástól?** „Mutasd meg a mikrofon némítógombját.”
 
@@ -121,35 +118,32 @@ Ezek a képernyőfelvételek bemutatják a macOS példákat. Az engedélyezési 
 
 ## Kapcsolat választása
 
-**Settings → Connection** — A Gemini Live hasznos, ha a képernyő megváltozik, miközben beszélsz. Ha a Codex már csatlakozik a ChatGPT-hez, egy hangmodell külön API-hitelek nélkül használhatja a terv kibocsátási egységét. Válasszon egy helyi lehetőséget, miután letöltötte a modellt, hogy offline működjön.
-
-| Kapcsolat | Hogyan működik és mire van szükséged? |
+| **Settings → Your AI** | Kapcsolat választása |
 | --- | --- |
-| ChatGPT · Codex | Küld egy rövid hangot és képernyőképet egy szünet után. Jelentkezzen be a ChatGPT-vel, és válasszon egy hangképes beszédmodellt. [Codex CLI](https://developers.openai.com/codex/cli/) · **Sign in** / `codex login` |
-| Gemini Live · Google AI Studio | Az audio és képernyő frissítéseket az alábbi alapértelmezett modellt használva sugározza. `gemini-4-live` · [Google Gemini API kulcsa](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | A hang- és képernyő-frissítéseket az OpenRouter-on keresztül közvetíti. A kulcsnak valós idejű hozzáférésre van szüksége, jelenleg alfa. `google/gemini-3.8-live` · [OpenRouter API kulcsa](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | A hangát sugározza és egy képernyőképet küld, amikor a beszéd kezdődik, plusz egy friss képet a végén, ha a képernyő megváltozik. Használjon egy OpenAI API kulcsot valós idejű hozzáféréssel. Ezt külön számlázzák a ChatGPT-től. `gpt-realtime-2.1` · [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) |
-| Vercel AI Gateway | Szükség esetén szöveget és képernyőképet küld. A hangparancsokhoz használj helyi Whispert. Az alapértelmezett modell drágább ársávba tartozik. `openai/gpt-6.1-terra` · [Gateway API kulcsa](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Küld egy szöveges kérelemet vagy hangfelvételt egy képernyőképezéssel. Válasszon egy olyan modellt, amely támogatja a képeket és az eszközhívásokat, és ellenőrizze, hogy van-e hangtámogatás, mielőtt a beszédet használná. `openai/gpt-6.1-terra` · [A modellkatalógus](https://openrouter.ai/models) |
-| Ollama | Beépített helyi látási modellt használ. [Whisper](../local.md#add-voice-with-whisper) · [Ollama](https://ollama.com/) |
-| MonstarX Studio | Használja a látásmodellt, amit a stúdió alkalmazásban töltenek be a számítógépen. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
-| MiniCPM Live | A mikrofon hangját és a képernyő képét helyben dolgozza fel. Második modell és API-kulcs nélkül, szövegben válaszol. [MiniCPM Live](../local.md#minicpm-live) |
+| **Use ChatGPT** | Az Ön ChatGPT-előfizetését használja. |
+| **Keep it on this Mac** / **this PC** | Privát és ingyenes egyetlen 1.9 GB-os letöltés után. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-- **ChatGPT** — Opensky készen tartja a Codexot a kérések között. A támogatott modellek, mint például a GPT-6.3 Astra, a gyorsabb beállítások csökkentik a parancs befejező szünetet 360-ról 260 ms-re, és többet használhatnak az engedélyből. Hosszú állomások esetén használd a Codex alapértelmezett beállításait. A nem teljesített kérelem nem vált ki a fizetett API számlázásra. **Fast** · **Ultrafast** · **Use Codex settings**
-- **Gemini Live** — Kezdje meg megosztani a mikrofon vezérlésével. A stop mindkét patak végét jelenti. A szöveges mód képet küld igényre, és a válaszok a sávban jelennek meg.
-- **OpenAI Realtime** — Válassza ki vagy adja be a modell azonosítóját. A mentett modell elsőbbséget kap a környezeti változatnál. `OPENSKY_MODEL`
-- **Vercel AI Gateway** — A **Settings → Connection** menüben add meg az API-kulcsot, és válassz olyan modellt, amely támogatja a képeket és az eszközhívásokat. Beszédhez indítsd el a Whispert, majd nyomd meg a **Refresh** gombot. A hang a gépeden marad. Ha a modellre szükség van, a Vercel és a választott szolgáltató megkapja az átiratot és a képernyőképeket. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
-- Illeszd be az API-kulcsot a **Settings** menüben, vagy állítsd be a környezeti változót az indítás előtt. A két OpenRouter-lehetőség közös kulcsot használ. A szolgáltatóváltás kikapcsolja az automatikus figyelést. `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Helyi modellek
 
-Először töltse le a modellfájlokat. A helyi szolgáltatások külön működnek az Opensky-től, és a beállítás után internet vagy API díj nélkül működhetnek. Az Opensky csatlakozik a helyi gépre, és ha a helyi szerver nem működik, nem vált át a felhőszolgáltatóhoz. [Teljes helyi beállítási útmutató](../local.md)
-
-- **Ollama** — Indítsd el az Ollamát, és kapcsold ki a felhőfunkcióit. Tölts le egy képeket kezelő modellt, válaszd ki a **Settings → Connection → Ollama** menüben, és mentsd a beállítást. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — Tölts be egy képeket kezelő modellt, például a 4 bites Qwen4 35B-A3B modellt a MonstarX Studióban Macen vagy Windowson. Hagyd kikapcsolva a hálózati megosztást. Modellváltáskor nyomd meg az Opensky **Refresh** gombját. A Studio 0.6.0-ban képekhez kapcsold ki a **Memory Saver** módot. `127.0.0.1:8080`
-- **Whisper** — Az alábbi parancsok lefordítják a whisper.cpp-t, és letöltik a többnyelvű `base` modellt (148 MB). A `small` modell 488 MB-os. Szükséges a Node.js 22.18 vagy újabb verziója, a CMake, egy C++ eszközlánc, a curl és a tar. A kiszolgálót Apple Silicon gépen tesztelték. A segédszervereket Windowson és Linuxon még tesztelni kell. `127.0.0.1:8178`
+- **Keep it on this Mac** / **this PC** — Privát és ingyenes egyetlen 1.9 GB-os letöltés után.
+- **Connect your own server** — Linuxon vagy saját modellhez indítson el egy kiszolgálót, és adja meg a címét. Linuxon a hanghoz Whisper kell.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -158,14 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Hagyd futni a kiszolgálót. A **Settings → Connection** menüben válaszd az Ollama, a MonstarX Studio vagy a Vercel AI Gateway lehetőséget, majd kattints a **Refresh** gombra. Várd meg a **Whisper ready** jelzést. Engedélyezd a mikrofont, és próbáld ki a görgetési parancsot. Ha az átirat beépített parancsnak felel meg, nincs szükség képernyőképre vagy képfeldolgozó modellre. `npm run setup:opensky -- whisper --small`
-
-- **MiniCPM Live** — Futtasd az alábbi parancsokat a Studio klónozott tárolójában. A modellfájlok mérete körülbelül 6,8 GB. Válaszd a **MiniCPM Live** modellt, majd a **Start listening** gombot. A kiszolgáló másodpercenként kap hangot és egy JPEG-képet, csendben is. Szöveggel válaszol. A **Stop** lezárja a munkamenetet és **Memory Saver** módban eltávolítja a modellt a memóriából. A kiszolgáló leállításához használd a terminálban ezt a billentyűkombinációt: <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,7 +204,6 @@ A Gemini Live mindkét sora ugyanazzal a 30 paranccsal számol. A költség att�
 
 - Ha a sáv nem nyílik, használja a tányér menüjét, hogy ellenőrizze a billentyűzet rövidebb útját. A Hyprland felfoghatja az alapértelmezett kulcsokat. Kövesse az Omarchy útmutatót, és tesztelje a megállítási lejáratot, mielőtt az asztali műveleteket delegálná. [Linux útmutató](../linux.md)
 - Ha a kattintások, az írás vagy a rögzítés nem sikerül, ellenőrizze a macOS-on és a Linux-on szükséges asztali eszközökre vonatkozó engedélyeket. Ellenőrizze egy üres dokumentumot, és ellenőrizze a mutató összehangolását, ha a kijelző skálázását használja. A Linuxon az Opensky észlelheti a mutató mozgását egy feladat során, de nem tudja megbízhatóan észlelni, amikor elkezdesz írni.
-- Ha üres a modelllista, indítsd el a helyi kiszolgálót, és nyomd meg a **Refresh** gombot. Ha **Text only** látszik, ellenőrizd a Whispert és a mikrofonengedélyt. A MiniCPM első betöltéséhez szabadíts fel memóriát a többi nagy modell bezárásával, és várj.
 - A felhőszolgáltatók képernyőfelvételeket, hangot vagy transzkriptákat kaphatnak a kapcsolattól függően. A helyi szolgálatok folyamodási címeket használnak. A számítógépen található egyéb szoftverek egy helyi szervert jelölhetnek ki, és egy megállított MiniCPM folyamat ideiglenes médiafájlokat hagyhat hátra. [Biztonság és magánélet](../../SECURITY.md)
 
 <a name="build-from-source"></a>

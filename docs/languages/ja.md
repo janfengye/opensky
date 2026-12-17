@@ -22,17 +22,17 @@
 
 ## ダウンロード
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-**Settings → Preferences → Check for Updates** またはトレイで更新を確認できます。**Check GitHub daily for updates** を有効にすると GitHub を毎日確認します。Mac 版と Linux の AppImage 版ではアプリからインストールでき、`tar.gz` 版は手動で更新します。
+更新はトレイまたは **Settings → More → Updates** から確認できます。Opensky は 1 日 1 回 GitHub を確認できますが、その前にたずねます。`tar.gz` 版は手動で更新してください。
 
 | OS | ダウンロード | インストール |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
 
 Mac と Windows の配布物は署名済みです。Mac のアプリとディスクイメージは Apple の公証も済んでいます。X11 では `xdotool` が必要です。Omarchy / Hyprland では、ディスプレイを 1 台だけ有効にしてください。
 
@@ -52,35 +52,34 @@ JB Hi-Fi でピンクの Instax Mini 13 を探し、レビューを開いて、�
 
 ## クイックスタート
 
-アカウントなしで試すには **Skip for now** を選び、`label こんにちは` と入力して <kbd>Enter</kbd> を押します。画面に一時的なラベルが出ます。`open downloads` と入力するとダウンロードフォルダが開きます。
+1. Opensky を開き、セットアップに沿って進みます。マイクを試し、AI を選び、必要な許可を設定できます。
+2. アカウントがない場合は **Decide later** を選び、セットアップを最後まで進めます。次にバーに `label こんにちは` と入力して <kbd>Enter</kbd> を押すと、ラベルが少しのあいだ表示されます。[`open downloads`](../commands.md) でダウンロードフォルダーが開きます。
+3. 送信、購入、削除、移動、録画の前には Opensky が確認します。**Allow** を押すか、声で伝えます。支払いと削除にはクリックかキー操作が必要です。
 
-1. 音声操作や画面についての質問にはセットアップの **Connection** を開きます。Google AI Studio のキーがあれば既定は **Gemini 4 Live** です。設定済みの接続先や Codex の ChatGPT ログインも検出します。音声には **Voice** または **Live audio + video** 対応のモデルを選びます。
-2. **Continue → Check all permissions** を選びます。Mac では **Accessibility** と **Screen Recording** を許可し、指示があればアプリを開き直します。Windows では管理者権限で実行しているウィンドウは操作できません。Linux ではツールの有無を確認します。音声には **Microphone** を許可します。
-3. **Start listening** または **Use text only** を選び、テキストモデルでは **Save changes** を押します。モデル名は入力欄の下に表示され、**Settings → Connection** で変更できます。<kbd>Ctrl</kbd> + <kbd>Space</kbd> またはトレイの **Show Opensky** でバーを開きます。操作中はバーがよけます。キーが競合する場合は **Preferences** を確認してください。
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac では **Settings → Permissions → Microphone → Allow** を選択します。許可しなかった場合は、macOS の **Privacy & Security → Microphone** で Opensky を有効にして、アプリを完全に終了してから開き直します。
+Mac と Windows では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。Linux では最初オフです。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。
 
 > [!IMPORTANT]
-> バーやトレイの **Stop** でセッションを終了できます。グローバルショートカットが有効なら <kbd>Esc</kbd> で作業を中断し、1 秒以内にもう一度押すとバーを隠せます。Hyprland では `opensky --stop` または <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> を設定します。**Gemini Live と MiniCPM Live は無音の間もマイクとメイン画面を共有します。** MiniCPM は端末内で処理します。**Listen automatically on launch** を有効にすると起動時から共有されます。機密情報のあるウィンドウは閉じ、操作を見守ってください。停止前に実行された操作は元に戻りません。
+> バーやトレイの **Stop** でセッションを終了できます。グローバルショートカットが有効なら <kbd>Esc</kbd> で作業を中断し、1 秒以内にもう一度押すとバーを隠せます。Hyprland では `opensky --stop` または <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> を設定します。**Gemini Live と MiniCPM Live は無音の間もマイクとメイン画面を共有します。** MiniCPM は端末内で処理します。**Start listening when Opensky opens** を有効にすると起動時から共有されます。機密情報のあるウィンドウは閉じ、操作を見守ってください。停止前に実行された操作は元に戻りません。
 
 [Opensky · Security](../../SECURITY.md)
 
 ### 日本語で使う
 
-**Settings → Connection → Language** の **Automatic** で言語を切り替えながら使えます。日本語を選ぶと短い発話と返答の言語を指定できます。`下にスクロールして` · `上にスクロール` · `電卓を開いて` · `ブラウザを開いて` を文字で入力するとモデルを呼ばずに実行できます。音声の対応言語は接続先により異なります。
+**Settings → Voice → Language** の **Automatic** で言語を切り替えながら使えます。日本語を選ぶと短い発話と返答の言語を指定できます。`下にスクロールして` · `上にスクロール` · `電卓を開いて` · `ブラウザを開いて` を文字で入力するとモデルを呼ばずに実行できます。音声の対応言語は接続先により異なります。
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## 画面紹介
 
-macOS でサンプルデータを表示しています。権限チェックは OS によって変わります。**Preferences** ではショートカット、マウス速度、カスタム指示を設定できます。
-
-| クイックスタート | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ macOS でサンプルデータを表示しています。権限チェックは O
 
 **ChatGPT は必要ですか？** いいえ。内蔵コマンドはアカウントなしで使えます。クラウドサービスには別途料金がかかる場合があります。
 
-**オフラインでも音声で操作できますか？** はい。画像を理解できるモデルと多言語版の Whisper をダウンロードし、両方を自分のパソコンで実行します。Ollama のクラウド機能はオフにしてください。 [ローカルで動かす](#local)
+**オフラインでも音声で操作できますか？** はい。 **Keep it on this Mac** / **this PC** — 1.9 GB を一度ダウンロードすれば、無料で、データは外に出ません。 [ローカルで動かす](#local)
 
 **どんなことを頼めますか？** 「ミュートボタンを指して。」
 
@@ -104,27 +103,32 @@ macOS でサンプルデータを表示しています。権限チェックは O
 
 ## 接続先とモデル
 
-| **Settings → Connection** | 接続先とモデル | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Codex に ChatGPT でログインします。発話が途切れた時点で音声クリップと画面を送信します。**Voice** 対応モデルが必要です。 | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | `gemini-4-live` が既定です。音声と画面を連続送信し、返答をバーに表示します。テキストのみでは必要なときに画像を送ります。 | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | `gpt-realtime-2.1` が既定です。短い指示には mini も選べます。発話開始時と、発話後に画面が変わっていればその時点の画像を送ります。ChatGPT とは別課金です。 | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | テキストと必要に応じた画像を送信します。既定は上位料金の `openai/gpt-6.1-terra` です。画像とツール呼び出しに対応するモデルか独自の `provider/model` を選べます。音声は Whisper で文字起こしし、テキストと画像が Vercel とモデル提供元に渡ります。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | 既定は利用可能なら `openai/gpt-6.1-terra` です。画像とツール呼び出しに対応するモデルを選びます。音声には **Voice** を確認してください。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | 接続先とモデル |
+| --- | --- |
+| **Use ChatGPT** | お使いの ChatGPT プランを利用します。 |
+| **Keep it on this Mac** / **this PC** | 1.9 GB を一度ダウンロードすれば、無料で、データは外に出ません。 |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-ChatGPT は **Sign in** または `codex login` で接続します。Codex を常駐させ、対応するモデルの **Fast** / **Ultrafast** では発話終了までの無音が 360 ms から 260 ms になります。利用枠の消費が増える場合があります。文の途中で間を取るなら **Use Codex settings** が適しています。失敗時に API 課金へ切り替わることはありません。キーは設定に貼るか、起動前に `GEMINI_API_KEY`、`OPENROUTER_API_KEY`、`AI_GATEWAY_API_KEY`、`OPENAI_API_KEY` を指定します。OpenRouter の二つの接続は同じキーです。接続先を変えると自動リスニングが解除されます。
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## ローカルで動かす
 
-- **Ollama.** Ollama を起動し、`ollama pull qwen3-vl:2b-instruct` を実行して、**Settings → Connection** でモデルを選びます。オフラインで使うときは Ollama のクラウド機能を無効にします。既定の接続先は `127.0.0.1:11434` です。
-- **MonstarX Studio.** Mac または Windows の Studio で画像対応モデルを読み込みます。ネットワーク共有を切り、ポート `8080` のローカル API を使います。Opensky で **MonstarX Studio → Refresh** を選んで保存します。Studio 0.6.0 で画像を使うには **Memory Saver** を切ります。
-- **Whisper.** 下のコマンドには Node.js 22.18+ または 24、CMake、C++ ツールチェーン、curl、tar が必要です。多言語 `base` は 148 MB で、`--small` を追加すると 488 MB のモデルを取得します。**Refresh** で **Whisper ready** を確認します。短い発話を文字起こしした結果が組み込みコマンドと一致すると、画像を取得せずモデルの呼び出しも省略します。認識違いで意図しない操作が実行される可能性があるため、**Stop** を使える状態で試してください。
+- **Keep it on this Mac** / **this PC** — 1.9 GB を一度ダウンロードすれば、無料で、データは外に出ません。
+- **Connect your own server** — Linux の場合や自分のモデルを使う場合は、サーバーを起動してアドレスを入力します。Linux で音声を使うには Whisper が必要です。
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** 下のコマンドを Studio のソースフォルダーで実行します。約 6.8 GB のモデルを取得します。Opensky で **MiniCPM Live** を選び、画面上の色などを質問できます。無音でも 1 秒ごとに音声と JPEG をローカルに送ります。返答は文字で、デスクトップの操作には画像対応モデルと Whisper を使います。**Stop** はセッションを閉じ、`--memory-saver` の場合はモデルを解放します。サーバーは <kbd>Ctrl</kbd> + <kbd>C</kbd> で終了します。
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky は無料で、組み込み指示とローカルモデルに API 料金�
 
 ## うまく動かないとき
 
-空白の文書で入力とポインターの位置を確認してください。Hyprland は 1 画面で `grim`、`wtype`、`wlrctl`、XWayland を使います。ほかの Wayland デスクトップは操作できません。Linux でキーの保存には Secret Service か KWallet、トレイには StatusNotifier のホストが必要です。モデル一覧が空ならローカルサーバーを起動し **Refresh** を押し、**Text only** なら Whisper を確認します。ショートカットが効かなければ **Preferences** や Omarchy の割り当てを確認し、先に停止キーを試してください。
+Mac と Windows では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。Linux では最初オフです。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

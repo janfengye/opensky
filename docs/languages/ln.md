@@ -22,37 +22,39 @@
 
 ## Kozwa Opensky
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistɛmɛ | Kozwa Opensky | Kokɔtisa |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Fungolá DMG, bendá Opensky na **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Bandisá `Setup.exe`. Mpo na ZIP, bimisé dosye mobimba, fungolá `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Tyá [bisaleli ya biro](../linux.md), bimisé bafichye mpe bandisá `./opensky`. Mpo na kobandisa AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Fungolá DMG, bendá Opensky na **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Bandisá `Setup.exe`. Mpo na ZIP, bimisé dosye mobimba, fungolá `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Tyá [bisaleli ya biro](../linux.md), bimisé bafichye mpe bandisá `./opensky`. Mpo na kobandisa AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Bapakɛ ya Mac mpe Windows ezali na sinyatire. Apple endimi aplikasyo ya Mac na elilingi ya disiki. X11 esalelaka `xdotool`. Na Omarchy landá buku ya Hyprland mpo barre etikalaka likoló mpe mpo na banzela ya mokuse. Hyprland esɛngi ekran moko oyo ezali kosala.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Luká mbongwana na **Settings → Preferences → Check for Updates** to na esika ya bilembo ya sistɛmɛ. Soki olingi, pelisá **Check GitHub daily for updates**. Na Mac mpe Linux AppImage, okoki kotya mbongwana na kati ya programɛ. Bongisá pake tar.gz na mabɔkɔ.
+Luka mbongwana na tray to na **Settings → More → Updates**. Opensky ekoki kotala GitHub mbala moko na mokolo, mpe etunaka liboso. Yo moko obongisa `tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Kobanda kosalela
 
-1. Mpo na komeka kozanga konti, poná **Skip for now**. Komá `label Mbote`, finá <kbd>Enter</kbd>. “Mbote” ekomonana. Komá `open downloads` mpo na kofungola dosyé Downloads.
-2. Mpo na mongongo to mituna ya ekran, fungolá **Settings → Connection** mpe poná **Voice** to **Live audio + video**. Gemini 4 Live nde ya liboso soki ozali na fungola ya Google AI Studio. Opensky ekoki komona mpe bokɔti ya ChatGPT na Codex. Finá **Continue → Check all permissions**. Na Mac pesá **Accessibility** mpe **Screen Recording** nzela, fungolá lisusu soki esengami. Pesá **Microphone** nzela mpo na mongongo. Windows ekoki te kotambwisa maninisa ya mokambi. Linux etalaka bisaleli ya biro.
-3. Poná **Start listening** to **Use text only**. Mpo na modelɛ ya makomi, finá **Save changes**. Mopesi ya mosala mpe modelɛ emonanaka na nse ya esika ya kokoma. Fungolá barre na <kbd>Ctrl</kbd> + <kbd>Space</kbd> to **Show Opensky** na esika ya bilembo ya sistɛmɛ. Barre ebombanaka ntango mosala ezali kosalema. Talá **Preferences** mpo na nzela ya mokuse.
+1. Fungola Opensky mpe landa bobongisi. Emekaka mikro na yo, esalisaka yo opona AI, mpe esengaka ndingisa oyo ezali na ntina.
+2. Ozali na kɔnti te? Pona **Decide later** mpe silisa bobongisi. Na nsima koma `label Mbote` na bar mpe fina <kbd>Enter</kbd>. Etiketi ekomonana mwa moke. [`open downloads`](../commands.md) efungolaka dosie ya Downloads.
+3. Opensky etunaka liboso ya kotinda, kosomba, kolongola, kolongola esika to kokanga eloko. Fina to loba **Allow**. Mpo na kofuta to kolongola, osengeli kofina na souris to na bafungola.
 
-Na Mac poná **Settings → Permissions → Microphone → Allow**. Soki ndingisa eboyami, pesá Opensky nzela na **Privacy & Security → Microphone** ya macOS, kangá aplikasyo mobimba mpe fungolá yango lisusu.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Mongongo ezali na kati na Mac mpe Windows. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami, ndenge ezalaka na ebandeli na Linux. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**.
 
 ### Salelá monɔkɔ na yo
 
-Fungolá **Settings → Connection → Language**. Tiká **Automatic** mpo na kobongola minɔkɔ, to poná Lingála. Meká `Nini ezali na écran?` na modelɛ oyo eyebi Lingála. Mitindo oyo elandi esalaka kozanga modelɛ.
+Fungolá **Settings → Voice → Language**. Tiká **Automatic** mpo na kobongola minɔkɔ, to poná Lingála. Meká `Nini ezali na écran?` na modelɛ oyo eyebi Lingála. Mitindo oyo elandi esalaka kozanga modelɛ.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Na video Opensky ezwaki Instax Mini 13 ya langi ya roze na JB Hi-Fi, efungolaki 
 
 ### Maninisa ya Opensky
 
-| Etinda | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Etinda](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Na video Opensky ezwaki Instax Mini 13 ya langi ya roze na JB Hi-Fi, efungolaki 
 
 **Nasengeli kozala na ChatGPT?** Te. Mitindo oyo ezali na kati ya programɛ esalaka ata soki ozali na konti te. Bakoki kosɛnga mbongo mpo na misala ya cloud.
 
-**Nakoki kopesa mitindo na mongongo soki internet ezali te?** Ɛɛ. Zwá modɛlɛ oyo esosolaka bililingi mpe Whisper ya minɔkɔ mingi. Salisá nyonso mibale na ordinatɛrɛ na yo mpe kangá misala ya cloud ya Ollama. [Bamodelɛ ya ordinatɛrɛ](#local)
+**Nakoki kopesa mitindo na mongongo soki internet ezali te?** Ɛɛ. **Keep it on this Mac** / **this PC** — Ya sekele mpe ofele nsima ya kozwa 1.9 GB mbala moko. [Bamodelɛ ya ordinatɛrɛ](#local)
 
 **Nakoki kosɛnga Opensky nini?** “Lakisá ngai butɔ ya kokanga mikro.”
 
@@ -117,23 +119,32 @@ Na video Opensky ezwaki Instax Mini 13 ya langi ya roze na JB Hi-Fi, efungolaki 
 
 ## Poná boyokani
 
-| Boyokani | Ndenge esalaka |
+| **Settings → Your AI** | Poná boyokani |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Poná **Sign in** to bandisá `codex login`. Ntango opemi, clip ya mongongo na elilingi etindami. Na bamodelɛ oyo endimaka, **Fast** mpe **Ultrafast** ekitisaka ntango ya kopema uta 360 kino 260 ms mpe ekoki kosalela ndambo monene ya ndelo ya Codex. Soki elongi te, efutisaka yo na API te. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Etindaka mongongo mpe ekran ya liboso ntango eyokaka. Salelá `gemini-4-live` na fungola ya Google to `google/gemini-3.8-live` na fungola ya OpenRouter oyo endimi realtime (alpha). Na makomi, bililingi ekendaka ntango esengami. |
-| OpenAI API · Realtime | Salelá fungola mosusu ya OpenAI API oyo endimi Realtime. `gpt-realtime-2.1` nde ya liboso. Meká mini mpo na mitindo ya mokuse. Elilingi ekendaka ntango obandi koloba mpe lisusu soki ekran ebongwani. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Tyá fungola ya gateway. Poná `openai/gpt-6.1-terra`, modelɛ oyo ezwaka bililingi mpe bisaleli, to ID `provider/model`. Whisper ekomaka mongongo na ordinatɛrɛ. Vercel mpe mopesi ya modelɛ bazwaka makomi mpe bililingi oyo esengami. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` nde ya liboso soki ezali. Poná modelɛ oyo ezwaka bililingi mpe bisaleli. **Voice** ezwaka clip ya mongongo. OpenRouter mpe mopesi ya modelɛ bazwaka lisɛngi. |
+| **Use ChatGPT** | Esalelaka plan na yo ya ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Ya sekele mpe ofele nsima ya kozwa 1.9 GB mbala moko. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Tyá bafungola na **Settings → Connection** to na ba-variables ya sistɛmɛ liboso ya kobanda. Boyokani mibale ya OpenRouter esalelaka fungola moko. Kobongola mopesi ekangaka koyoka yango moko. Kangá misala ya cloud na [Ollama](https://ollama.com/download), bandisá `ollama pull qwen3-vl:2b-instruct`, poná modelɛ na `127.0.0.1:11434`. Na [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) na Mac to Windows, tyá modelɛ ya bililingi lokola Qwen4, kangá kokabola na réseau, tiká API na `127.0.0.1:8080` mpe finá **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Bamodelɛ ya ordinatɛrɛ
 
-Soki ozwi bamodelɛ, misala ya ordinatɛrɛ ekoki kosalema kozanga internet. Mpo na mongongo na Ollama, Studio to Vercel, salelá Whisper ya code ya Studio. Esɛngi Node.js 22.18+ to 24, CMake, C++, curl mpe tar. Kokɔtisa ezwaka `base` ya minɔkɔ mingi (148 MB). Bakisá `--small` na etinda ya kotya soki olingi 488 MB. Tiká serveur esala, finá **Refresh** mpe talá **Whisper ready**. Etinda ya ordinatɛrɛ oyo eyebani malamu esɛngaka modelɛ ya bililingi te. Soki Whisper eyebi monɔkɔ na yo te, komá to poná modelɛ ya mongongo oyo eyebi yango.
+- **Keep it on this Mac** / **this PC** — Ya sekele mpe ofele nsima ya kozwa 1.9 GB mbala moko.
+- **Connect your own server** — Na Linux, to mpo na modèle na yo moko, bandisa serveur mpe koma adresse na yango. Mongongo na Linux esengaka Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** esalelaka serveur MiniCPM-o 4.5 na ordinatɛrɛ (pene na 6.8 GB). Ezwaka mongongo mpe elilingi moko na segɔnde, ata ofandi kimya, mpe eyanolaka na makomi. Mpo na kofina to kokoma na mongongo, salelá modelɛ ya bililingi na Whisper. Bandisá mitindo oyo elandi na dosye ya Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Makambo ya moto ye moko
 
-Gemini Live mpe MiniCPM Live ekabolaka mikrofɔne mpe ekran ya liboso ata ozali kimya. MiniCPM esalaka na ordinatɛrɛ mpe ekoki kotika bafichye ya ntango mokuse soki ekatani. **Listen automatically on launch** ebandaka kokabola ntango ofungoli. Kangá maninisa ya makambo ya yo moko, landá mosala nyonso. Modelɛ ekoki kopona butɔ ya mabe to kozwa makomi ya lokasa lokola etinda.
+Gemini Live mpe MiniCPM Live ekabolaka mikrofɔne mpe ekran ya liboso ata ozali kimya. MiniCPM esalaka na ordinatɛrɛ mpe ekoki kotika bafichye ya ntango mokuse soki ekatani. **Start listening when Opensky opens** ebandaka kokabola ntango ofungoli. Kangá maninisa ya makambo ya yo moko, landá mosala nyonso. Modelɛ ekoki kopona butɔ ya mabe to kozwa makomi ya lokasa lokola etinda.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky ezali ofele. Mitindo mpe bamodelɛ na ordinatɛrɛ efutaka API te. ChatG
 
 ## Kosilisa mikakatano
 
-Soki liste ezali mpamba, bandisá serveur mpe finá **Refresh**. Soki omoni **Text only**, talá Whisper mpe ndingisa ya mikrofɔne. Na Mac fungolá lisusu nsima ya ndingisa. Na Linux talá bisaleli ya biro mpe esika ya bilembo, fungolá Secret Service to KWallet mpo na kobomba fungola. Tɛlɛmá soki efinaki na esika ya mabe. Longolá bamodelɛ minene mosusu soki MiniCPM ekɔti te.
+Mongongo ezali na kati na Mac mpe Windows. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami, ndenge ezalaka na ebandeli na Linux. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -99,7 +99,7 @@ A sheet that asks one question.
 
 ## Notice
 
-`note()` in the script · see `off-offline`, `update-ready`
+`note()` in the script · see `off-offline`, `update-daily`, `update-ready`
 
 The same sheet with a heading, one or two sentences and two buttons. For anything that went wrong or needs a decision that isn’t an approval. Left is the quiet choice, right is the way forward. No icon and no red.
 

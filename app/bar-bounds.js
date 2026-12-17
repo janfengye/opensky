@@ -5,7 +5,8 @@ const compact = { width: 240, height: 42 };
 // display edge may have to shift, but closing it should undo that shift.
 // Dragging either size establishes a new anchor on the current display.
 class BarBounds {
-  fit(screen, current, size = current) {
+  // At fractional scale Electron can report a larger size than we set.
+  fit(screen, current, size = this.last ?? current) {
     const { bounds, workArea } = screen.getDisplayMatching(current);
     // Electron can return a display even when the bar's screen is gone.
     if (
@@ -32,7 +33,7 @@ class BarBounds {
       this.center = area.x + area.width / 2;
       this.top = area.y + 7;
     } else if (current.x !== this.last?.x || current.y !== this.last?.y) {
-      this.center = current.x + current.width / 2;
+      this.center = current.x + (this.last?.width ?? current.width) / 2;
       this.top = current.y;
     }
     const x = Math.max(

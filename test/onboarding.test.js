@@ -9,7 +9,11 @@ const {
   routerModels,
   codexModels,
 } = require("../app/providers");
-const { permissions, requestMicrophone } = require("../app/permissions");
+const {
+  permissions,
+  requestMicrophone,
+  OldAccess,
+} = require("../app/permissions");
 const { Visibility } = require("../app/visibility");
 const { OpenRouter } = require("../app/openrouter");
 test("Gemini 4 defaults respect explicit model choices and provider credentials", () => {
@@ -327,4 +331,48 @@ test("Mac builds include microphone usage text and an audio-input entitlement fo
       /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\s*\/>/,
     );
   }
+});
+
+test("an old Mac permission is removed once, and only for this app", async () => {
+  const plist = (id) =>
+    `<dict><key>CFBundleIdentifier</key>\n\t<string>${id}</string></dict>`;
+  const calls = [];
+  const make = (text, error = null) =>
+    new OldAccess(
+      "Info.plist",
+      (file, args, options, done) => {
+        calls.push([file, ...args]);
+        done(error);
+      },
+      () => {
+        if (text instanceof Error) throw text;
+        return text;
+      },
+    );
+  const old = make(plist("app.opensky.desktop"));
+  assert.equal(await old.clear("input"), true);
+  assert.equal(await old.clear("input"), false);
+  assert.equal(await old.clear("screen"), true);
+  assert.equal(await old.clear("constructor"), false);
+  const reset = ["/usr/bin/tccutil", "reset"];
+  assert.deepEqual(calls, [
+    [...reset, "Accessibility", "app.opensky.desktop"],
+    [...reset, "ScreenCapture", "app.opensky.desktop"],
+  ]);
+  // Without its own ID, it must not run at all. That would reset every app.
+  calls.length = 0;
+  for (const text of ["", plist(""), plist("All"), plist("a b.c"), Error("x")])
+    assert.equal(await make(text).clear("mic"), false);
+  assert.equal(calls.length, 0);
+  assert.equal(
+    await make(plist("app.opensky.desktop"), Error("failed")).clear("mic"),
+    false,
+  );
+});
+
+test("builds from source never share an ID with the installed app", () => {
+  const { build, scripts } = require("../package.json");
+  const id = /--config\.appId=(\S+)/.exec(scripts.pack)?.[1];
+  assert(id && id !== build.appId);
+  assert(!scripts.dist.includes("appId"));
 });

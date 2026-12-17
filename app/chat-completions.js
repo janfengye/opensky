@@ -76,6 +76,7 @@ class ChatCompletions {
     );
   }
   audio(data) {
+    if (this.closed) return;
     this.speech.push(data);
   }
   async ask(text, audio, pending) {

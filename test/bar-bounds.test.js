@@ -54,6 +54,17 @@ const secondary = {
   workArea: area,
 };
 
+test("display changes don't grow the bar when Windows rounds its bounds", () => {
+  const bar = new BarBounds();
+  const screen = { getDisplayMatching: () => primary };
+  const initial = bar.place(primary.workArea, null);
+  // At 175% scaling Electron reports 241 by 44 for a 240 by 42 bar.
+  const rounded = { ...initial, width: 241, height: 44 };
+  assert.deepEqual(bar.fit(screen, rounded), initial);
+  const dragged = { ...rounded, x: 320, y: 120 };
+  assert.deepEqual(bar.fit(screen, dragged), { x: 320, y: 120, ...compact });
+});
+
 test("a change on the primary display leaves the bar on the other screen", () => {
   const bar = new BarBounds();
   bar.place(primary.workArea, null);

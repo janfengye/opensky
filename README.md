@@ -1,14 +1,16 @@
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="600" alt="Opensky — Your desktop, by voice or text."></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="docs/banner.png" width="600" alt="Opensky — Your computer, by voice. Free and open source."></a>
 </p>
 
 # The best open-source alternative to OpenAI Skydive
 
-**Opensky is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Use ChatGPT through Codex, stream your screen with Gemini Live or [run offline with Ollama and Whisper](docs/local.md).
+**Opensky is a free AI desktop agent for macOS, Windows and Linux.** Tell it what to do by voice or text. It can open apps, point to buttons, click, scroll and type across windows. Sign in with ChatGPT, use your own API key, or [keep everything on your computer](docs/local.md). Voice works as soon as you install it on Mac and Windows.
 
 **[Download Opensky](#download)** · [33-second demo](https://saadkamal.github.io/opensky/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opensky-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
-[Community discussions](https://github.com/saadkamal/opensky/discussions) · [Roadmap and where to help](ROADMAP.md) · [See what’s coming](design/SCREENS.md) · [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [How decisions are made](GOVERNANCE.md)
+**📣 [Thank you, and where I want to take Opensky](ANNOUNCEMENT.md).** A note from Saad to everyone who’s using Opensky or helping to build it.
+
+[Community discussions](https://github.com/saadkamal/opensky/discussions) · [Roadmap and where to help](ROADMAP.md) · [Every screen](design/SCREENS.md) · [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [How decisions are made](GOVERNANCE.md)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="docs/demo/opensky.gif" width="640" alt="Asked to pull up reviews for a pink camera, Opensky opens the review and spots that it covers the white version."></a>
@@ -25,21 +27,21 @@
 
 ## Download
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Build from source](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Build from source](#build-from-source)
 
 | Desktop               | Download                                                                                                                                                                                                                       | First launch                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
-| Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
-| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
+| Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
+| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
 **The Mac and Windows downloads are signed.** Apple also notarized the Mac app and disk image.
 
-**If Windows blocked 0.7.0 at startup**, download the new installer or extract the entire 0.8.0 ZIP into a fresh folder. We now sign the native module and the DLLs that Windows flagged. Leave Smart App Control enabled.
+**Updating from 0.8.0 or earlier?** Your AI, keys and settings stay. The app looks different and setup is new, so you may want to run **Settings → More → Set up again**. Leave Smart App Control enabled on Windows.
 
-**Try it without an account or API key.** Choose **Skip for now**, type `label Hello` and press Enter. A label appears on your screen. Next, type `open downloads` to open your Downloads folder. Both commands run on your computer.
+**Try it without an account or API key.** When setup asks you to choose an AI, press **Decide later** and finish. Type `label Hello` in the bar and press Enter. A label appears on your screen. Next, type `open downloads` to open your Downloads folder. Both commands run on your computer.
 
-**Using voice on Mac?** Use the current Mac download. Open **Settings → Permissions → Microphone** and click **Allow**. If the button says **Settings**, enable Opensky in **Privacy & Security → Microphone**, then quit and reopen the app. Choose a model marked **Voice** or **Live audio + video** in **Connection**.
+**Voice is included on Mac and Windows.** Setup asks for your microphone and tries it with you. By default, speech becomes text on your computer. With a live conversation, your voice goes to the AI you chose. **Settings → Voice** shows who hears you, so check it before you speak. If you said no to the microphone, open **Settings → Access → Microphone**. On Linux, [add Whisper yourself](docs/local.md#add-voice-with-whisper) or let an AI that understands speech hear you.
 
 **Using Omarchy?** Follow the [Hyprland guide](docs/linux.md) to float the bar and bind shortcuts to show and stop it. Use one active display on Hyprland. X11 uses `xdotool`.
 
@@ -49,45 +51,47 @@
 
 ### Updates
 
-If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once. On Windows, Mac and Linux AppImage, choose **Check for Updates** from the tray or **Settings → Preferences**. Opensky asks before downloading and again before restarting. To hear about new releases automatically, turn on **Check GitHub daily for updates**.
+Choose **Check for updates** from the menu bar or tray icon, or **Settings → More → Updates**. Opensky asks before downloading and again before restarting. It also offers to check GitHub once a day, and asks before the first check. If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once.
 
 Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates.
 
 ## Quick start
 
-For voice control or questions about your screen, open **Settings → Connection → Help me choose**.
+Open Opensky and follow setup. It tries your microphone, helps you choose an AI, turns on what your computer needs to allow and lets you practice three short requests.
 
-| What you want to do                 | Where to start                                                                                                                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Control your desktop offline        | Run a vision model in [Ollama or MonstarX Studio](docs/local.md) and add [Whisper](docs/local.md#add-voice-with-whisper) for voice.                  |
-| Use your ChatGPT subscription       | [Sign in through Codex](docs/fast-voice.md#i-have-a-chatgpt-subscription-and-want-quick-commands). You can keep microphone audio local with Whisper. |
-| Ask questions as the screen changes | Choose [Gemini Live](docs/fast-voice.md#i-want-it-to-follow-my-screen-as-i-talk) for live microphone and screen sharing.                             |
-| Connect your own model server       | Choose [OpenAI-compatible API](SECURITY.md#custom-gateways) and enter a model that supports images and tool calls.                                   |
+<p align="center">
+  <img src="docs/screenshots/setup-ai.png" width="640" alt="Choose your AI: use ChatGPT, keep it on this Mac, use an API key or connect your own server">
+</p>
 
-[All connections](#choose-a-connection) · [Costs](#what-does-it-cost) · [Screenshots](#inside-opensky) · [What each provider receives](SECURITY.md#what-leaves-your-computer)
+| Choose | What it means |
+| --- | --- |
+| **Use ChatGPT** | Sign in with the account you have. Requests count toward your plan. Best for most people. |
+| **Keep it on this Mac** or **this PC** | Private and free after one 1.9 GB download. Nothing you say or show leaves your computer. On Mac and Windows. |
+| **Use an API key** | Paste a key from OpenAI, Google, OpenRouter, Vercel, DeepSeek or TrustedRouter. Opensky recognizes whose it is. You pay that company. |
+| **Connect your own server** | Enter the address of Ollama, MonstarX Studio, LM Studio, vLLM, Azure OpenAI or anything else that speaks the OpenAI API. |
 
-1. **Pick a model.** Opensky can detect an existing ChatGPT sign-in or provider key. For speech, look for **Voice** or **Live audio + video** next to the model, or set up local Whisper on a supported connection.
-2. Select **Continue → Check all permissions**. On Mac, allow Accessibility and Screen Recording, then reopen Opensky if prompted. On Windows, Opensky can’t control elevated windows. On Linux, it checks for the required desktop tools. Allow microphone access for voice.
-3. Choose **Start listening** or **Use text only**. For a text model, choose **Save changes**. The bar shows your provider and model below the input. Change either in **Settings → Connection**.
+[More about each one](#choose-a-connection) · [Costs](#what-does-it-cost) · [Screenshots](#inside-opensky) · [What each company receives](SECURITY.md#what-leaves-your-computer)
 
-Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> or choose **Show Opensky** from the tray. The compact bar keeps the model under your command. Drag the logo to move it. Settings opens at full width, then the bar returns to the spot you chose. Check **Preferences** for your shortcut if another app already uses it.
+Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) or choose **Ask Opensky** from the menu bar or tray. Type, or press the microphone and talk. Drag the bar to move it. Point at it to see the settings button. If another app already uses the shortcut, press a new one under **Settings → Shortcut**.
 
-To skip launching Opensky by hand after signing in, turn on **Settings → Preferences → Start Opensky at login**. Opensky starts quietly in the tray, and <kbd>Ctrl</kbd> + <kbd>Space</kbd> works straight away. Starting at login doesn’t turn on the microphone or screen sharing, even if **Listen automatically on launch** is on; voice starts when you open the bar and ask. Use **×** to close settings and keep Opensky running. To exit, choose **Quit Opensky** at the bottom of **Settings → Preferences** or in the tray. It won’t come back until the next login or until you launch it yourself.
+To have Opensky ready when you sign in, turn on **Settings → Open at login**. It starts quietly and waits for the shortcut. Starting at login doesn’t turn on the microphone or screen sharing, even if **Start listening when Opensky opens** is on. To close it completely, choose **Quit Opensky** in the menu bar or tray.
 
 To open Opensky from a fully closed state, use an OS launcher shortcut. On Windows and Mac, the Start menu or Applications folder already has Opensky; pin it or make a desktop shortcut if you want one. On Linux, see [launcher shortcuts](docs/linux.md#4-open-opensky-from-a-launcher). The Omarchy binding below runs `opensky` too.
 
 > [!IMPORTANT]
-> Use **Stop** in the bar or tray to end the session. **Gemini Live and MiniCPM Live share your mic and primary screen even when you’re silent.** MiniCPM processes them locally. If you enable **Listen automatically on launch**, sharing starts as soon as you open Opensky. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+> Press or say **Stop** to end what Opensky is doing. **A live conversation shares your mic and primary screen with that company, even when you’re silent.** If you turn on **Start listening when Opensky opens**, it listens as soon as you open it. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
-**Try “point to the Search button.”** Opensky checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. For supported buttons, it can perform a requested click without moving your mouse. Review prompts let you inspect the proposed action and choose **Allow once** or **Cancel**. [How targeting and review work](docs/commands.md#how-opensky-checks-a-target)
+**Try “point to the Search button.”** Opensky checks the active window locally first. When it finds a matching control, it can point without sending a new screenshot to the model. For supported buttons, it can perform a requested click without moving your mouse. [How targeting works](docs/commands.md#how-opensky-checks-a-target)
+
+**When does it ask first?** Before it sends, buys, deletes, moves or records something, Opensky shows exactly what it’s about to do. Press or say **Allow**, or the other button. Paying and deleting need a click or a key. Prefer to approve every click and keystroke? Choose that under **Settings → Ask before**. [What it asks about](SECURITY.md#when-opensky-asks-first)
 
 **Prefer to choose by number?** On Mac, Windows or X11, type `show numbers` to label the controls in the active window. If the one you want has a 2 beside it, type `click 2` and check the preview before approving. [Choose a control by number](docs/commands.md#choose-a-control-by-number)
 
 **Doing the same thing every day?** [Save a workflow](docs/commands.md#save-and-replay-a-workflow) to repeat a short sequence of local commands. For example, save the steps for searching a page, then tell Opensky what to find each time.
 
-**Using a gamepad to move the mouse?** Choose **Settings → Preferences → Pointer tolerance → Controller** if stick drift keeps pausing commands. It works without an account or API key. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
+**Using a gamepad to move the mouse?** Choose **Settings → More → Pause when I move the mouse → Less** if stick drift keeps pausing commands. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
 
 ### Use your language
 
@@ -110,15 +114,15 @@ Onboarding, settings, and the main controls follow your operating system’s pre
 
 For Chinese, an explicit script (`zh-Hans` or `zh-Hant`) takes priority. Otherwise Taiwan, Hong Kong, and Macao use Traditional Chinese and other Chinese locales use Simplified Chinese.
 
-The **Language** menu controls commands and replies independently. Changing the interface language does not change built-in command syntax or which languages a model understands.
+**Settings → Voice → Language** controls commands and replies independently. Changing the interface language does not change built-in command syntax or which languages a model understands.
 
 [Read Opensky’s README in 74 languages](docs/languages/README.md). Each guide covers installation, permissions, choosing a model, local voice control, latency, costs and troubleshooting. I kept the setting names in English so you can find them in the app.
 
 Does a sentence sound awkward in your language? [Suggest a correction in a comment](https://github.com/saadkamal/opensky/discussions/176). You can reply in your own language.
 
-Open **Settings → Connection → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies. [See the picker](docs/screenshots/languages.png).
+Open **Settings → Voice → Language**. Leave it on **Automatic** to switch languages, or pick one for short voice commands and replies.
 
-Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. For offline speech, use [multilingual Whisper](docs/local.md#add-voice-with-whisper). [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
+Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `向下滚动` in Automatic mode. All four scroll down locally. More complex requests depend on your model. The speech model in the Mac and Windows apps understands many languages. [See which commands it recognized and how long they took](docs/benchmarks/whisper.md).
 
 ## Opensky vs. OpenAI Skydive
 
@@ -128,7 +132,7 @@ Both apps let you control your desktop by voice or text. With Opensky, you choos
 | ---------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | Desktop          | [macOS, Windows and Linux downloads](#download)                                                                       | ChatGPT desktop app for macOS 26 or later             |
 | Access           | Free under the [MIT license](LICENSE). Built-in commands need no account. Hosted models can cost extra.               | Eligible ChatGPT Pro plans and Business Premium seats |
-| Voice and screen | [Local speech and vision](docs/local.md), screenshots on demand or live sharing with Gemini Live                      | Live screen video and microphone audio in voice mode  |
+| Voice and screen | [Speech on your computer](docs/local.md), screenshots on demand, or a live conversation with Gemini or OpenAI                      | Live screen video and microphone audio in voice mode  |
 | Models           | [ChatGPT, Gemini, OpenAI Realtime, OpenRouter, TrustedRouter, local models and compatible APIs](#choose-a-connection) | OpenAI models in ChatGPT                              |
 
 Skydive availability varies by region. See [OpenAI’s access guide](https://learn.chatgpt.com/docs/features/skydive) and [launch announcement](https://openai.com/index/meet-skydive/) for the December 2026 details.
@@ -158,25 +162,15 @@ I edited together several real Linux runs, shortened the waits and added a voice
 ## Inside Opensky
 
 <table>
-<tr><td width="50%"><img src="docs/screenshots/command.png" alt="Light command bar with a typed calendar request and active ChatGPT model"></td><td width="50%"><img src="docs/screenshots/listening.png" alt="Dark listening bar with a calendar answer, waveform and stop control"></td></tr>
-<tr><td align="center">Type a request</td><td align="center">Ask out loud</td></tr>
-<tr><td><img src="docs/screenshots/connect.png" alt="ChatGPT sign-in detected and voice-capable model selected"></td><td><img src="docs/screenshots/permissions.png" alt="Permissions checklist for desktop control, screen capture and microphone"></td></tr>
-<tr><td align="center">Choose your connection and model</td><td align="center">Check permissions before listening</td></tr>
-<tr><td><img src="docs/screenshots/gemini.png" alt="Google Gemini Live connection with the model and screen sharing notice"></td><td><img src="docs/screenshots/openrouter-neon.png" alt="OpenRouter API connection and model selector"></td></tr>
-<tr><td align="center">Stream with Gemini Live</td><td align="center">Choose an OpenRouter model</td></tr>
-<tr><td><img src="docs/screenshots/studio.png" alt="MonstarX Studio with its local Qwen4 model and Whisper ready"></td><td><img src="docs/screenshots/minicpm.png" alt="MiniCPM Live showing the local server and screen sharing notice"></td></tr>
-<tr><td align="center">Use a model loaded in Studio</td><td align="center">Ask MiniCPM about your screen offline</td></tr>
+<tr><td width="50%"><img src="docs/screenshots/bar-typing.png" alt="The small bar with a typed question about a budget"></td><td width="50%"><img src="docs/screenshots/bar-reply.png" alt="The bar with a short answer below it"></td></tr>
+<tr><td align="center">Type or say what you want</td><td align="center">Read the answer and ask more</td></tr>
+<tr><td><img src="docs/screenshots/setup-welcome.png" alt="Setup opens on a night sky over mountains"></td><td><img src="docs/screenshots/setup-access.png" alt="Setup shows what Opensky is allowed to do"></td></tr>
+<tr><td align="center">Set up by voice</td><td align="center">Stay in control of what it can do</td></tr>
+<tr><td><img src="docs/screenshots/settings-main.png" alt="Settings inside the bar, with your AI, voice, when to ask, access and the shortcut"></td><td><img src="docs/screenshots/settings-ask.png" alt="Choose when Opensky asks: only when it matters, every click and keystroke, or never"></td></tr>
+<tr><td align="center">Change one thing at a time</td><td align="center">Decide when it asks first</td></tr>
 </table>
 
-<details>
-<summary>See the shortcut, update controls and action approval settings</summary>
-<p align="center">
-  <img width="48%" src="docs/screenshots/preferences.png" alt="Preferences with the shortcut, start at login, pointer tolerance and Check for Updates">
-  <img width="48%" src="docs/screenshots/approval.png" alt="Action approval set to Ask for every action, with control name sharing off">
-</p>
-</details>
-
-These screenshots show Opensky on macOS with sample data. Permission checks vary by desktop.
+These screenshots show Opensky on macOS with sample data. [See every screen](design/SCREENS.md).
 
 ## How fast is it?
 
@@ -190,9 +184,9 @@ All 20 warm scrolls went the right way in **262–271 ms**. I used generated spe
 
 | I want to…                            | I’d start with                                                                                                                                       | What I measured                                                                                                      |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Get started with live screen sharing  | **Gemini 4 Live** and a [Google AI Studio key](https://aistudio.google.com/apikey). One connection handles voice and screen updates.                 | **1.31 s** to request a label after a color change.                                                                  |
-| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it.                                                                       | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer.                            |
-| Keep speech and images on my computer | **[Ollama + Whisper](docs/local.md#ollama)** with `qwen3-vl:2b-instruct`, or a vision model in **[MonstarX Studio](docs/local.md#monstarx-studio)**. | **1.14 s** for the 2B model to point at a control from a screenshot. Built-in scroll commands skip the vision model. |
+| Get started with live screen sharing  | A [Google AI Studio key](https://aistudio.google.com/apikey) with **Live conversation** turned on. One connection handles voice and screen updates.                 | **1.31 s** to request a label after a color change.                                                                  |
+| Navigate quickly with my ChatGPT plan | **ChatGPT**, with **Turn speech into text on this computer** on. Select Terra if your account offers it.                                                                       | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer.                            |
+| Keep speech and images on my computer | **Keep it on this Mac** or **this PC**, which uses Qwen3-VL 2B. I timed the same model in [Ollama](docs/local.md#ollama). | **1.14 s** for the 2B model to point at a control from a screenshot. Built-in scroll commands skip the vision model. |
 
 Those are three different tasks. [How I timed each one](docs/latency.md)
 
@@ -235,44 +229,38 @@ For “scroll down” I took a shortcut. Whisper starts transcribing while Opens
 
 ## Choose a connection
 
-Open **Settings → Connection → Help me choose** for a recommendation. [Compare the three setups](docs/fast-voice.md) or pick a provider below.
+Choose an AI in setup, or change it later under **Settings → Your AI**. The one you have stays until the new one works. [Compare three setups](docs/fast-voice.md)
 
-| In Settings → Connection                                        | How it works                                                                                                                                                                                                             | What you need                                                                                                                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ChatGPT subscription · Codex                                    | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice**.                              |
-| Gemini Live · Google AI Studio                                  | Streams audio and screen updates. Defaults to `gemini-4-live`.                                                                                                                                                           | [Google Gemini API key](https://aistudio.google.com/apikey)                                                                                                                    |
-| Gemini Live · OpenRouter                                        | Streams to `google/gemini-3.8-live`.                                                                                                                                                                                     | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha)                                                                                             |
-| OpenAI API                                                      | Sends text and a screenshot on demand through the Responses API, with storage turned off. Defaults to `gpt-6.1-terra`.                                                                                                   | [OpenAI API key](https://platform.openai.com/api-keys). Billed separately from ChatGPT.                                                                                        |
-| Google API                                                      | Sends text and a screenshot on demand. Defaults to `gemini-4-neon`.                                                                                                                                                      | [Google Gemini API key](https://aistudio.google.com/apikey)                                                                                                                    |
-| OpenAI API · Realtime                                           | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`.                                                                                                                                        | OpenAI API key with Realtime access. Billed separately from ChatGPT.                                                                                                           |
-| [OpenAI-compatible API](docs/screenshots/custom.png)            | Sends text and screenshots to your own Chat Completions endpoint.                                                                                                                                                        | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                  |
-| DeepSeek API                                                    | Sends text and a screenshot on demand. Defaults to `deepseek-flash` with thinking off.                                                                                                                                   | [DeepSeek API key](https://platform.deepseek.com/api_keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                       |
-| Vercel AI Gateway                                               | Sends text and a screenshot on demand. Defaults to `openai/gpt-6.1-terra`.                                                                                                                                               | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.            |
-| OpenRouter API                                                  | Sends text and a screenshot on demand. Defaults to `openai/gpt-6.1-terra`.                                                                                                                                               | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Speech is turned into text on your computer. |
-| TrustedRouter API                                               | Sends prompts and screenshots on demand through TrustedRouter. Defaults to `anthropic/claude-haiku-5.5`.                                                                                                                 | [TrustedRouter key](https://trustedrouter.com/console/api-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                  |
-| Ollama                                                          | Local commands and screen questions. Add Whisper for speech.                                                                                                                                                             | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model.                                                                                   |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech.                                                                                                                                                   | The [local API](docs/local.md#monstarx-studio) on this computer.                                                                                                               |
-| MiniCPM Live                                                    | Processes audio and a screen image every second on your computer. Replies in text and cannot click or type.                                                                                                              | [Studio’s MiniCPM server](docs/local.md#minicpm-live). No second model or API key.                                                                                             |
+| In setup | How it works | What you need |
+| --- | --- | --- |
+| Use ChatGPT | On Mac and Windows, speech becomes text on your computer by default, and simple navigation stays there. Other requests send the text and a screenshot. If [speech to text is off](#who-hears-my-voice), as it is at first on Linux, ChatGPT gets your voice clip instead. | A ChatGPT account. Opensky gets OpenAI’s sign-in program for you if you don’t have Codex. |
+| Keep it on this Mac or this PC | Qwen3-VL 2B and speech recognition both run on your computer. | A 1.9 GB download, once. Mac and Windows. |
+| API key · OpenAI | Sends text and a screenshot on demand, with storage turned off. Starts with `gpt-6.1-terra`. **Live conversation** uses `gpt-realtime-2.1`. | [OpenAI API key](https://platform.openai.com/api-keys). Billed separately from ChatGPT. |
+| API key · Google | Starts with Gemini 4 Live, which streams your voice and screen while you talk. Turn off **Live conversation** to send text and a screenshot on demand with `gemini-4-neon`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
+| API key · OpenRouter | Sends text and a screenshot on demand. Starts with `openai/gpt-6.1-terra`. **Live conversation** uses `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) |
+| API key · Vercel AI Gateway | Sends text and a screenshot on demand. Starts with `openai/gpt-6.1-terra`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| API key · DeepSeek | Sends text and a screenshot on demand. Starts with `deepseek-flash`, with thinking off. | [DeepSeek API key](https://platform.deepseek.com/api_keys) |
+| API key · TrustedRouter | Sends text and a screenshot on demand. Starts with `anthropic/claude-haiku-5.5`. | [TrustedRouter key](https://trustedrouter.com/console/api-keys) |
+| Connect your own server | Sends text and screenshots to your address, and nowhere else. | An address, a model that can see pictures and use tools, and a key if your server needs one. [Ollama and MonstarX Studio](docs/local.md) work this way. |
+
+On Linux, the app doesn’t include speech recognition yet. [Add Whisper](docs/local.md#add-voice-with-whisper), use a live conversation, or let ChatGPT hear you if its model understands speech.
 
 <details>
 <summary>Signing in, changing models and tuning voice speed</summary>
 
-- **ChatGPT.** Select **Sign in** or run `codex login`. Opensky keeps Codex ready between requests. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), choosing **Fast** or **Ultrafast** also shortens the pause that ends a command from 360 to 260 ms. Both can use more of your allowance. If you pause mid-sentence, stick with **Use Codex settings**. A failed request never switches you to API billing.
-- **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
-- **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
-- **OpenAI-compatible API.** Open [Settings → Connection](docs/screenshots/custom.png) and enter the model ID your gateway uses. With `https://gateway.example.com/v1` as the base URL, Opensky sends requests to `/v1/chat/completions`. For a server on this computer, you can use an address like `http://127.0.0.1:8080/v1`. Leave the key blank for a server that accepts anonymous requests. For voice, start [local Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
-  For Azure OpenAI, set **Base URL** to `https://<resource>.openai.azure.com/openai/v1` and **Model** to your deployment name. Opensky 0.8.0 needs the `/openai/v1` suffix. Builds from `main` also accept the bare resource URL.
-- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is `openai/gpt-6.1-terra`. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model.
-- **DeepSeek.** Choose **DeepSeek API** and paste your key. The list shows DeepSeek models that accept images. The default is `deepseek-flash`. Opensky turns thinking off so actions start sooner. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. DeepSeek receives the transcript and screen images when you need the model.
-- **TrustedRouter.** Choose **TrustedRouter API** and paste your key. The catalog shows models that advertise image input and tool calls. You can also enter a custom model ID. For voice, start local Whisper and click **Refresh**. [What the provider receives](SECURITY.md#what-leaves-your-computer).
-- **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TRUSTEDROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `DEEPSEEK_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
-- **Ollama.** Start Ollama, run `ollama pull qwen3-vl:2b-instruct` and select the model in Settings. Opensky connects to `127.0.0.1:11434`. Disable Ollama’s cloud features for offline use.
+- **ChatGPT.** Press **Use ChatGPT** and sign in. If you already use Codex, Opensky uses that sign-in. On supported models such as [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), **Settings → Your AI → Speed → Fast** also shortens the pause that ends a command from 360 to 260 ms. It uses more of your plan. A failed request never switches you to API billing.
+- **Another model.** Open **Settings → Your AI**. Opensky suggests a few, and **More models** lists the rest that can see pictures.
+- **Live conversation.** Turn it on under **Settings → Your AI**. Your voice and screen go to that company until you stop, and it costs more. **Stop** ends both. Replies appear as text in the bar.
+- **Your own server.** For a server on this computer, use an address like `http://127.0.0.1:8080/v1`. Addresses on your home network also work without encryption. Elsewhere, use `https://`. Opensky asks the server which models it has and tests a few with a tiny picture. If yours isn’t listed, type its name. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
+  For Azure OpenAI, enter `https://<resource>.openai.azure.com` and type your deployment name as the model.
+- **API keys.** Paste your key in setup, or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TRUSTEDROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `DEEPSEEK_API_KEY` or `OPENAI_API_KEY` before you open Opensky. One OpenRouter key works for both ways of using it.
+- **Ollama, MonstarX Studio and MiniCPM from 0.8.0.** If you connected one of these before, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen in the new setup.
 
 </details>
 
 ## What does it cost?
 
-Opensky is free. Built-in commands and [local models](docs/local.md) have no API fees. ChatGPT uses your Codex allowance.
+Opensky is free. Built-in commands and [local models](docs/local.md) have no API fees. ChatGPT uses your plan’s allowance.
 
 For paid APIs, I assumed 30 six-second voice commands per hour, one action and a follow-up per command, and a new session every three commands.
 
@@ -292,7 +280,7 @@ Both Gemini Live estimates cover the same 30 commands. The difference is how lon
 
 Type one command at a time to skip the model. If you’re already sharing your screen or mic, press **Stop** first to end that stream.
 
-Try `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. For a follow-up, enter `scroll down a bit`, then `a little more` within 15 seconds. With local Whisper, the same shortcuts work by voice with Ollama, MonstarX Studio, Vercel AI Gateway, DeepSeek, TrustedRouter and OpenAI-compatible APIs.
+Try `open downloads`, `next tab`, `zoom in`, `double click` and `bold the selection`. For a follow-up, enter `scroll down a bit`, then `a little more` within 15 seconds. The same shortcuts work by voice whenever speech is turned into text on your computer.
 
 [Browse the local commands and see what stays on your computer →](docs/commands.md)
 
@@ -317,21 +305,32 @@ Yes. Type [built-in commands](docs/commands.md) with no account, [run a model lo
 
 ### Can voice control work offline?
 
-Yes. Download a local vision model and Whisper first. Keep the servers on your computer and disable cloud features in Ollama. With that setup, you can disconnect from the internet and ask Opensky to scroll, find a button or explain a screenshot. [Set up offline voice control](docs/local.md).
+Yes. Choose **Keep it on this Mac** or **this PC** in setup. After one 1.9 GB download, you can disconnect from the internet and ask Opensky to scroll, find a button or explain what’s on screen. On Linux, or to use your own model, [set up offline voice control](docs/local.md).
 
-### Why do I need Whisper if my custom model accepts audio?
+### Who hears my voice?
 
-With **OpenAI-compatible API**, you can type without Whisper. For voice, Opensky uses [local Whisper](docs/local.md#add-voice-with-whisper) to transcribe speech even when your model accepts audio. The recording stays on your computer.
+Open **Settings → Voice** before you speak. It shows where your voice goes with the AI you’re using.
 
-If the transcript matches a built-in command like `scroll down`, Opensky runs it locally. For requests that need the model, Opensky sends the transcript and any required screenshots to your gateway. [What leaves your computer?](SECURITY.md#what-leaves-your-computer)
+- **Your computer.** This is the default on Mac and Windows, and the only way with your own server, DeepSeek, Vercel or TrustedRouter. Your AI gets the text.
+- **A live conversation.** Your voice goes to that AI while you talk.
+- **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. It starts off on Linux. If you turned it off in an earlier version, it stays off after an update. Turn it on to keep the sound on your computer. Linux also needs [Whisper](docs/local.md#add-voice-with-whisper) for that. Starting Whisper doesn’t turn it on for you.
+- **OpenRouter on Linux.** If the model you picked understands speech, OpenRouter and that model’s provider get a voice clip of each request. On Mac and Windows they get the text.
+
+If speech recognition on your computer fails, voice stops. Opensky never sends the sound somewhere else instead.
+
+### Does my own server hear my voice?
+
+No. Opensky turns speech into text on your computer, even when your model accepts audio. On Linux, [start Whisper](docs/local.md#add-voice-with-whisper) first.
+
+If the transcript matches a built-in command like `scroll down`, Opensky runs it locally. For requests that need the model, Opensky sends the text and any required screenshots to your server. [What leaves your computer?](SECURITY.md#what-leaves-your-computer)
 
 ### Why does my custom gateway show JSON instead of taking an action?
 
-If the bar shows `{"steps": ...}` or `</tool_call>`, the model may have written an action as plain text. Opensky displays text in `message.content` and only considers actions sent through `message.tool_calls`. In **Settings → Connection**, choose a model that supports both images and native tool calls. If you run the gateway, check that it forwards tool calls in the Chat Completions response.
+If the bar shows `{"steps": ...}` or `</tool_call>`, the model may have written an action as plain text. Opensky displays text in `message.content` and only considers actions sent through `message.tool_calls`. In **Settings → Your AI**, choose a model that supports both images and native tool calls. If you run the gateway, check that it forwards tool calls in the Chat Completions response.
 
 ### Can I ask Opensky to show me where to click?
 
-Try **“Point to the mute button.”** Opensky can mark the control on screen. For an action that brings up a review, check the target and choose **Allow once** or **Cancel**. Built-in commands can act immediately. Use **Stop** in the bar or tray to end the session. [How action review works](docs/commands.md#reviewing-an-action).
+Try **“Point to the mute button.”** Opensky can mark the control on screen. It can also press the button for you. If that could cost something, it asks first. [When Opensky asks](docs/commands.md#reviewing-an-action).
 
 ## Build from source
 

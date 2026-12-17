@@ -22,17 +22,17 @@
 
 ## Λήψη και εγκατάσταση
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
 
 | Πλατφόρμα | Κατεβάστε | Εγκατάσταση |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Ελέγξτε για ενημερώσεις στο **Settings → Preferences → Check for Updates** ή από την περιοχή ειδοποιήσεων. Μπορείτε να ενεργοποιήσετε καθημερινό έλεγχο στο GitHub. Η εγκατάσταση μέσω της εφαρμογής λειτουργεί στο macOS και με το Linux AppImage. Το `tar.gz` ενημερώνεται χειροκίνητα.
+Βρείτε ενημερώσεις από την περιοχή ειδοποιήσεων ή στο **Settings → More → Updates**. Το Opensky μπορεί να ελέγχει το GitHub μία φορά την ημέρα και ρωτά πρώτα. Το `tar.gz` το ενημερώνετε εσείς.
 
 Τα αρχεία λήψης για macOS και Windows φέρουν ψηφιακή υπογραφή. Η Apple έχει ελέγξει την εφαρμογή για Mac και την εικόνα δίσκου μέσω της υπηρεσίας notarization. Για το X11 εγκαταστήστε το `xdotool`. Στο Omarchy με Hyprland αφήστε ενεργή μόνο μία οθόνη. [Omarchy / Hyprland](../linux.md)
 
@@ -52,24 +52,22 @@
 
 ## Πρώτη εκκίνηση
 
-Χωρίς λογαριασμό, επιλέξτε **Skip for now**, γράψτε `label Γεια` και πατήστε <kbd>Enter</kbd>. Πληκτρολογήστε `open downloads` για να ανοίξετε τον φάκελο λήψεων.
+1. Ανοίξτε το Opensky και ακολουθήστε τη ρύθμιση. Δοκιμάζει το μικρόφωνο, σας βοηθά να διαλέξετε AI και ζητά την πρόσβαση που χρειάζεται.
+2. Δεν έχετε λογαριασμό; Επιλέξτε **Decide later** και ολοκληρώστε τη ρύθμιση. Μετά γράψτε `label Γεια` στη γραμμή και πατήστε <kbd>Enter</kbd>. Εμφανίζεται για λίγο μια ετικέτα. Το [`open downloads`](../commands.md) ανοίγει τον φάκελο λήψεων.
+3. Το Opensky ρωτά πριν στείλει, αγοράσει, διαγράψει, μετακινήσει ή καταγράψει κάτι. Πατήστε ή πείτε **Allow**. Για πληρωμή ή διαγραφή χρειάζεται κλικ ή τα πλήκτρα.
 
-1. **Connection** — Επιλέξτε πάροχο και μοντέλο κατά τη ρύθμιση ή στο **Settings**. Το Opensky μπορεί να εντοπίσει υπάρχοντα πάροχο ή σύνδεση στο ChatGPT μέσω Codex. Χωρίς άλλη ρύθμιση, προτείνει πρώτα το Gemini 4 Live. Για ομιλία αναζητήστε **Voice** ή **Live audio + video**.
-2. **Continue → Check all permissions** — Σε Mac, δώστε άδειες **Accessibility** και **Screen Recording**. Ανοίξτε ξανά το Opensky αν σας ζητηθεί. Για ομιλία επιτρέψτε το **Microphone**. Στα Windows δεν ελέγχονται παράθυρα με αυξημένα δικαιώματα. Στο Linux ελέγχονται τα απαραίτητα εργαλεία.
-3. **Start listening** / **Use text only** — Επιλέξτε φωνή ή κείμενο. Για μοντέλο κειμένου πατήστε **Save changes**. Ο πάροχος και το μοντέλο εμφανίζονται κάτω από το πεδίο εισαγωγής και αλλάζουν στο **Settings → Connection**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Σε Mac επιλέξτε **Settings → Permissions → Microphone → Allow**. Αν έχετε απορρίψει την πρόσβαση, επιτρέψτε το Opensky στις ρυθμίσεις macOS, στο **Privacy & Security → Microphone**. Τερματίστε πλήρως την εφαρμογή και ανοίξτε την ξανά.
-
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Εμφανίστε τη γραμμή με τη συντόμευση ή από την περιοχή ειδοποιήσεων. Η γραμμή απομακρύνεται όσο εκτελείται η εργασία. Αν υπάρχει διένεξη, αλλάξτε τη συντόμευση στο **Preferences**.
+Η φωνή περιλαμβάνεται σε Mac και Windows. Εκεί, από προεπιλογή, η ομιλία μετατρέπεται σε κείμενο στον υπολογιστή σας. Σε ζωντανή συνομιλία η φωνή σας πηγαίνει σε εκείνο το AI. Και το ChatGPT σας ακούει απευθείας αν το **Turn speech into text on this computer** είναι κλειστό, όπως είναι αρχικά σε Linux. Δείτε το **Settings → Voice** πριν μιλήσετε. Αν το μικρόφωνο είναι κλειστό, ανοίξτε **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Τερματίστε τη συνεδρία από τη γραμμή ή το μενού της περιοχής ειδοποιήσεων. Το Gemini Live και το MiniCPM Live μεταδίδουν ήχο από το μικρόφωνο και εικόνα της κύριας οθόνης ακόμη και στη σιωπή. Το MiniCPM επεξεργάζεται τη ροή τοπικά. **Listen automatically on launch** — Με αυτή τη ρύθμιση, η μετάδοση ξεκινά όταν ανοίγετε το Opensky. Κλείστε τα ιδιωτικά παράθυρα και παρακολουθήστε τις ενέργειες. [Προστασία της ιδιωτικής ζωής και ροές δεδομένων](../../SECURITY.md)
+> **Stop** — Τερματίστε τη συνεδρία από τη γραμμή ή το μενού της περιοχής ειδοποιήσεων. Το Gemini Live και το MiniCPM Live μεταδίδουν ήχο από το μικρόφωνο και εικόνα της κύριας οθόνης ακόμη και στη σιωπή. Το MiniCPM επεξεργάζεται τη ροή τοπικά. **Start listening when Opensky opens** — Με αυτή τη ρύθμιση, η μετάδοση ξεκινά όταν ανοίγετε το Opensky. Κλείστε τα ιδιωτικά παράθυρα και παρακολουθήστε τις ενέργειες. [Προστασία της ιδιωτικής ζωής και ροές δεδομένων](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Πατήστε μία φορά κατά την εκτέλεση για διακοπή και ξανά μέσα σε ένα δευτερόλεπτο για απόκρυψη. Στο Omarchy, εφαρμόστε τους κανόνες αιωρούμενου παραθύρου και τις συντομεύσεις του οδηγού. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
 ### Γλώσσα και τοπικές εντολές
 
-**Settings → Connection → Language** — Επιλέξτε τη γλώσσα σας για σύντομες φωνητικές εντολές και απαντήσεις ή χρησιμοποιήστε αυτόματη ανίχνευση για να αλλάξετε γλώσσα. **Automatic** · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source) · [Επιλέγοντας γλώσσα](../screenshots/languages.png)
+**Settings → Voice → Language** — Επιλέξτε τη γλώσσα σας για σύντομες φωνητικές εντολές και απαντήσεις ή χρησιμοποιήστε αυτόματη ανίχνευση για να αλλάξετε γλώσσα. **Automatic** · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source) · [Επιλέγοντας γλώσσα](../screenshots/settings-voice.png)
 
 Πληκτρολογήστε τα παρακάτω παραδείγματα στη γραμμή για να τα εκτελέσετε χωρίς μοντέλο. `Κύλιση προς τα κάτω` · `Κάνε κύλιση προς τα πάνω` · `Άνοιξε την αριθμομηχανή` · `Άνοιξε το πρόγραμμα περιήγησης`
 
@@ -90,14 +88,13 @@
 
 Τα μεγαλύτερα αιτήματα εξαρτώνται από το μοντέλο. Για offline ομιλία χρησιμοποιήστε πολυγλωσσικό Whisper όταν υποστηρίζει τη γλώσσα. Το ψιθυρίσμα μπορεί να ακούσει λάθος την ομιλία και μια αναγνωρισμένη εντολή μπορεί να ενεργήσει αμέσως, οπότε μείνετε στο πληκτρολόγιο. [Whisper](../benchmarks/whisper.md)
 
-<table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
-<tr><td>Τυπώστε αίτηση</td><td>Ρώτα δυνατά.</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
-<tr><td>Επιλέξτε σύνδεση και μοντέλο</td><td>Ελέγξτε τα δικαιώματα γραφείου και μικροφώνου</td></tr>
-</table>
+| **Ask Opensky** | **Settings** |
+| --- | --- |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-Αυτές οι στιγμιότυπες οθόνης δείχνουν παραδείγματα δεδομένων για το macOS. Οι έλεγχοι άδειας διαφέρουν ανάλογα με το λειτουργικό σύστημα. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -111,7 +108,7 @@
 
 **Χρειάζομαι το ChatGPT;** Όχι. Οι ενσωματωμένες εντολές λειτουργούν χωρίς λογαριασμό. Οι υπηρεσίες cloud ενδέχεται να χρεώνουν επιπλέον.
 
-**Μπορώ να δίνω φωνητικές εντολές χωρίς σύνδεση;** Ναι. Κατέβασε ένα μοντέλο αναγνώρισης εικόνων και την πολυγλωσσική έκδοση του Whisper. Τρέξε και τα δύο στον υπολογιστή σου και απενεργοποίησε τις λειτουργίες cloud του Ollama. [Τοπικά μοντέλα](#local)
+**Μπορώ να δίνω φωνητικές εντολές χωρίς σύνδεση;** Ναι. **Keep it on this Mac** / **this PC** — Ιδιωτικό και δωρεάν μετά από μία λήψη 1.9 GB. [Τοπικά μοντέλα](#local)
 
 **Τι μπορώ να ζητήσω από το Opensky;** «Δείξε μου το κουμπί σίγασης του μικροφώνου.»
 
@@ -121,35 +118,32 @@
 
 ## Επιλογή σύνδεσης
 
-**Settings → Connection** — Το Gemini Live είναι χρήσιμο όταν η οθόνη αλλάζει ενώ μιλάς. Εάν το Codex έχει ήδη συνδεθεί στο ChatGPT, ένα φωνητικό μοντέλο μπορεί να χρησιμοποιήσει το ποσό του σχεδίου χωρίς ξεχωριστές πιστώσεις API. Επιλέξτε μια τοπική επιλογή αφού κατεβάσετε το μοντέλο για να εργαστείτε εκτός σύνδεσης.
-
-| Σύνδεση | Πώς λειτουργεί και τι χρειάζεστε |
+| **Settings → Your AI** | Επιλογή σύνδεσης |
 | --- | --- |
-| ChatGPT · Codex | Στέλνει μια σύντομη φωνητική κλιπ και μια οθόνη μετά από μια παύση. Συμπληρώστε με το ChatGPT και επιλέξτε ένα μοντέλο που μπορεί να μιλάει με φωνή. [Codex CLI](https://developers.openai.com/codex/cli/) · **Sign in** / `codex login` |
-| Gemini Live · Google AI Studio | Διαπερνάτε τις ενημερώσεις ήχου και οθόνης χρησιμοποιώντας το προεπιλεγμένο μοντέλο παρακάτω. `gemini-4-live` · [Κλειδί API Google Gemini](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Διαπερνάτε τις ενημερώσεις ήχου και οθόνης μέσω του OpenRouter. Το κλειδί χρειάζεται πρόσβαση σε πραγματικό χρόνο, αυτή τη στιγμή σε αλφα. `google/gemini-3.8-live` · [Κλειδί API OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Μεταδίδει ήχο και στέλνει μια λήψη οθόνης όταν αρχίζει η ομιλία, συν μια νέα εικόνα στο τέλος αν αλλάξει η οθόνη. Χρησιμοποιήστε ένα κλειδί OpenAI API με πρόσβαση σε πραγματικό χρόνο. Αυτό χρεώνεται ξεχωριστά από το ChatGPT. `gpt-realtime-2.1` · [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) |
-| Vercel AI Gateway | Στέλνει κείμενο και στιγμιότυπο οθόνης όταν χρειάζεται. Για φωνητικές εντολές, χρησιμοποιήστε τοπικό Whisper. Το προεπιλεγμένο μοντέλο έχει υψηλότερη χρέωση. `openai/gpt-6.1-terra` · [Κλειδί API Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Στέλνει μια αίτηση κειμένου ή φωνητική κλιπ με μια λήψη οθόνης. Επιλέξτε ένα μοντέλο που υποστηρίζει εικόνες και κλήσεις εργαλείων, και ελέγξτε για την υποστήριξη φωνής πριν χρησιμοποιήσετε ομιλία. `openai/gpt-6.1-terra` · [Καταλόγος μοντέλων](https://openrouter.ai/models) |
-| Ollama | Χρησιμοποιεί ένα εγκατεστημένο τοπικό μοντέλο όρασης. [Whisper](../local.md#add-voice-with-whisper) · [Ollama](https://ollama.com/) |
-| MonstarX Studio | Χρησιμοποιεί το μοντέλο όρασης που φορτώνεται στην εφαρμογή Studio σε αυτόν τον υπολογιστή. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
-| MiniCPM Live | Επεξεργάζεται τοπικά τον ήχο του μικροφώνου και την εικόνα της οθόνης. Απαντά με κείμενο χωρίς δεύτερο μοντέλο ή κλειδί API. [MiniCPM Live](../local.md#minicpm-live) |
+| **Use ChatGPT** | Χρησιμοποιεί το πρόγραμμά σας στο ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Ιδιωτικό και δωρεάν μετά από μία λήψη 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-- **ChatGPT** — Ο Opensky κρατά το Κώδικα έτοιμο ανάμεσα στα αιτήματα. Με υποστηριζόμενα μοντέλα όπως το GPT-6.3 Astra, οι ταχύτερες ρυθμίσεις συντομεύουν την ανάπαυση που τελειώνει μια εντολή από 360 σε 260 ms και μπορούν να χρησιμοποιήσουν περισσότερο από την επιτρεπόμενη. Για μεγαλύτερες διακοπές σε προτάσεις, χρησιμοποιήστε τις προεπιλεγμένες ρυθμίσεις του Codex. Ένα αποτυχημένο αίτημα δεν αλλάζει σε πληρωμένη τιμολόγηση API. **Fast** · **Ultrafast** · **Use Codex settings**
-- **Gemini Live** — Ξεκινήστε να μοιράζεστε με τον έλεγχο του μικρόφωνα. Η στάση τελειώνει και στα δύο ρεύματα. Η λειτουργία κειμένου στέλνει εικόνες κατόπιν αιτήματος και οι απαντήσεις εμφανίζονται στη γραμμή.
-- **OpenAI Realtime** — Επιλέξτε ή εισάγετε ταυτότητα μοντέλου. Το αποθηκευμένο μοντέλο έχει προτεραιότητα στην μεταβλητή περιβάλλοντος. `OPENSKY_MODEL`
-- **Vercel AI Gateway** — Στο **Settings → Connection** επικολλήστε το κλειδί API και επιλέξτε μοντέλο με υποστήριξη εικόνων και κλήσεων εργαλείων. Για φωνή, εκκινήστε το Whisper και πατήστε **Refresh**. Ο ήχος μένει στον υπολογιστή. Όταν χρειάζεται το μοντέλο, η Vercel και ο επιλεγμένος πάροχος λαμβάνουν τη μεταγραφή και τα στιγμιότυπα. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
-- Επικολλήστε το κλειδί στο **Settings** ή ορίστε τη μεταβλητή περιβάλλοντος πριν από την εκκίνηση. Οι δύο επιλογές OpenRouter χρησιμοποιούν το ίδιο κλειδί. Η αλλαγή παρόχου απενεργοποιεί την αυτόματη ακρόαση. `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Τοπικά μοντέλα
 
-Κατεβάστε πρώτα τα αρχεία μοντέλου. Οι τοπικές υπηρεσίες λειτουργούν ξεχωριστά από το Opensky και μπορούν να λειτουργούν χωρίς το διαδίκτυο ή τα τέλη API μετά την εγκατάσταση. Ο Opensky συνδέεται με τον τοπικό υπολογιστή και δεν αλλάζει σε έναν πάροχο cloud εάν ο τοπικός διακομιστής αποτύχει. [Ολοκληρωμένο τοπικό οδηγό εγκατάστασης](../local.md)
-
-- **Ollama** — Εκκινήστε το Ollama και απενεργοποιήστε τις λειτουργίες νέφους. Κατεβάστε ένα μοντέλο που δέχεται εικόνες, επιλέξτε το στο **Settings → Connection → Ollama** και αποθηκεύστε. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — Σε Mac ή Windows, φορτώστε στο MonstarX Studio μοντέλο εικόνας όπως το Qwen4 35B-A3B 4-bit. Αφήστε απενεργοποιημένη την κοινή χρήση δικτύου. Όταν αλλάξετε μοντέλο, πατήστε **Refresh** στο Opensky. Στο Studio 0.6.0, απενεργοποιήστε το **Memory Saver** για εικόνες. `127.0.0.1:8080`
-- **Whisper** — Οι ακόλουθες εντολές μεταγλωττίζουν το whisper.cpp και κατεβάζουν το πολύγλωσσο μοντέλο `base` (148 MB). Το `small` έχει μέγεθος 488 MB. Χρειάζονται Node.js 22.18 ή νεότερο, CMake, εργαλεία C++, curl και tar. Ο διακομιστής έχει δοκιμαστεί σε Apple Silicon. Οι βοηθητικοί διακομιστές για Windows και Linux χρειάζονται ακόμη δοκιμές. `127.0.0.1:8178`
+- **Keep it on this Mac** / **this PC** — Ιδιωτικό και δωρεάν μετά από μία λήψη 1.9 GB.
+- **Connect your own server** — Σε Linux ή για δικό σας μοντέλο, ξεκινήστε έναν διακομιστή και γράψτε τη διεύθυνσή του. Η φωνή σε Linux χρειάζεται το Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -158,14 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Αφήστε τον διακομιστή να εκτελείται. Στο **Settings → Connection**, επιλέξτε Ollama, MonstarX Studio ή Vercel AI Gateway και πατήστε **Refresh**. Ελέγξτε ότι εμφανίζεται **Whisper ready**. Δώστε άδεια στο μικρόφωνο και δοκιμάστε μια εντολή κύλισης. Όταν η μεταγραφή ταιριάζει με ενσωματωμένη εντολή, παραλείπονται το στιγμιότυπο και το μοντέλο εικόνας. `npm run setup:opensky -- whisper --small`
-
-- **MiniCPM Live** — Εκτελέστε τις παρακάτω εντολές μέσα στο κλωνοποιημένο αποθετήριο του Studio. Τα αρχεία του μοντέλου καταλαμβάνουν περίπου 6,8 GB. Επιλέξτε **MiniCPM Live** και πατήστε **Start listening**. Ο διακομιστής λαμβάνει ένα δευτερόλεπτο ήχου και ένα JPEG κάθε φορά, ακόμη και στη σιωπή. Απαντά με κείμενο. Το **Stop** κλείνει τη συνεδρία και αποδεσμεύει το μοντέλο στη λειτουργία **Memory Saver**. Τερματίστε τον διακομιστή στο τερματικό με <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,7 +204,6 @@ npm run opensky -- minicpm --memory-saver
 
 - Εάν η γραμμή δεν ανοίγει, χρησιμοποιήστε το μενού του δίσκου για να ελέγξετε τη συντομία πληκτρολογίου. Η Hyprland μπορεί να ανακρίνει τα προεπιλεγμένα κλειδιά. Ακολουθήστε τον οδηγό Omarchy και δοκιμάστε τη σύντομη διαδρομή στάσης πριν αναθέσετε τις ενέργειες του desktop. [Οδηγός Linux](../linux.md)
 - Εάν οι κλικ, η πληκτρολόγηση ή η λήψη αποτύχουν, ελέγξτε τις άδειες στο macOS και τα απαιτούμενα εργαλεία εργασίας στο Linux. Δοκιμάστε έναντι ενός κενού εγγράφου και ελέγξτε την ευθυγράμμιση του δείκτη εάν χρησιμοποιείτε κλίμακα οθόνης. Στο Linux, ο Opensky μπορεί να παρατηρήσει την κίνηση του δείκτη κατά τη διάρκεια μιας εργασίας, αλλά δεν μπορεί να ανιχνεύσει με αξιοπιστία όταν αρχίσετε να πληκτρολογείτε.
-- Αν η λίστα μοντέλων είναι άδεια, εκκινήστε τον τοπικό διακομιστή και πατήστε **Refresh**. Αν δείτε **Text only**, ελέγξτε το Whisper και την άδεια μικροφώνου. Για το MiniCPM, αποδεσμεύστε τη μνήμη άλλων μεγάλων μοντέλων και περιμένετε την αρχική φόρτωση.
 - Οι πάροχοι σύννεφου μπορούν να λαμβάνουν λήψεις οθόνης, ήχου ή αναγραφές, ανάλογα με την σύνδεση. Οι τοπικές υπηρεσίες χρησιμοποιούν διευθύνσεις loopback. Άλλο λογισμικό στον υπολογιστή μπορεί να παριστάνει έναν τοπικό διακομιστή, και μια σταματισμένη διαδικασία MiniCPM μπορεί να αφήσει πίσω προσωρινά αρχεία μέσων ενημέρωσης. [Ασφάλεια και ιδιωτικότητα](../../SECURITY.md)
 
 <a name="build-from-source"></a>

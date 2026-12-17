@@ -22,37 +22,39 @@
 
 ## دانلود
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | سیستم‌عامل | دانلود | نصب |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG را باز کنید و Opensky را به **Applications** بکشید. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | `Setup.exe` را اجرا کنید. برای ZIP همهٔ پوشه را استخراج کنید و `Opensky.exe` را باز کنید. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | [ابزارهای دسکتاپ](../linux.md) را نصب کنید، آرشیو را باز کنید و `./opensky` را اجرا کنید. برای اجرای AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 بسته‌های مک و ویندوز امضاشده‌اند. اپل برنامهٔ مک و تصویر دیسک را تأیید کرده است. X11 به `xdotool` نیاز دارد. در Omarchy از راهنمای Hyprland برای شناورسازی نوار و تنظیم میان‌برها استفاده کنید. در Hyprland فقط یک نمایشگر را فعال نگه دارید.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-به‌روزرسانی‌ها را از **Settings → Preferences → Check for Updates** یا سینی سیستم بررسی کنید. در صورت تمایل **Check GitHub daily for updates** را روشن کنید. در مک و AppImage لینوکس، نصب از داخل برنامه ممکن است. بستهٔ tar.gz را دستی به‌روز کنید.
+به‌روزرسانی‌ها را از سینی سیستم یا **Settings → More → Updates** پیدا کنید. Opensky می‌تواند روزی یک بار GitHub را بررسی کند و اول از شما می‌پرسد. فایل `tar.gz` را خودتان به‌روز کنید.
 
 <a id="quick-start"></a>
 
 ## راه‌اندازی اولیه
 
-1. بدون حساب، **Skip for now** را انتخاب کنید. `label سلام` را بنویسید و <kbd>Enter</kbd> بزنید تا «سلام» نمایش داده شود. برای باز کردن پوشهٔ دانلودها `open downloads` را بنویسید.
-2. برای صدا یا پرسش دربارهٔ صفحه، **Settings → Connection** را باز کنید و مدل دارای **Voice** یا **Live audio + video** را انتخاب کنید. با کلید Google AI Studio گزینهٔ اولیه Gemini 4 Live است. برنامه می‌تواند اتصال ذخیره‌شده یا ورود ChatGPT از طریق Codex را هم شناسایی کند. **Continue → Check all permissions** را بزنید. در مک **Accessibility** و **Screen Recording** را مجاز کنید و در صورت درخواست برنامه را دوباره باز کنید. برای صدا **Microphone** را مجاز کنید. ویندوز امکان کنترل پنجره‌های دارای سطح دسترسی بالاتر را نمی‌دهد. در لینوکس ابزارهای دسکتاپ بررسی می‌شوند.
-3. **Start listening** یا **Use text only** را بزنید. با مدل متنی **Save changes** را انتخاب کنید. ارائه‌دهنده و مدل زیر ورودی دیده می‌شوند. نوار را با <kbd>Ctrl</kbd> + <kbd>Space</kbd> یا **Show Opensky** در سینی سیستم باز کنید. نوار هنگام کار پنهان می‌شود. برای تداخل میان‌بر به **Preferences** بروید.
+1. Opensky را باز کنید و مراحل راه‌اندازی را دنبال کنید. میکروفون را آزمایش می‌کند، در انتخاب هوش مصنوعی کمک می‌کند و دسترسی‌های لازم را می‌خواهد.
+2. حساب ندارید؟ **Decide later** را انتخاب کنید و راه‌اندازی را تمام کنید. سپس در نوار `label سلام` را بنویسید و <kbd>Enter</kbd> را بزنید. برچسبی کوتاه دیده می‌شود. [`open downloads`](../commands.md) پوشهٔ دانلودها را باز می‌کند.
+3. Opensky پیش از ارسال، خرید، حذف، جابه‌جایی یا ضبط هر چیزی می‌پرسد. **Allow** را بزنید یا بگویید. برای پرداخت یا حذف باید کلیک کنید یا کلیدها را بزنید.
 
-در مک **Settings → Permissions → Microphone → Allow** را انتخاب کنید. اگر اجازه رد شده، در تنظیمات macOS در **Privacy & Security → Microphone** به Opensky اجازه دهید، سپس برنامه را کامل ببندید و دوباره باز کنید.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+صدا در Mac و Windows همراه برنامه است. آنجا گفتار شما به‌طور پیش‌فرض روی رایانهٔ خودتان به متن تبدیل می‌شود. در گفت‌وگوی زنده، صدایتان به همان هوش مصنوعی می‌رسد. اگر **Turn speech into text on this computer** خاموش باشد، ChatGPT هم مستقیم صدای شما را می‌شنود. در Linux در آغاز همین‌طور است. پیش از صحبت، **Settings → Voice** را ببینید. اگر میکروفون خاموش است، **Settings → Access** را باز کنید.
 
 ### به زبان خودتان
 
-**Settings → Connection → Language** را باز کنید. **Automatic** زبان را با درخواست تغییر می‌دهد. فارسی را برای فرمان و پاسخ کوتاه انتخاب کنید. `به پایین اسکرول کن` به‌صورت محلی صفحه را پیمایش می‌کند. درخواست‌های پیچیده‌تر به مدلی نیاز دارند که فارسی بفهمد.
+**Settings → Voice → Language** را باز کنید. **Automatic** زبان را با درخواست تغییر می‌دهد. فارسی را برای فرمان و پاسخ کوتاه انتخاب کنید. `به پایین اسکرول کن` به‌صورت محلی صفحه را پیمایش می‌کند. درخواست‌های پیچیده‌تر به مدلی نیاز دارند که فارسی بفهمد.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@
 
 ### نماهای Opensky
 
-| فرمان | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![فرمان](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@
 
 **آیا به ChatGPT نیاز دارم؟** خیر. فرمان‌های داخلی بدون حساب کار می‌کنند. خدمات ابری ممکن است هزینهٔ جداگانه داشته باشند.
 
-**می‌توانم بدون اینترنت فرمان صوتی بدهم؟** بله. یک مدل بینایی و نسخهٔ چندزبانهٔ Whisper را دانلود کنید. هر دو را روی رایانهٔ خود اجرا کنید و قابلیت‌های ابری Ollama را غیرفعال کنید. [اجرای مدل‌های محلی](#local)
+**می‌توانم بدون اینترنت فرمان صوتی بدهم؟** بله. **Keep it on this Mac** / **this PC** — خصوصی و رایگان، پس از یک بار دانلود 1.9 GB. [اجرای مدل‌های محلی](#local)
 
 **چه درخواستی می‌توانم از Opensky بکنم؟** «دکمهٔ قطع صدای میکروفن را نشانم بده.»
 
@@ -117,23 +119,32 @@
 
 ## انتخاب اتصال
 
-| اتصال | نحوهٔ کار و پیش‌نیاز |
+| **Settings → Your AI** | انتخاب اتصال |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | **Sign in** را انتخاب کنید یا `codex login` را اجرا کنید. پس از مکث، قطعهٔ صوتی و تصویر فرستاده می‌شود. در مدل‌های سازگار **Fast** و **Ultrafast** مکث پایان فرمان را از ۳۶۰ به ۲۶۰ میلی‌ثانیه می‌رسانند و ممکن است سهمیهٔ بیشتری مصرف کنند. خطا باعث تغییر خودکار به API پولی نمی‌شود. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | هنگام گوش‌دادن صدا و نمایشگر اصلی پیوسته ارسال می‌شوند. `gemini-4-live` به کلید Google و `google/gemini-3.8-live` به کلید OpenRouter با دسترسی Realtime آزمایشی نیاز دارد. در حالت متنی تصاویر برحسب نیاز فرستاده می‌شوند. |
-| OpenAI API · Realtime | کلید جداگانهٔ OpenAI با دسترسی Realtime لازم است. پیش‌فرض `gpt-realtime-2.1` است و مدل mini برای فرمان کوتاه هم در دسترس است. همراه صدا، هنگام شروع گفتار و در صورت تغییر صفحه تا زمان مکث تصویر فرستاده می‌شود. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | کلید gateway را وارد کنید و `openai/gpt-6.1-terra` یا مدل دارای ورودی تصویر و فراخوانی ابزار را انتخاب کنید. شناسهٔ دلخواه `provider/model` پذیرفته می‌شود. Whisper صدا را محلی پیاده می‌کند و Vercel و ارائه‌دهندهٔ مدل متن و تصاویر لازم را می‌گیرند. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | پیش‌فرض در صورت وجود `openai/gpt-6.1-terra` است. مدل دارای تصویر و ابزار، و برای قطعهٔ صوتی مدل دارای **Voice** انتخاب کنید. OpenRouter و ارائه‌دهندهٔ مدل داده‌های درخواست را دریافت می‌کنند. |
+| **Use ChatGPT** | از اشتراک ChatGPT شما استفاده می‌کند. |
+| **Keep it on this Mac** / **this PC** | خصوصی و رایگان، پس از یک بار دانلود 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-کلیدها را در **Settings → Connection** یا پیش از اجرا در متغیرهای محیطی وارد کنید. هر دو اتصال OpenRouter کلید مشترک دارند. تغییر ارائه‌دهنده گوش‌دادن خودکار را خاموش می‌کند. برای [Ollama](https://ollama.com/download)، قابلیت ابری را غیرفعال کنید، `ollama pull qwen3-vl:2b-instruct` را اجرا و مدل را در **Ollama** روی `127.0.0.1:11434` انتخاب کنید. در [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) روی مک یا ویندوز، مدل تصویری مانند Qwen4 بار کنید. اشتراک شبکه را خاموش و API محلی را روی `127.0.0.1:8080` نگه دارید و در Opensky **Refresh** بزنید.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## اجرای مدل‌های محلی
 
-پس از دانلود مدل‌ها مسیرهای محلی آفلاین کار می‌کنند. برای صدا در Ollama، Studio یا Vercel، Whisper را از منبع Studio راه بیندازید. Node.js 22.18+ یا 24، CMake، زنجیره‌ابزار C++، curl و tar لازم است. نصب مدل چندزبانهٔ `base` با حجم ۱۴۸ مگابایت را می‌گیرد. برای مدل ۴۸۸ مگابایتی `--small` را به فرمان نصب اضافه کنید. سرور را باز بگذارید، **Refresh** بزنید و **Whisper ready** را بررسی کنید. فرمان محلی که دقیق تشخیص داده شود به مدل بینایی فرستاده نمی‌شود.
+- **Keep it on this Mac** / **this PC** — خصوصی و رایگان، پس از یک بار دانلود 1.9 GB.
+- **Connect your own server** — در Linux یا برای مدل خودتان، یک سرور اجرا کنید و نشانی آن را وارد کنید. صدا در Linux به Whisper نیاز دارد.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** با سرور محلی MiniCPM-o 4.5 کار می‌کند (حدود ۶٫۸ گیگابایت). حتی در سکوت هر ثانیه صدا و یک تصویر می‌گیرد و پاسخ متنی می‌دهد. برای کلیک و تایپ صوتی مدل بینایی و Whisper انتخاب کنید. فرمان‌های زیر را در پوشهٔ Studio اجرا کنید و پس از انتخاب **MiniCPM Live** رنگ دکمه را بپرسید.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## حریم خصوصی
 
-Gemini Live و MiniCPM Live صدا و نمایشگر اصلی را حتی در سکوت به اشتراک می‌گذارند. MiniCPM محلی پردازش می‌کند و در توقف ناگهانی ممکن است فایل موقت بماند. **Listen automatically on launch** اشتراک را با بازکردن برنامه آغاز می‌کند. پنجره‌های خصوصی را ببندید و اقدامات را زیر نظر بگیرید. مدل ممکن است هدف را اشتباه تشخیص دهد یا نوشتهٔ صفحه را دستور بداند. اتصال محلی خودکار به ابر منتقل نمی‌شود.
+Gemini Live و MiniCPM Live صدا و نمایشگر اصلی را حتی در سکوت به اشتراک می‌گذارند. MiniCPM محلی پردازش می‌کند و در توقف ناگهانی ممکن است فایل موقت بماند. **Start listening when Opensky opens** اشتراک را با بازکردن برنامه آغاز می‌کند. پنجره‌های خصوصی را ببندید و اقدامات را زیر نظر بگیرید. مدل ممکن است هدف را اشتباه تشخیص دهد یا نوشتهٔ صفحه را دستور بداند. اتصال محلی خودکار به ابر منتقل نمی‌شود.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky رایگان است. برای فرمان‌ها و مدل‌های مح�
 
 ## عیب‌یابی
 
-اگر فهرست خالی است سرور را روشن کنید و **Refresh** بزنید. با **Text only** وضعیت Whisper و اجازهٔ میکروفون را بررسی کنید. در مک پس از اجازه برنامه را دوباره باز کنید. در لینوکس ابزارهای دسکتاپ و سینی سیستم را بررسی کنید و برای کلیدها قفل Secret Service یا KWallet را باز کنید. اگر کلیک به جای دیگر می‌رود، کار را متوقف کنید. هنگام بارگیری MiniCPM مدل‌های بزرگ دیگر را از حافظه خارج کنید.
+صدا در Mac و Windows همراه برنامه است. آنجا گفتار شما به‌طور پیش‌فرض روی رایانهٔ خودتان به متن تبدیل می‌شود. در گفت‌وگوی زنده، صدایتان به همان هوش مصنوعی می‌رسد. اگر **Turn speech into text on this computer** خاموش باشد، ChatGPT هم مستقیم صدای شما را می‌شنود. در Linux در آغاز همین‌طور است. پیش از صحبت، **Settings → Voice** را ببینید. اگر میکروفون خاموش است، **Settings → Access** را باز کنید. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

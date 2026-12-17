@@ -22,37 +22,39 @@
 
 ## Yebbil Opensky
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistem | Yebbil Opensky | Samp |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Ñu xaatim nañu pake Mac ak Windows yi. Apple nangu na porogaraamu Mac ak nataalu disk bi. X11 dafay jëfandikoo `xdotool`. Ci Omarchy toppal tegtalu Hyprland ngir barr bi toog ci kaw te nga tëral gàttal yi. Hyprland soxla na benn seetu buy dox.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Seetal yeesal yi ci **Settings → Preferences → Check for Updates** walla ci bérabu màndarga sistem bi. Soo ko bëggee, taalal **Check GitHub daily for updates**. Ci Mac ak Linux AppImage, mën nga samp yeesal ci biir porogaraam bi. Yeesalal pake tar.gz ci sa loxo.
+Seetal yeesal yi ci tray bi walla ci **Settings → More → Updates**. Opensky mën na seet GitHub benn yoon bés bu nekk, te dafay njëkk laaj. Yaw ci sa bopp yaay yeesal `tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Tàmbali liggéey
 
-1. Soo amul kont, tànnal **Skip for now**. Bindal `label Salaam`, bës <kbd>Enter</kbd>. Nuyoo bi dina feeñ. Bindal `open downloads` ngir ubbi wayndare Downloads.
-2. Ngir wax walla laaj lu jëm ci seetu bi, ubbil **Settings → Connection** te tànn **Voice** walla **Live audio + video**. Gemini 4 Live moo jiitu boo amee caabi Google AI Studio. Opensky mën na gis sa dugg ChatGPT ci Codex. Tànnal **Continue → Check all permissions**. Ci Mac may **Accessibility** ak **Screen Recording**, ubbiwaat su ko laajee. Mayal **Microphone** ngir wax. Windows mënta jiite palanteer yu am sañ-sañu admin. Linux dina seet jumtukaayi biro bi.
-3. Tànnal **Start listening** walla **Use text only**. Ngir model bu bind, tànnal **Save changes**. Joxekat ak model bi dañuy feeñ ci suufu bérabu bind bi. Ubbil barr bi ak <kbd>Ctrl</kbd> + <kbd>Space</kbd> walla **Show Opensky** ci bérabu màndarga sistem bi. Barr bi dafay nëbbu buy liggéey. Seetal **Preferences** su gàttal yi daje.
+1. Ubbil Opensky te topp tëral gi. Dafay natt sa mikro, jàppale la nga tànn AI, te laaj ndigal yi mu soxla.
+2. Amuloo kont? Tànnal **Decide later** te nga mottali tëral gi. Ginnaaw ga bindal `label Salaam` ci bar bi te bësal <kbd>Enter</kbd>. Benn etiket dina feeñ ab diir bu gàtt. [`open downloads`](../commands.md) dafay ubbi dosiye Downloads.
+3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**. Ngir fay walla far, danga wara klike walla bës caabi yi.
 
-Ci Mac, tànnal **Settings → Permissions → Microphone → Allow**. Bu ñu ko teree, may Opensky sañ-sañ ci **Privacy & Security → Microphone** ci macOS. Tëjal porogaraam bi ba noppi ubbiwaat ko.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**.
 
 ### Jëfandikool sa làkk
 
-Ubbil **Settings → Connection → Language**. Tànnal **Automatic** ngir soppi làkk walla tànn Wolof. Jéemal `Looy gis?` ak model bu dégg Wolof. Ndigeel yi ci suuf dañuy dox te soxlawuñu model.
+Ubbil **Settings → Voice → Language**. Tànnal **Automatic** ngir soppi làkk walla tànn Wolof. Jéemal `Looy gis?` ak model bu dégg Wolof. Ndigeel yi ci suuf dañuy dox te soxlawuñu model.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Ci wideo bi Opensky gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëf
 
 ### Palanteeri Opensky
 
-| Ndigeel | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Ndigeel](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Ci wideo bi Opensky gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëf
 
 **Damaa soxla ChatGPT?** Déedéet. Ndigal yi ci porogaraam bi dañuy dox te soxlawuloo kont. Sarwiis yi ci internet mën nañu la laaj xaalis.
 
-**Mën naa joxe ndigal ak sama baat su internet amul?** Waaw. Yebalal ci sa ordinatër ab model buy dégg nataal ak Whisper buy dégg ay làkk yu bari. Dawal leen ñoom ñaar ci sa ordinatër te nga dindi liggéeyu cloud bi ci Ollama. [Model yi dox ci ordinatër bi](#local)
+**Mën naa joxe ndigal ak sama baat su internet amul?** Waaw. **Keep it on this Mac** / **this PC** — Sutura la te amul fay, ginaaw yebb 1.9 GB benn yoon. [Model yi dox ci ordinatër bi](#local)
 
 **Lan laa man a laaj Opensky?** “Won ma butoŋ bi ngay bës ngir fay mikro bi.”
 
@@ -117,23 +119,32 @@ Ci wideo bi Opensky gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëf
 
 ## Tànnal jokkoo
 
-| Jokkoo | Naka lay doxe |
+| **Settings → Your AI** | Tànnal jokkoo |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Tànnal **Sign in** walla tambali `codex login`. Boo noppee wax, dina yónnee dogu baat ak nataal. Ci model yi nangu, **Fast** ak **Ultrafast** wàññi nañu négandiku 360 ba 260 ms te mën nañu jël sa cér ci Codex gën a bari. Su laaj bi antuwul du dem ci peyu API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Dina yónnee baat ak seetu bu njëkk bi bu lay déglu. Jëfandikool `gemini-4-live` ak caabi Google walla `google/gemini-3.8-live` ak caabi OpenRouter bu am sañ-sañu realtime (alpha). Ci bind kese, nataal yi deñuy dem bu soxla amee. |
-| OpenAI API · Realtime | Jëfandikool caabi OpenAI API bu am Realtime. `gpt-realtime-2.1` moo jiitu. Jéemal mini ngir ndigeel yu gàtt. Nataal dina dem boo tàmbalee wax, te dina dem beneen bu seetu bi soppeekoo. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Dugal caabi gateway, tànnal `openai/gpt-6.1-terra`, model buy nangu nataal ak jumtukaay, walla ID `provider/model`. Whisper dafay bind baat bi ci sa ordinatër. Vercel ak joxekatu model bi dañuy jot mbind mi ak nataal yi ñu soxla. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` moo jiitu bu amee. Tànnal model buy nangu nataal ak jumtukaay. **Voice** dina nangu dogu baat. OpenRouter ak joxekat bi dinañu jot laaj bi. |
+| **Use ChatGPT** | Dafay jëfandikoo sa plan ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Sutura la te amul fay, ginaaw yebb 1.9 GB benn yoon. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Dugal caabi yi ci **Settings → Connection** walla ci variable yi laata ngay tàmbali. Ñaari jokkooy OpenRouter dañuy bokk benn caabi. Soppiku joxekat dina tax déglu gu otomatik taxaw. Tëjal cloud bi ci [Ollama](https://ollama.com/download), tambali `ollama pull qwen3-vl:2b-instruct`, tànnal model bi ci `127.0.0.1:11434`. Ci [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) ci Mac walla Windows, yebal model bu xam nataal ni Qwen4. Tëjal séddoo ci reso bi, bàyyil API ci `127.0.0.1:8080` te bës **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Model yi dox ci ordinatër bi
 
-Bu nga yebbee model yi, mën nañu dox te internet amul. Ngir baat ci Ollama, Studio walla Vercel, jëfandikool Whisper bu nekk ci kóodu Studio. Soxla nga Node.js 22.18+ walla 24, CMake, C++, curl ak tar. Samp bi dafay yebbi `base` bu am làkk yu bari (148 MB). Dollil `--small` ci samp bi ngir model bu 488 MB. Bàyyil server bi mu dox, bës **Refresh** te seet **Whisper ready**. Ndigeel bu am ci ordinatër bi bu ñu xamee bu wóor du laaj modelu nataal. Whisper bii amul kóodu Wolof. Bindal walla tànn modelu baat bu dégg Wolof.
+- **Keep it on this Mac** / **this PC** — Sutura la te amul fay, ginaaw yebb 1.9 GB benn yoon.
+- **Connect your own server** — Ci Linux, walla ngir sa modèle bopp, taalal serwër te bind adrees bi. Baat ci Linux dafa soxla Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** dafay jëfandikoo server MiniCPM-o 4.5 ci ordinatër bi (lu tollu ci 6.8 GB). Dafay jot baat ak benn nataal saa su nekk doonte nga noppi, te dafay tontu ci mbind. Ngir bës walla bind ak baat, jëfandikool modelu nataal ak Whisper. Tambalil ndigeel yii ci dosiye Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Sutura
 
-Gemini Live ak MiniCPM Live dañuy séddoo mikrofóŋ ak seetu bu njëkk bi doonte nga noppi. MiniCPM dafay liggéey ci ordinatër bi, te mën na bàyyi dencukaay yu ñu def ngir ab diir su daggee. **Listen automatically on launch** dina séddoo boo ubbee porogaraam bi. Tëjal palanteeri sutura te seet bépp jëf. Model bi mën na tànn bérab bu baaxul walla jàpp mbindu xët wi ni ndigeel.
+Gemini Live ak MiniCPM Live dañuy séddoo mikrofóŋ ak seetu bu njëkk bi doonte nga noppi. MiniCPM dafay liggéey ci ordinatër bi, te mën na bàyyi dencukaay yu ñu def ngir ab diir su daggee. **Start listening when Opensky opens** dina séddoo boo ubbee porogaraam bi. Tëjal palanteeri sutura te seet bépp jëf. Model bi mën na tànn bérab bu baaxul walla jàpp mbindu xët wi ni ndigeel.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky amul pey. Ndigeel ak model yi dox ci ordinatër bi amuñu peyu API. Chat
 
 ## Saafara jafe-jafe
 
-Su limu model yi neen, tambalil server bi te bës **Refresh**. Boo gisee **Text only**, seetal Whisper ak sañ-sañu mikrofóŋ. Ci Mac ubbiwaatal gannaaw sañ-sañ yi. Ci Linux seetal jumtukaayi biro bi ak bérabu màndarga yi, te ubbi Secret Service walla KWallet ngir denc caabi. Taxawal boo bësee bérab bu baaxul. Génnel model yu mag yi ci memwaar su MiniCPM mënta dox.
+Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

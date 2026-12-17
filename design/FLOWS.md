@@ -88,6 +88,9 @@ If the computer can’t encrypt, Opensky doesn’t save the key. It says it will
 | --- | --- | --- |
 | Chooses it | Asks for an address, and a key if there is one | `server` |
 | Presses **Connect** | Lists the models, sends each likely one a small test picture, and grays out those that can’t see | `server-done` |
+| Has a model that isn’t listed, or none that can see | Offers a field for its name and tests that one | `server-done`, `server-name` |
+| Changes the address, key or name after a test starts | Forgets that test. **Connect** tests what’s typed now | `server` |
+| Names a model that answers with nothing, an error or half a reply | Says it didn’t give a usable answer, and keeps the AI they had | `server-name` |
 | Uses an address without encryption | Allowed for home networks, with an amber note. Refused for addresses on the internet | `server-done` |
 | Gets no answer | Lists what to check. **Try again** | `server-none` |
 
@@ -232,7 +235,7 @@ Settings opens inside the bar, one page at a time. Changes apply at once, so the
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
 | Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists | `settings-ai`, `settings-ai-google` |
 | Switch AI | The same four ways as setup. The old one stays until the new one works | `settings-switch` |
-| Voice | On or off, language, listen when opened | `settings-voice` |
+| Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Each permission, and one test for all of them | `settings-access` |
@@ -263,6 +266,7 @@ After any of these, the original request is kept, so nobody has to say it again.
 
 | Step | Opensky | Screen |
 | --- | --- | --- |
+| They open the bar after setup, or after updating from 0.8.0 | Says that it checks GitHub once a day, before the first check. **Keep on** or **Turn off**. Not answered: no checks, and it asks again later | `update-daily` |
 | There’s a new version | Downloads it quietly. Shown only if they asked to check | `update-getting` |
 | It’s ready | **Restart** or **Later**. Never restarts by itself | `update-ready` |
 | They choose Later | Installs it the next time Opensky quits | |

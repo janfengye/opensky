@@ -22,37 +22,39 @@
 
 ## Soo dejiso
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Nidaamka | Soo dejiso | Rakibidda |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Xidhmooyinka Mac iyo Windows waa la saxeexay. Apple waxay ansixisay barnaamijka Mac iyo sawirka diskiisa. X11 wuxuu adeegsadaa `xdotool`. Omarchy, ka eeg hagaha Hyprland sida loo sabbeeyo baarka loona dejiyo furayaasha gaagaaban. Hyprland wuxuu u baahan yahay hal shaashad oo shaqaynaysa.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Ka hubi cusboonaysiinta **Settings → Preferences → Check for Updates** ama saxanka nidaamka. Haddii aad rabto, shid **Check GitHub daily for updates**. Mac iyo Linux AppImage waxay cusboonaysiinta ka rakibi karaan barnaamijka gudihiisa. Xidhmada tar.gz gacanta ku cusboonaysii.
+Ka raadi cusboonaysiinta tray-ga ama **Settings → More → Updates**. Opensky wuxuu hal mar maalintii eegi karaa GitHub, marka horena wuu ku weydiiyaa. Adigu cusboonaysii `tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Bilowga
 
-1. Si aad u tijaabiso akoon la’aan, dooro **Skip for now**. Qor `label Salaan` oo riix <kbd>Enter</kbd>. “Salaan” ayaa soo muuqanaysa. Qor `open downloads` si aad u furto galka Downloads.
-2. Cod iyo su’aalo ku saabsan shaashadda, fur **Settings → Connection**. Dooro moodeel ay ku qoran tahay **Voice** ama **Live audio + video**. Furaha Google AI Studio wuxuu bilaabaa Gemini 4 Live. Opensky sidoo kale wuxuu heli karaa adeeg hore loo dejiyay ama galitaanka ChatGPT ee Codex. Dooro **Continue → Check all permissions**. Mac-ga sii **Accessibility** iyo **Screen Recording**, oo dib u fur barnaamijka haddii lagu faro. Sii **Microphone** codka. Windows ma xakameeyo daaqadaha leh awood maamule. Linux wuxuu hubiyaa qalabka loo baahan yahay.
-3. Dooro **Start listening** ama **Use text only**. Moodeel qoraal ah ku kaydi **Save changes**. Adeegga iyo moodeelka waxay ka muuqdaan hoosta goobta gelinta. Baarka ku fur <kbd>Ctrl</kbd> + <kbd>Space</kbd> ama **Show Opensky** ee saxanka nidaamka. Baarku wuu qarsoomaa inta hawshu socoto. Ka eeg **Preferences** haddii fure kale isku dhaco.
+1. Fur Opensky oo raac habaynta. Waxay tijaabisaa makarafoonka, kaa caawisaa inaad doorato AI, oo weydiisataa oggolaanshaha ay u baahan tahay.
+2. Akoon ma lihid? Dooro **Decide later** oo dhammaystir habaynta. Kadib qor `label Salaan` baarka oo riix <kbd>Enter</kbd>. Calaamad ayaa muddo kooban soo muuqata. [`open downloads`](../commands.md) wuxuu furaa galka Downloads.
+3. Opensky wuu ku weydiiyaa ka hor inta uusan wax dirin, iibsan, tirtirin, dhaqaajin ama duubin. Riix ama dheh **Allow**. Si aad wax u bixiso ama u tirtirto waa inaad gujiso ama riixdo furayaasha.
 
-Mac-ga, dooro **Settings → Permissions → Microphone → Allow**. Haddii oggolaanshaha la diiday, Opensky u oggolow **Privacy & Security → Microphone** ee macOS, ka bax barnaamijka gabi ahaan oo dib u fur.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Codku wuu ku jiraa Mac iyo Windows. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay, sida uu bilowga ku yahay Linux. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**.
 
 ### Afkaaga isticmaal
 
-Fur **Settings → Connection → Language**. **Automatic** ayaa afafka isu beddela, ama dooro Soomaali amarrada gaagaaban iyo jawaabaha. Qor `Hoos u rog` si aad hoos ugu rogto adigoon adeegsan moodeel. Su’aalaha adag waxay u baahan yihiin moodeel afka fahmaya.
+Fur **Settings → Voice → Language**. **Automatic** ayaa afafka isu beddela, ama dooro Soomaali amarrada gaagaaban iyo jawaabaha. Qor `Hoos u rog` si aad hoos ugu rogto adigoon adeegsan moodeel. Su’aalaha adag waxay u baahan yihiin moodeel afka fahmaya.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Bandhiggu wuxuu tusayaa Opensky oo JB Hi-Fi ka helaya Instax Mini 13 casaan khaf
 
 ### Daaqadaha Opensky
 
-| Amar | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Amar](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Bandhiggu wuxuu tusayaa Opensky oo JB Hi-Fi ka helaya Instax Mini 13 casaan khaf
 
 **Ma u baahanahay ChatGPT?** Maya. Amarada ku dhex jira barnaamijka waxay shaqeeyaan xisaab la’aan. Adeegyada daruurta waxaa laga yaabaa inay lacag dheeraad ah kaa qaadaan.
 
-**Cod ma ku amri karaa anigoon internet haysan?** Haa. Soo dejiso moodeel fahma sawirrada iyo Whisper oo luqado badan taageera. Labadaba ku socodsii kombiyuutarkaaga oo dami adeegyada daruurta ee Ollama. [Moodeellada gudaha](#local)
+**Cod ma ku amri karaa anigoon internet haysan?** Haa. **Keep it on this Mac** / **this PC** — Gaar iyo bilaash kadib hal soo dejin oo 1.9 GB ah. [Moodeellada gudaha](#local)
 
 **Maxaan weydiin karaa Opensky?** “I tus badhanka lagu damiyo makarafoonka.”
 
@@ -117,23 +119,32 @@ Bandhiggu wuxuu tusayaa Opensky oo JB Hi-Fi ka helaya Instax Mini 13 casaan khaf
 
 ## Dooro isku xidhka
 
-| Isku xidhka | Sida uu u shaqeeyo |
+| **Settings → Your AI** | Dooro isku xidhka |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Dooro **Sign in** ama socodsii `codex login`. Marka aad hadalka hakiso wuxuu diraa qaybta codka iyo sawir. Moodeellada taageera **Fast** ama **Ultrafast** waxay hakadka dhammaadka ka dhigaan 260 ms halkii 360 ms, waxaana laga yaabaa inay isticmaalaan qoondo badan oo Codex ah. Codsi fashilmay iskii uguma wareego API lacag leh. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Wuxuu gudbiyaa codka iyo shaashadda weyn inta lagu dhegaysanayo. Dooro `gemini-4-live` adigoo wata furaha Google ama `google/gemini-3.8-live` oo leh furaha OpenRouter iyo oggolaanshaha realtime (alfa). Qoraal keliya wuxuu diraa sawir marka loo baahdo. |
-| OpenAI API · Realtime | Isticmaal fure OpenAI API oo Realtime loo fasaxay. Moodeelka caadiga ahi waa `gpt-realtime-2.1`. Amar gaaban u tijaabi nooca mini. Codka ayuu gudbiyaa, sawirna wuxuu diraa markaad hadalka bilowdo iyo haddii shaashaddu is beddesho inta aad hadlaysay. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Geli furaha gateway oo dooro `openai/gpt-6.1-terra` ama moodeel sawir iyo qalab taageera. Waxaad gelin kartaa aqoonsi `provider/model`. Whisper ayaa codka gudaha ku qora, Vercel iyo bixiyaha moodeelkuna waxay helaan qoraalka iyo sawirrada loo baahan yahay. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` ayaa bilow ah marka la heli karo. Dooro moodeel sawir iyo qalab taageera, ama **Voice** si cod gaaban loo diro. OpenRouter iyo bixiyaha moodeelku waxay helaan codsiga. |
+| **Use ChatGPT** | Waxay isticmaashaa qorshahaaga ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Gaar iyo bilaash kadib hal soo dejin oo 1.9 GB ah. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Furayaasha geli **Settings → Connection** ama deji doorsoomaha ku habboon ka hor bilaabidda. Labada isku xidh ee OpenRouter isku fure ayay leeyihiin. Beddelashada adeeggu way damisaa dhegaysiga otomaatiga ah. [Ollama](https://ollama.com/download) ka dami adeegga daruurta, socodsii `ollama pull qwen3-vl:2b-instruct`, dooro **Ollama** iyo moodeelka ku jira `127.0.0.1:11434`. Mac ama Windows, [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) ku shub moodeel sawir sida Qwen4, dami wadaagista shabakadda, API-ga gudaha ku hay `127.0.0.1:8080` oo **Refresh** ku dhufo Opensky.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Moodeellada gudaha
 
-Moodeellada la soo dejiyay waxay ku shaqayn karaan internet la’aan. Si aad cod ugu darto Ollama, Studio ama Vercel, ku rakib Whisper adigoo adeegsanaya koodhka Studio. Waxay u baahan tahay Node.js 22.18+ ama 24, CMake, qalabka C++, curl iyo tar. Rakibiddu waxay keenaysaa `base` afaf badan leh (148 MB). Ku dar `--small` haddii aad rabto moodeelka 488 MB. Seerfarka ha furnaado, riix **Refresh**, raadina **Whisper ready**. Amar gudaha ah oo si sax ah loo aqoonsaday uma baahna moodeel sawir. Afkaagu haddii aanu ku jirin Whisper, qor ama dooro moodeel cod oo fahma.
+- **Keep it on this Mac** / **this PC** — Gaar iyo bilaash kadib hal soo dejin oo 1.9 GB ah.
+- **Connect your own server** — Linux, ama moodalkaaga gaarka ah, bilow server oo geli cinwaankiisa. Codka Linux wuxuu u baahan yahay Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** wuxuu ku shaqeeyaa seerfarka gudaha ee MiniCPM-o 4.5 (qiyaastii 6.8 GB). Wuxuu helaa cod iyo sawir ilbiriqsi kasta xitaa adigoo aamusan, wuxuuna ku jawaabaa qoraal. Gujinta ama qoraalka codka ku samee moodeel sawir iyo Whisper. Amaradan ka socodsii galka Studio, dooro **MiniCPM Live** oo weydii midabka badhanka.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Asturnaanta
 
-Gemini Live iyo MiniCPM Live waxay wadaagaan makarafoonka iyo shaashadda weyn xilliga aamusnaanta. MiniCPM gudaha ayuu ku farsameeyaa xogta, faylal ku meel gaar ahna way hadhi karaan marka uu burburo. **Listen automatically on launch** wuxuu wadaagga bilaabaa marka Opensky furmo. Xidh daaqadaha gaarka ah oo la soco fal kasta. Moodeelku wuu khaldi karaa bartilmaameedka ama qoraalka bogga ayuu amar u qaadan karaa. Adeeg gudaha ahi si toos ah uguma wareego daruurta.
+Gemini Live iyo MiniCPM Live waxay wadaagaan makarafoonka iyo shaashadda weyn xilliga aamusnaanta. MiniCPM gudaha ayuu ku farsameeyaa xogta, faylal ku meel gaar ahna way hadhi karaan marka uu burburo. **Start listening when Opensky opens** wuxuu wadaagga bilaabaa marka Opensky furmo. Xidh daaqadaha gaarka ah oo la soco fal kasta. Moodeelku wuu khaldi karaa bartilmaameedka ama qoraalka bogga ayuu amar u qaadan karaa. Adeeg gudaha ahi si toos ah uguma wareego daruurta.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky waa bilaash. Amarrada iyo moodeellada gudaha ma laha kharash API. ChatGP
 
 ## Xallinta ciladaha
 
-Liiska moodeelladu haddii uu madhan yahay, bilow seerfarka oo riix **Refresh**. **Text only** haddii ay muuqato, hubi Whisper iyo **Microphone**. Mac-ga dib u fur kadib oggolaanshaha. Linux ka hubi qalabka shaashadda iyo saxanka nidaamka, una fur Secret Service ama KWallet kaydinta furaha. Jooji haddii gujintu meel khaldan ku dhacdo. MiniCPM haddii aanu furmin ka saar moodeellada kale ee waaweyn.
+Codku wuu ku jiraa Mac iyo Windows. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay, sida uu bilowga ku yahay Linux. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

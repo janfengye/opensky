@@ -22,17 +22,17 @@
 
 ## Nedlasting og installasjon
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Bygg fra kildekoden](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Bygg fra kildekoden](#build-from-source)
 
 | Platformen | Last ned | Installering |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Åpne DMG-filen på Mac og dra Opensky til **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Kjør `Setup.exe` på Windows. For den bærbare ZIP, trekke ut hele mappen og starte `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — På Linux må du installere verktøyene, pakke ut arkivet og kjøre `./opensky`. [Linux-guide](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Åpne DMG-filen på Mac og dra Opensky til **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Kjør `Setup.exe` på Windows. For den bærbare ZIP, trekke ut hele mappen og starte `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — På Linux må du installere verktøyene, pakke ut arkivet og kjøre `./opensky`. [Linux-guide](../linux.md) |
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Se etter oppdateringer i **Settings → Preferences → Check for Updates** eller i systemstatusfeltet. Du kan slå på en daglig sjekk mot GitHub. Appen kan installere oppdateringen på macOS og når du bruker AppImage på Linux. Oppdater `tar.gz` manuelt.
+Finn oppdateringer i systemstatusfeltet eller under **Settings → More → Updates**. Opensky kan sjekke GitHub én gang om dagen og spør først. Du oppdaterer `tar.gz`-arkivet selv.
 
 Nedlastingene for macOS og Windows er digitalt signert. Apple har notarisert både Mac-appen og diskbildet. Installer `xdotool` for X11. Bruk bare én aktiv skjerm på Omarchy med Hyprland. [Omarchy / Hyprland](../linux.md)
 
@@ -52,24 +52,22 @@ I demonstrasjonen finner Opensky et rosa Instax Mini 13 hos JB Hi-Fi, åpner en 
 
 ## Første oppstart
 
-Prøv uten konto. Velg **Skip for now**, skriv `label Hei` og trykk på <kbd>Enter</kbd>. Hilsenen vises kort. Skriv `open downloads` for å åpne nedlastingsmappen.
+1. Åpne Opensky og følg oppsettet. Det prøver mikrofonen, hjelper deg å velge en KI og ber om tilgangen det trenger.
+2. Ingen konto? Velg **Decide later** og fullfør oppsettet. Skriv deretter `label Hei` i linjen og trykk <kbd>Enter</kbd>. En etikett vises et øyeblikk. [`open downloads`](../commands.md) åpner nedlastingsmappen.
+3. Opensky spør før det sender, kjøper, sletter, flytter eller tar opp noe. Trykk eller si **Allow**. Betaling og sletting krever et klikk eller tastene.
 
-1. **Connection** — Velg leverandør og modell under oppsettet eller i **Settings**. Opensky kan finne en leverandør du allerede har konfigurert, eller en ChatGPT-innlogging via Codex. Uten oppsett kommer Gemini 4 Live først. Se etter **Voice** eller **Live audio + video** til talestyring.
-2. **Continue → Check all permissions** — På Mac gir du tilgang til **Accessibility** og **Screen Recording** og åpner Opensky på nytt hvis systemet ber om det. Tillat **Microphone** til tale. På Windows kan appen ikke styre vinduer med utvidede rettigheter. På Linux sjekker den skrivebordsverktøyene.
-3. **Start listening** / **Use text only** — Velg tale eller tekst. Lagre innstillingene for en tekstmodell med **Save changes**. Leverandør og modell vises under inndatafeltet og kan endres i **Settings → Connection**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-På Mac velger du **Settings → Permissions → Microphone → Allow**. Hvis du avslo tilgangen, tillater du Opensky i macOS-innstillingene under **Privacy & Security → Microphone**. Avslutt appen helt og åpne den igjen.
-
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Vis linjen med hurtigtasten eller fra systemstatusfeltet. Linjen flytter seg mens Opensky jobber. Hvis tasten er i bruk, endrer du den i **Preferences**.
+Stemme følger med på Mac og Windows. Der blir tale som standard til tekst på datamaskinen din. I en direktesamtale går stemmen din til den KI-en. ChatGPT hører deg også direkte hvis **Turn speech into text on this computer** er av, slik det er fra start på Linux. Se under **Settings → Voice** før du snakker. Er mikrofonen av, åpner du **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Avslutt økten fra linjen eller menyen i systemstatusfeltet. Gemini Live og MiniCPM Live deler mikrofonlyd og hovedskjermen selv når du er stille. MiniCPM behandler strømmen lokalt. **Listen automatically on launch** — Med denne innstillingen starter delingen med en gang du åpner Opensky. Lukk private vinduer og følg med på handlingene. [Personvern og datastrømme](../../SECURITY.md)
+> **Stop** — Avslutt økten fra linjen eller menyen i systemstatusfeltet. Gemini Live og MiniCPM Live deler mikrofonlyd og hovedskjermen selv når du er stille. MiniCPM behandler strømmen lokalt. **Start listening when Opensky opens** — Med denne innstillingen starter delingen med en gang du åpner Opensky. Lukk private vinduer og følg med på handlingene. [Personvern og datastrømme](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Trykk én gang under en oppgave for å stoppe og igjen innen et sekund for å skjule linjen. På Omarchy bruker du reglene for flytende vindu og hurtigtastene fra veiledningen. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
 ### Språk og lokale kommandoer
 
-**Settings → Connection → Language** — Velg språket ditt for korte røstkommandoer og svar, eller bruk automatisk oppdagelse for å skifte språk. **Automatic** · [Bygg fra kildekoden](#build-from-source) · [Språkvalg](../screenshots/languages.png)
+**Settings → Voice → Language** — Velg språket ditt for korte røstkommandoer og svar, eller bruk automatisk oppdagelse for å skifte språk. **Automatic** · [Bygg fra kildekoden](#build-from-source) · [Språkvalg](../screenshots/settings-voice.png)
 
 Skriv disse eksemplene i linjen for å kjøre dem uten en modell. `Rull ned` · `Rull opp` · `Åpne kalkulatoren` · `Åpne nettleseren`
 
@@ -90,14 +88,13 @@ Skriv en kommando direkte i baren for å hoppe over modellen. Stopp alle live se
 
 Langere forespørsler avhenger av modellen. For offline tale bruk flerspråklig Whisper når den støtter språket. Whisper kan mislytte tale og en gjenkjennet kommando kan handle umiddelbart, så hold deg ved tastaturet. [Whisper](../benchmarks/whisper.md)
 
-<table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
-<tr><td>Skriv inn en forespørsel</td><td>Spør høyt</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
-<tr><td>Velg en forbindelse og modell</td><td>Sjekk skrivebord- og mikrofontillatelser</td></tr>
-</table>
+| **Ask Opensky** | **Settings** |
+| --- | --- |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-Disse skjermbildene viser eksempel data på macOS. Tillatelseskontroll varierer etter operativsystem. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -111,7 +108,7 @@ Disse skjermbildene viser eksempel data på macOS. Tillatelseskontroll varierer 
 
 **Trenger jeg ChatGPT?** Nei. Innebygde kommandoer fungerer uten konto. Skytjenester kan koste ekstra.
 
-**Kan jeg bruke stemmen uten nett?** Ja. Last ned en modell som kan tolke bilder, og den flerspråklige versjonen av Whisper. Kjør begge på datamaskinen din og slå av skyfunksjonene i Ollama. [Lokale modeller](#local)
+**Kan jeg bruke stemmen uten nett?** Ja. **Keep it on this Mac** / **this PC** — Privat og gratis etter én nedlasting på 1.9 GB. [Lokale modeller](#local)
 
 **Hva kan jeg be Opensky om?** «Vis meg knappen for å slå av mikrofonen.»
 
@@ -121,35 +118,32 @@ Disse skjermbildene viser eksempel data på macOS. Tillatelseskontroll varierer 
 
 ## Velg en tilkobling
 
-**Settings → Connection** — Gemini Live er nyttig når skjermen endres mens du snakker. Hvis Codex allerede er logget inn på ChatGPT, kan en stemmemodell bruke planens tilskudd uten separate API-poeng. Velg et lokalt alternativ etter å ha lastet ned modellen for å jobbe offline.
-
-| Forbindelse | Hvordan det fungerer og hva du trenger |
+| **Settings → Your AI** | Velg en tilkobling |
 | --- | --- |
-| ChatGPT · Codex | Sender en kort stemme klippe og skjermbild etter en pause. Logg inn med ChatGPT og velg en stemme-kapabelt modell for tale. [Codex CLI](https://developers.openai.com/codex/cli/) · **Sign in** / `codex login` |
-| Gemini Live · Google AI Studio | Strømmer lyd- og skjermoppdateringer ved hjelp av standardmodellen nedenfor. `gemini-4-live` · [Google Gemini API-nøkkel](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Strømmer lyd- og skjermoppdateringer via OpenRouter. Nøkkelen trenger tilgang i sanntid, for tiden i alfa. `google/gemini-3.8-live` · [OpenRouter API-nøkkel](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Strømmer lyd og sender et skjermbild når talen starter, pluss et nytt bilde i slutten hvis skjermen endres. Bruk en OpenAI API nøkkel med Realtime tilgang. Dette faktureres separat fra ChatGPT. `gpt-realtime-2.1` · [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) |
-| Vercel AI Gateway | Sender tekst og et skjermbilde ved behov. Bruk lokal Whisper til talekommandoer. Standardmodellen ligger i en dyrere prisklasse. `openai/gpt-6.1-terra` · [Gateway API-nøkkel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Sender en tekstforespørsel eller stemmevideo med et skjermbild. Velg en modell som støtter bilder og verktøy ringer, og sjekk for stemme støtte før du bruker tale. `openai/gpt-6.1-terra` · [Modellkatalog](https://openrouter.ai/models) |
-| Ollama | Bruker en installert lokal visjonsmodell. [Whisper](../local.md#add-voice-with-whisper) · [Ollama](https://ollama.com/) |
-| MonstarX Studio | Bruker visjonsmodellen lastet i Studio-appen på denne datamaskinen. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
-| MiniCPM Live | Behandler mikrofonlyd og skjermbilder lokalt. Svarer med tekst uten en ekstra modell eller API-nøkkel. [MiniCPM Live](../local.md#minicpm-live) |
+| **Use ChatGPT** | Bruker ChatGPT-abonnementet ditt. |
+| **Keep it on this Mac** / **this PC** | Privat og gratis etter én nedlasting på 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-- **ChatGPT** — Opensky holder Codex klar mellom forespørsler. Med støttet modeller som GPT-6.3 Astra, kortere innstillinger forkorte pausen som slutter en kommando fra 360 til 260 ms og kan bruke mer av tillatelsen din. For lengre pauser i setninger, bruk standard Codex-innstillingene. En mislyktes forespørsel overgår ikke til betalt API fakturering. **Fast** · **Ultrafast** · **Use Codex settings**
-- **Gemini Live** — Start å dele med mikrofonkontrollen. Stopp slutter begge strømmene. Tekstmodus sender bilder på forespørsel, og svarene vises i baren.
-- **OpenAI Realtime** — Velg eller skriv inn en modell-ID. Den lagrede modellen har prioritet over miljøvariablen. `OPENSKY_MODEL`
-- **Vercel AI Gateway** — Lim inn API-nøkkelen i **Settings → Connection** og velg en modell med bildestøtte og verktøykall. Start Whisper og velg **Refresh** til tale. Lyden blir på maskinen. Når modellen trengs, får Vercel og den valgte leverandøren transkripsjonen og skjermbildene. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
-- Lim inn API-nøkkelen i **Settings**, eller sett miljøvariabelen før oppstart. Begge OpenRouter-valgene bruker samme nøkkel. Leverandørbytte slår av automatisk lytting. `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Lokale modeller
 
-Last ned modellfilene først. Lokale tjenester kjører separat fra Opensky og kan fungere uten internett- eller API-gebyrer etter innstilling. Opensky kobles til den lokale maskinen og skifter ikke til en skyleverandør hvis den lokale serveren svikter. [Fulle lokale installasjonsguide](../local.md)
-
-- **Ollama** — Start Ollama og slå av skyfunksjonene. Last ned en modell som støtter bilder, velg den i **Settings → Connection → Ollama** og lagre. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — Last inn en bildemodell som Qwen4 35B-A3B 4-bit i MonstarX Studio på Mac eller Windows. La nettverksdeling være av. Etter modellbytte velger du **Refresh** i Opensky. I Studio 0.6.0 må du slå av **Memory Saver** for å bruke bilder. `127.0.0.1:8080`
-- **Whisper** — Kommandoene nedenfor bygger whisper.cpp og laster ned den flerspråklige modellen `base` (148 MB). Modellen `small` tar 488 MB. Du trenger Node.js 22.18 eller nyere, CMake, C++-verktøy, curl og tar. Serveren er testet på Apple Silicon. Hjelpeserverne for Windows og Linux må fortsatt testes. `127.0.0.1:8178`
+- **Keep it on this Mac** / **this PC** — Privat og gratis etter én nedlasting på 1.9 GB.
+- **Connect your own server** — På Linux, eller for din egen modell, starter du en server og skriver inn adressen. Stemme på Linux krever Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -158,14 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-La serveren kjøre. Velg Ollama, MonstarX Studio eller Vercel AI Gateway i **Settings → Connection** og trykk **Refresh**. Vent på **Whisper ready**. Gi tilgang til mikrofonen og prøv en rullekommando. Treffer transkripsjonen en innebygd kommando, hopper Opensky over skjermbildet og bildemodellen. `npm run setup:opensky -- whisper --small`
-
-- **MiniCPM Live** — Kjør kommandoene nedenfor i den klonede Studio-katalogen. Modellfilene tar omtrent 6,8 GB. Velg **MiniCPM Live**, og trykk **Start listening**. Serveren får ett sekund lyd og ett JPEG-bilde av gangen, også når du ikke snakker. Svarene vises som tekst. **Stop** lukker økten og frigjør modellen i **Memory Saver**. Stopp serveren i terminalen med <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,7 +204,6 @@ Begge radene for Gemini Live regner med de samme 30 kommandoene. Kostnaden avhen
 
 - Hvis baren ikke åpnes, kan du sjekke tastaturforkortingen ved å bruke menyen på tallerkenen. Hyprland kan avbryte standardnøklene. Følg Omarchy- guiden og prøv stoppskjortveien før du delegerer skrivebordsaktioner. [Linux-guide](../linux.md)
 - Hvis klikk, skrive eller fange feil, sjekk tillatelser på macOS og de nødvendige skrivebord verktøy på Linux. Test mot et tomt dokument og sjekk pointerjustering hvis du bruker skjerm skalering. På Linux kan Opensky merke pointerbevegelse under en oppgave, men kan ikke pålitelig oppdage når du begynner å skrive.
-- Hvis modellisten er tom, start den lokale serveren og velg **Refresh**. Hvis du ser **Text only**, sjekk Whisper og mikrofontilgangen. For MiniCPM, fjern andre store modeller fra minnet og vent på første innlasting.
 - Cloud-leverandører kan motta skjermbilder, lyd eller transkripsjoner, avhengig av tilkoblingen. Lokale tjenester bruker loopback adresser. Andre programvare på datamaskinen kan etterligne en lokal server, og en stoppet MiniCPM-prosess kan etterlate midlertidige mediefiler bak seg. [Sikkerhet og privatliv](../../SECURITY.md)
 
 <a name="build-from-source"></a>

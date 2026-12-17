@@ -8,18 +8,18 @@ Opensky is an independent project maintained at [saadkamal/opensky](https://gith
 
 - [Downloads and installation](https://github.com/saadkamal/opensky#download) — Signed downloads for Apple Silicon Macs and Windows x64, plus an AppImage and tar.gz for Linux x64. Apple notarized the Mac app and disk image.
 - [Latest release and checksums](https://github.com/saadkamal/opensky/releases/latest)
-- [First command](https://github.com/saadkamal/opensky/blob/main/docs/commands.md) — Choose Skip for now, type `label Hello` and press Enter. Try `open downloads` next. Neither command needs a model or API key.
+- [First command](https://github.com/saadkamal/opensky/blob/main/docs/commands.md) — Type `label Hello` in the bar and press Enter. Try `open downloads` next. Neither command needs a model or API key.
 - [Choose a control by number](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#choose-a-control-by-number) — Use `show numbers` and review a numbered selection on macOS, Windows or X11.
 - [Save and replay local workflows](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#save-and-replay-a-workflow) — Reuse up to eight commands with optional inputs and approval for sensitive steps.
 - [Opensky vs. OpenAI Skydive](https://github.com/saadkamal/opensky#opensky-vs-openai-skydive) — Platforms, access, model choice and screen sharing.
 
 ## Choose a setup
 
-- [Offline voice control](https://github.com/saadkamal/opensky/blob/main/docs/local.md) — Pair Whisper with a local vision model in Ollama or MonstarX Studio. After setup, speech and screen processing can work without internet access. MiniCPM Live answers screen questions in text.
-- [ChatGPT through Codex](https://github.com/saadkamal/opensky/blob/main/docs/local.md#using-whisper-with-a-chatgpt-subscription) — Sign in with ChatGPT. Optional local Whisper keeps microphone audio on the computer. Requests that need vision can still send transcripts and screenshots to ChatGPT.
+- [Offline voice control](https://github.com/saadkamal/opensky/blob/main/docs/local.md) — Choose “Keep it on this Mac” or “this PC” in setup for one 1.9 GB download, or connect Ollama or MonstarX Studio. After that, speech and screen processing work without internet access.
+- [ChatGPT through Codex](https://github.com/saadkamal/opensky/blob/main/docs/local.md#using-whisper-with-a-chatgpt-subscription) — Sign in with ChatGPT. On Mac and Windows, speech becomes text on the computer by default, and requests that need vision send text and a screenshot. If “Turn speech into text on this computer” is off in Settings → Voice, as it is at first on Linux, ChatGPT receives voice clips.
 - [Live voice and screen sharing](https://github.com/saadkamal/opensky/blob/main/docs/fast-voice.md) — Gemini Live receives microphone audio and primary-screen updates while listening, including during silence.
 - [All connections](https://github.com/saadkamal/opensky#choose-a-connection) — Includes OpenAI Realtime, OpenRouter, TrustedRouter, Vercel AI Gateway, DeepSeek and OpenAI-compatible endpoints.
-- [Action review](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#reviewing-an-action) — Check proposed inputs before choosing Allow once. Built-in commands can act immediately. Supervise the session and use Stop in the bar or tray to end sharing.
+- [Action review](https://github.com/saadkamal/opensky/blob/main/docs/commands.md#reviewing-an-action) — Opensky asks before steps that could send, pay, delete, move or record something. Built-in commands can act immediately. Supervise the session and use Stop in the bar or tray to end sharing.
 
 ## Demos and tests
 

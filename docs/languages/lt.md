@@ -22,17 +22,17 @@
 
 ## Atsisiuntimas ir diegimas
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Kompiliavimas iš pirminio kodo](#build-from-source)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Kompiliavimas iš pirminio kodo](#build-from-source)
 
 | Platforma | Atsisiųsti | Įstatymas |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | „Mac“ kompiuteryje atverkite DMG failą ir nuvilkite „Opensky“ į aplanką **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | „Windows“ sistemoje paleiskite `Setup.exe`. Jei norite naudoti nešiojamą ZIP adresą, ištraukite visą laptą ir paleiskite `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — „Linux“ sistemoje įdiekite reikiamus įrankius, išpakuokite archyvą ir paleiskite `./opensky`. [Linux vadovas](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | „Mac“ kompiuteryje atverkite DMG failą ir nuvilkite „Opensky“ į aplanką **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | „Windows“ sistemoje paleiskite `Setup.exe`. Jei norite naudoti nešiojamą ZIP adresą, ištraukite visą laptą ir paleiskite `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** — „Linux“ sistemoje įdiekite reikiamus įrankius, išpakuokite archyvą ir paleiskite `./opensky`. [Linux vadovas](../linux.md) |
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Naujinių ieškokite per **Settings → Preferences → Check for Updates** arba sistemos dėkle. Galite įjungti kasdienę patikrą „GitHub“. Programa naujinius diegia „macOS“ ir „Linux“ naudojant „AppImage“. Archyvą `tar.gz` atnaujinkite rankiniu būdu.
+Naujinimų ieškokite sistemos dėkle arba **Settings → More → Updates**. Opensky gali kartą per dieną patikrinti GitHub ir pirmiausia paklausia. `tar.gz` archyvą atnaujinkite patys.
 
 „macOS“ ir „Windows“ atsisiuntimo failai pasirašyti skaitmeniniu parašu. „Apple“ savo notarizavimo paslauga patikrino programą ir disko atvaizdą. Jei naudojate X11, įdiekite `xdotool`. Jei naudojate „Omarchy“ su „Hyprland“, palikite aktyvų tik vieną ekraną. [Omarchy / Hyprland](../linux.md)
 
@@ -52,24 +52,22 @@ Demonstracijoje „Opensky“ randa rožinį „Instax Mini 13“ parduotuvėje 
 
 ## Pirmasis paleidimas
 
-Jei norite išbandyti be paskyros, pasirinkite **Skip for now**, įrašykite `label Labas` ir paspauskite <kbd>Enter</kbd>. Ekrane trumpam pasirodys pasisveikinimas. Įveskite `open downloads`, kad atvertumėte atsisiuntimų aplanką.
+1. Atidarykite Opensky ir sekite sąranką. Ji išbando mikrofoną, padeda pasirinkti DI ir paprašo reikalingos prieigos.
+2. Neturite paskyros? Pasirinkite **Decide later** ir užbaikite sąranką. Tada juostoje įveskite `label Labas` ir paspauskite <kbd>Enter</kbd>. Trumpam pasirodys etiketė. [`open downloads`](../commands.md) atidaro atsisiuntimų aplanką.
+3. Opensky paklausia prieš ką nors išsiųsdama, pirkdama, ištrindama, perkeldama ar įrašydama. Paspauskite arba pasakykite **Allow**. Norint mokėti ar ištrinti, reikia spustelėti arba paspausti klavišus.
 
-1. **Connection** — Pasirinkite teikėją ir modelį per pirminę sąranką arba skiltyje **Settings**. „Opensky“ gali aptikti esamą teikėją arba „ChatGPT“ prisijungimą per „Codex“. Nesant nustatymų, pirmiausia siūlomas „Gemini 4 Live“. Jei norite kalbėti, ieškokite **Voice** arba **Live audio + video**.
-2. **Continue → Check all permissions** — „Mac“ kompiuteryje suteikite **Accessibility** ir **Screen Recording** leidimus. Jei sistema prašo, atverkite „Opensky“ iš naujo. Kalbai leiskite naudoti **Microphone**. „Windows“ sistemoje programa nevaldo langų su padidintomis teisėmis. „Linux“ sistemoje ji tikrina įrankius.
-3. **Start listening** / **Use text only** — Pasirinkite balsą arba tekstą. Tekstinio modelio nustatymus išsaugokite mygtuku **Save changes**. Teikėjas ir modelis rodomi po įvesties laukeliu ir keičiami skiltyje **Settings → Connection**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-„Mac“ kompiuteryje pasirinkite **Settings → Permissions → Microphone → Allow**. Jei anksčiau nesuteikėte prieigos, leiskite naudoti mikrofoną per „macOS“ nuostatas **Privacy & Security → Microphone**. Visiškai užverkite „Opensky“ ir paleiskite iš naujo.
-
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Juostą atverkite klavišų deriniu arba sistemos dėklo meniu. Kol „Opensky“ dirba, juosta pasitraukia. Jei derinį naudoja kita programa, pakeiskite jį skiltyje **Preferences**.
+Balsas įtrauktas į Mac ir Windows versijas. Ten kalba pagal numatytuosius nustatymus paverčiama tekstu jūsų kompiuteryje. Per tiesioginį pokalbį jūsų balsas siunčiamas tam DI. ChatGPT taip pat girdi jus tiesiogiai, jei **Turn speech into text on this computer** išjungta, kaip iš pradžių būna Linux. Prieš kalbėdami pažiūrėkite **Settings → Voice**. Jei mikrofonas išjungtas, atidarykite **Settings → Access**.
 
 > [!IMPORTANT]
-> **Stop** — Užbaikite seansą iš juostos arba sistemos dėklo meniu. „Gemini Live“ ir „MiniCPM Live“ perduoda mikrofono garsą ir pagrindinio ekrano vaizdą net tylos metu. „MiniCPM“ srautą apdoroja vietoje. **Listen automatically on launch** — Įjungus šį nustatymą bendrinimas prasideda vos paleidus „Opensky“. Užverkite langus su privačiais duomenimis ir stebėkite veiksmus. [Privatumas ir duomenų srautai](../../SECURITY.md)
+> **Stop** — Užbaikite seansą iš juostos arba sistemos dėklo meniu. „Gemini Live“ ir „MiniCPM Live“ perduoda mikrofono garsą ir pagrindinio ekrano vaizdą net tylos metu. „MiniCPM“ srautą apdoroja vietoje. **Start listening when Opensky opens** — Įjungus šį nustatymą bendrinimas prasideda vos paleidus „Opensky“. Užverkite langus su privačiais duomenimis ir stebėkite veiksmus. [Privatumas ir duomenų srautai](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Paspaudę kartą sustabdysite vykdomą užduotį, o paspaudę dar kartą per sekundę paslėpsite juostą. „Omarchy“ naudokite vadove pateiktas slankiojo lango taisykles ir derinius. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
 ### Kalba ir vietinės komandos
 
-**Settings → Connection → Language** — Pasirinkite savo kalbą, kad galėtumėte gauti trumpus balso nurodymus ir atsakymus, arba pakeiskite automatinį atpažinimą, kad galėtumėte keistis kalbomis. **Automatic** · [Kompiliavimas iš pirminio kodo](#build-from-source) · [Kalbos atrankas](../screenshots/languages.png)
+**Settings → Voice → Language** — Pasirinkite savo kalbą, kad galėtumėte gauti trumpus balso nurodymus ir atsakymus, arba pakeiskite automatinį atpažinimą, kad galėtumėte keistis kalbomis. **Automatic** · [Kompiliavimas iš pirminio kodo](#build-from-source) · [Kalbos atrankas](../screenshots/settings-voice.png)
 
 Įrašykite šiuos pavyzdžius į juostą, kad juos įvykdytumėte be modelio. `Slink žemyn` · `Slink aukštyn` · `Atidaryk skaičiuotuvą` · `Atidaryk naršyklę`
 
@@ -90,14 +88,13 @@ Jei norite išbandyti be paskyros, pasirinkite **Skip for now**, įrašykite `la
 
 Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai jis palaiko kalbą. Šlapimas gali klaidingai išgirsti kalbą ir pripažintas įsakymas gali veikti iš karto, todėl likite ant klaviatūros. [Whisper](../benchmarks/whisper.md)
 
-<table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
-<tr><td>Įrašykite prašymą</td><td>Paklausyk garsiai.</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
-<tr><td>Pasirinkite ryšį ir modelį</td><td>Patikrinkite kompiuterio ir mikrofono leidimus</td></tr>
-</table>
+| **Ask Opensky** | **Settings** |
+| --- | --- |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-Šie ekraniniai nuotraukos rodo pavyzdinius duomenis apie "macOS". Leidimų patikrinimai skiriasi priklausomai nuo operacinės sistemos. [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -111,7 +108,7 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 
 **Ar man reikia „ChatGPT“?** Ne. Įtaisytosios komandos veikia be paskyros. Debesijos paslaugos gali kainuoti papildomai.
 
-**Ar galiu valdyti balsu be interneto?** Taip. Atsisiųskite vaizdus suprantantį modelį ir daugiakalbę „Whisper“ versiją. Abu paleiskite savo kompiuteryje ir išjunkite „Ollama“ debesijos funkcijas. [Vietiniai modeliai](#local)
+**Ar galiu valdyti balsu be interneto?** Taip. **Keep it on this Mac** / **this PC** — Privatu ir nemokama po vieno 1.9 GB atsisiuntimo. [Vietiniai modeliai](#local)
 
 **Ko galiu paprašyti „Opensky“?** „Parodyk mikrofono nutildymo mygtuką.”
 
@@ -121,35 +118,32 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 
 ## Ryšio pasirinkimas
 
-**Settings → Connection** — "Gemini Live" yra naudinga, kai kalbant ekranas keičiasi. Jei "Codex" jau yra prisijungęs prie "ChatGPT", balso modelis gali pasinaudoti plano asignavimu be atskirų API kreditų. Pasirinkite vietinį variantą po atsisiuntimo modelio, kad veiktumėte ne internetu.
-
-| Susisiekimas | Kaip tai veikia ir ko jums reikia |
+| **Settings → Your AI** | Ryšio pasirinkimas |
 | --- | --- |
-| ChatGPT · Codex | Po pauzės siunčia trumpą balso klipą ir ekraną. Prisijunkite prie "ChatGPT" ir pasirinkite kalbėjimui tinkamą modelį. [Codex CLI](https://developers.openai.com/codex/cli/) · **Sign in** / `codex login` |
-| Gemini Live · Google AI Studio | Ištraukite garso ir ekrano atnaujinimus naudojant žemiau pateiktą numatomą modelį. `gemini-4-live` · [Google Gemini API raktas](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Ištraukia garso ir ekrano atnaujinimus per "OpenRouter". Svarbu pasiekti raktą realiu laiku. Šiuo metu jis yra alfa. `google/gemini-3.8-live` · [OpenRouter API raktas](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Ištraukia garso ir siunčia ekraną, kai prasideda kalbėtis, kartu su nauju paveikslu, jei ekranas pasikeičia. Naudokite OpenAI API raktą su realiu laiku prieiga. Ši sąskaita apmokestinama atskirai nuo ChatGPT. `gpt-realtime-2.1` · [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) |
-| Vercel AI Gateway | Prireikus siunčia tekstą ir ekrano kopiją. Balso komandoms naudokite vietinį „Whisper“. Numatytajam modeliui taikomas aukštesnis tarifas. `openai/gpt-6.1-terra` · [Paslaugų API raktas](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Siųsta tekstinį prašymą arba balso klipą su ekrano nuotrauka. Pasirinkite modelį, kuris palaiko vaizdus ir prietaisų skambučius, ir prieš naudodami kalbą patikrinkite, ar palaiko balsą. `openai/gpt-6.1-terra` · [Modelo katalogas](https://openrouter.ai/models) |
-| Ollama | Naudojamas įrengtas vietinis regėjimo modelis. [Whisper](../local.md#add-voice-with-whisper) · [Ollama](https://ollama.com/) |
-| MonstarX Studio | Naudojasi šio kompiuterio "Studio" programoje įkrovtu matymo modeliu. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
-| MiniCPM Live | Mikrofono garsą ir ekrano vaizdą apdoroja kompiuteryje. Atsako tekstu be antro modelio ar API rakto. [MiniCPM Live](../local.md#minicpm-live) |
+| **Use ChatGPT** | Naudoja jūsų ChatGPT planą. |
+| **Keep it on this Mac** / **this PC** | Privatu ir nemokama po vieno 1.9 GB atsisiuntimo. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-- **ChatGPT** — Opensky tvarko Kodeksą tarp prašymų. Pagal remiamus modelius, tokius kaip GPT-6.3 Astra, greitesnės nustatymas trumpina pauzę, kuria baigiasi įsakymas, nuo 360 iki 260 ms ir gali naudoti daugiau jūsų leidimo. Jei frazų intervalai ilgesni, naudokite standartinius "Codex" nustatymus. Nesėkmingas prašymas nekeičia į mokamą API sąskaitą. **Fast** · **Ultrafast** · **Use Codex settings**
-- **Gemini Live** — Pradėk dalintis su mikrofono valdikliu. Sustojimas baigia abu srautus. Teksto režimas siunčia nuotraukas, o atsakymai rodomi lentelėje.
-- **OpenAI Realtime** — Pasirinkite arba įveskite modelio ID. Išsaugotas modelis turi pirmenybę už aplinkos kintamąjį. `OPENSKY_MODEL`
-- **Vercel AI Gateway** — Skiltyje **Settings → Connection** įklijuokite API raktą ir pasirinkite modelį, palaikantį vaizdus ir įrankių iškvietimą. Kalbai paleiskite „Whisper“ ir spustelėkite **Refresh**. Garsas lieka kompiuteryje. Kai prireikia modelio, „Vercel“ ir pasirinktas teikėjas gauna išrašą ir ekrano kopijas. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
-- Įklijuokite API raktą skiltyje **Settings** arba prieš paleisdami nustatykite aplinkos kintamąjį. Abiem „OpenRouter“ parinktims naudojamas vienas raktas. Pakeitus teikėją automatinis klausymas išjungiamas. `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Vietiniai modeliai
 
-Pirmiausia atsisiųsk modelį. Vietinės paslaugos veikia atskirai nuo "Opensky" ir gali veikti be interneto ar API mokesčių po įrengimo. Opensky prisijungia prie vietinės mašinos ir nekelia prie debesų teikėjo, jei vietinis serveris nepavyksta. [Visiškas vietinis įrengimo vadovas](../local.md)
-
-- **Ollama** — Paleiskite „Ollama“ ir išjunkite debesijos funkcijas. Atsisiųskite modelį, palaikantį vaizdus, pasirinkite jį skiltyje **Settings → Connection → Ollama** ir išsaugokite. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — „Mac“ arba „Windows“ kompiuteryje įkelkite į „MonstarX Studio“ vaizdus palaikantį modelį, pavyzdžiui, 4 bitų „Qwen4 35B-A3B“. Tinklo bendrinimą palikite išjungtą. Pakeitę modelį, „Opensky“ spustelėkite **Refresh**. „Studio“ 0.6.0 versijoje vaizdams reikia išjungti **Memory Saver**. `127.0.0.1:8080`
-- **Whisper** — Toliau pateiktos komandos sukompiliuoja whisper.cpp ir atsisiunčia daugiakalbį `base` modelį (148 MB). Modelis `small` užima 488 MB. Reikia Node.js 22.18 arba naujesnės versijos, CMake, C++ įrankių, curl ir tar. Serveris išbandytas „Apple Silicon“. Pagalbinius serverius dar reikia išbandyti „Windows“ ir „Linux“ sistemose. `127.0.0.1:8178`
+- **Keep it on this Mac** / **this PC** — Privatu ir nemokama po vieno 1.9 GB atsisiuntimo.
+- **Connect your own server** — Linux sistemoje arba savo modeliui paleiskite serverį ir įveskite jo adresą. Balsui Linux sistemoje reikia Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -158,14 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Palikite serverį veikiantį. Skiltyje **Settings → Connection** pasirinkite „Ollama“, „MonstarX Studio“ arba „Vercel AI Gateway“ ir spustelėkite **Refresh**. Palaukite užrašo **Whisper ready**. Suteikite mikrofono leidimą ir išbandykite slinkimo komandą. Jei išrašas atitinka integruotą komandą, ekrano kopija nedaroma ir vaizdo modelis nekviečiamas. `npm run setup:opensky -- whisper --small`
-
-- **MiniCPM Live** — Šias komandas vykdykite klonuotoje „Studio“ saugykloje. Modelio failai užima apie 6,8 GB. Pasirinkite **MiniCPM Live** ir spustelėkite **Start listening**. Serveris gauna po vieną garso sekundę ir vieną JPEG net tylos metu. Atsakymai rodomi tekstu. **Stop** užbaigia seansą, o **Memory Saver** režimu modelis iškeliamas iš atminties. Sustabdykite serverį terminale paspausdami <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,7 +204,6 @@ Abiejose „Gemini Live“ eilutėse skaičiuojamos tos pačios 30 komandų. Kai
 
 - Jei juostelė nėra atidaroma, naudokite juostelės meniu, kad patikrintumėte klaviatūros perjungimą. Hyprlandas gali užfiksuoti privalomus raktus. Sekite Omarchy vadovą ir išbandykite sustabdymo perjungimą prieš deleguojant darbotvarkinius veiksmus. [Linux vadovas](../linux.md)
 - Jei klikai, spausdinimas ar užfiksuoti nepavyksta, patikrinkite leidimus "macOS" ir reikiamus "Linux" darbotvarkinio įrankius. Bandykite prieš tuščią dokumentą ir patikrinkite nuorodų nukreipimą, jei naudojate ekraną. Linux sistemoje Opensky gali pastebėti žymės judėjimą užduočių metu, tačiau negali patikimai pastebėti, kai pradedate rašyti.
-- Jei modelių sąrašas tuščias, paleiskite vietinį serverį ir spustelėkite **Refresh**. Jei matote **Text only**, patikrinkite „Whisper“ ir mikrofono leidimą. Jei naudojate „MiniCPM“, atlaisvinkite kitų didelių modelių atmintį ir palaukite, kol jis bus įkeltas.
 - Mėnulio paslaugų teikėjai gali gauti ekrano nuotraukas, garso ar transkripcijas, priklausomai nuo ryšio. Vietinės tarnybos naudoja "loopback" adresus. Kitos kompiuterio programinės įrangos gali paversti vietinį serverį, o sustabdytas MiniCPM procesas gali palikti laikinus žiniasklaidos failus. [Saugumas ir privatumas](../../SECURITY.md)
 
 <a name="build-from-source"></a>

@@ -56,7 +56,7 @@ The calculator uses the same published rates for [Gemini 4 Live on Google AI Stu
 - **Replies.** Gemini Live generates audio even though Opensky shows you the transcript. I allowed two seconds of generated speech per command and 100 text tokens per response for tool arguments, reasoning and transcripts.
 - **History.** The calculator assumes the provider [processes the session history again](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices) for each response. That includes instructions, earlier frames, audio and the results of desktop actions.
 
-Press **Stop** when you step away. OpenAI Realtime also streams your microphone while it’s listening. ChatGPT and standard OpenRouter chat send voice clips after a pause. Background speech can trigger requests.
+Press **Stop** when you step away. OpenAI Realtime also streams your microphone while it’s listening. ChatGPT gets voice clips after a pause when **Settings → Voice → Turn speech into text on this computer** is off. On Linux, an OpenRouter model that understands speech gets them too. Background speech can trigger requests.
 
 ## Published rates
 

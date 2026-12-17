@@ -716,22 +716,44 @@ const screens = {
       placeholder: tr("Key, only if your server needs one"),
       autocomplete: "off",
     });
+    const unlisted = tr("Model name, if it isn’t listed");
+    const named = h("input.field.short", {
+      "aria-label": unlisted,
+      placeholder: unlisted,
+      autocomplete: "off",
+      spellcheck: "false",
+      hidden: true,
+    });
     const tag = h("span.tag");
     const note = h("div");
     const below = h("div");
     const next = primary(tr("Connect"), connect, { disabled: true });
     let chosen;
+    // Only the latest test counts, and only until one of its inputs changes.
+    let attempt = 0;
+    // Saves the chosen model. Until one is chosen, the button tests instead.
+    let save;
+    const step = () => {
+      const testing = !save || !!named.value.trim();
+      next.textContent = tr(testing ? "Connect" : "Continue");
+      next.onclick = testing ? connect : save;
+    };
+    function forget() {
+      attempt++;
+      chosen = save = null;
+      tag.replaceChildren();
+      below.replaceChildren();
+      next.disabled = !/^https?:\/\/[^/\s]+/i.test(address.value.trim());
+      step();
+    }
     function read() {
-      chosen = null;
+      named.hidden = true;
+      named.value = "";
+      forget();
       const value = address.value.trim();
       const local = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i;
       const open = /^http:/i.test(value) && !local.test(value);
-      tag.replaceChildren();
-      below.replaceChildren();
       key.hidden = false;
-      next.disabled = !/^https?:\/\/[^/\s]+/i.test(value);
-      next.textContent = tr("Connect");
-      next.onclick = connect;
       note.replaceChildren(
         safe(
           open
@@ -751,17 +773,24 @@ const screens = {
       tag.replaceChildren(h("i.st.go"), tr("Testing"));
       below.replaceChildren();
       const tested = address.value.trim();
+      const secret = key.value;
+      const name = named.value.trim();
+      const run = ++attempt;
+      const current = () => mine === token && run === attempt;
+      save = null;
       try {
         const { models, root } = await sky.invoke(
           "inspectServer",
           tested,
-          key.value,
+          secret,
+          name,
         );
-        if (mine !== token || tested !== address.value.trim()) return;
+        if (!current()) return;
+        named.hidden = false;
         const usable = models.filter((m) => m.sees !== false);
         if (!usable.length)
           throw Error(
-            "None of its models can see pictures. Load one that can.",
+            "None of its models can see pictures. Load one that can, or type its name.",
           );
         tag.replaceChildren(h("i.st.ok"), tr("Connected"));
         key.hidden = true;
@@ -777,9 +806,11 @@ const screens = {
                   ? "Can see your screen. Passed a quick test."
                   : m.sees === false
                     ? "Can’t see pictures, so it can’t help on screen."
-                    : "Not tested yet.",
+                    : m.named
+                      ? "It answers, but may not see pictures."
+                      : "Not tested yet.",
               ),
-              badge: !i && m.sees && tr("Suggested"),
+              badge: !i && m.sees && !m.named && tr("Suggested"),
               disabled: m.sees === false,
             })),
             chosen,
@@ -788,14 +819,14 @@ const screens = {
             },
           ),
         );
-        next.textContent = tr("Continue");
-        next.onclick = async () => {
+        named.value = "";
+        save = async () => {
           next.disabled = true;
           try {
             prefs = await sky.invoke("connect", {
               connection: "custom",
               model: chosen,
-              key: key.value,
+              key: secret,
               address: root,
             });
             key.value = "";
@@ -804,8 +835,9 @@ const screens = {
             problem(error);
           }
         };
+        step();
       } catch (error) {
-        if (mine === token && tested === address.value.trim()) problem(error);
+        if (current()) problem(error);
         return;
       }
       next.disabled = false;
@@ -813,6 +845,11 @@ const screens = {
     function problem(error) {
       const text = reason(error);
       const silent = text === tr("No answer from this address.");
+      const nameable = [
+        "This server didn’t list any models. Load one, or type its name.",
+        "None of its models can see pictures. Load one that can, or type its name.",
+      ].some((known) => text === known || text === tr(known));
+      if (nameable) named.hidden = false;
       tag.replaceChildren(
         h("i.st.no"),
         tr(silent ? "No answer" : "Not connected"),
@@ -829,11 +866,18 @@ const screens = {
         ),
       );
       next.disabled = false;
-      next.textContent = tr("Try again");
-      next.onclick = connect;
+      step();
+      if (!nameable) next.textContent = tr("Try again");
     }
     address.oninput = read;
-    for (const field of [address, key])
+    key.oninput = forget;
+    named.oninput = () => {
+      attempt++;
+      if (!save) tag.replaceChildren();
+      next.disabled = false;
+      step();
+    };
+    for (const field of [address, key, named])
       field.onkeydown = (event) => {
         if (event.key === "Enter" && !next.disabled) next.click();
       };
@@ -845,7 +889,15 @@ const screens = {
         ),
         true,
       ),
-      h(".card.in.d2", null, h(".keyw", null, address, tag), key, note, below),
+      h(
+        ".card.in.d2",
+        null,
+        h(".keyw", null, address, tag),
+        key,
+        named,
+        note,
+        below,
+      ),
       foot(next),
     );
     if (prefs.customBaseUrl) address.value = prefs.customBaseUrl;

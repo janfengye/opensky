@@ -22,37 +22,39 @@
 
 ## التنزيل
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | النظام | التنزيل | التثبيت |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | افتح ملف DMG واسحب Opensky إلى **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | شغّل `Setup.exe`. لاستخدام ZIP، استخرج المجلد كله وافتح `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | ثبّت [أدوات سطح المكتب](../linux.md) وفكّ ضغط الأرشيف، ثم شغّل `./opensky`. لتشغيل AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | افتح ملف DMG واسحب Opensky إلى **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | شغّل `Setup.exe`. لاستخدام ZIP، استخرج المجلد كله وافتح `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | ثبّت [أدوات سطح المكتب](../linux.md) وفكّ ضغط الأرشيف، ثم شغّل `./opensky`. لتشغيل AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 ملفات Mac وWindows موقّعة. وثّقت Apple تطبيق Mac وصورة القرص. يتطلّب X11 أداة `xdotool`. على Omarchy اتّبع دليل Hyprland لضبط الشريط العائم والاختصارات. استخدم شاشة نشطة واحدة فقط مع Hyprland.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-للتحقّق من التحديثات، اختر **Settings → Preferences → Check for Updates** أو استخدم علبة النظام. يمكنك تفعيل **Check GitHub daily for updates** اختياريًا. يثبّت التطبيق التحديث على Mac ونسخة AppImage من Linux. حدّث حزمة tar.gz يدويًا.
+ابحث عن التحديثات من علبة النظام أو من **Settings → More → Updates**. يمكن لـ Opensky التحقق من GitHub مرة يوميًا، ويسألك أولًا. حدّث ملف `tar.gz` بنفسك.
 
 <a id="quick-start"></a>
 
 ## الإعداد الأول
 
-1. للتجربة دون حساب، اختر **Skip for now** واكتب `label مرحبًا` ثم اضغط <kbd>Enter</kbd>. ستظهر كلمة «مرحبًا» على الشاشة. اكتب `open downloads` لفتح مجلد التنزيلات.
-2. للصوت أو الأسئلة عن الشاشة، افتح **Settings → Connection** واختر نموذجًا يحمل **Voice** أو **Live audio + video**. مع مفتاح Google AI Studio يبدأ التطبيق بـ Gemini 4 Live. يمكنه أيضًا اكتشاف اتصال محفوظ أو دخول ChatGPT عبر Codex. اختر **Continue → Check all permissions**. على Mac، اسمح بـ **Accessibility** و**Screen Recording** وأعد فتح التطبيق عند الطلب. امنح **Microphone** للصوت. يتعذّر التحكّم في النوافذ ذات الصلاحيات المرتفعة على Windows، وعلى Linux تُفحص أدوات سطح المكتب.
-3. اختر **Start listening** أو **Use text only**. للنموذج النصّي اختر **Save changes**. يظهر المزوّد والنموذج أسفل حقل الإدخال. أظهر الشريط بالضغط على <kbd>Ctrl</kbd> + <kbd>Space</kbd> أو باختيار **Show Opensky** من علبة النظام. يختفي الشريط أثناء العمل. راجع **Preferences** عند تعارض الاختصار.
+1. افتح Opensky واتبع خطوات الإعداد. يجرّب الميكروفون معك ويساعدك على اختيار ذكاء اصطناعي ويطلب الأذونات التي يحتاجها.
+2. ليس لديك حساب؟ اختر **Decide later** وأكمل الإعداد. ثم اكتب `label مرحبًا` في الشريط واضغط <kbd>Enter</kbd>، فتظهر تسمية لوقت قصير. يفتح [`open downloads`](../commands.md) مجلد التنزيلات.
+3. يسألك Opensky قبل أن يرسل شيئًا أو يشتريه أو يحذفه أو ينقله أو يسجّله. اضغط **Allow** أو قلها. للدفع أو الحذف عليك النقر أو الضغط على المفاتيح.
 
-على Mac، اختر **Settings → Permissions → Microphone → Allow**. إذا رُفض الإذن، اسمح لـ Opensky من **Privacy & Security → Microphone** في macOS، ثم اخرج من التطبيق بالكامل وأعد تشغيله.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+الصوت مضمّن على Mac وWindows، ويتحول كلامك فيهما إلى نص على جهازك افتراضيًا. في المحادثة المباشرة يصل صوتك إلى الذكاء الاصطناعي نفسه. ويسمعك ChatGPT مباشرةً أيضًا إذا كان **Turn speech into text on this computer** مغلقًا، وهو كذلك في البداية على Linux. راجع **Settings → Voice** قبل أن تتكلم. إذا كان الميكروفون مغلقًا فافتح **Settings → Access**.
 
 ### استخدام لغتك
 
-افتح **Settings → Connection → Language**. يتيح **Automatic** التبديل بين اللغات، ويمكنك اختيار العربية للأوامر الصوتية القصيرة والردود. جرّب `مرر للأسفل` للتمرير محليًا. تحتاج الطلبات الأكثر تعقيدًا إلى نموذج يدعم العربية.
+افتح **Settings → Voice → Language**. يتيح **Automatic** التبديل بين اللغات، ويمكنك اختيار العربية للأوامر الصوتية القصيرة والردود. جرّب `مرر للأسفل` للتمرير محليًا. تحتاج الطلبات الأكثر تعقيدًا إلى نموذج يدعم العربية.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@
 
 ### واجهات Opensky
 
-| الأمر | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![الأمر](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@
 
 **هل أحتاج إلى ChatGPT؟** لا. تعمل الأوامر المدمجة دون حساب. قد تفرض الخدمات السحابية رسومًا إضافية.
 
-**هل يمكنني استخدام الصوت دون إنترنت؟** نعم. نزّل نموذجًا يفهم الصور ونسخة Whisper متعددة اللغات. شغّلهما على جهازك وعطّل ميزات السحابة في Ollama. [تشغيل النماذج محليًا](#local)
+**هل يمكنني استخدام الصوت دون إنترنت؟** نعم. **Keep it on this Mac** / **this PC** — خاص ومجاني بعد تنزيل واحد حجمه 1.9 GB. [تشغيل النماذج محليًا](#local)
 
 **ماذا يمكنني أن أطلب من Opensky؟** «أشر إلى زر كتم الصوت.»
 
@@ -117,23 +119,32 @@
 
 ## اختيار الاتصال
 
-| الاتصال | طريقة العمل والمتطلبات |
+| **Settings → Your AI** | اختيار الاتصال |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | اختر **Sign in** أو شغّل `codex login`. يرسل مقطع الكلام واللقطة بعد التوقّف. يقلّل **Fast** و**Ultrafast** زمن الصمت اللازم لإنهاء الأمر من 360 إلى 260 ملّي ثانية على النماذج المتوافقة، وقد يزيدان استهلاك حصة Codex. لا يتحوّل الطلب الفاشل إلى فوترة API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | يبثّ الصوت والشاشة الأساسية أثناء الاستماع. استخدم مفتاح Google مع `gemini-4-live` أو مفتاح OpenRouter يدعم الاتصال الآني (ألفا) مع `google/gemini-3.8-live`. في الوضع النصي تُرسل الصور عند الحاجة. |
-| OpenAI API · Realtime | استخدم مفتاح OpenAI API منفصلًا يدعم Realtime. الافتراضي `gpt-realtime-2.1`، ويمكن اختيار mini للأوامر القصيرة. يُبثّ الصوت وتُرسل لقطة عند بدء الكلام وأخرى إن تغيّرت الشاشة قبل التوقّف. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | أدخل مفتاح البوابة واختر `openai/gpt-6.1-terra` أو نموذجًا يدعم الصور واستدعاء الأدوات أو معرّف `provider/model` مخصّصًا. يعالج Whisper الصوت محليًا، وتتلقّى Vercel ومزوّد النموذج النص والصور اللازمة. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | الافتراضي `openai/gpt-6.1-terra` عند توفّره. اختر نموذجًا يدعم الصور والأدوات. نماذج **Voice** تقبل مقاطع الصوت. يتلقّى OpenRouter ومزوّد النموذج بيانات الطلب. |
+| **Use ChatGPT** | يستخدم اشتراكك في ChatGPT. |
+| **Keep it on this Mac** / **this PC** | خاص ومجاني بعد تنزيل واحد حجمه 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-أدخل المفاتيح في **Settings → Connection** أو اضبط متغيّرات البيئة قبل التشغيل. يستخدم اتصالا OpenRouter المفتاح نفسه. تغيير المزوّد يوقف الاستماع التلقائي. مع [Ollama](https://ollama.com/download)، عطّل خدمات السحابة وشغّل `ollama pull qwen3-vl:2b-instruct`، ثم اختر **Ollama** والنموذج على `127.0.0.1:11434`. مع [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) على Mac أو Windows، حمّل نموذج صور مثل Qwen4 وعطّل مشاركة الشبكة واترك API المحلي على `127.0.0.1:8080` واضغط **Refresh** في Opensky.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## تشغيل النماذج محليًا
 
-تعمل الخيارات المحلية دون إنترنت بعد تنزيل النماذج. لإضافة الصوت إلى Ollama أو Studio أو Vercel استخدم خادم Whisper من مصدر Studio. يلزم Node.js 22.18+ أو 24 وCMake وأدوات C++ وcurl وtar. يثبّت الإعداد النموذج متعدد اللغات `base` بحجم 148 MB. أضف `--small` عند الإعداد لتنزيل نموذج 488 MB. اترك الخادم يعمل، واضغط **Refresh** وابحث عن **Whisper ready**. الأمر المحلي المطابق لا يُرسل إلى نموذج الرؤية. إذا لم يدعم Whisper لغتك، اكتب أو اختر نموذجًا صوتيًا يفهمها.
+- **Keep it on this Mac** / **this PC** — خاص ومجاني بعد تنزيل واحد حجمه 1.9 GB.
+- **Connect your own server** — على Linux، أو لاستخدام نموذجك الخاص، شغّل خادمًا وأدخل عنوانه. يحتاج الصوت على Linux إلى Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-يشغّل **MiniCPM Live** نموذج MiniCPM-o 4.5 محليًا بحجم يقارب 6.8 GB. يرسل صوتًا وصورة كل ثانية، حتى في الصمت، ويجيب بنص. للنقر والكتابة بواسطة الصوت اختر نموذج رؤية مع Whisper. نفّذ الأوامر التالية في مجلد Studio، ثم اسأل في **MiniCPM Live** عن لون زر أثناء تبديل النوافذ.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## الخصوصية والتحكّم
 
-يشارك Gemini Live وMiniCPM Live الميكروفون والشاشة الأساسية حتى في الصمت. يعالج MiniCPM البيانات محليًا، وقد يترك ملفات مؤقتة عند تعطّله. يبدأ **Listen automatically on launch** المشاركة فور فتح التطبيق. أغلق النوافذ الخاصة وراقب كل إجراء. قد يختار النموذج هدفًا خاطئًا أو يفسّر نص الصفحة كتعليمات. استخدم خوادم محلية موثوقة. الاتصالات المحلية لا تتحوّل تلقائيًا إلى السحابة.
+يشارك Gemini Live وMiniCPM Live الميكروفون والشاشة الأساسية حتى في الصمت. يعالج MiniCPM البيانات محليًا، وقد يترك ملفات مؤقتة عند تعطّله. يبدأ **Start listening when Opensky opens** المشاركة فور فتح التطبيق. أغلق النوافذ الخاصة وراقب كل إجراء. قد يختار النموذج هدفًا خاطئًا أو يفسّر نص الصفحة كتعليمات. استخدم خوادم محلية موثوقة. الاتصالات المحلية لا تتحوّل تلقائيًا إلى السحابة.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky مجاني. لا رسوم API للأوامر والنماذج المحل
 
 ## حل المشكلات
 
-إن كانت قائمة النماذج فارغة، شغّل الخادم واضغط **Refresh**. مع **Text only** افحص Whisper وإذن الميكروفون. على Mac أعد فتح التطبيق بعد منح الإذن. على Linux افحص أدوات سطح المكتب ودعم العلبة، وافتح Secret Service أو KWallet لحفظ المفاتيح. أوقف المهمة إذا أخطأت النقرة مكانها. أخرج النماذج الكبيرة من الذاكرة إذا تعذّر تحميل MiniCPM.
+الصوت مضمّن على Mac وWindows، ويتحول كلامك فيهما إلى نص على جهازك افتراضيًا. في المحادثة المباشرة يصل صوتك إلى الذكاء الاصطناعي نفسه. ويسمعك ChatGPT مباشرةً أيضًا إذا كان **Turn speech into text on this computer** مغلقًا، وهو كذلك في البداية على Linux. راجع **Settings → Voice** قبل أن تتكلم. إذا كان الميكروفون مغلقًا فافتح **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

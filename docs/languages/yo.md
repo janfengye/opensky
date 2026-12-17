@@ -22,37 +22,39 @@
 
 ## Ìgbàsílẹ̀
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Ètò kọ̀ǹpútà | Ìgbàsílẹ̀ | Fífi sí ẹ̀rọ |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Ṣí DMG, fa Opensky sí **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Ṣí DMG, fa Opensky sí **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 A fọwọ́ sí àpò Mac àti Windows. Apple fìdí ètò Mac àti àwòrán disiki rẹ̀ múlẹ̀. X11 ń lo `xdotool`. Fún Omarchy, tẹ̀lé ìtọ́sọ́nà Hyprland fún igi tó máa dúró lókè àti àwọn abuja. Hyprland nílò ìbojú kan tó ń ṣiṣẹ́.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Ṣàyẹ̀wò àtúnṣe ní **Settings → Preferences → Check for Updates** tàbí ní àgbègbè àmì ètò. O lè tan **Check GitHub daily for updates** tí o bá fẹ́. Lórí Mac àti Linux AppImage, o lè fi àtúnṣe sí ẹ̀rọ láti inú ètò náà. Ṣe àtúnṣe àpò tar.gz fúnra rẹ.
+Wá àwọn ìmúdójúìwọ̀n nínú tray tàbí ní **Settings → More → Updates**. Opensky lè wo GitHub lẹ́ẹ̀kan lójúmọ́, ó sì máa ń béèrè kọ́kọ́. Ìwọ fúnra rẹ ni kí o mú `tar.gz` dójúìwọ̀n.
 
 <a id="quick-start"></a>
 
 ## Bí a ṣe bẹ̀rẹ̀
 
-1. Fún ìdánwò láìsí àkọọ́lẹ̀, yan **Skip for now**. Kọ `label Ẹ káàbọ̀`, tẹ <kbd>Enter</kbd>. Ìkíni náà yóò hàn. Tẹ `open downloads` láti ṣí fódà Downloads.
-2. Fún ohùn tàbí ìbéèrè nípa ìbojú, ṣí **Settings → Connection**. Yan àwòṣe tí ó ní **Voice** tàbí **Live audio + video**. Pẹ̀lú kọ́kọ́rọ́ Google AI Studio, Gemini 4 Live ni àkọ́kọ́. Opensky tún lè rí ìwọlé ChatGPT nínú Codex. Yan **Continue → Check all permissions**. Lórí Mac, fún **Accessibility** àti **Screen Recording** láṣẹ, ṣí Opensky padà tí a bá ní kí o ṣe bẹ́ẹ̀. Fún **Microphone** láṣẹ fún ohùn. Windows kò lè darí fèrèsé tí a ṣí bí alákóso. Linux máa ṣàyẹ̀wò irinṣẹ́ ojú iṣẹ́.
-3. Yan **Start listening** tàbí **Use text only**. Fún àwòṣe ọ̀rọ̀ kíkọ, tẹ **Save changes**. Olùpèsè àti àwòṣe yóò hàn lábẹ́ ibi tí o ti ń kọ. Ṣí igi pẹ̀lú <kbd>Ctrl</kbd> + <kbd>Space</kbd> tàbí **Show Opensky** ní àgbègbè àmì ètò. Igi náà a fara pamọ́ nígbà iṣẹ́. Wo **Preferences** bí abuja bá bá ètò míì jà.
+1. Ṣí Opensky kí o sì tẹ̀lé ìṣètò. Ó máa dán gbohùngbohùn wò, ó máa ràn ọ́ lọ́wọ́ láti yan AI, ó sì máa béèrè àyè tí ó nílò.
+2. Kò sí àkáǹtì? Yan **Decide later** kí o sì parí ìṣètò. Lẹ́yìn náà tẹ `label Ẹ káàbọ̀` sínú ọ̀pá náà kí o sì tẹ <kbd>Enter</kbd>. Àmì kan máa hàn fún ìgbà díẹ̀. [`open downloads`](../commands.md) máa ń ṣí àpò Downloads rẹ.
+3. Opensky máa ń béèrè kí ó tó fi nǹkan ránṣẹ́, rà á, pa á rẹ́, gbé e, tàbí gba á sílẹ̀. Tẹ tàbí sọ **Allow**. Láti sanwó tàbí pa nǹkan rẹ́, o gbọ́dọ̀ tẹ asin tàbí àwọn bọ́tìnnì.
 
-Lórí Mac, yan **Settings → Permissions → Microphone → Allow**. Bí a kò bá fún un láṣẹ, gba Opensky láàyè ní **Privacy & Security → Microphone** nínú macOS, jáde kúrò nínú ètò náà pátápátá, kí o sì ṣí i padà.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Ohùn wà nínú Mac àti Windows. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa, bí ó ṣe rí ní ìbẹ̀rẹ̀ lórí Linux. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**.
 
 ### Lo èdè rẹ
 
-Ṣí **Settings → Connection → Language**. Yan **Automatic** fún yíyí èdè, tàbí yan Yorùbá fún àṣẹ ohùn kúkúrú àti ìdáhùn. Kọ `Yi lọ sí ìsàlẹ̀` láti yí ojú ìwé lọ láìlo àwòṣe. Ìbéèrè tó jinlẹ̀ nílò àwòṣe tó mọ Yorùbá.
+Ṣí **Settings → Voice → Language**. Yan **Automatic** fún yíyí èdè, tàbí yan Yorùbá fún àṣẹ ohùn kúkúrú àti ìdáhùn. Kọ `Yi lọ sí ìsàlẹ̀` láti yí ojú ìwé lọ láìlo àwòṣe. Ìbéèrè tó jinlẹ̀ nílò àwòṣe tó mọ Yorùbá.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 ### Àwọn fèrèsé Opensky
 
-| Àṣẹ | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Àṣẹ](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 **Ṣé mo nílò ChatGPT?** Rárá. Àwọn àṣẹ tó wà nínú ètò náà ń ṣiṣẹ́ láìsí àkọọ́lẹ̀. Àwọn iṣẹ́ orí íńtánẹ́ẹ̀tì lè gba àfikún owó.
 
-**Ṣé mo lè fi ohùn pàṣẹ láìsí íńtánẹ́ẹ̀tì?** Bẹ́ẹ̀ ni. Ṣe ìgbàsílẹ̀ àwòṣe tó lóye àwòrán àti Whisper tó gbọ́ ọ̀pọ̀ èdè. Lo méjèèjì lórí kọ̀ǹpútà rẹ kí o sì pa àwọn iṣẹ́ cloud inú Ollama. [Àwòṣe inú kọ̀ǹpútà](#local)
+**Ṣé mo lè fi ohùn pàṣẹ láìsí íńtánẹ́ẹ̀tì?** Bẹ́ẹ̀ ni. **Keep it on this Mac** / **this PC** — Ìkọ̀kọ̀ ni, ọ̀fẹ́ sì ni lẹ́yìn gbígba 1.9 GB sílẹ̀ lẹ́ẹ̀kan. [Àwòṣe inú kọ̀ǹpútà](#local)
 
 **Kí ni mo lè ní kí Opensky ṣe?** “Fi bọ́tìnì tó ń pa ohùn máìkì hàn mí.”
 
@@ -117,23 +119,32 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 
 ## Yan ìsopọ̀
 
-| Ìsopọ̀ | Bí ó ṣe ń ṣiṣẹ́ |
+| **Settings → Your AI** | Yan ìsopọ̀ |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Yan **Sign in** tàbí ṣiṣẹ́ `codex login`. Ó rán ohùn díẹ̀ àti àwòrán lẹ́yìn tí o sinmi. Lórí àwòṣe tó bá mu, **Fast** àti **Ultrafast** dín ìsinmi láti 360 sí 260 ms, wọ́n sì lè lo ìpín Codex tó pọ̀ sí i. Bí ìbéèrè bá kùnà, kò yí padà sí API tí a ń sanwó fún. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Ó ń rán ohùn àti ìbojú àkọ́kọ́ nígbà tó ń tẹ́tí sí ọ. Lo `gemini-4-live` pẹ̀lú kọ́kọ́rọ́ Google tàbí `google/gemini-3.8-live` pẹ̀lú kọ́kọ́rọ́ OpenRouter tó ní realtime (alpha). Fún ọ̀rọ̀ kíkọ nìkan, ó ń rán àwòrán nígbà tó bá yẹ. |
-| OpenAI API · Realtime | Lo kọ́kọ́rọ́ OpenAI API ọ̀tọ̀ tó ní Realtime. Àkọ́kọ́ ni `gpt-realtime-2.1`. Dán mini wò fún àṣẹ kúkúrú. Ó ń rán àwòrán nígbà tí o bẹ̀rẹ̀ sí í sọ̀rọ̀ àti àwòrán míì bí ìbojú bá yí padà. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Fi kọ́kọ́rọ́ gateway sí i, yan `openai/gpt-6.1-terra`, àwòṣe àwòrán tó ń pe irinṣẹ́, tàbí ID `provider/model`. Whisper ń yí ohùn padà sí ọ̀rọ̀ kíkọ nínú kọ̀ǹpútà rẹ. Vercel àti olùpèsè àwòṣe gba ọ̀rọ̀ àti àwòrán tó yẹ. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` ni àkọ́kọ́ bí ó bá wà. Yan àwòṣe tó gba àwòrán àti ìpè irinṣẹ́. **Voice** lè gba ohùn díẹ̀. OpenRouter àti olùpèsè àwòṣe gba ìbéèrè náà. |
+| **Use ChatGPT** | Ó ń lo ètò ChatGPT rẹ. |
+| **Keep it on this Mac** / **this PC** | Ìkọ̀kọ̀ ni, ọ̀fẹ́ sì ni lẹ́yìn gbígba 1.9 GB sílẹ̀ lẹ́ẹ̀kan. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Fi kọ́kọ́rọ́ sí **Settings → Connection** tàbí ṣètò àwọn oníyípadà ṣáájú ìbẹ̀rẹ̀. Ìsopọ̀ OpenRouter méjèèjì ń lo kọ́kọ́rọ́ kan. Yíyí olùpèsè mú ìgbọ́ran aládàáṣiṣẹ́ dúró. Pa iṣẹ́ cloud ti [Ollama](https://ollama.com/download), ṣiṣẹ́ `ollama pull qwen3-vl:2b-instruct`, yan àwòṣe ní `127.0.0.1:11434`. Nínú [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) lórí Mac tàbí Windows, gbé àwòṣe àwòrán bí Qwen4 wọlé. Pa pínpín nẹ́tíwọ́kì, fi API sí `127.0.0.1:8080`, tẹ **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Àwòṣe inú kọ̀ǹpútà
 
-Lẹ́yìn ìgbàsílẹ̀ àwòṣe, wọ́n lè ṣiṣẹ́ láìsí ayélujára. Fún ohùn nínú Ollama, Studio tàbí Vercel, lo Whisper láti inú kóòdù Studio. Node.js 22.18+ tàbí 24, CMake, C++, curl àti tar ṣe pàtàkì. Ìfisílẹ̀ gba `base` èdè púpọ̀ (148 MB). Fi `--small` kún àṣẹ ìfisílẹ̀ fún 488 MB. Jẹ́ kí olupin ṣiṣẹ́, tẹ **Refresh**, wá **Whisper ready**. Àṣẹ inú kọ̀ǹpútà tí a mọ̀ dáadáa kò nílò àwòṣe àwòrán. Tí Whisper kò bá mọ èdè rẹ, kọ̀wé tàbí yan àwòṣe ohùn tó mọ̀ ọ́n.
+- **Keep it on this Mac** / **this PC** — Ìkọ̀kọ̀ ni, ọ̀fẹ́ sì ni lẹ́yìn gbígba 1.9 GB sílẹ̀ lẹ́ẹ̀kan.
+- **Connect your own server** — Lórí Linux, tàbí fún model tìrẹ, bẹ̀rẹ̀ server kí o sì tẹ àdírẹ́sì rẹ̀. Ohùn lórí Linux nílò Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** ń lo olupin MiniCPM-o 4.5 lórí kọ̀ǹpútà (nǹkan bí 6.8 GB). Ó ń gba ohùn àti àwòrán kan ní ìṣẹ́jú àáyá kọ̀ọ̀kan bí o tilẹ̀ dákẹ́. Ó ń dáhùn ní kíkọ. Fún títẹ bọ́tìnì tàbí kíkọ pẹ̀lú ohùn, lo àwòṣe àwòrán àti Whisper. Ṣiṣẹ́ àwọn àṣẹ tó tẹ̀lé nínú àpò fáìlì Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Àṣírí
 
-Gemini Live àti MiniCPM Live ń pín gbohùngbohùn àti ìbojú àkọ́kọ́ bí o bá dákẹ́. MiniCPM ń ṣiṣẹ́ nínú kọ̀ǹpútà, ó sì lè fi fáìlì ìgbà díẹ̀ sílẹ̀ tí ó bá dá dúró lójijì. **Listen automatically on launch** ń bẹ̀rẹ̀ pínpín nígbà tí o ṣí ètò náà. Ti fèrèsé àṣírí, kí o sì wo ohun tí àwòṣe ń ṣe. Ó lè yan ibi tí kò tọ́ tàbí gba ọ̀rọ̀ ojú ìwé bí àṣẹ.
+Gemini Live àti MiniCPM Live ń pín gbohùngbohùn àti ìbojú àkọ́kọ́ bí o bá dákẹ́. MiniCPM ń ṣiṣẹ́ nínú kọ̀ǹpútà, ó sì lè fi fáìlì ìgbà díẹ̀ sílẹ̀ tí ó bá dá dúró lójijì. **Start listening when Opensky opens** ń bẹ̀rẹ̀ pínpín nígbà tí o ṣí ètò náà. Ti fèrèsé àṣírí, kí o sì wo ohun tí àwòṣe ń ṣe. Ó lè yan ibi tí kò tọ́ tàbí gba ọ̀rọ̀ ojú ìwé bí àṣẹ.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky jẹ́ ọ̀fẹ́. Àṣẹ àti àwòṣe inú kọ̀ǹpútà kò ná 
 
 ## Ṣíṣe àtúnṣe ìṣòro
 
-Bí àtòjọ bá ṣófo, bẹ̀rẹ̀ olupin, tẹ **Refresh**. Bí **Text only** bá hàn, ṣàyẹ̀wò Whisper àti àṣẹ gbohùngbohùn. Lórí Mac, ṣí padà lẹ́yìn fífi àṣẹ fún un. Lórí Linux, ṣàyẹ̀wò irinṣẹ́ ojú iṣẹ́ àti àgbègbè àmì, ṣí Secret Service tàbí KWallet láti tọ́jú kọ́kọ́rọ́. Dá iṣẹ́ dúró bí ó bá tẹ ibi tí kò tọ́. Yọ àwòṣe ńlá míì nínú ìrántí tí MiniCPM kò bá wọlé.
+Ohùn wà nínú Mac àti Windows. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa, bí ó ṣe rí ní ìbẹ̀rẹ̀ lórí Linux. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

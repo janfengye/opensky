@@ -22,17 +22,17 @@
 
 ## ดาวน์โหลด
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-ตรวจอัปเดตจาก **Settings → Preferences → Check for Updates** หรือถาดระบบ เปิด **Check GitHub daily for updates** ได้ตามต้องการ Mac และ Linux AppImage ติดตั้งอัปเดตจากแอปได้ ส่วน `tar.gz` ให้อัปเดตเอง
+ดูการอัปเดตได้จากถาดระบบหรือที่ **Settings → More → Updates** Opensky ตรวจสอบ GitHub ได้วันละครั้ง โดยจะถามก่อน ส่วนไฟล์ `tar.gz` ต้องอัปเดตเอง
 
 | OS | ดาวน์โหลด | ติดตั้ง |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | เปิดไฟล์ DMG แล้วลาก Opensky ไปที่ **Applications** |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | สำหรับ AppImage ให้รัน `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · ติดตั้ง[เครื่องมือเดสก์ท็อป](../linux.md) แตกไฟล์ แล้วเรียกใช้ `./opensky` |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | เปิดไฟล์ DMG แล้วลาก Opensky ไปที่ **Applications** |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | สำหรับ AppImage ให้รัน `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · ติดตั้ง[เครื่องมือเดสก์ท็อป](../linux.md) แตกไฟล์ แล้วเรียกใช้ `./opensky` |
 
 ไฟล์ดาวน์โหลด Mac และ Windows มีลายเซ็นดิจิทัล และ Apple รับรองแอปกับอิมเมจดิสก์ Mac แล้ว เมื่อใช้ Omarchy / Hyprland ให้เปิดใช้งานเพียงจอเดียว ส่วน X11 ใช้ `xdotool`
 
@@ -52,35 +52,34 @@
 
 ## เริ่มต้นใช้งาน
 
-ลองได้โดยไม่ต้องมีบัญชี เลือก **Skip for now** พิมพ์ `label สวัสดี` แล้วกด <kbd>Enter</kbd> ป้ายจะปรากฏชั่วครู่บนหน้าจอ พิมพ์ `open downloads` เพื่อเปิดโฟลเดอร์ดาวน์โหลด
+1. เปิด Opensky แล้วทำตามขั้นตอนตั้งค่า ระบบจะลองไมโครโฟน ช่วยเลือก AI และขอสิทธิ์ที่จำเป็น
+2. ไม่มีบัญชีใช่ไหม เลือก **Decide later** แล้วตั้งค่าให้เสร็จ จากนั้นพิมพ์ `label สวัสดี` ในแถบแล้วกด <kbd>Enter</kbd> ป้ายข้อความจะปรากฏครู่หนึ่ง ส่วน [`open downloads`](../commands.md) จะเปิดโฟลเดอร์ดาวน์โหลด
+3. Opensky จะถามก่อนส่ง ซื้อ ลบ ย้าย หรือบันทึกสิ่งใด กดหรือพูดว่า **Allow** การจ่ายเงินหรือลบต้องคลิกหรือกดปุ่มเท่านั้น
 
-1. ถ้าจะใช้เสียงหรือถามเกี่ยวกับหน้าจอ ให้เปิด **Connection** เมื่อมีคีย์ Google AI Studio แอปจะเริ่มที่ **Gemini 4 Live** นอกจากนี้ยังตรวจหาผู้ให้บริการที่ตั้งค่าไว้หรือบัญชี ChatGPT ที่เข้าสู่ระบบผ่าน Codex เลือก **Voice** หรือ **Live audio + video** เมื่อต้องการใช้เสียง
-2. เลือก **Continue → Check all permissions** บน Mac อนุญาต **Accessibility** และ **Screen Recording** แล้วเปิดแอปใหม่เมื่อระบบแจ้ง Windows ควบคุมหน้าต่างที่ทำงานด้วยสิทธิ์ผู้ดูแลระบบไม่ได้ Linux ตรวจสอบเครื่องมือเดสก์ท็อป อนุญาต **Microphone** สำหรับเสียง
-3. เลือก **Start listening** หรือ **Use text only** สำหรับโมเดลข้อความให้ใช้ **Save changes** ชื่อโมเดลอยู่ใต้ช่องพิมพ์ และเปลี่ยนได้ใน **Settings → Connection** กด <kbd>Ctrl</kbd> + <kbd>Space</kbd> หรือเลือก **Show Opensky** จากถาดระบบ แถบจะหลบขณะทำงาน หากแป้นลัดซ้ำ ให้ดู **Preferences**
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-บน Mac ไปที่ **Settings → Permissions → Microphone → Allow** ถ้าเคยปฏิเสธการเข้าถึง ให้เปิดสิทธิ์ Opensky ใน **Privacy & Security → Microphone** ของ macOS แล้วออกจากแอปและเปิดใหม่
+Mac และ Windows มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ซึ่งบน Linux จะปิดอยู่ตอนเริ่มต้น ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access**
 
 > [!IMPORTANT]
-> กด **Stop** ในแถบหรือถาดระบบเพื่อจบเซสชัน ถ้าแป้นลัดส่วนกลางทำงาน กด <kbd>Esc</kbd> เพื่อหยุด และกดซ้ำภายในหนึ่งวินาทีเพื่อซ่อนแถบ สำหรับ Hyprland ตั้ง `opensky --stop` ไว้กับ <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> ได้ **Gemini Live และ MiniCPM Live แชร์ไมค์และจอหลักต่อแม้ไม่มีเสียงพูด** MiniCPM ประมวลผลบนเครื่อง หากเปิด **Listen automatically on launch** จะเริ่มแชร์ตั้งแต่เปิดแอป ปิดหน้าต่างส่วนตัวและเฝ้าดูแต่ละการกระทำ ปุ่มหยุดย้อนการคลิกหรือกดแป้นที่เกิดไปแล้วไม่ได้
+> กด **Stop** ในแถบหรือถาดระบบเพื่อจบเซสชัน ถ้าแป้นลัดส่วนกลางทำงาน กด <kbd>Esc</kbd> เพื่อหยุด และกดซ้ำภายในหนึ่งวินาทีเพื่อซ่อนแถบ สำหรับ Hyprland ตั้ง `opensky --stop` ไว้กับ <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> ได้ **Gemini Live และ MiniCPM Live แชร์ไมค์และจอหลักต่อแม้ไม่มีเสียงพูด** MiniCPM ประมวลผลบนเครื่อง หากเปิด **Start listening when Opensky opens** จะเริ่มแชร์ตั้งแต่เปิดแอป ปิดหน้าต่างส่วนตัวและเฝ้าดูแต่ละการกระทำ ปุ่มหยุดย้อนการคลิกหรือกดแป้นที่เกิดไปแล้วไม่ได้
 
 [Opensky · Security](../../SECURITY.md)
 
 ### ใช้งานภาษาไทย
 
-ไปที่ **Settings → Connection → Language** เลือก **Automatic** เพื่อสลับภาษา หรือเลือกภาษาไทยสำหรับคำสั่งเสียงสั้น ๆ และคำตอบ พิมพ์ `เลื่อนลง` · `เลื่อนขึ้น` · `เปิดเครื่องคิดเลข` · `เปิดเบราว์เซอร์` เพื่อให้ทำงานบนเครื่อง ภาษาเสียงและคำขอซับซ้อนขึ้นอยู่กับโมเดล
+ไปที่ **Settings → Voice → Language** เลือก **Automatic** เพื่อสลับภาษา หรือเลือกภาษาไทยสำหรับคำสั่งเสียงสั้น ๆ และคำตอบ พิมพ์ `เลื่อนลง` · `เลื่อนขึ้น` · `เปิดเครื่องคิดเลข` · `เปิดเบราว์เซอร์` เพื่อให้ทำงานบนเครื่อง ภาษาเสียงและคำขอซับซ้อนขึ้นอยู่กับโมเดล
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## ภาพหน้าจอ
 
-ภาพตัวอย่างจาก macOS ใช้ข้อมูลสมมติ การตรวจสอบสิทธิ์ขึ้นอยู่กับระบบ ตั้งแป้นลัด ความเร็วเมาส์ และคำแนะนำเองใน **Preferences**
-
-| เริ่มต้นใช้งาน | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@
 
 **จำเป็นต้องใช้ ChatGPT ไหม** ไม่จำเป็น คำสั่งที่มีมาให้ใช้ได้โดยไม่ต้องมีบัญชี บริการคลาวด์อาจคิดค่าใช้จ่ายเพิ่มเติม
 
-**สั่งงานด้วยเสียงโดยไม่ต่ออินเทอร์เน็ตได้ไหม** ได้ ดาวน์โหลดโมเดลที่เข้าใจภาพและ Whisper รุ่นหลายภาษา เรียกใช้ทั้งคู่บนคอมพิวเตอร์ของคุณ แล้วปิดฟีเจอร์คลาวด์ของ Ollama [รันบนเครื่องของคุณ](#local)
+**สั่งงานด้วยเสียงโดยไม่ต่ออินเทอร์เน็ตได้ไหม** ได้ **Keep it on this Mac** / **this PC** — เป็นส่วนตัวและฟรีหลังดาวน์โหลด 1.9 GB ครั้งเดียว [รันบนเครื่องของคุณ](#local)
 
 **ขอให้ Opensky ทำอะไรได้บ้าง** “ชี้ปุ่มปิดไมค์ให้หน่อย”
 
@@ -104,27 +103,32 @@
 
 ## เลือกการเชื่อมต่อและโมเดล
 
-| **Settings → Connection** | เลือกการเชื่อมต่อและโมเดล | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | เข้าสู่ระบบ ChatGPT ผ่าน Codex เมื่อหยุดพูดระบบจะส่งคลิปเสียงพร้อมภาพหน้าจอ เลือกโมเดล **Voice** สำหรับเสียง | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | สตรีมเสียงกับภาพหน้าจอ ค่าเริ่มต้นคือ `gemini-4-live` โหมดข้อความจะส่งรูปเมื่อจำเป็น | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | ค่าเริ่มต้น `gpt-realtime-2.1` ลองรุ่น mini สำหรับคำสั่งสั้น ส่งภาพเมื่อเริ่มพูด และส่งใหม่เมื่อหยุดถ้าภาพเปลี่ยน คิดค่าบริการแยกจาก ChatGPT | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | ส่งข้อความและภาพหน้าจอตามต้องการ โมเดลเริ่มต้น `openai/gpt-6.1-terra` มีราคาสูงกว่า เลือกโมเดลที่รองรับรูปและการเรียกเครื่องมือ หรือกรอก `provider/model` Whisper ถอดเสียงบนเครื่อง ส่วน Vercel และผู้ให้บริการโมเดลจะได้รับข้อความและภาพ | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | ค่าเริ่มต้น `openai/gpt-6.1-terra` หากมีให้ใช้ เลือกโมเดลที่รองรับภาพและเครื่องมือ มองหา **Voice** หากใช้เสียง | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | เลือกการเชื่อมต่อและโมเดล |
+| --- | --- |
+| **Use ChatGPT** | ใช้แพ็กเกจ ChatGPT ของคุณ |
+| **Keep it on this Mac** / **this PC** | เป็นส่วนตัวและฟรีหลังดาวน์โหลด 1.9 GB ครั้งเดียว |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-ใช้ **Sign in** หรือ `codex login` เพื่อเข้า ChatGPT แอปเปิด Codex ไว้พร้อมใช้ **Fast** และ **Ultrafast** ลดช่วงเงียบที่ถือว่าจบคำสั่งจาก 360 เป็น 260 ms ในโมเดลที่รองรับ และอาจใช้โควตามากขึ้น หากหยุดกลางประโยคบ่อยให้เลือก **Use Codex settings** คำขอล้มเหลวจะไม่เปลี่ยนไปใช้ API แบบคิดเงิน วางคีย์ในหน้าตั้งค่าหรือกำหนด `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` หรือ `OPENAI_API_KEY` ก่อนเปิดแอป การเชื่อมต่อ OpenRouter ทั้งสองแบบใช้คีย์เดียวกัน การเปลี่ยนผู้ให้บริการจะปิดการฟังอัตโนมัติ
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## รันบนเครื่องของคุณ
 
-- **Ollama.** เริ่ม Ollama แล้วรัน `ollama pull qwen3-vl:2b-instruct` เลือกโมเดลใน **Settings → Connection** ที่อยู่ปริยาย `127.0.0.1:11434` หากใช้ออฟไลน์ให้ปิดฟีเจอร์คลาวด์
-- **MonstarX Studio.** โหลดโมเดลที่รับภาพบน Studio สำหรับ Mac หรือ Windows ปิดการแชร์ผ่านเครือข่าย และใช้ API บนเครื่องที่พอร์ต `8080` ใน Opensky เลือก **MonstarX Studio** กด **Refresh** แล้วบันทึก Studio 0.6.0 ต้องปิด **Memory Saver** เมื่อใช้ภาพ
-- **Whisper.** คำสั่งด้านล่างใช้ Node.js 22.18+ หรือ 24, CMake, เครื่องมือ C++, curl และ tar โมเดลหลายภาษา `base` ขนาด 148 MB เติม `--small` ตอนตั้งค่าเพื่อรับรุ่น 488 MB เปิดเซิร์ฟเวอร์ กด **Refresh** แล้วดู **Whisper ready** ถ้าข้อความตรงกับคำสั่งในตัว แอปข้ามการจับภาพและเรียกโมเดลภาพ Whisper อาจฟังผิด ให้เตรียมกด **Stop**
+- **Keep it on this Mac** / **this PC** — เป็นส่วนตัวและฟรีหลังดาวน์โหลด 1.9 GB ครั้งเดียว
+- **Connect your own server** — บน Linux หรือเมื่อใช้โมเดลของคุณเอง ให้เปิดเซิร์ฟเวอร์แล้วใส่ที่อยู่ เสียงบน Linux ต้องใช้ Whisper
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** ทำในโฟลเดอร์ซอร์สของ Studio ไฟล์โมเดลประมาณ 6.8 GB เลือก **MiniCPM Live** เพื่อถามเรื่องหน้าจอและรับคำตอบเป็นข้อความ แต่ละวินาทีส่งเสียงและ JPEG ไปยังเซิร์ฟเวอร์บนเครื่อง แม้กำลังเงียบ หากต้องการสั่งงานเดสก์ท็อปให้ใช้โมเดลภาพกับ Whisper **Stop** จบเซสชัน และปล่อยโมเดลเมื่อใช้ `--memory-saver` หยุดเซิร์ฟเวอร์ด้วย <kbd>Ctrl</kbd> + <kbd>C</kbd>
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky ใช้ฟรี คำสั่งในตัวและโมเ�
 
 ## การแก้ปัญหา
 
-ถ้าคลิกผิดที่ ให้ใช้เอกสารเปล่าทดสอบตำแหน่งและการปรับสเกล Hyprland ใช้ XWayland, `grim`, `wtype` และ `wlrctl` ยังไม่รองรับการควบคุมเดสก์ท็อป Wayland อื่น Linux ต้องมีตัวรับแจ้งสถานะสำหรับไอคอนถาด และ Secret Service หรือ KWallet สำหรับคีย์ ถ้ารายการโมเดลว่าง ให้เปิดเซิร์ฟเวอร์แล้วกด **Refresh** ถ้าเจอ **Text only** ให้ตรวจ Whisper ทดสอบแป้นลัดหยุดบน Omarchy และใช้บัญชีผู้ใช้ปกติ
+Mac และ Windows มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ซึ่งบน Linux จะปิดอยู่ตอนเริ่มต้น ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access** [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

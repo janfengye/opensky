@@ -82,7 +82,7 @@ app
     async function shot(name, page, code) {
       const win = find(page);
       await win.webContents.executeJavaScript(code + ";0", true);
-      await wait(900);
+      await wait(1600);
       const png = await win.webContents.capturePage();
       if (png.isEmpty()) throw Error("Empty capture: " + name);
       fs.writeFileSync(path.join(output, name + ".png"), png.toPNG());

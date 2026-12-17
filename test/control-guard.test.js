@@ -467,6 +467,26 @@ test("an unverified positionless click cannot repeat while the screen is unchang
   await guard.before({ action: "right_click" }, noop);
   assert.deepEqual(events, ["ask", "ask"]);
 });
+test("aborted or empty reads in before() never overwrite observation", async () => {
+  const { guard } = setup();
+  let release;
+  guard.read = () => new Promise((resolve) => (release = resolve));
+  const pending = guard.before({ action: "type", text: "hi" }, noop);
+  guard.reset();
+  await guard.observe("fresh-turn-2");
+  const turn2 = guard.observation;
+  release("stale-turn-1");
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.equal(guard.observation, turn2);
+
+  const empty = setup().guard;
+  empty.read = async () => null;
+  await assert.rejects(
+    empty.before({ action: "type", text: "hi" }, noop),
+    /target changed/,
+  );
+  assert.equal(empty.observation, null);
+});
 test("a late screen update is sampled once without sending more input", async () => {
   const { guard, events } = setup({
     screen: ["before", "before", "after", "after", "next"],

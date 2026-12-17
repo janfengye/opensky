@@ -22,37 +22,39 @@
 
 ## Khoasolla
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistimi | Khoasolla | Ho kenya |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Liphutheloana tsa Mac le Windows li tekennoe. Apple e netefalitse lenaneo la Mac le setšoantšo sa diski. X11 e sebelisa `xdotool`. Ho Omarchy latela tataiso ea Hyprland bakeng sa bara e phaphametseng le likhaoletso. Hyprland e hloka skrine se le seng se sebetsang.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Hlahloba lintlafatso ho **Settings → Preferences → Check for Updates** kapa tereing. Ha u batla, bulela **Check GitHub daily for updates**. Ho Mac le Linux AppImage, kenya lintlafatso ka har’a lenaneo. Ntlafatsa sephutheloana sa tar.gz ka letsoho.
+Batla dintlafatso ho tray kapa ho **Settings → More → Updates**. Opensky e ka sheba GitHub hanngwe ka letsatsi, mme e botsa pele. Ntlafatsa `tar.gz` ka bowena.
 
 <a id="quick-start"></a>
 
 ## Qala ho sebelisa
 
-1. Ntle le ak’haonte, khetha **Skip for now**, ngola `label Lumela` ebe u tobetsa <kbd>Enter</kbd>. “Lumela” e tla hlaha. Ngola `open downloads` ho bula foldara ea Downloads.
-2. Bakeng sa lentsoe kapa lipotso tsa skrine, bula **Settings → Connection**. Khetha **Voice** kapa **Live audio + video**. Ka senotlolo sa Google AI Studio khetho ea pele ke Gemini 4 Live. Opensky e ka fumana le ho kena ha ChatGPT ka Codex. Khetha **Continue → Check all permissions**. Ho Mac lumella **Accessibility** le **Screen Recording** ’me u bule hape ha ho hlokahala. Lumella **Microphone** bakeng sa lentsoe. Windows ha e laole lifensetere tse nang le tumello ea motsamaisi. Linux e hlahloba lisebelisoa.
-3. Khetha **Start listening** kapa **Use text only**. Bakeng sa mongolo khetha **Save changes**. Mofani le mohlala li hlaha ka tlaase ho sebaka sa ho kenya mongolo. Bula bara ka <kbd>Ctrl</kbd> + <kbd>Space</kbd> kapa **Show Opensky** tereing. Bara e ipata ha e sebetsa. Sheba **Preferences** bakeng sa tsela e khaoletsang.
+1. Bula Opensky o latele tlhophiso. E leka maekrofouno ya hao, e o thusa ho kgetha AI, mme e kopa tumello eo e e hlokang.
+2. Ha o na akhaonto? Kgetha **Decide later** mme o qete tlhophiso. Ebe o ngola `label Lumela` bareng mme o tobetse <kbd>Enter</kbd>. Leibole e hlaha nakwana. [`open downloads`](../commands.md) e bula foldara ya Downloads.
+3. Opensky e a botsa pele e romela, e reka, e hlakola, e tsamaisa kapa e rekota ntho. Tobetsa kapa o re **Allow**. Ho lefa kapa ho hlakola, o tlameha ho tlelika kapa ho tobetsa dikonopo.
 
-Ho Mac khetha **Settings → Permissions → Microphone → Allow**. Ha tumello e hanetsoe, lumella Opensky ho **Privacy & Security → Microphone** ho macOS, koala lenaneo ka ho feletseng ’me u le qale hape.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**.
 
 ### Sebelisa puo ea hao
 
-Bula **Settings → Connection → Language**. Sebelisa **Automatic** ho fetola lipuo kapa khetha Sesotho bakeng sa litaelo tse khutšoanyane le likarabo. Ngola `Ho bonahala eng?` ka mohlala o utloisisang Sesotho. Litaelo tse ka tlase li sebetsa ntle le mohlala.
+Bula **Settings → Voice → Language**. Sebelisa **Automatic** ho fetola lipuo kapa khetha Sesotho bakeng sa litaelo tse khutšoanyane le likarabo. Ngola `Ho bonahala eng?` ka mohlala o utloisisang Sesotho. Litaelo tse ka tlase li sebetsa ntle le mohlala.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Pontšong Opensky e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo 
 
 ### Lifensetere tsa Opensky
 
-| Taelo | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Taelo](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Pontšong Opensky e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo 
 
 **Na ke hloka ChatGPT?** Che. Litaelo tse seng li le lenaneong li sebetsa ntle le ak’haonte. Litšebeletso tsa cloud li ka u lefisa chelete e eketsehileng.
 
-**Na nka fana ka litaelo ka lentsoe ntle le inthanete?** E. Khoasolla mohlala o utloisisang litšoantšo le Whisper ea lipuo tse ngata. Li sebelise ka bobeli k’homphieutheng ea hao ebe u tima litšebeletso tsa cloud tsa Ollama. [Mehlala e sebetsang k’homphieutheng](#local)
+**Na nka fana ka litaelo ka lentsoe ntle le inthanete?** E. **Keep it on this Mac** / **this PC** — Ke ya lekunutu ebile ke ya mahala kamora ho jarolla 1.9 GB hanngwe. [Mehlala e sebetsang k’homphieutheng](#local)
 
 **Nka kopa Opensky ho etsa eng?** “Mpontše konopo ea ho tima maekerofounu.”
 
@@ -117,23 +119,32 @@ Pontšong Opensky e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo 
 
 ## Khetha khokahanyo
 
-| Khokahanyo | Mokhoa le litlhoko |
+| **Settings → Your AI** | Khetha khokahanyo |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Khetha **Sign in** kapa u sebelise `codex login`. Molumo le setšoantšo li romeloa ha u khefutsa. Ho mehlala e loketseng, **Fast** le **Ultrafast** li fokotsa khefu ho tloha ho 360 ho ea ho 260 ms ’me li ka sebelisa kabelo e khōloanyane ea Codex. Ho hlōleha ha ho fetole tefo ho API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | E romela maekrofono le skrine se seholo nakong ea ho mamela. Sebelisa `gemini-4-live` ka senotlolo sa Google kapa `google/gemini-3.8-live` ka senotlolo sa OpenRouter se nang le realtime (alpha). Ka mongolo litšoantšo li romeloa ha li hlokahala. |
-| OpenAI API · Realtime | Sebelisa senotlolo se seng sa OpenAI API se nang le Realtime. Mohlala oa pele ke `gpt-realtime-2.1`. Leka mini bakeng sa litaelo tse khutšoanyane. Setšoantšo se romeloa qalong ea ho bua le hape haeba skrine se fetoha. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Kenya senotlolo sa gateway. Khetha `openai/gpt-6.1-terra` kapa mohlala oa litšoantšo le lisebelisoa, kapa ID ea `provider/model`. Whisper e fetola lentsoe hore e be mongolo k’homphieutheng. Vercel le mofani ba fumana mongolo le litšoantšo ha li hlokahala. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | Khetho ea pele ke `openai/gpt-6.1-terra` ha e le teng. Khetha mohlala o amohelang litšoantšo le lisebelisoa. **Voice** e amohela karolo ea molumo. OpenRouter le mofani ba fumana kopo. |
+| **Use ChatGPT** | E sebedisa moralo wa hao wa ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Ke ya lekunutu ebile ke ya mahala kamora ho jarolla 1.9 GB hanngwe. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Kenya linotlolo ho **Settings → Connection** kapa boleng bo loketseng pele u qala. Likhokahanyo tsa OpenRouter li arolelana senotlolo. Ho fetola mofani ho tima ho mamela ka boiketsetso. Tima leru ho [Ollama](https://ollama.com/download), sebelisa `ollama pull qwen3-vl:2b-instruct`, khetha mohlala ho `127.0.0.1:11434`. Ho [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) ho Mac kapa Windows, kenya mohlala oa litšoantšo joaloka Qwen4, tima ho arolelana marang-rang, boloka API ho `127.0.0.1:8080`, tobetsa **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Mehlala e sebetsang k’homphieutheng
 
-Ka mor’a ho khoasolla mehlala, tse sebetsang k’homphieutheng li ka sebetsa ntle le inthanete. Bakeng sa lentsoe ho Ollama, Studio kapa Vercel sebelisa Whisper ho tsoa khoutung ea Studio. Ho hlokahala Node.js 22.18+ kapa 24, CMake, C++, curl le tar. Ho kenngoa `base` ea lipuo tse ngata (148 MB). Kenya `--small` ha u seta bakeng sa 488 MB. Siea seva se matha, tobetsa **Refresh** ’me u shebe **Whisper ready**. Taelo e tšoanang hantle e sebetsa ntle le mohlala oa litšoantšo. Ha puo e le sieo ho Whisper, thaepa kapa khetha mohlala o utloisisang puo eo.
+- **Keep it on this Mac** / **this PC** — Ke ya lekunutu ebile ke ya mahala kamora ho jarolla 1.9 GB hanngwe.
+- **Connect your own server** — Ho Linux, kapa bakeng sa mmotlolo wa hao, qala seva o kenye aterese ya yona. Lentswe ho Linux le hloka Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** e sebelisa seva ea lehae ea MiniCPM-o 4.5 (hoo e ka bang 6.8 GB). E nka molumo le setšoantšo motsotsoana o mong le o mong leha u khutsitse. E araba ka mongolo. Ho tobetsa kapa ho thaepa ka lentsoe, sebelisa mohlala oa litšoantšo le Whisper. Sebelisa litaelo tse latelang ka har’a foldara ea Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Lekunutu
 
-Gemini Live le MiniCPM Live li arolelana maekrofono le skrine se seholo leha u khutsitse. MiniCPM e sebetsa k’homphieutheng, ’me e ka siea lifaele tsa nakoana ha e senyeha. **Listen automatically on launch** e qala ho arolelana ha u bula. Koala lifensetere tsa lekunutu, u shebe mehato. Moetso o ka fosa sepheo kapa oa nka mongolo oa leqephe e le taelo.
+Gemini Live le MiniCPM Live li arolelana maekrofono le skrine se seholo leha u khutsitse. MiniCPM e sebetsa k’homphieutheng, ’me e ka siea lifaele tsa nakoana ha e senyeha. **Start listening when Opensky opens** e qala ho arolelana ha u bula. Koala lifensetere tsa lekunutu, u shebe mehato. Moetso o ka fosa sepheo kapa oa nka mongolo oa leqephe e le taelo.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky ke mahala. Litaelo le mehlala ea lehae ha li lefelle API. ChatGPT e sebe
 
 ## Ho rarolla mathata
 
-Ha lenane le le feela, qala seva ebe u tobetsa **Refresh**. Ha ho hlaha **Text only**, hlahloba Whisper le tumello ea maekrofono. Ho Mac bula hape ka mor’a tumello. Linux hlahloba lisebelisoa le terei, ’me u bule Secret Service kapa KWallet ho boloka senotlolo. Emisa haeba ho tobetsa ho fosa. Ntša mehlala e meng e meholo memoring haeba MiniCPM e sa kene.
+Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

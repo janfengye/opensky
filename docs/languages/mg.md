@@ -22,37 +22,39 @@
 
 ## Fampidinana
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Rafitra | Fampidinana | Fametrahana |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Sokafy ny DMG ary tariho mankany amin’ny **Applications** ny Opensky. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Alefaso `Setup.exe`. Raha ZIP no ampiasaina, vahao ny lahatahiry manontolo ary sokafy `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Apetraho ny [fitaovana ho an’ny birao](../linux.md), vahao ny tahiry ary alefaso `./opensky`. Raha hampandeha ny AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Sokafy ny DMG ary tariho mankany amin’ny **Applications** ny Opensky. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Alefaso `Setup.exe`. Raha ZIP no ampiasaina, vahao ny lahatahiry manontolo ary sokafy `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Apetraho ny [fitaovana ho an’ny birao](../linux.md), vahao ny tahiry ary alefaso `./opensky`. Raha hampandeha ny AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Voasonia ny fonosana Mac sy Windows. Nohamarinin’i Apple ny rindranasa Mac sy ny sarin’ny kapila. Ny X11 mampiasa `xdotool`. Ho an’ny Omarchy, araho ny torolalana Hyprland hampitsingevana ny bara sy hametrahana hitsin-dàlana. Mitaky efijery iray miasa ny Hyprland.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Jereo ny fanavaozana amin’ny **Settings → Preferences → Check for Updates** na eo amin’ny faritra fampandrenesana. Alefaso **Check GitHub daily for updates** raha tianao. Azo apetraka ao amin’ny rindranasa ny fanavaozana amin’ny Mac sy Linux AppImage. Havaozy an-tanana ny fonosana tar.gz.
+Tadiavo ao amin’ny tray na **Settings → More → Updates** ny fanavaozana. Afaka mijery GitHub indray mandeha isan’andro ny Opensky, ary manontany aloha. Ianao no manavao ny `tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Fanombohana
 
-1. Raha hanandrana tsy misy kaonty, fidio **Skip for now**. Soraty `label Salama`, tsindrio <kbd>Enter</kbd>. Hiseho ny “Salama”. Soraty ny `open downloads` hanokafana ny lahatahiry Downloads.
-2. Ho an’ny feo na fanontaniana momba ny seho, sokafy **Settings → Connection** ary fidio **Voice** na **Live audio + video**. Gemini 4 Live no safidy voalohany amin’ny lakilen’ny Google AI Studio. Mety hahita fidirana ChatGPT ao amin’ny Codex koa i Opensky. Fidio **Continue → Check all permissions**. Amin’ny Mac, omeo **Accessibility** sy **Screen Recording**, sokafy indray raha asaina. Avelao **Microphone** ho an’ny feo. Tsy voafehy amin’ny Windows ny varavarankely manana fahefana ambony. Hamarinin’ny Linux ny fitaovan’ny birao.
-3. Fidio **Start listening** na **Use text only**. Ho an’ny modely an-tsoratra fidio **Save changes**. Miseho ambanin’ny saha fanoratana ny mpamatsy sy ny modely. Sokafy amin’ny <kbd>Ctrl</kbd> + <kbd>Space</kbd> na **Show Opensky** eo amin’ny faritra fampandrenesana ny bara. Miafina izy rehefa miasa. Jereo **Preferences** raha misy hitsin-dàlana mifanindry.
+1. Sokafy ny Opensky ary araho ny fandrindrana. Mizaha ny mikrô izy, manampy anao hisafidy AI ary mangataka ny alalana ilainy.
+2. Tsy manana kaonty? Safidio ny **Decide later** ary vitao ny fandrindrana. Avy eo soraty ao amin’ny bara ny `label Salama` dia tsindrio ny <kbd>Enter</kbd>. Hisy marika hiseho vetivety. Manokatra ny lahatahiry Downloads ny [`open downloads`](../commands.md).
+3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**. Mila manindry amin’ny totozy na amin’ny fanalahidy ianao raha handoa na hamafa.
 
-Amin’ny Mac, fidio **Settings → Permissions → Microphone → Allow**. Raha nolavina ny alalana, avelao i Opensky ao amin’ny **Privacy & Security → Microphone** an’ny macOS, akatona tanteraka izy ary sokafy indray.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
 
 ### Ampiasao ny fiteninao
 
-Sokafy **Settings → Connection → Language**. Ampiasao **Automatic** hiovaova fiteny na fidio Malagasy. Andramo `Ahodino midina` amin’ny modely mahazo teny Malagasy. Miasa samirery ireo baiko eto ambany.
+Sokafy **Settings → Voice → Language**. Ampiasao **Automatic** hiovaova fiteny na fidio Malagasy. Andramo `Ahodino midina` amin’ny modely mahazo teny Malagasy. Miasa samirery ireo baiko eto ambany.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 
 ### Ny varavarankelin’i Opensky
 
-| Baiko | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Baiko](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 
 **Mila ChatGPT ve aho?** Tsia. Mandeha tsy mila kaonty ireo baiko efa ao amin’ny rindranasa. Mety hisy sarany fanampiny ny tolotra an-tambajotra.
 
-**Afaka manome baiko am-peo ve aho raha tsy misy internet?** Eny. Sintomy ny maodely mahafantatra sary sy ny Whisper mahay fiteny maro. Alefaso amin’ny solosainao izy roa ary vonoy ny fampiasan’i Ollama ny cloud. [Modely eo amin’ny solosaina](#local)
+**Afaka manome baiko am-peo ve aho raha tsy misy internet?** Eny. **Keep it on this Mac** / **this PC** — Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha. [Modely eo amin’ny solosaina](#local)
 
 **Inona no azoko angatahina amin’ny Opensky?** “Atoroy ahy ny bokotra hamonoana ny mikrô.”
 
@@ -117,23 +119,32 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 
 ## Fifidianana fifandraisana
 
-| Fifandraisana | Fomba fiasa sy fepetra |
+| **Settings → Your AI** | Fifidianana fifandraisana |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Fidio **Sign in** na alefaso `codex login`. Rehefa miato ianao dia mandefa ampahan-peo sy sary. Ny **Fast** sy **Ultrafast** mampihena ny fiatoana amin’ny 360 ho 260 ms amin’ny modely manohana azy ary mety hampiasa ampahany betsaka kokoa amin’ny anjara Codex. Tsy mifindra ho azy amin’ny API misy sarany ny fangatahana tsy nahomby. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Mandefa feo sy ny seho voalohany mandritra ny fihainoana. Ampiasao `gemini-4-live` amin’ny lakilen’i Google na `google/gemini-3.8-live` amin’ny lakilen’i OpenRouter afaka mampiasa realtime (alpha). Raha soratra ihany, mandefa sary rehefa ilaina. |
-| OpenAI API · Realtime | Ampiasao lakile OpenAI API manokana manana fidirana Realtime. `gpt-realtime-2.1` no safidy voalohany. Andramo mini amin’ny baiko fohy. Mandefa sary rehefa manomboka miteny ianao, ary sary vaovao raha miova ny seho alohan’ny fiatoana. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Ampidiro ny lakilen’ny gateway ary fidio `openai/gpt-6.1-terra`, modely mandray sary sy antso fitaovana, na ID `provider/model`. Mamoaka soratra eo amin’ny solosaina i Whisper. Vercel sy ny mpamatsy modely no mandray ny soratra sy ny sary ilaina. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` no modely voalohany raha misy. Fidio izay mandray sary sy fitaovana. Ny **Voice** mandray ampahan-peo. OpenRouter sy ny mpamatsy no mahazo ny fangatahana. |
+| **Use ChatGPT** | Mampiasa ny drafitra ChatGPT anao. |
+| **Keep it on this Mac** / **this PC** | Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Ampidiro ao amin’ny **Settings → Connection** ny lakile na ampiasao ny toetra miova amin’ny tontolo alohan’ny fanombohana. Mitovy lakile ireo fifandraisana OpenRouter roa. Mamono fihainoana mandeha ho azy ny fanovana mpamatsy. Vonoy ny fampiasana rahona ao amin’ny [Ollama](https://ollama.com/download), alefaso `ollama pull qwen3-vl:2b-instruct`, fidio ny modely ao amin’ny `127.0.0.1:11434`. Ao amin’ny [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) amin’ny Mac na Windows, ampidiro modely mahita sary toy ny Qwen4. Vonoy ny fizarana tambajotra, avelao ny API eo amin’ny `127.0.0.1:8080` ary tsindrio **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Modely eo amin’ny solosaina
 
-Rehefa azo ireo modely dia miasa tsy misy aterineto. Ho an’ny feo ao amin’ny Ollama, Studio na Vercel, ampiasao ny Whisper avy amin’ny kaody Studio. Ilaina Node.js 22.18+ na 24, CMake, C++, curl sy tar. Alaina ny `base` amin’ny fiteny maro (148 MB). Ampio `--small` amin’ny fametrahana ho an’ny modely 488 MB. Avelao mandeha ny lohamilina, tsindrio **Refresh** ary jereo **Whisper ready**. Miasa tsy mandefa sary ny baiko eo an-toerana fantatra tsara. Raha tsy mahazo ny fiteninao i Whisper, manorata na fidio modely mahay azy.
+- **Keep it on this Mac** / **this PC** — Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha.
+- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny. Mila Whisper ny feo ao amin’ny Linux.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** mampiasa MiniCPM-o 4.5 eo an-toerana (eo amin’ny 6.8 GB). Mandray feo sy sary isaky ny segondra na mangina aza ianao, ary mamaly an-tsoratra. Ho an’ny fanindriana sy fanoratana amin’ny feo dia ampiasao modely mahita sary sy Whisper. Alefaso ao amin’ny lahatahiry Studio ireto baiko manaraka ireto.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Tsiambaratelo
 
-Mizara mikrô sy seho voalohany i Gemini Live sy MiniCPM Live na mangina aza ianao. Eo amin’ny solosaina no iasan’i MiniCPM, ary mety hisy rakitra vonjimaika raha tapaka tampoka. **Listen automatically on launch** manomboka mizara raha vao misokatra. Akatona ny varavarankely manokana ary araho maso ny asa. Mety hisafidy bokotra diso ny modely na handray soratra anaty pejy ho baiko.
+Mizara mikrô sy seho voalohany i Gemini Live sy MiniCPM Live na mangina aza ianao. Eo amin’ny solosaina no iasan’i MiniCPM, ary mety hisy rakitra vonjimaika raha tapaka tampoka. **Start listening when Opensky opens** manomboka mizara raha vao misokatra. Akatona ny varavarankely manokana ary araho maso ny asa. Mety hisafidy bokotra diso ny modely na handray soratra anaty pejy ho baiko.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Maimaim-poana ny Opensky. Tsy misy sarany API ny baiko sy modely eo an-toerana. 
 
 ## Famahana olana
 
-Raha foana ny lisitra, alefaso ny lohamilina ary tsindrio **Refresh**. Raha **Text only** no hita, jereo Whisper sy ny fahazoan’ny mikrô miasa. Amin’ny Mac sokafy indray rehefa avy nanome alalana. Amin’ny Linux jereo ireo fitaovana sy ny faritra fampandrenesana, sokafy Secret Service na KWallet hitahirizana lakile. Atsaharo raha diso toerana ny fanindriana. Esory ny modely lehibe hafa raha tsy miditra i MiniCPM.
+Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -116,6 +116,9 @@ function windows() {
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
+  const device = lib.func(
+    "int EnumDisplayDevicesW(const void *, uint32_t, void *, uint32_t)",
+  );
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
@@ -134,6 +137,19 @@ function windows() {
     focus,
     typing: () => windowsTyping(held),
     enterHeld: () => held(13) < 0,
+    // The number Windows gives the main display, or null if that's unclear.
+    // Chromium numbers the screens it captures in the same order.
+    primaryScreen() {
+      const main = [];
+      for (let i = 0; i < 64; i++) {
+        const info = Buffer.alloc(840); // DISPLAY_DEVICEW
+        info.writeUInt32LE(info.length);
+        if (!device(null, i, info, 0)) break;
+        // Switched on (1) and main (4).
+        if ((info.readUInt32LE(324) & 5) === 5) main.push(i);
+      }
+      return main.length === 1 ? main[0] : null;
+    },
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),
     move: (p) => {

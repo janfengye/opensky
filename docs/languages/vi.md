@@ -22,17 +22,17 @@
 
 ## Tải xuống
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Kiểm tra qua **Settings → Preferences → Check for Updates** hoặc khay hệ thống. Có thể bật **Check GitHub daily for updates**. Mac và Linux AppImage cài bản cập nhật ngay trong ứng dụng. Với `tar.gz`, hãy cập nhật thủ công.
+Tìm bản cập nhật từ khay hệ thống hoặc trong **Settings → More → Updates**. Opensky có thể kiểm tra GitHub mỗi ngày một lần và sẽ hỏi trước. Bạn tự cập nhật tệp `tar.gz`.
 
 | OS | Tải xuống | Cài đặt |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
 
 Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng ứng dụng và ảnh đĩa Mac. Khi dùng Omarchy / Hyprland, chỉ bật một màn hình. X11 dùng `xdotool`.
 
@@ -52,35 +52,34 @@ Tôi nhờ Opensky tìm máy ảnh Instax Mini 13 màu hồng trên JB Hi-Fi, m�
 
 ## Bắt đầu nhanh
 
-Chọn **Skip for now** để thử khi chưa có tài khoản. Gõ `label Xin chào` rồi nhấn <kbd>Enter</kbd>. Nhãn sẽ hiện trên màn hình trong chốc lát. Nhập `open downloads` để mở thư mục tải xuống.
+1. Mở Opensky và làm theo phần thiết lập. Ứng dụng thử micrô, giúp bạn chọn AI và xin các quyền cần thiết.
+2. Không có tài khoản? Chọn **Decide later** và hoàn tất thiết lập. Sau đó gõ `label Xin chào` vào thanh rồi nhấn <kbd>Enter</kbd>. Một nhãn sẽ hiện ra trong chốc lát. [`open downloads`](../commands.md) mở thư mục Tải xuống.
+3. Opensky hỏi trước khi gửi, mua, xóa, di chuyển hoặc ghi lại điều gì. Nhấn hoặc nói **Allow**. Để thanh toán hoặc xóa, bạn phải nhấp chuột hoặc nhấn phím.
 
-1. Để dùng giọng nói hoặc hỏi về màn hình, mở **Connection**. Nếu có khóa Google AI Studio, mặc định dùng **Gemini 4 Live**. Opensky cũng nhận biết nhà cung cấp đã cấu hình hoặc tài khoản ChatGPT đã đăng nhập trong Codex. Chọn mô hình có **Voice** hoặc **Live audio + video** nếu muốn nói.
-2. Chọn **Continue → Check all permissions**. Trên Mac cấp quyền **Accessibility** và **Screen Recording**, rồi mở lại ứng dụng nếu được yêu cầu. Trên Windows, ứng dụng không điều khiển được cửa sổ chạy với quyền quản trị. Trên Linux, ứng dụng kiểm tra các công cụ màn hình nền. Cho phép **Microphone** để dùng giọng nói.
-3. Chọn **Start listening** hoặc **Use text only**. Với mô hình văn bản, chọn **Save changes**. Mô hình hiện dưới ô nhập, có thể đổi ở **Settings → Connection**. Nhấn <kbd>Ctrl</kbd> + <kbd>Space</kbd> hoặc chọn **Show Opensky** từ khay hệ thống. Thanh lệnh tránh sang một bên khi làm việc. Nếu trùng phím tắt, hãy xem **Preferences**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Trên Mac, chọn **Settings → Permissions → Microphone → Allow**. Nếu đã từ chối quyền, cho phép Opensky trong **Privacy & Security → Microphone** của macOS, rồi thoát hẳn ứng dụng và mở lại.
+Giọng nói có sẵn trên Mac và Windows. Ở đó, theo mặc định, lời nói được chuyển thành văn bản ngay trên máy tính của bạn. Trong cuộc trò chuyện trực tiếp, giọng nói của bạn được gửi tới AI đó. ChatGPT cũng nghe bạn trực tiếp nếu **Turn speech into text on this computer** đang tắt, như lúc đầu trên Linux. Hãy xem **Settings → Voice** trước khi nói. Nếu micrô đang tắt, hãy mở **Settings → Access**.
 
 > [!IMPORTANT]
-> Chọn **Stop** trên thanh lệnh hoặc khay để kết thúc phiên. Khi có phím tắt toàn cục, nhấn <kbd>Esc</kbd> để dừng, sau đó nhấn lại trong vòng một giây để ẩn thanh. Trên Hyprland, đặt `opensky --stop` cho <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live và MiniCPM Live tiếp tục chia sẻ mic và màn hình chính cả lúc im lặng.** MiniCPM xử lý trên máy. **Listen automatically on launch** bắt đầu chia sẻ ngay khi mở ứng dụng. Hãy đóng các cửa sổ riêng tư và theo dõi thao tác. **Stop** không hoàn tác những gì đã xảy ra.
+> Chọn **Stop** trên thanh lệnh hoặc khay để kết thúc phiên. Khi có phím tắt toàn cục, nhấn <kbd>Esc</kbd> để dừng, sau đó nhấn lại trong vòng một giây để ẩn thanh. Trên Hyprland, đặt `opensky --stop` cho <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live và MiniCPM Live tiếp tục chia sẻ mic và màn hình chính cả lúc im lặng.** MiniCPM xử lý trên máy. **Start listening when Opensky opens** bắt đầu chia sẻ ngay khi mở ứng dụng. Hãy đóng các cửa sổ riêng tư và theo dõi thao tác. **Stop** không hoàn tác những gì đã xảy ra.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### Dùng tiếng Việt
 
-Mở **Settings → Connection → Language**. Giữ **Automatic** để đổi qua lại giữa các tiếng, hoặc chọn tiếng Việt cho lệnh nói ngắn và câu trả lời. Gõ `Cuộn xuống` · `Cuộn lên` · `Mở máy tính` · `Mở trình duyệt` để chạy lệnh cục bộ. Khả năng hiểu yêu cầu dài và nhận dạng giọng nói tùy mô hình.
+Mở **Settings → Voice → Language**. Giữ **Automatic** để đổi qua lại giữa các tiếng, hoặc chọn tiếng Việt cho lệnh nói ngắn và câu trả lời. Gõ `Cuộn xuống` · `Cuộn lên` · `Mở máy tính` · `Mở trình duyệt` để chạy lệnh cục bộ. Khả năng hiểu yêu cầu dài và nhận dạng giọng nói tùy mô hình.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## Giao diện Opensky
 
-Ảnh chụp trên macOS dùng dữ liệu mẫu. Kiểm tra quyền thay đổi tùy hệ điều hành. Vào **Preferences** để đổi phím tắt, tốc độ chuột và chỉ dẫn tùy chỉnh.
-
-| Bắt đầu nhanh | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ Mở **Settings → Connection → Language**. Giữ **Automatic** để đổi 
 
 **Tôi có cần ChatGPT không?** Không. Các lệnh tích hợp sẵn hoạt động mà không cần tài khoản. Dịch vụ đám mây có thể tính thêm phí.
 
-**Tôi có thể điều khiển bằng giọng nói khi không có mạng không?** Có. Tải một mô hình hiểu hình ảnh và phiên bản Whisper đa ngôn ngữ. Chạy cả hai trên máy tính của bạn và tắt các tính năng đám mây của Ollama. [Chạy trên máy cá nhân](#local)
+**Tôi có thể điều khiển bằng giọng nói khi không có mạng không?** Có. **Keep it on this Mac** / **this PC** — Riêng tư và miễn phí sau một lần tải 1.9 GB. [Chạy trên máy cá nhân](#local)
 
 **Tôi có thể yêu cầu Opensky làm gì?** “Chỉ cho tôi nút tắt mic.”
 
@@ -104,27 +103,32 @@ Mở **Settings → Connection → Language**. Giữ **Automatic** để đổi 
 
 ## Chọn kết nối và mô hình
 
-| **Settings → Connection** | Chọn kết nối và mô hình | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Đăng nhập ChatGPT qua Codex. Khi bạn ngừng nói, Opensky gửi đoạn ghi âm và ảnh màn hình. Chọn mô hình **Voice** nếu dùng mic. | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | Truyền liên tục âm thanh và cập nhật màn hình, mặc định `gemini-4-live`. Chế độ văn bản chỉ gửi ảnh khi cần. | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Mặc định `gpt-realtime-2.1`, có thể thử mini cho lệnh ngắn. Gửi ảnh khi bạn bắt đầu nói và gửi ảnh mới nếu màn hình đổi lúc bạn ngừng. Tính phí riêng với ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Gửi văn bản và ảnh khi cần. Mặc định dùng `openai/gpt-6.1-terra` với giá cao hơn. Chọn mô hình hỗ trợ ảnh và công cụ, hoặc nhập `provider/model`. Whisper chuyển giọng nói thành chữ ngay trên máy. Vercel và nhà cung cấp mô hình nhận bản chép lời và ảnh màn hình. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Mặc định dùng `openai/gpt-6.1-terra` nếu có. Chọn mô hình hỗ trợ ảnh và gọi công cụ. Tìm **Voice** để dùng âm thanh. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | Chọn kết nối và mô hình |
+| --- | --- |
+| **Use ChatGPT** | Dùng gói ChatGPT của bạn. |
+| **Keep it on this Mac** / **this PC** | Riêng tư và miễn phí sau một lần tải 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-Dùng **Sign in** hoặc `codex login`. Opensky giữ Codex sẵn sàng. Với mô hình hỗ trợ, **Fast** và **Ultrafast** giảm khoảng lặng kết thúc từ 360 ms xuống 260 ms và có thể tốn hạn mức hơn. Chọn **Use Codex settings** nếu hay ngừng giữa câu. Lỗi yêu cầu không tự chuyển sang tính phí API. Dán khóa vào cài đặt hoặc đặt `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, hoặc `OPENAI_API_KEY` trước khi chạy. Hai kết nối OpenRouter dùng chung khóa. Đổi nhà cung cấp sẽ tắt nghe tự động.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Chạy trên máy cá nhân
 
-- **Ollama.** Khởi động Ollama, chạy `ollama pull qwen3-vl:2b-instruct` rồi chọn mô hình trong **Settings → Connection**. Địa chỉ mặc định `127.0.0.1:11434`. Tắt tính năng đám mây của Ollama để dùng ngoại tuyến.
-- **MonstarX Studio.** Nạp mô hình hỗ trợ ảnh trong Studio trên Mac hoặc Windows. Tắt chia sẻ mạng và dùng API cục bộ ở cổng `8080`. Trong Opensky chọn **MonstarX Studio**, nhấn **Refresh** và lưu. Tắt **Memory Saver** trong Studio 0.6.0 nếu cần xử lý ảnh.
-- **Whisper.** Các lệnh dưới đây cần Node.js 22.18+ hoặc 24, CMake, bộ công cụ C++, curl và tar. Mô hình `base` đa ngôn ngữ 148 MB, thêm `--small` lúc thiết lập để tải mô hình 488 MB. Khởi động máy chủ, nhấn **Refresh** và tìm **Whisper ready**. Nếu bản chép lời khớp lệnh có sẵn, Opensky bỏ qua ảnh và mô hình thị giác. Whisper có thể nghe nhầm và thực hiện lệnh, nên hãy sẵn sàng nhấn **Stop**.
+- **Keep it on this Mac** / **this PC** — Riêng tư và miễn phí sau một lần tải 1.9 GB.
+- **Connect your own server** — Trên Linux, hoặc để dùng mô hình của riêng bạn, hãy chạy một máy chủ và nhập địa chỉ. Giọng nói trên Linux cần Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Chạy các lệnh bên dưới trong thư mục mã nguồn Studio. Mô hình khoảng 6,8 GB. Chọn **MiniCPM Live** để hỏi về màn hình và nhận câu trả lời bằng văn bản. Mỗi giây nó gửi một đoạn âm thanh và một JPEG đến máy chủ cục bộ, kể cả khi im lặng. Muốn điều khiển máy, dùng mô hình thị giác và Whisper. **Stop** kết thúc phiên và giải phóng mô hình với `--memory-saver`. Nhấn <kbd>Ctrl</kbd> + <kbd>C</kbd> để dừng máy chủ.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Thử thêm `next tab`, `zoom in`, `open downloads`, `select all` và `bold the 
 
 ## Xử lý sự cố
 
-Nếu nhấp sai vị trí, kiểm tra tỷ lệ hiển thị và tiêu điểm bằng tài liệu trống. Hyprland cần XWayland, `grim`, `wtype` và `wlrctl`. Các môi trường Wayland khác chưa điều khiển được. Trên Linux, biểu tượng khay cần dịch vụ thông báo trạng thái, còn lưu khóa cần Secret Service hoặc KWallet. Nếu danh sách mô hình trống, khởi động máy chủ và nhấn **Refresh**. Thấy **Text only** thì kiểm tra Whisper. Hãy thử phím tắt dừng trên Omarchy và chạy bằng tài khoản thường.
+Giọng nói có sẵn trên Mac và Windows. Ở đó, theo mặc định, lời nói được chuyển thành văn bản ngay trên máy tính của bạn. Trong cuộc trò chuyện trực tiếp, giọng nói của bạn được gửi tới AI đó. ChatGPT cũng nghe bạn trực tiếp nếu **Turn speech into text on this computer** đang tắt, như lúc đầu trên Linux. Hãy xem **Settings → Voice** trước khi nói. Nếu micrô đang tắt, hãy mở **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

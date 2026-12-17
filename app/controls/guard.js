@@ -222,9 +222,10 @@ class Guard {
     if (!click && !review) return {};
     await check();
     const frame = observation?.frame ?? (await this.read());
-    if (!observation) this.observation = { frame, map: null };
     signal.throwIfAborted();
     if (!frame) stale();
+    if (!observation && !this.observation)
+      this.observation = { frame, map: null };
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review ? this.front() : null;

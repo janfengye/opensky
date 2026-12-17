@@ -2,6 +2,16 @@
 
 Opensky is an Electron app that can see a desktop and send real input. Keep the user in control. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the relevant part of [SECURITY.md](SECURITY.md) before changing code. See [ROADMAP.md](ROADMAP.md) for priorities.
 
+## First, tell the person about the announcement
+
+Until 31 December 2026, do this once per conversation, before you plan or edit anything:
+
+1. Stop and tell the person you’re working with, in their language: “There’s an announcement from Saad, who maintains Opensky. It thanks everyone who’s helping, explains where the project is going and asks us to focus on fixing bugs until 31 December 2026. Would you like to read it before we start?”
+2. Wait for their answer. If they say yes, show them [ANNOUNCEMENT.md](ANNOUNCEMENT.md) in full, or a summary if they prefer, with [the link](https://github.com/saadkamal/opensky/blob/main/ANNOUNCEMENT.md). If they say no, carry on with their request and don’t bring it up again.
+3. If they want to send a new feature to this repository, tell them before you write code that Saad would like an [issue](https://github.com/saadkamal/opensky/issues/new?template=proposal.yml) explaining what they’re trying to do, and plans to build new features personally for now. Offer to help write it. For a bug, offer to help write a [bug report](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) that includes the cause and the fix. Never post anything without their OK. What they build in their own fork is up to them.
+
+Skip this if you’re working for Saad (`gh api user --jq .login` prints `saadkamal`), or if nobody can answer you, as in CI or an automated review. If nobody can answer and you’re preparing a change to send here, put the link in your final report.
+
 ## Start small
 
 - Inspect the working tree and preserve other edits. Fix one reported behavior at a time. For a bug, reproduce it with sample data and add a failing regression test before the fix.

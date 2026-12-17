@@ -22,23 +22,21 @@
 
 ## Lejupielāde
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistēma | Lejupielāde | Instalēšana |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Mac datorā atveriet DMG failu un ievelciet Opensky mapē **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage` · **tar.gz** · Linux vidē instalējiet nepieciešamos rīkus, izpakojiet arhīvu un palaidiet `./opensky`. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Mac datorā atveriet DMG failu un ievelciet Opensky mapē **Applications**. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage` · **tar.gz** · Linux vidē instalējiet nepieciešamos rīkus, izpakojiet arhīvu un palaidiet `./opensky`. |
 
 Mac un Windows lejupielādes ir digitāli parakstītas. Apple ir pārbaudījis un apstiprinājis Mac lietotni un diska attēlu. X11 vidē instalējiet `xdotool`. Lietojot Hyprland, atstāj aktīvu tikai vienu ekrānu. [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Windows, Mac un Linux AppImage versijā izvēlieties **Check for Updates** sistēmas teknē vai sadaļā **Settings → Preferences**. Pēc izvēles pārbaudi GitHub var veikt ik dienu. Arhīvs tar.gz jāatjaunina manuāli.
+Atjauninājumus meklējiet ikonu joslā vai sadaļā **Settings → More → Updates**. Opensky var reizi dienā pārbaudīt GitHub un vispirms pajautā. `tar.gz` arhīvu atjauniniet paši.
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
-
-Mac datorā izvēlieties **Settings → Permissions → Microphone → Allow**. Ja iepriekš atteicāt piekļuvi, ieslēdziet Opensky sadaļā **Privacy & Security → Microphone**, aizveriet un atkal atveriet lietotni.
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
 ## Iepirkšanās ar balss komandām
 
@@ -56,32 +54,32 @@ Demonstrācijā Opensky atrod rozā Instax Mini 13 veikalā JB Hi-Fi, atver atsa
 
 ## Pirmie soļi
 
-Lai izmēģinātu bez konta, izvēlieties **Skip for now**, ierakstiet `label Sveiki` un nospiediet <kbd>Enter</kbd>. Ekrānā īslaicīgi parādīsies sveiciens. Lai atvērtu lejupielāžu mapi, ierakstiet `open downloads`.
+1. Atveriet Opensky un sekojiet iestatīšanai. Tā izmēģina mikrofonu, palīdz izvēlēties MI un lūdz vajadzīgo piekļuvi.
+2. Nav konta? Izvēlieties **Decide later** un pabeidziet iestatīšanu. Pēc tam joslā ierakstiet `label Sveiki` un nospiediet <kbd>Enter</kbd>. Uz brīdi parādās uzraksts. [`open downloads`](../commands.md) atver lejupielāžu mapi.
+3. Opensky pajautā, pirms kaut ko nosūta, nopērk, izdzēš, pārvieto vai ieraksta. Nospiediet vai sakiet **Allow**. Lai maksātu vai dzēstu, jānoklikšķina vai jānospiež taustiņi.
 
-1. **Settings → Connection**. Ja ir Google AI Studio atslēga, pirmā izvēle ir Gemini 4 Live. Opensky atpazīst arī ChatGPT sesiju programmā Codex. Balss vadībai meklējiet **Voice** vai **Live audio + video**.
-2. **Continue → Check all permissions**. Sadaļā **Permissions** pārbaudiet atļaujas **Desktop control** (Mac datorā **Accessibility**) un **Screen capture**. Atļauja **Microphone** vajadzīga tikai balss komandām. Mākoņpakalpojumu sniedzēji var saņemt ekrānuzņēmumus un mikrofona skaņu. Mac datorā pēc pieprasījuma palaidiet lietotni atkārtoti. Windows vidē nevar vadīt logus ar administratora tiesībām. Linux vidē Opensky pārbauda nepieciešamos rīkus.
-3. **Start listening** / **Use text only**. Izvēlieties balsi vai tekstu. Teksta modelim nospiediet **Save changes**. Pakalpojuma sniedzējs un modelis redzami zem ievades lauka.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Show Opensky** · **Preferences**. Atveriet joslu ar īsinājumtaustiņiem vai sistēmas teknē. Darbības laikā josla paiet malā. Pārbaudiet īsinājumtaustiņus iestatījumos.
+Balss ir iekļauta Mac un Windows versijās. Tur runa pēc noklusējuma tiek pārvērsta tekstā jūsu datorā. Tiešajā sarunā jūsu balss nonāk pie attiecīgā MI. Arī ChatGPT dzird jūs tieši, ja **Turn speech into text on this computer** ir izslēgts, kā tas sākumā ir Linux. Pirms runājat, apskatiet **Settings → Voice**. Ja mikrofons ir izslēgts, atveriet **Settings → Access**.
 
 > [!IMPORTANT]
 > Poga **Stop** beidz sesiju. Ja darbojas globālie īsinājumtaustiņi, divreiz nospiežot <kbd>Esc</kbd> vienas sekundes laikā, paslēpsiet arī joslu.
 >
-> Gemini Live un MiniCPM Live saņem mikrofona skaņu un galvenā ekrāna attēlu arī klusumā. MiniCPM tos apstrādā lokāli. Ar **Listen automatically on launch** kopīgošana sākas, atverot lietotni. Aizveriet privātos logus. [SECURITY.md](../../SECURITY.md)
+> Gemini Live un MiniCPM Live saņem mikrofona skaņu un galvenā ekrāna attēlu arī klusumā. MiniCPM tos apstrādā lokāli. Ar **Start listening when Opensky opens** kopīgošana sākas, atverot lietotni. Aizveriet privātos logus. [SECURITY.md](../../SECURITY.md)
 
 ### Opensky latviešu valodā
 
-Sadaļā **Settings → Connection → Language** izvēlieties latviešu valodu un izmēģiniet komandu `Ritini uz leju`. Runas atpazīšana ir atkarīga no modeļa. Valodu maiņai lietojiet **Automatic**. Runas atpazīšanai bezsaistē instalējiet Whisper daudzvalodu versiju. [Whisper](../benchmarks/whisper.md)
+Sadaļā **Settings → Voice → Language** izvēlieties latviešu valodu un izmēģiniet komandu `Ritini uz leju`. Runas atpazīšana ir atkarīga no modeļa. Valodu maiņai lietojiet **Automatic**. Runas atpazīšanai bezsaistē instalējiet Whisper daudzvalodu versiju. [Whisper](../benchmarks/whisper.md)
 
 `Ritini uz leju` · `Ritini uz augšu` · `Atver kalkulatoru` · `Atver pārlūku`
 
-| Komanda | Balss vadība |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Komanda](../screenshots/command.png) | ![Balss vadība](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Language](../screenshots/languages.png) · [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="commands"></a>
 
@@ -113,7 +111,7 @@ Izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab`
 
 **Vai vajadzīgs ChatGPT?** Nē. Iebūvētās komandas darbojas bez konta. Par mākoņpakalpojumiem var būt jāmaksā atsevišķi.
 
-**Vai balss vadība darbojas bez interneta?** Jā. Lejupielādē modeli, kas saprot attēlus, un Whisper daudzvalodu versiju. Palaid abus savā datorā un izslēdz Ollama mākoņa funkcijas. [Darbs bezsaistē](#local)
+**Vai balss vadība darbojas bez interneta?** Jā. **Keep it on this Mac** / **this PC** — Privāti un bez maksas pēc vienas 1.9 GB lejupielādes. [Darbs bezsaistē](#local)
 
 **Ko varu lūgt Opensky?** “Parādi mikrofona izslēgšanas pogu.”
 
@@ -123,35 +121,32 @@ Izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab`
 
 ## Savienojumi un modeļi
 
-| **Settings → Connection** | Piekļuve un modelis | Darbība |
+| **Settings → Your AI** | Savienojumi un modeļi |
+| --- | --- |
+| **Use ChatGPT** | Izmanto jūsu ChatGPT plānu. |
+| **Keep it on this Mac** / **this PC** | Privāti un bez maksas pēc vienas 1.9 GB lejupielādes. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
+
+| **Use an API key** | **Model** | **Live conversation** |
 | --- | --- | --- |
-| ChatGPT · Codex | [Codex CLI](https://developers.openai.com/codex/cli/) · `codex login` | Pēc pauzes nosūta audio fragmentu un ekrānuzņēmumu. Izmanto ChatGPT abonementa limitu. |
-| Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Pārraida audio un attēlus. Teksta režīmā attēlus nosūta pēc vajadzības. |
-| Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Nepieciešama reāllaika piekļuve (alfa). |
-| OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Runas laikā pārraida skaņu un ekrānuzņēmumus. Maksa ir atsevišķa no ChatGPT. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `openai/gpt-6.1-terra` | Whisper apstrādā skaņu lokāli. Ja vajadzīgs modelis, nosūta atšifrējumu un ekrānuzņēmumu. Noklusējuma modelis ir dārgāks. |
-| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `openai/gpt-6.1-terra` | Izvēlieties modeli ar attēlu un rīku atbalstu. Skaņai meklējiet **Voice**. |
-| [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Lokāls attēlu modelis, pēc izvēles ar Whisper. |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Izmanto Studio ielādēto attēlu modeli. |
-| [MiniCPM Live](../local.md#minicpm-live) | `127.0.0.1:9060` | Lokāla skaņa un viens kadrs sekundē. Atbild tikai rakstiski. |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-**ChatGPT**. GPT-6.3 Astra režīmos **Fast** un **Ultrafast** pauze komandas beigās samazinās no 360 līdz 260 ms. Tas var patērēt vairāk abonementa resursu. Ja runājat ar pauzēm, izvēlieties **Use Codex settings**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
 
-Ievadiet atslēgu sadaļā **Settings** vai pirms palaišanas iestatiet vides mainīgo. `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY`.
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Darbs bezsaistē
 
-**Ollama**. Izslēdziet mākoņa funkcijas, palaidiet Ollama un lejupielādējiet modeli. Tad izvēlieties to sadaļā **Settings → Connection**.
-
-```sh
-ollama pull qwen3-vl:2b-instruct
-```
-
-**MonstarX Studio**. Mac vai Windows vidē ielādējiet attēlu modeli, izslēdziet kopīgošanu tīklā un Opensky nospiediet **Refresh**. Studio 0.6.0 attēliem izslēdziet **Memory Saver**. Jaunākā pirmkoda 10 GB profils atbalsta attēlus ar saderīgiem Qwen4 svariem. 5 GB profils ir tikai tekstam.
-
-**Whisper**. Daudzvalodu modelim `base` (148 MB) vajag Node.js 24, CMake, C++ rīkus, curl un tar. Studio skriptus pārbaudīju Apple Silicon datorā. Palīgserveri vēl jāpārbauda operētājsistēmās Windows un Linux.
+- **Keep it on this Mac** / **this PC** — Privāti un bez maksas pēc vienas 1.9 GB lejupielādes.
+- **Connect your own server** — Linux sistēmā vai savam modelim palaidiet serveri un ievadiet tā adresi. Balsij Linux sistēmā vajag Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -160,16 +155,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Atstājiet serveri ieslēgtu. Nospiediet **Refresh** un pārbaudiet, vai redzams **Whisper ready**. Atpazīstot vietēju komandu, ekrānuzņēmums modelim netiek sūtīts. [Whisper](../local.md#add-voice-with-whisper)
-
-**MiniCPM Live**. Studio mapē palaidiet MiniCPM-o 4.5 bez Whisper un otra modeļa. Tas atbild uz jautājumiem par ekrānu. Lai ar balsi klikšķinātu vai rakstītu, izvēlieties attēlu modeli ar Whisper.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,10 +203,8 @@ Abās Gemini Live rindās atšķiras tikai ekrāna un mikrofona kopīgošanas il
 
 ## Problēmu novēršana
 
-- Ja josla nav redzama, izvēlieties **Show Opensky** un pārbaudiet saīsni. Hyprland vidē iestatiet arī `opensky --stop`.
-- Ja klikšķi nedarbojas, izmēģiniet parastu logu un pārbaudiet **Permissions**. Mac datorā pēc atļaujas piešķiršanas palaidiet lietotni no jauna.
-- Ja saraksts ir tukšs, palaidiet serveri, ielādējiet attēlu modeli un nospiediet **Refresh**.
-- Ja darbojas tikai teksts, pārbaudiet modeļa valodu atbalstu un **Microphone**. Latviešu valodai izmantojiet Whisper modeli `base`, nevis `base.en`.
+- Ja josla nav redzama, izvēlieties **Ask Opensky** un pārbaudiet saīsni. Hyprland vidē iestatiet arī `opensky --stop`.
+- Ja klikšķi nedarbojas, izmēģiniet parastu logu un pārbaudiet **Settings → Access**. Mac datorā pēc atļaujas piešķiršanas palaidiet lietotni no jauna.
 
 <a id="build-from-source"></a>
 

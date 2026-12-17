@@ -22,23 +22,21 @@
 
 ## Download
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | System | Download | Installation |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Ziehe Opensky auf dem Mac aus der DMG-Datei nach **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Starte unter Windows `Setup.exe`. Beim ZIP zuerst den ganzen Ordner entpacken und dann `Opensky.exe` öffnen. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage` · **tar.gz** · Unter Linux installierst du die Werkzeuge, entpackst das Archiv und startest `./opensky`. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Ziehe Opensky auf dem Mac aus der DMG-Datei nach **Applications**. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Starte unter Windows `Setup.exe`. Beim ZIP zuerst den ganzen Ordner entpacken und dann `Opensky.exe` öffnen. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage` · **tar.gz** · Unter Linux installierst du die Werkzeuge, entpackst das Archiv und startest `./opensky`. |
 
 Wir haben die Downloads für Mac und Windows signiert. Apple hat die Mac-App und das Festplattenimage notarisiert. Für X11 brauchst du `xdotool`. Für Hyprland darf nur ein Monitor aktiv sein. [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Unter Windows, auf dem Mac und im Linux-AppImage findest du **Check for Updates** im Infobereich oder in **Settings → Preferences**. Auf Wunsch prüft Opensky GitHub täglich. Das tar.gz-Archiv aktualisierst du selbst.
+Updates findest du im Infobereich oder unter **Settings → More → Updates**. Opensky kann GitHub einmal am Tag prüfen und fragt vorher. Das `tar.gz`-Archiv aktualisierst du selbst.
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
-
-Wähle auf dem Mac **Settings → Permissions → Microphone → Allow**. Falls du den Zugriff abgelehnt hast, aktiviere Opensky in **Privacy & Security → Microphone**. Beende und öffne die App erneut.
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
 ## Einkaufen per Sprache
 
@@ -56,32 +54,32 @@ In der Demo findet Opensky eine rosa Instax Mini 13 bei JB Hi-Fi, öffnet eine R
 
 ## Erste Schritte
 
-Wähle zum Testen ohne Konto **Skip for now**, tippe `label Hallo` ein und drücke <kbd>Enter</kbd>. Der Gruß erscheint kurz. Mit `open downloads` öffnest du deinen Download-Ordner.
+1. Öffne Opensky und folge der Einrichtung. Sie testet dein Mikrofon, hilft dir bei der Wahl einer KI und bittet um die nötigen Zugriffe.
+2. Kein Konto? Wähle **Decide later** und schließe die Einrichtung ab. Tippe dann `label Hallo` in die Leiste und drücke <kbd>Enter</kbd>. Kurz erscheint eine Beschriftung. [`open downloads`](../commands.md) öffnet deinen Download-Ordner.
+3. Opensky fragt, bevor es etwas sendet, kauft, löscht, verschiebt oder aufnimmt. Drücke oder sage **Allow**. Zum Bezahlen oder Löschen musst du klicken oder die Tasten drücken.
 
-1. **Settings → Connection**. Mit einem Schlüssel für Google AI Studio schlägt Opensky Gemini 4 Live vor. Auch eine bestehende ChatGPT-Anmeldung über Codex wird erkannt. Für Sprache achte auf **Voice** oder **Live audio + video**.
-2. **Continue → Check all permissions**. Prüfe unter **Permissions** die Einträge **Desktop control** (auf dem Mac **Accessibility**) und **Screen capture**. **Microphone** brauchst du nur zur Sprachsteuerung. Cloud-Dienste können Bildschirminhalte und Ton empfangen. Starte die App auf dem Mac neu, wenn du dazu aufgefordert wirst. Windows sperrt den Zugriff auf Fenster mit Administratorrechten. Unter Linux prüft Opensky die installierten Werkzeuge.
-3. **Start listening** / **Use text only**. Wähle Sprache oder Text. Bei Textmodellen klicke auf **Save changes**. Anbieter und Modell stehen unter dem Eingabefeld.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Show Opensky** · **Preferences**. Öffne die Leiste per Tastenkürzel oder über das Symbol im Infobereich. Sie weicht während der Aktion aus. Dein Kürzel steht in den Einstellungen.
+Sprache ist auf Mac und Windows schon dabei. Dort wird standardmäßig auf deinem Rechner in Text umgewandelt, was du sagst. Bei einem Live-Gespräch geht deine Stimme an die jeweilige KI. Auch ChatGPT hört dich direkt, wenn **Turn speech into text on this computer** aus ist. Unter Linux ist das am Anfang so. Sieh unter **Settings → Voice** nach, bevor du sprichst. Ist das Mikrofon aus, öffne **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** beendet die Sitzung. Wenn globale Tastenkürzel funktionieren, drücke innerhalb einer Sekunde zweimal <kbd>Esc</kbd>, um auch die Leiste auszublenden.
 >
-> Gemini Live und MiniCPM Live erhalten Ton und Hauptbildschirm auch in Sprechpausen. MiniCPM verarbeitet beides lokal. Bei **Listen automatically on launch** beginnt die Freigabe beim Start. Schließe vorher private Fenster. [SECURITY.md](../../SECURITY.md)
+> Gemini Live und MiniCPM Live erhalten Ton und Hauptbildschirm auch in Sprechpausen. MiniCPM verarbeitet beides lokal. Bei **Start listening when Opensky opens** beginnt die Freigabe beim Start. Schließe vorher private Fenster. [SECURITY.md](../../SECURITY.md)
 
 ### Opensky auf Deutsch nutzen
 
-Wähle unter **Settings → Connection → Language** Deutsch und probiere `Scroll nach unten`. Die Spracherkennung hängt vom Modell ab. Mit **Automatic** kannst du zwischen Sprachen wechseln. Für Offline-Spracherkennung brauchst du die mehrsprachige Version von Whisper. [Whisper](../benchmarks/whisper.md)
+Wähle unter **Settings → Voice → Language** Deutsch und probiere `Scroll nach unten`. Die Spracherkennung hängt vom Modell ab. Mit **Automatic** kannst du zwischen Sprachen wechseln. Für Offline-Spracherkennung brauchst du die mehrsprachige Version von Whisper. [Whisper](../benchmarks/whisper.md)
 
 `Scrolle nach unten` · `Scrolle nach oben` · `Öffne den Taschenrechner` · `Öffne den Browser`
 
-| Befehl | Spracheingabe |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Befehl](../screenshots/command.png) | ![Spracheingabe](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Language](../screenshots/languages.png) · [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="commands"></a>
 
@@ -113,7 +111,7 @@ Du kannst auch diese englischen Kurzbefehle nutzen. [`open downloads` · `next t
 
 **Brauche ich ChatGPT?** Nein. Die integrierten Befehle funktionieren ohne Konto. Für Cloud-Dienste können zusätzliche Kosten anfallen.
 
-**Funktioniert die Sprachsteuerung offline?** Ja. Lade ein Bildanalysemodell und die mehrsprachige Version von Whisper herunter. Starte beide auf deinem Rechner und schalte die Cloud-Funktionen von Ollama aus. [Offline arbeiten](#local)
+**Funktioniert die Sprachsteuerung offline?** Ja. **Keep it on this Mac** / **this PC** — Privat und kostenlos nach einem Download von 1.9 GB. [Offline arbeiten](#local)
 
 **Was kann ich Opensky sagen?** „Zeig mir die Taste zum Stummschalten.“
 
@@ -123,35 +121,32 @@ Du kannst auch diese englischen Kurzbefehle nutzen. [`open downloads` · `next t
 
 ## Anbieter und Modelle
 
-| **Settings → Connection** | Zugang und Modell | Funktionsweise |
+| **Settings → Your AI** | Anbieter und Modelle |
+| --- | --- |
+| **Use ChatGPT** | Nutzt dein ChatGPT-Abo. |
+| **Keep it on this Mac** / **this PC** | Privat und kostenlos nach einem Download von 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
+
+| **Use an API key** | **Model** | **Live conversation** |
 | --- | --- | --- |
-| ChatGPT · Codex | [Codex CLI](https://developers.openai.com/codex/cli/) · `codex login` | Sendet nach der Sprechpause einen Audioclip und einen Screenshot. Nutzt das Kontingent deines ChatGPT-Abos. |
-| Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Überträgt Ton und Bild. Im Textmodus nur Bilder bei Bedarf. |
-| Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Benötigt Echtzeitzugriff (Alpha). |
-| OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Audio und Screenshots beim Sprechen. Separate Abrechnung neben ChatGPT. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `openai/gpt-6.1-terra` | Whisper verarbeitet Audio lokal. Nur bei Modellanfragen werden Transkript und Screenshot gesendet. Das Standardmodell ist teurer. |
-| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `openai/gpt-6.1-terra` | Wähle ein Modell mit Bild- und Werkzeugunterstützung. Für Ton achte auf **Voice**. |
-| [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Lokales Bildmodell, optional mit Whisper. |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Verwendet das in Studio geladene Bildmodell. |
-| [MiniCPM Live](../local.md#minicpm-live) | `127.0.0.1:9060` | Lokaler Ton und ein Bild pro Sekunde. Antwortet nur in Textform. |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-**ChatGPT**. Bei GPT-6.3 Astra verkürzen **Fast** und **Ultrafast** die Wartezeit am Satzende von 360 auf 260 ms. Das kann mehr Kontingent kosten. Wenn du beim Sprechen Pausen machst, wähle **Use Codex settings**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
 
-Trage den Schlüssel in **Settings** ein oder setze vor dem Start eine Umgebungsvariable. `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY`.
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Offline arbeiten
 
-**Ollama**. Schalte die Cloud-Funktionen aus, starte Ollama und lade das Modell herunter. Wähle es dann in **Settings → Connection** aus.
-
-```sh
-ollama pull qwen3-vl:2b-instruct
-```
-
-**MonstarX Studio**. Lade auf Mac oder Windows ein Bildmodell, schalte die Netzwerkfreigabe aus und klicke in Opensky auf **Refresh**. In Studio 0.6.0 musst du **Memory Saver** für Bilder ausschalten. Im aktuellen Quellcode unterstützt das 10-GB-Profil Bilder mit passenden Qwen4-Gewichten. 5 GB reichen nur für Text.
-
-**Whisper**. Für das mehrsprachige Modell `base` (148 MB) brauchst du Node.js 24, CMake, C++-Werkzeuge, curl und tar. Ich habe die Studio-Skripte auf Apple Silicon getestet. Für Windows und Linux stehen weitere Tests aus.
+- **Keep it on this Mac** / **this PC** — Privat und kostenlos nach einem Download von 1.9 GB.
+- **Connect your own server** — Unter Linux oder für dein eigenes Modell startest du einen Server und gibst seine Adresse ein. Sprache unter Linux braucht Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -160,16 +155,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Lass den Server laufen. Klicke auf **Refresh** und prüfe, ob **Whisper ready** erscheint. Erkennt Opensky einen lokalen Befehl, geht kein Screenshot ans Modell. [Whisper](../local.md#add-voice-with-whisper)
-
-**MiniCPM Live**. Starte MiniCPM-o 4.5 im Studio-Ordner ohne Whisper oder ein zweites Modell. Es beantwortet Fragen zum Bildschirm. Zum Klicken und Tippen per Sprache nutze ein Bildmodell mit Whisper.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,10 +203,8 @@ Bei Gemini Live unterscheidet sich nur die Dauer der Bildschirm- und Mikrofonfre
 
 ## Fehler beheben
 
-- Fehlt die Leiste, nutze **Show Opensky** und prüfe das Kürzel. Unter Hyprland richte auch `opensky --stop` ein.
-- Wenn Klicks fehlschlagen, teste ein normales Fenster und prüfe **Permissions**. Starte die Mac-App nach der Freigabe neu.
-- Bei leerer Liste Server starten, Bildmodell laden und **Refresh** anklicken.
-- Bei reiner Texteingabe prüfe Modell und **Microphone**. Für Deutsch brauchst du bei Whisper `base` statt `base.en`.
+- Fehlt die Leiste, nutze **Ask Opensky** und prüfe das Kürzel. Unter Hyprland richte auch `opensky --stop` ein.
+- Wenn Klicks fehlschlagen, teste ein normales Fenster und prüfe **Settings → Access**. Starte die Mac-App nach der Freigabe neu.
 
 <a id="build-from-source"></a>
 

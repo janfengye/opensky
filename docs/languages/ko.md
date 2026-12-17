@@ -22,17 +22,17 @@
 
 ## 다운로드
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-**Settings → Preferences → Check for Updates** 또는 트레이에서 업데이트를 확인하세요. **Check GitHub daily for updates**는 선택 사항입니다. Mac과 Linux AppImage는 앱에서 업데이트를 설치할 수 있습니다. `tar.gz`는 수동으로 업데이트하세요.
+업데이트는 트레이나 **Settings → More → Updates**에서 확인하세요. Opensky는 하루에 한 번 GitHub를 확인할 수 있으며 먼저 물어봅니다. `tar.gz`는 직접 업데이트하세요.
 
 | OS | 다운로드 | 설치 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG를 열어 Opensky를 **Applications** 폴더로 끌어다 놓습니다. |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | 설치 파일을 실행합니다. ZIP은 폴더 전체를 압축 해제한 뒤 `Opensky.exe`를 실행합니다. |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage를 사용한다면 `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [데스크톱 도구](../linux.md)를 설치하고 압축을 푼 디렉터리에서 `./opensky`를 실행합니다. |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG를 열어 Opensky를 **Applications** 폴더로 끌어다 놓습니다. |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | 설치 파일을 실행합니다. ZIP은 폴더 전체를 압축 해제한 뒤 `Opensky.exe`를 실행합니다. |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage를 사용한다면 `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [데스크톱 도구](../linux.md)를 설치하고 압축을 푼 디렉터리에서 `./opensky`를 실행합니다. |
 
 Mac과 Windows 다운로드 파일은 서명되었습니다. Apple은 Mac 앱과 디스크 이미지도 공증했습니다. Hyprland에서는 디스플레이를 하나만 활성화하세요. X11에는 `xdotool`이 필요합니다.
 
@@ -52,35 +52,34 @@ Mac과 Windows 다운로드 파일은 서명되었습니다. Apple은 Mac 앱과
 
 ## 빠른 시작
 
-계정 없이 시험하려면 **Skip for now**를 선택하고 `label 안녕하세요`를 입력한 후 <kbd>Enter</kbd>를 누릅니다. 화면에 잠시 라벨이 나타납니다. `open downloads`를 입력하면 다운로드 폴더가 열립니다.
+1. Opensky를 열고 설정을 따라 하세요. 마이크를 시험하고, AI 선택을 돕고, 필요한 권한을 요청합니다.
+2. 계정이 없나요? **Decide later**를 선택하고 설정을 마치세요. 그런 다음 바에 `label 안녕하세요`를 입력하고 <kbd>Enter</kbd>를 누르면 레이블이 잠깐 나타납니다. [`open downloads`](../commands.md)는 다운로드 폴더를 엽니다.
+3. Opensky는 무언가를 보내거나, 사거나, 지우거나, 옮기거나, 녹화하기 전에 물어봅니다. **Allow**를 누르거나 말하세요. 결제와 삭제는 클릭하거나 키를 눌러야 합니다.
 
-1. 음성이나 화면에 관한 질문을 사용하려면 설정에서 **Connection**을 엽니다. Google AI Studio 키가 있으면 기본 모델은 **Gemini 4 Live**입니다. 설정된 서비스나 Codex의 ChatGPT 로그인도 감지합니다. 설정이 없으면 Gemini 4 Live를 먼저 제안합니다. 음성에는 **Voice** 또는 **Live audio + video**가 표시된 모델을 고릅니다.
-2. **Continue → Check all permissions**를 선택합니다. Mac에서는 **Accessibility**와 **Screen Recording**을 허용하고 필요하면 앱을 다시 엽니다. Windows에서 관리자 권한으로 실행된 창은 조작할 수 없습니다. Linux에서는 데스크톱 도구가 있는지 검사합니다. 음성 사용 시 **Microphone**을 허용합니다.
-3. **Start listening** 또는 **Use text only**를 고르고 텍스트 모델은 **Save changes**를 선택합니다. 입력란 아래에서 모델을 확인하고 **Settings → Connection**에서 변경할 수 있습니다. <kbd>Ctrl</kbd> + <kbd>Space</kbd> 또는 트레이의 **Show Opensky**로 명령 막대를 엽니다. 조작 중에는 막대가 화면을 가리지 않습니다. 단축키가 겹치면 **Preferences**를 확인하세요.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac에서 **Settings → Permissions → Microphone → Allow**를 선택하세요. 이전에 권한을 거부했다면 macOS의 **Privacy & Security → Microphone**에서 Opensky를 허용한 뒤 앱을 완전히 종료하고 다시 여세요.
+Mac과 Windows에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. Linux에서는 처음에 꺼져 있습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요.
 
 > [!IMPORTANT]
-> 명령 막대나 트레이의 **Stop**으로 세션을 종료합니다. 전역 단축키가 작동하면 <kbd>Esc</kbd>를 눌러 작업을 멈추고 1초 안에 다시 눌러 막대를 숨깁니다. Hyprland에서는 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>에 `opensky --stop`을 연결할 수 있습니다. **Gemini Live와 MiniCPM Live는 말하지 않아도 마이크와 주 화면을 공유합니다.** MiniCPM은 로컬에서 처리합니다. **Listen automatically on launch**를 켜면 실행 즉시 공유가 시작됩니다. 개인 정보가 보이는 창을 닫고 작업을 지켜보세요. 이미 실행한 클릭이나 입력은 **Stop**으로 되돌릴 수 없습니다.
+> 명령 막대나 트레이의 **Stop**으로 세션을 종료합니다. 전역 단축키가 작동하면 <kbd>Esc</kbd>를 눌러 작업을 멈추고 1초 안에 다시 눌러 막대를 숨깁니다. Hyprland에서는 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>에 `opensky --stop`을 연결할 수 있습니다. **Gemini Live와 MiniCPM Live는 말하지 않아도 마이크와 주 화면을 공유합니다.** MiniCPM은 로컬에서 처리합니다. **Start listening when Opensky opens**를 켜면 실행 즉시 공유가 시작됩니다. 개인 정보가 보이는 창을 닫고 작업을 지켜보세요. 이미 실행한 클릭이나 입력은 **Stop**으로 되돌릴 수 없습니다.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### 한국어로 사용하기
 
-**Settings → Connection → Language**에서 **Automatic**으로 언어 전환을 허용하거나, 짧은 음성 명령과 답변에 한국어를 지정합니다. `아래로 스크롤해 줘` · `위로 스크롤` · `계산기 열어 줘` · `브라우저 열어 줘`를 입력하면 모델 호출 없이 실행할 수 있습니다. 복잡한 요청과 음성은 모델의 언어 지원에 따릅니다.
+**Settings → Voice → Language**에서 **Automatic**으로 언어 전환을 허용하거나, 짧은 음성 명령과 답변에 한국어를 지정합니다. `아래로 스크롤해 줘` · `위로 스크롤` · `계산기 열어 줘` · `브라우저 열어 줘`를 입력하면 모델 호출 없이 실행할 수 있습니다. 복잡한 요청과 음성은 모델의 언어 지원에 따릅니다.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## 화면 둘러보기
 
-macOS에서 예시 데이터로 촬영한 화면입니다. 권한 검사는 운영 체제마다 다릅니다. **Preferences**에서 단축키, 마우스 속도, 사용자 지정 지시를 바꿀 수 있습니다.
-
-| 빠른 시작 | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ macOS에서 예시 데이터로 촬영한 화면입니다. 권한 검사는 운�
 
 **ChatGPT가 필요한가요?** 아니요. 기본 명령은 계정 없이 쓸 수 있습니다. 클라우드 서비스에는 별도 요금이 부과될 수 있습니다.
 
-**오프라인에서도 음성으로 제어할 수 있나요?** 네. 이미지를 이해하는 모델과 다국어 버전의 Whisper를 내려받으세요. 둘 다 내 컴퓨터에서 실행하고 Ollama의 클라우드 기능을 끄세요. [로컬에서 실행하기](#local)
+**오프라인에서도 음성으로 제어할 수 있나요?** 네. **Keep it on this Mac** / **this PC** — 1.9 GB를 한 번 내려받으면 무료이며 데이터가 밖으로 나가지 않습니다. [로컬에서 실행하기](#local)
 
 **어떤 요청을 할 수 있나요?** “마이크 음소거 버튼을 가리켜 줘.”
 
@@ -104,27 +103,32 @@ macOS에서 예시 데이터로 촬영한 화면입니다. 권한 검사는 운�
 
 ## 연결과 모델 선택
 
-| **Settings → Connection** | 연결과 모델 선택 | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Codex에 ChatGPT로 로그인합니다. 발화가 멈추면 음성 클립과 스크린샷을 보내며, 음성은 **Voice** 모델에서 지원합니다. | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | 오디오와 화면 업데이트를 실시간으로 보내며 기본 모델은 `gemini-4-live`입니다. 답변은 막대에 표시되고 텍스트 모드에서는 필요할 때 화면 이미지를 보냅니다. | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | 기본 모델은 `gpt-realtime-2.1`입니다. 짧은 요청에는 mini도 사용할 수 있습니다. 사용자가 말할 때 화면을 찍고, 발화가 끝날 때 화면이 바뀌었다면 다시 전송합니다. ChatGPT 구독과 별도로 청구됩니다. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | 텍스트와 필요한 화면 이미지를 전송합니다. 기본값은 더 비싼 요금제의 `openai/gpt-6.1-terra`입니다. 이미지와 도구 호출을 지원하는 모델이나 원하는 `provider/model` ID를 선택합니다. Whisper가 음성을 기기에서 받아쓰고 Vercel과 모델 제공업체에 텍스트와 화면 이미지를 전송합니다. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | 사용 가능하면 `openai/gpt-6.1-terra`이 기본값입니다. 이미지와 도구를 지원하는 모델을 선택합니다. 음성을 쓰려면 **Voice** 표시를 확인하세요. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | 연결과 모델 선택 |
+| --- | --- |
+| **Use ChatGPT** | 사용 중인 ChatGPT 요금제를 이용합니다. |
+| **Keep it on this Mac** / **this PC** | 1.9 GB를 한 번 내려받으면 무료이며 데이터가 밖으로 나가지 않습니다. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-**Sign in** 또는 `codex login`으로 로그인하세요. Opensky는 Codex를 준비 상태로 유지합니다. 지원 모델의 **Fast**와 **Ultrafast**는 발화 종료를 판단하는 무음 구간을 360 ms에서 260 ms로 줄이며 사용량 한도를 더 빨리 소진할 수 있습니다. 말하다가 쉬는 편이라면 **Use Codex settings**를 선택하세요. 요청이 실패해도 유료 API로 전환되지 않습니다. 설정에 키를 넣거나 실행 전에 `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY`를 지정하세요. OpenRouter 연결 두 가지는 키를 공유합니다. 서비스를 바꾸면 자동 듣기가 꺼집니다.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## 로컬에서 실행하기
 
-- **Ollama.** Ollama를 시작하고 `ollama pull qwen3-vl:2b-instruct`를 실행한 뒤 **Settings → Connection**에서 모델을 고릅니다. 기본 주소는 `127.0.0.1:11434`입니다. 오프라인에서는 Ollama의 클라우드 기능을 끄세요.
-- **MonstarX Studio.** Mac이나 Windows의 Studio에 이미지 입력을 지원하는 모델을 올립니다. 네트워크 공유를 끄고 로컬 API 포트 `8080`을 사용합니다. Opensky에서 **MonstarX Studio**를 선택하고 **Refresh**를 누른 뒤 저장합니다. Studio 0.6.0에서 이미지를 쓰려면 **Memory Saver**를 꺼야 합니다.
-- **Whisper.** 아래 명령에는 Node.js 22.18+ 또는 24, CMake, C++ 도구 체인, curl, tar가 필요합니다. 다국어 `base` 모델은 148 MB이며 설치에 `--small`을 추가하면 488 MB 모델을 받습니다. 서버를 켜고 **Refresh**를 눌러 **Whisper ready**를 확인합니다. 받아쓴 문장이 내장 명령과 일치하면 스크린샷과 시각 모델 호출을 생략합니다. 잘못 인식한 명령이 실행될 수 있으니 **Stop**을 누를 수 있도록 가까이에서 시험하세요.
+- **Keep it on this Mac** / **this PC** — 1.9 GB를 한 번 내려받으면 무료이며 데이터가 밖으로 나가지 않습니다.
+- **Connect your own server** — Linux에서 또는 직접 고른 모델을 쓰려면 서버를 실행하고 주소를 입력하세요. Linux에서 음성을 쓰려면 Whisper가 필요합니다.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Studio 소스 폴더에서 아래 명령을 실행합니다. 모델 파일은 약 6.8 GB입니다. Opensky에서 **MiniCPM Live**를 고르면 변하는 화면에 대해 질문하고 텍스트로 답변을 받을 수 있습니다. 침묵 중에도 초마다 음성과 JPEG를 로컬 서버에 보냅니다. 데스크톱을 조작하려면 시각 모델에 Whisper를 연결하세요. **Stop**은 세션을 종료하며 `--memory-saver`를 사용했으면 모델도 해제합니다. 터미널 서버는 <kbd>Ctrl</kbd> + <kbd>C</kbd>로 끝냅니다.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky는 무료입니다. 내장 명령과 로컬 모델에는 API 비용이 �
 
 ## 문제 해결
 
-클릭이 빗나가면 빈 문서에서 포인터와 화면 배율을 확인하세요. Hyprland는 `grim`, `wtype`, `wlrctl`, XWayland가 필요합니다. 다른 Wayland 환경은 데스크톱 제어를 지원하지 않습니다. Linux에서 트레이 아이콘에는 상태 알림 호스트, 키 저장에는 Secret Service 또는 KWallet이 필요합니다. 모델 목록이 비면 서버를 시작한 후 **Refresh**, **Text only**가 뜨면 Whisper를 확인합니다. Omarchy에서는 먼저 중지 단축키를 시험하고 일반 사용자로 실행하세요.
+Mac과 Windows에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. Linux에서는 처음에 꺼져 있습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

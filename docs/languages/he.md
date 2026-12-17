@@ -22,37 +22,39 @@
 
 ## הורדה
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | מערכת | הורדה | התקנה |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | פתחו את DMG וגררו את Opensky אל **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | הפעילו `Setup.exe`. בגרסת ZIP חלצו את כל התיקייה ופתחו את `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | התקינו את [כלי שולחן העבודה](../linux.md), חלצו את הארכיון והריצו `./opensky`. להפעלת AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | פתחו את DMG וגררו את Opensky אל **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | הפעילו `Setup.exe`. בגרסת ZIP חלצו את כל התיקייה ופתחו את `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | התקינו את [כלי שולחן העבודה](../linux.md), חלצו את הארכיון והריצו `./opensky`. להפעלת AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 ההורדות ל־Mac ול־Windows חתומות. Apple אישרה את האפליקציה ואת תמונת הדיסק ל־Mac. ב־X11 נדרש `xdotool`. ב־Omarchy ניתן להגדיר סרגל צף וקיצורים באמצעות מדריך Hyprland. ב־Hyprland יש להשאיר רק צג אחד פעיל.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-בדקו עדכונים ב־**Settings → Preferences → Check for Updates** או במגש המערכת. אפשר להפעיל **Check GitHub daily for updates**. ב־Mac וב־Linux AppImage אפשר להתקין את העדכון מתוך היישום. עדכנו חבילות tar.gz ידנית.
+חפשו עדכונים ממגש המערכת או תחת **Settings → More → Updates**. Opensky יכול לבדוק את GitHub פעם ביום ושואל קודם. את קובץ ה-`tar.gz` מעדכנים לבד.
 
 <a id="quick-start"></a>
 
 ## הפעלה ראשונה
 
-1. כדי לנסות בלי חשבון, בחרו **Skip for now**, הקלידו `label שלום` ולחצו על <kbd>Enter</kbd>. המילה ״שלום״ תופיע על המסך. הקלידו `open downloads` כדי לפתוח את תיקיית ההורדות.
-2. לפקודות קוליות או לשאלות על המסך פתחו **Settings → Connection** ובחרו מודל עם **Voice** או **Live audio + video**. עם מפתח Google AI Studio תוצע Gemini 4 Live. אפשר לזהות גם חיבור שמור או כניסה ל־ChatGPT דרך Codex. לחצו **Continue → Check all permissions**. ב־Mac אפשרו **Accessibility** ו־**Screen Recording** והפעילו מחדש לפי הצורך. העניקו **Microphone** לקול. ב־Windows אין שליטה בחלונות מוגבהים. בלינוקס נבדקים כלי שולחן העבודה.
-3. בחרו **Start listening** או **Use text only**. למודל טקסט בחרו **Save changes**. הספק והמודל מופיעים מתחת לקלט. פתחו את הסרגל עם <kbd>Ctrl</kbd> + <kbd>Space</kbd> או **Show Opensky** במגש המערכת. הסרגל מסתתר בזמן הפעולה. בדקו **Preferences** אם הקיצור תפוס.
+1. פתחו את Opensky ועקבו אחר ההגדרה. היא בודקת את המיקרופון, עוזרת לבחור AI ומבקשת את הגישה הדרושה.
+2. אין חשבון? בחרו **Decide later** וסיימו את ההגדרה. אחר כך הקלידו `label שלום` בסרגל ולחצו <kbd>Enter</kbd>. תווית מופיעה לרגע. [`open downloads`](../commands.md) פותח את תיקיית ההורדות.
+3. Opensky שואל לפני שהוא שולח, קונה, מוחק, מעביר או מקליט משהו. לחצו **Allow** או אמרו זאת. כדי לשלם או למחוק צריך ללחוץ בעכבר או על המקשים.
 
-ב־Mac בחרו **Settings → Permissions → Microphone → Allow**. אם הגישה נדחתה, אפשרו אותה ל־Opensky תחת **Privacy & Security → Microphone** ב־macOS, צאו מהיישום לגמרי והפעילו אותו מחדש.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+הקול כלול ב-Mac וב-Windows. שם הדיבור הופך לטקסט במחשב שלכם כברירת מחדל. בשיחה חיה הקול שלכם מגיע ל-AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי, וכך זה בהתחלה ב-Linux. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**.
 
 ### שפה
 
-פתחו **Settings → Connection → Language**. בחרו **Automatic** למעבר בין שפות או עברית לפקודות קצרות ותשובות. נסו `גלול למטה` לגלילה מקומית. לבקשות מורכבות דרוש מודל שמבין עברית.
+פתחו **Settings → Voice → Language**. בחרו **Automatic** למעבר בין שפות או עברית לפקודות קצרות ותשובות. נסו `גלול למטה` לגלילה מקומית. לבקשות מורכבות דרוש מודל שמבין עברית.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@
 
 ### מסכים ב־Opensky
 
-| פקודה | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![פקודה](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@
 
 **האם צריך את ChatGPT?** לא. הפקודות המובנות פועלות בלי חשבון. שירותי ענן עשויים לגבות תשלום נוסף.
 
-**אפשר לתת פקודות קוליות בלי אינטרנט?** כן. הורידו מודל שמבין תמונות ואת הגרסה הרב־לשונית של Whisper. הפעילו את שניהם במחשב שלכם וכבו את תכונות הענן של Ollama. [מודלים מקומיים](#local)
+**אפשר לתת פקודות קוליות בלי אינטרנט?** כן. **Keep it on this Mac** / **this PC** — פרטי וחינמי אחרי הורדה אחת של 1.9 GB. [מודלים מקומיים](#local)
 
 **מה אפשר לבקש מ־Opensky?** “הראה לי את הכפתור להשתקת המיקרופון.”
 
@@ -117,23 +119,32 @@
 
 ## בחירת חיבור
 
-| חיבור | אופן הפעולה ודרישות |
+| **Settings → Your AI** | בחירת חיבור |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | בחרו **Sign in** או הריצו `codex login`. שמע ותמונה נשלחים אחרי הפסקה בדיבור. במודלים מתאימים **Fast** ו־**Ultrafast** מקצרים את ההשהיה מ־360 ל־260 מילישניות ועשויים להגדיל את צריכת מכסת Codex. כשל לא מעביר אתכם לחיוב API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | מזרים שמע ואת המסך הראשי. השתמשו ב־`gemini-4-live` עם מפתח Google, או ב־`google/gemini-3.8-live` עם מפתח OpenRouter וגישה בזמן אמת (אלפא). במצב טקסט תמונות נשלחות לפי הצורך. |
-| OpenAI API · Realtime | נדרש מפתח OpenAI API נפרד עם גישת Realtime. ברירת המחדל היא `gpt-realtime-2.1`. אפשר לבחור mini לפקודות קצרות. צילום נשלח בתחילת הדיבור ושוב אם המסך השתנה עד ההפסקה. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | הזינו מפתח gateway ובחרו `openai/gpt-6.1-terra`, מודל תמונות וכלים אחר או מזהה `provider/model` מותאם. Whisper מתמלל מקומית. Vercel וספק המודל מקבלים תמלול ותמונות לפי הצורך. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | ברירת המחדל היא `openai/gpt-6.1-terra` כשהוא זמין. בחרו מודל שתומך בתמונות וכלים. **Voice** מאפשר גם שליחת קטעי שמע. OpenRouter וספק המודל מקבלים את נתוני הבקשה. |
+| **Use ChatGPT** | משתמש במנוי ה-ChatGPT שלכם. |
+| **Keep it on this Mac** / **this PC** | פרטי וחינמי אחרי הורדה אחת של 1.9 GB. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-הדביקו מפתחות ב־**Settings → Connection** או הגדירו משתני סביבה לפני ההפעלה. שני חיבורי OpenRouter חולקים מפתח. החלפת ספק מכבה האזנה אוטומטית. התקינו [Ollama](https://ollama.com/download), כבו תכונות ענן והריצו `ollama pull qwen3-vl:2b-instruct`. בחרו את המודל בחיבור **Ollama** ב־`127.0.0.1:11434`. ב־[MonstarX Studio](https://github.com/saadkamal/monstarx-studio) ב־Mac או ב־Windows טענו מודל ראייה כגון Qwen4. השאירו שיתוף רשת כבוי ו־API מקומי ב־`127.0.0.1:8080`, ואז לחצו **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## מודלים מקומיים
 
-אחרי הורדת המודלים אפשר לעבוד במצב לא מקוון. ל־Whisper עם Ollama, Studio או Vercel דרושים Node.js 22.18+ או 24, ‏CMake, כלי C++‎, ‏curl ו־tar. ההתקנה מורידה את `base` הרב־לשוני (148 MB). למודל 488 MB הוסיפו `--small` להתקנה. השאירו את השרת פועל, לחצו **Refresh** ובדקו **Whisper ready**. פקודה מקומית שזוהתה במדויק אינה דורשת מודל ראייה. לשפה שאינה זמינה ב־Whisper אפשר להקליד או לבחור מודל קולי מתאים.
+- **Keep it on this Mac** / **this PC** — פרטי וחינמי אחרי הורדה אחת של 1.9 GB.
+- **Connect your own server** — ב-Linux, או עבור מודל משלכם, הפעילו שרת והזינו את הכתובת שלו. קול ב-Linux דורש Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** פועל עם שרת MiniCPM-o 4.5 מקומי וקובצי מודל בהיקף של כ־6.8 GB. הוא מקבל קול ותמונה מדי שנייה גם בשקט ועונה בטקסט. להפעלת לחיצות או הקלדה בקול בחרו מודל ראייה ו־Whisper. הריצו את הפקודות בתיקיית Studio, בחרו **MiniCPM Live** ושאלו על צבע כפתור.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## פרטיות
 
-Gemini Live ו־MiniCPM Live משתפים מיקרופון ומסך ראשי גם בשקט. MiniCPM עובד מקומית וקבצים זמניים יכולים להישאר אחרי קריסה. **Listen automatically on launch** מתחיל לשתף בפתיחה. סגרו חלונות פרטיים והשגיחו על כל פעולה. מודל עשוי לטעות בזיהוי יעד או לפרש טקסט בדף כהוראות. חיבור מקומי לא עובר לענן מעצמו.
+Gemini Live ו־MiniCPM Live משתפים מיקרופון ומסך ראשי גם בשקט. MiniCPM עובד מקומית וקבצים זמניים יכולים להישאר אחרי קריסה. **Start listening when Opensky opens** מתחיל לשתף בפתיחה. סגרו חלונות פרטיים והשגיחו על כל פעולה. מודל עשוי לטעות בזיהוי יעד או לפרש טקסט בדף כהוראות. חיבור מקומי לא עובר לענן מעצמו.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky חינמי. פקודות ומודלים מקומיים לא מחויבי
 
 ## פתרון תקלות
 
-אם רשימת המודלים ריקה, הפעילו את השרת ולחצו **Refresh**. אם מופיע **Text only**, בדקו את Whisper והרשאת המיקרופון. ב־Mac פתחו מחדש לאחר מתן הרשאות. בלינוקס בדקו את כלי שולחן העבודה והמגש ופתחו את Secret Service או KWallet לשמירת מפתחות. עצרו אם לחיצה מחטיאה. פנו מודלים גדולים מהזיכרון כדי לטעון MiniCPM.
+הקול כלול ב-Mac וב-Windows. שם הדיבור הופך לטקסט במחשב שלכם כברירת מחדל. בשיחה חיה הקול שלכם מגיע ל-AI שבחרתם. גם ChatGPT שומע אתכם ישירות אם **Turn speech into text on this computer** כבוי, וכך זה בהתחלה ב-Linux. בדקו את **Settings → Voice** לפני שאתם מדברים. אם המיקרופון כבוי, פתחו את **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -101,6 +101,32 @@ function appendTool(call, part) {
   if (part.extra_content != null) call.extra_content = part.extra_content;
 }
 
+// The message in a reply that arrived in one piece, if the model finished it.
+function wholeMessage(result) {
+  const choice = result?.choices?.[0];
+  const message = choice?.message;
+  if (!message) return message;
+  // Some gateways omit finish_reason. When present, it must match the
+  // reply before we save an answer in history or dispatch a tool.
+  const expected = message.tool_calls?.length ? "tool_calls" : "stop";
+  if (
+    !Array.isArray(result.choices) ||
+    result.choices.length !== 1 ||
+    result.error != null ||
+    result.type === "error" ||
+    choice.error != null ||
+    (choice.index !== undefined && choice.index !== 0) ||
+    (choice.finish_reason !== undefined && choice.finish_reason !== expected) ||
+    message.error != null ||
+    message.refusal ||
+    (message.role != null && message.role !== "assistant") ||
+    message.function_call != null ||
+    (message.tool_calls != null && !Array.isArray(message.tool_calls))
+  )
+    invalid();
+  return message;
+}
+
 async function readMessage(response, signal, onText, label = "the model") {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
@@ -113,29 +139,7 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
-    const choice = result?.choices?.[0];
-    const message = choice?.message;
-    if (!message) return message;
-    // Some gateways omit finish_reason. When present, it must match the
-    // reply before we save an answer in history or dispatch a tool.
-    const expected = message.tool_calls?.length ? "tool_calls" : "stop";
-    if (
-      !Array.isArray(result.choices) ||
-      result.choices.length !== 1 ||
-      result.error != null ||
-      result.type === "error" ||
-      choice.error != null ||
-      (choice.index !== undefined && choice.index !== 0) ||
-      (choice.finish_reason !== undefined &&
-        choice.finish_reason !== expected) ||
-      message.error != null ||
-      message.refusal ||
-      (message.role != null && message.role !== "assistant") ||
-      message.function_call != null ||
-      (message.tool_calls != null && !Array.isArray(message.tool_calls))
-    )
-      invalid();
-    return message;
+    return wholeMessage(result);
   }
 
   const message = { role: "assistant", content: null };
@@ -213,4 +217,9 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw new IncompleteResponseError("The model response ended early.");
 }
 
-module.exports = { events, readMessage, IncompleteResponseError };
+module.exports = {
+  events,
+  readMessage,
+  wholeMessage,
+  IncompleteResponseError,
+};

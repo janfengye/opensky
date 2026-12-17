@@ -22,23 +22,21 @@
 
 ## Allalaadimine
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Süsteem | Allalaadimine | Paigaldamine |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Macis ava DMG-fail ja lohista Opensky kausta **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage` · **tar.gz** · Linuxis paigalda vajalikud tööriistad, paki arhiiv lahti ja käivita `./opensky`. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Macis ava DMG-fail ja lohista Opensky kausta **Applications**. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.0-linux-x64.AppImage` → `./Opensky-0.9.0-linux-x64.AppImage` · **tar.gz** · Linuxis paigalda vajalikud tööriistad, paki arhiiv lahti ja käivita `./opensky`. |
 
 Maci ja Windowsi failid on digiallkirjastatud. Apple on Maci rakenduse ja kettatõmmise kontrollinud ja kinnitanud. X11 vajab tööriista `xdotool`. Hyprlandis kasuta korraga ainult üht aktiivset ekraani. [Omarchy / Hyprland](../linux.md)
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-Windowsis, Macis ja Linuxi AppImage’is vali süsteemisalvest või menüüst **Settings → Preferences** valik **Check for Updates**. Soovi korral kontrollib Opensky GitHubi iga päev. Arhiivi tar.gz uuenda käsitsi.
+Otsi uuendusi tegumirea ikoonist või menüüst **Settings → More → Updates**. Opensky võib GitHubi kontrollida kord päevas ja küsib enne luba. `tar.gz`-arhiivi uuendad ise.
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
-
-Macis vali **Settings → Permissions → Microphone → Allow**. Kui oled loa juba keelanud, luba Opensky menüüs **Privacy & Security → Microphone**, sulge rakendus ja ava see uuesti.
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
 ## Ostlemine häälkäskudega
 
@@ -56,32 +54,32 @@ Demos leiab Opensky JB Hi-Fi poest roosa Instax Mini 13 kaamera, avab arvustuse 
 
 ## Alustamine
 
-Kontota proovimiseks vali **Skip for now**, kirjuta `label Tere` ja vajuta klahvi <kbd>Enter</kbd>. Ekraanile ilmub korraks tervitus. Allalaadimiste kausta avamiseks kirjuta `open downloads`.
+1. Ava Opensky ja järgi seadistust. See proovib mikrofoni, aitab valida tehisaru ja küsib vajalikku ligipääsu.
+2. Kontot pole? Vali **Decide later** ja vii seadistus lõpuni. Seejärel kirjuta ribale `label Tere` ja vajuta <kbd>Enter</kbd>. Korraks ilmub silt. [`open downloads`](../commands.md) avab allalaadimiste kausta.
+3. Opensky küsib enne, kui midagi saadab, ostab, kustutab, teisaldab või salvestab. Vajuta või ütle **Allow**. Maksmiseks või kustutamiseks tuleb klõpsata või vajutada klahve.
 
-1. **Settings → Connection**. Google AI Studio võtmega on esimene valik Gemini 4 Live. Opensky tunneb ära ka Codexi kaudu loodud ChatGPT seansi. Hääle jaoks otsi märget **Voice** või **Live audio + video**.
-2. **Continue → Check all permissions**. Kontrolli jaotises **Permissions** õigusi **Desktop control** (Macis **Accessibility**) ja **Screen capture**. Valikut **Microphone** vajad ainult hääljuhtimiseks. Pilveteenused võivad saada ekraanipilte ja mikrofonist heli. Macis ava rakendus vajaduse korral uuesti. Windowsis ei saa juhtida administraatori õigustega aknaid. Linuxis kontrollib rakendus vajalikke tööriistu.
-3. **Start listening** / **Use text only**. Vali hääl või tekst. Tekstimudeli puhul vajuta **Save changes**. Teenusepakkuja ja mudel kuvatakse sisestusvälja all.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Show Opensky** · **Preferences**. Ava käsuriba kiirklahviga või süsteemisalvest. Toimingu ajaks liigub riba eest ära. Kiirklahvi näed eelistustes.
+Hääl on Macis ja Windowsis kaasas. Seal muudetakse kõne vaikimisi tekstiks sinu arvutis. Otsevestluses läheb sinu hääl sellele tehisarule. Ka ChatGPT kuuleb sind otse, kui **Turn speech into text on this computer** on väljas, nagu see Linuxis alguses on. Enne rääkimist vaata **Settings → Voice**. Kui mikrofon on väljas, ava **Settings → Access**.
 
 > [!IMPORTANT]
 > Nupp **Stop** lõpetab seansi. Kui süsteemiülesed kiirklahvid toimivad, peidab kaks vajutust klahvile <kbd>Esc</kbd> ühe sekundi jooksul ka käsuriba.
 >
-> Gemini Live ja MiniCPM Live saavad heli ja põhiekraani pilti ka siis, kui sa ei räägi. MiniCPM töötleb neid kohapeal. Valikuga **Listen automatically on launch** algab jagamine käivitamisel. Sulge privaatsed aknad. [SECURITY.md](../../SECURITY.md)
+> Gemini Live ja MiniCPM Live saavad heli ja põhiekraani pilti ka siis, kui sa ei räägi. MiniCPM töötleb neid kohapeal. Valikuga **Start listening when Opensky opens** algab jagamine käivitamisel. Sulge privaatsed aknad. [SECURITY.md](../../SECURITY.md)
 
 ### Opensky eesti keeles
 
-Vali menüüs **Settings → Connection → Language** eesti keel ja proovi käsku `Keri alla`. Häälkäskude keeletugi sõltub mudelist. Keele vahetamiseks kasuta valikut **Automatic**. Võrguühenduseta kõnetuvastuseks paigalda mitmekeelne Whisper. [Whisper](../benchmarks/whisper.md)
+Vali menüüs **Settings → Voice → Language** eesti keel ja proovi käsku `Keri alla`. Häälkäskude keeletugi sõltub mudelist. Keele vahetamiseks kasuta valikut **Automatic**. Võrguühenduseta kõnetuvastuseks paigalda mitmekeelne Whisper. [Whisper](../benchmarks/whisper.md)
 
 `Keri alla` · `Keri üles` · `Ava kalkulaator` · `Ava brauser`
 
-| Käsk | Hääljuhtimine |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Käsk](../screenshots/command.png) | ![Hääljuhtimine](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Language](../screenshots/languages.png) · [Preferences](../screenshots/preferences.png) · [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="commands"></a>
 
@@ -113,7 +111,7 @@ Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · 
 
 **Kas mul on vaja ChatGPT-d?** Ei. Sisseehitatud käsud töötavad ilma kontota. Pilveteenused võivad olla tasulised.
 
-**Kas hääljuhtimine töötab ka võrguühenduseta?** Jah. Laadi alla pildituvastusmudel ja Whisperi mitmekeelne versioon. Käivita mõlemad oma arvutis ja lülita Ollama pilvefunktsioonid välja. [Kasutamine võrguühenduseta](#local)
+**Kas hääljuhtimine töötab ka võrguühenduseta?** Jah. **Keep it on this Mac** / **this PC** — Privaatne ja tasuta pärast üht 1.9 GB allalaadimist. [Kasutamine võrguühenduseta](#local)
 
 **Mida saan Openskylt paluda?** „Näita mulle mikrofoni vaigistamise nuppu.“
 
@@ -123,35 +121,32 @@ Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · 
 
 ## Ühendused ja mudelid
 
-| **Settings → Connection** | Juurdepääs ja mudel | Tööpõhimõte |
+| **Settings → Your AI** | Ühendused ja mudelid |
+| --- | --- |
+| **Use ChatGPT** | Kasutab sinu ChatGPT paketti. |
+| **Keep it on this Mac** / **this PC** | Privaatne ja tasuta pärast üht 1.9 GB allalaadimist. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
+
+| **Use an API key** | **Model** | **Live conversation** |
 | --- | --- | --- |
-| ChatGPT · Codex | [Codex CLI](https://developers.openai.com/codex/cli/) · `codex login` | Pausi järel saadab helilõigu ja ekraanipildi. Kasutab sinu ChatGPT paketi mahtu. |
-| Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Edastab heli ja pilti. Tekstirežiimis saadab pilte ainult vajaduse korral. |
-| Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Vajab reaalajaliidese juurdepääsu (alfa). |
-| OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Helivoog ja ekraanipildid rääkimise ajal. Arveldatakse ChatGPT-st eraldi. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `openai/gpt-6.1-terra` | Whisper töötleb heli kohapeal. Mudeli kasutamisel saadetakse tekst ja ekraanipilt. Vaikemudeli hind on kõrgem. |
-| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `openai/gpt-6.1-terra` | Vali pilte ja tööriistu toetav mudel. Heli jaoks otsi märget **Voice**. |
-| [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Kohalik nägemismudel, soovi korral koos Whisperiga. |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Kasutab Studios laaditud nägemismudelit. |
-| [MiniCPM Live](../local.md#minicpm-live) | `127.0.0.1:9060` | Kohalik heli ja üks kaader sekundis. Vastab ainult tekstiga. |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-**ChatGPT**. GPT-6.3 Astra puhul lühendavad **Fast** ja **Ultrafast** lõpuootust 360 millisekundilt 260-le ning võivad kulutada rohkem kasutusmahtu. Kui teed rääkides pause, vali **Use Codex settings**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
 
-Sisesta võti menüüs **Settings** või määra enne käivitamist keskkonnamuutuja. `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY`.
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Kasutamine võrguühenduseta
 
-**Ollama**. Keela pilvefunktsioonid, käivita Ollama ja laadi mudel alla. Seejärel vali see menüüs **Settings → Connection**.
-
-```sh
-ollama pull qwen3-vl:2b-instruct
-```
-
-**MonstarX Studio**. Laadi Macis või Windowsis nägemismudel, keela võrgus jagamine ja vajuta Openskys **Refresh**. Studio 0.6.0 puhul lülita piltide jaoks **Memory Saver** välja. Uues lähtekoodis toetab 10 GB profiil sobivate Qwen4 kaaludega pilte. 5 GB profiil sobib tekstile.
-
-**Whisper**. Mitmekeelne `base` (148 MB) vajab tööriistu Node.js 24, CMake, C++, curl ja tar. Katsetasin Studio skripte Apple Siliconil. Windowsi ja Linuxi jaoks mõeldud abiservereid tuleb veel testida.
+- **Keep it on this Mac** / **this PC** — Privaatne ja tasuta pärast üht 1.9 GB allalaadimist.
+- **Connect your own server** — Linuxis või oma mudeli jaoks käivita server ja sisesta selle aadress. Hääl vajab Linuxis Whisperit.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -160,16 +155,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Jäta server tööle. Vajuta **Refresh** ja kontrolli, et näed teadet **Whisper ready**. Kohaliku käsu tuvastamisel mudelile ekraanipilti ei saadeta. [Whisper](../local.md#add-voice-with-whisper)
-
-**MiniCPM Live**. Käivita Studio kaustas MiniCPM-o 4.5 ilma Whisperi või teise mudelita. See vastab küsimustele ekraani kohta. Klõpsamiseks ja tippimiseks häälega kasuta nägemismudelit koos Whisperiga.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -217,10 +203,8 @@ Gemini Live’i kahe rea vahel erineb vaid ekraani ja mikrofoni jagamise aeg. [H
 
 ## Probleemide lahendamine
 
-- Kui riba ei ilmu, vali **Show Opensky** ja kontrolli kiirklahvi. Hyprlandis seadista ka `opensky --stop`.
-- Kui klõpsud ei tööta, proovi tavalist akent ja kontrolli jaotist **Permissions**. Macis ava rakendus pärast loa andmist uuesti.
-- Kui nimekiri on tühi, käivita server, laadi nägemismudel ja vajuta **Refresh**.
-- Kui töötab ainult tekst, kontrolli mudeli keeletuge ja valikut **Microphone**. Eesti keele jaoks kasuta Whisperi mudelit `base`, mitte `base.en`.
+- Kui riba ei ilmu, vali **Ask Opensky** ja kontrolli kiirklahvi. Hyprlandis seadista ka `opensky --stop`.
+- Kui klõpsud ei tööta, proovi tavalist akent ja kontrolli jaotist **Settings → Access**. Macis ava rakendus pärast loa andmist uuesti.
 
 <a id="build-from-source"></a>
 

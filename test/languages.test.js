@@ -179,7 +179,7 @@ test("the language index links every translated README and its examples work", (
       assert.ok(page.includes("Settings") && page.includes("Language"), file);
       const sample = page
         .split("\n")
-        .find((line) => line.includes("Skip for now"));
+        .find((line) => line.includes("Decide later"));
       assert.ok(sample, file);
       const greeting = /`(label [^`]+)`/.exec(sample);
       assert.equal(local(greeting[1], id).action, "label", file);
@@ -258,12 +258,12 @@ test("translated READMEs keep installation, provider and support details current
     const page = readFileSync(join(root, file), "utf8");
     assert.deepEqual(downloads(page), expected, file);
     for (const term of [
-      "Check for Updates",
+      "Settings → More → Updates",
       "npm ci",
       "npm start",
       "MiniCPM",
       "Whisper",
-      "../screenshots/permissions.png",
+      "../screenshots/setup-access.png",
       "../commands.md",
       "../latency.md",
       "../costs.md",
@@ -272,6 +272,18 @@ test("translated READMEs keep installation, provider and support details current
       "#stargazing",
     ])
       assert.ok(page.includes(term), file + " → " + term);
+    // Names that were in the app before 0.9.0.
+    for (const old of [
+      "Settings → Connection",
+      "Settings → Permissions",
+      "Settings → Preferences",
+      "Skip for now",
+      "Check for Updates",
+      "Show Opensky",
+      "**Refresh**",
+      "Listen automatically",
+    ])
+      assert.ok(!page.includes(old), file + " still says " + old);
     const rows = page.split("\n").filter((line) => line.startsWith("|"));
     for (const [id, label] of Object.entries(providers)) {
       const model = "`" + defaults[id] + "`";

@@ -22,37 +22,39 @@
 
 ## Tsitsani pulogalamu
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Makina | Tsitsani pulogalamu | Kuyika |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Tsegulani DMG ndi kukokera Opensky ku **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Yambitsani `Setup.exe`. Pa ZIP, tulutsani chikwatu chonse ndi kutsegula `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Ikani [zida za pa desiki](../linux.md), tulutsani mafayilo ndi kuyambitsa `./opensky`. Kuti muyambitse AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Tsegulani DMG ndi kukokera Opensky ku **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Yambitsani `Setup.exe`. Pa ZIP, tulutsani chikwatu chonse ndi kutsegula `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Ikani [zida za pa desiki](../linux.md), tulutsani mafayilo ndi kuyambitsa `./opensky`. Kuti muyambitse AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Mapaketi a Mac ndi Windows asainidwa. Apple yatsimikizira pulogalamu ya Mac ndi chithunzi cha disiki. X11 imagwiritsa ntchito `xdotool`. Pa Omarchy tsatirani kalozera wa Hyprland kuti bala iyandame ndi kukhazikitsa njira zachidule. Hyprland imafuna chophimba chimodzi chogwira ntchito.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Onani zosintha mu **Settings → Preferences → Check for Updates** kapena pa thireyi. Ngati mukufuna, yatsani **Check GitHub daily for updates**. Mac ndi Linux AppImage zingathe kuyika zosintha mkati mwa pulogalamuyo. Sinthani paketi ya tar.gz pamanja.
+Pezani zosintha mu tray kapena pa **Settings → More → Updates**. Opensky ikhoza kuyang’ana GitHub kamodzi patsiku, ndipo imafunsa kaye. Sinthani nokha fayilo ya `tar.gz`.
 
 <a id="quick-start"></a>
 
 ## Kuyamba kugwiritsa ntchito
 
-1. Poyesa popanda akaunti, sankhani **Skip for now**. Lembani `label Moni` ndipo dinani <kbd>Enter</kbd>. “Moni” ioneka pa sikirini. Lembani `open downloads` kuti mutsegule foda ya Downloads.
-2. Kuti mulankhule kapena kufunsa za chophimba, tsegulani **Settings → Connection** ndipo sankhani **Voice** kapena **Live audio + video**. Ndi kiyi ya Google AI Studio, Gemini 4 Live imabwera poyamba. Opensky ikhoza kupeza kulowa kwa ChatGPT mu Codex. Dinani **Continue → Check all permissions**. Pa Mac lolani **Accessibility** ndi **Screen Recording**, kenako tsegulaninso mukafunsidwa. Lolani **Microphone** pa mawu. Windows siyilamulira mawindo okhala ndi ufulu wa woyang’anira. Linux imayang’ana zida.
-3. Sankhani **Start listening** kapena **Use text only**. Pa mtundu wolemba, dinani **Save changes**. Wopereka ndi mtundu amaoneka pansi pa malo olembera. Tsegulani bala ndi <kbd>Ctrl</kbd> + <kbd>Space</kbd> kapena **Show Opensky** pa thireyi. Bala imabisika pogwira ntchito. Yang’anani **Preferences** ngati pali vuto ndi njira yachidule.
+1. Tsegulani Opensky ndipo tsatirani kukonza. Imayesa maikolofoni, imakuthandizani kusankha AI, ndipo imapempha chilolezo chofunika.
+2. Mulibe akaunti? Sankhani **Decide later** ndipo malizani kukonza. Kenako lembani `label Moni` pa bala ndipo dinani <kbd>Enter</kbd>. Chizindikiro chidzaoneka kwa kanthawi. [`open downloads`](../commands.md) imatsegula foda ya Downloads.
+3. Opensky imafunsa isanatumize, kugula, kufufuta, kusuntha kapena kujambula chinthu. Dinani kapena nenani **Allow**. Kuti mulipire kapena kufufuta, muyenera kudina kapena kugwiritsa ntchito makiyi.
 
-Pa Mac, sankhani **Settings → Permissions → Microphone → Allow**. Ngati chilolezo chakanidwa, lolani Opensky mu **Privacy & Security → Microphone** ya macOS, tulukani mu pulogalamuyi ndi kuitsegulanso.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Mawu ali kale pa Mac ndi Windows. Kumeneko, zolankhula zanu nthawi zambiri zimasanduka mawu olembedwa pa kompyuta yanu. Mukamacheza mwachindunji, mawu anu amapita ku AI imeneyo. ChatGPT imakumvaninso mwachindunji ngati **Turn speech into text on this computer** ndi yozimitsa, monga zimakhalira poyamba pa Linux. Onani **Settings → Voice** musanalankhule. Ngati maikolofoni ndi yozimitsa, tsegulani **Settings → Access**.
 
 ### Gwiritsani ntchito chilankhulo chanu
 
-Tsegulani **Settings → Connection → Language**. **Automatic** imasintha zilankhulo, kapena sankhani Chichewa. Yesani `Kodi pa sikirini pali chiyani?` ndi mtundu womva Chichewa. Malamulo ali pansipa amagwira ntchito popanda mtundu wa AI.
+Tsegulani **Settings → Voice → Language**. **Automatic** imasintha zilankhulo, kapena sankhani Chichewa. Yesani `Kodi pa sikirini pali chiyani?` ndi mtundu womva Chichewa. Malamulo ali pansipa amagwira ntchito popanda mtundu wa AI.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 ### Mawindo a Opensky
 
-| Lamulo | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Lamulo](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 **Kodi ndikufunika ChatGPT?** Ayi. Malamulo omwe ali kale mu pulogalamuyi amagwira ntchito popanda akaunti. Ntchito za pa intaneti zingafune ndalama zina.
 
-**Kodi ndingalamule ndi mawu popanda intaneti?** Inde. Tsitsani modeli yomvetsa zithunzi ndi Whisper ya zilankhulo zambiri. Yendetsani zonse ziwiri pa kompyuta yanu ndipo zimitsani ntchito za cloud za Ollama. [Mitundu yoyenda m’kompyuta](#local)
+**Kodi ndingalamule ndi mawu popanda intaneti?** Inde. **Keep it on this Mac** / **this PC** — Zachinsinsi ndi zaulere mukatsitsa 1.9 GB kamodzi. [Mitundu yoyenda m’kompyuta](#local)
 
 **Kodi ndingapemphe Opensky kuchita chiyani?** “Ndionetse batani lozimitsira maikolofoni.”
 
@@ -117,23 +119,32 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 ## Sankhani kulumikiza
 
-| Kulumikiza | Mmene zimagwirira ntchito |
+| **Settings → Your AI** | Sankhani kulumikiza |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Sankhani **Sign in** kapena yendetsani `codex login`. Mukapuma imatumiza kachigawo ka mawu ndi chithunzi. **Fast** ndi **Ultrafast** amachepetsa kupuma kuchokera pa 360 kufika pa 260 ms pa mitundu yogwirizana ndipo angagwiritse ntchito gawo lalikulu la Codex. Pempho likalephera silisintha kupita ku kulipira API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Imatumiza mawu ndi chophimba chachikulu pomvetsera. Gwiritsani ntchito `gemini-4-live` ndi kiyi ya Google kapena `google/gemini-3.8-live` ndi kiyi ya OpenRouter yololedwa realtime (alpha). Polemba zithunzi zimatumizidwa zikafunika. |
-| OpenAI API · Realtime | Gwiritsani ntchito kiyi ina ya OpenAI API yokhala ndi Realtime. Chosankhidwa poyamba ndi `gpt-realtime-2.1`. Yesani mini pa malamulo achidule. Imatumiza chithunzi mukayamba kulankhula ndi china chophimba chikasinthidwa. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Ikani kiyi ya gateway ndi kusankha `openai/gpt-6.1-terra`, mtundu wovomereza zithunzi ndi zida, kapena ID ya `provider/model`. Whisper imalemba mawu m’kompyuta. Vercel ndi wopereka mtundu amalandira mawu olembedwa ndi zithunzi zikafunika. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | Choyamba ndi `openai/gpt-6.1-terra` ngati ilipo. Sankhani mtundu wolandira zithunzi ndi zida. **Voice** imalandira kachigawo ka mawu. OpenRouter ndi wopereka mtundu amalandira pempho. |
+| **Use ChatGPT** | Imagwiritsa ntchito pulani yanu ya ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Zachinsinsi ndi zaulere mukatsitsa 1.9 GB kamodzi. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Ikani makiyi mu **Settings → Connection** kapena m’malo a pulogalamu musanayambe. Njira ziwiri za OpenRouter zimagawana kiyi. Kusintha wopereka kumazimitsa kumvetsera kokha. Zimitsani mtambo wa [Ollama](https://ollama.com/download), yendetsani `ollama pull qwen3-vl:2b-instruct` ndi kusankha mtundu pa `127.0.0.1:11434`. Mu [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) pa Mac kapena Windows, lowetsani mtundu wa zithunzi ngati Qwen4, zimitsani kugawana pa netiweki, siyani API pa `127.0.0.1:8080` ndi kudina **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Mitundu yoyenda m’kompyuta
 
-Mukatsitsa mitundu, njira za m’kompyuta zimagwira ntchito popanda intaneti. Mu Ollama, Studio kapena Vercel, ikani Whisper yochokera ku khodi ya Studio kuti mugwiritse ntchito mawu. Mufunika Node.js 22.18+ kapena 24, CMake, C++, curl ndi tar. Kuyika kumatsitsa `base` wa zilankhulo zambiri (148 MB). Onjezani `--small` pa kukhazikitsa kuti mupeze 488 MB. Siyani seva ikuyenda, dinani **Refresh** ndikuona **Whisper ready**. Lamulo lodziwika molondola limagwira ntchito popanda mtundu wa zithunzi. Ngati Whisper ilibe chilankhulo chanu, lembani kapena sankhani mtundu womva chilankhulocho.
+- **Keep it on this Mac** / **this PC** — Zachinsinsi ndi zaulere mukatsitsa 1.9 GB kamodzi.
+- **Connect your own server** — Pa Linux, kapena pa model yanu, yambitsani seva ndipo lembani adilesi yake. Mawu pa Linux amafuna Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** imagwiritsa ntchito MiniCPM-o 4.5 m’kompyuta (pafupifupi 6.8 GB). Imalandira mawu ndi chithunzi pa sekondi iliyonse ngakhale mutakhala chete. Imayankha ndi zolemba. Kuti mudine kapena kulemba ndi mawu, gwiritsani ntchito mtundu wa zithunzi ndi Whisper. Yendetsani malamulo otsatirawa m’chikwatu cha Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Zachinsinsi
 
-Gemini Live ndi MiniCPM Live zimagawana maikolofoni ndi chophimba chachikulu ngakhale muli chete. MiniCPM imagwira m’kompyuta ndipo ingasiye mafayilo a kanthawi ikagwa. **Listen automatically on launch** imayamba kugawana mukatsegula. Tsekani mawindo achinsinsi ndipo yang’anirani zochita zake. Mtundu ungadina polakwika kapena kutenga mawu a pa tsamba ngati malamulo.
+Gemini Live ndi MiniCPM Live zimagawana maikolofoni ndi chophimba chachikulu ngakhale muli chete. MiniCPM imagwira m’kompyuta ndipo ingasiye mafayilo a kanthawi ikagwa. **Start listening when Opensky opens** imayamba kugawana mukatsegula. Tsekani mawindo achinsinsi ndipo yang’anirani zochita zake. Mtundu ungadina polakwika kapena kutenga mawu a pa tsamba ngati malamulo.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky ndi yaulere. Malamulo ndi mitundu ya m’kompyuta zilibe mtengo wa API. 
 
 ## Kuthetsa mavuto
 
-Mndandanda ukakhala wopanda kanthu, yambitsani seva ndi kudina **Refresh**. Mukaona **Text only**, yang’anani Whisper ndi chilolezo cha maikolofoni. Pa Mac tsegulaninso mutapereka chilolezo. Pa Linux yang’anani zida ndi thireyi ndipo tsegulani Secret Service kapena KWallet posunga kiyi. Imani ngati kudina kwayenda kolakwika. Chotsani mitundu ikuluikulu ngati MiniCPM siyiyamba.
+Mawu ali kale pa Mac ndi Windows. Kumeneko, zolankhula zanu nthawi zambiri zimasanduka mawu olembedwa pa kompyuta yanu. Mukamacheza mwachindunji, mawu anu amapita ku AI imeneyo. ChatGPT imakumvaninso mwachindunji ngati **Turn speech into text on this computer** ndi yozimitsa, monga zimakhalira poyamba pa Linux. Onani **Settings → Voice** musanalankhule. Ngati maikolofoni ndi yozimitsa, tsegulani **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

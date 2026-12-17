@@ -22,17 +22,17 @@
 
 ## Жүктеп алу
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Жаңартуды **Settings → Preferences → Check for Updates** немесе жүйелік науа арқылы тексеріңіз. Қаласаңыз, **Check GitHub daily for updates** опциясын қосыңыз. Mac пен Linux AppImage жаңартуларды қолданба ішінен орнатады. `tar.gz` нұсқасын қолмен жаңартыңыз.
+Жаңартуларды жүйелік тақтадан немесе **Settings → More → Updates** бөлімінен іздеңіз. Opensky GitHub-ты күніне бір рет тексере алады және алдымен сұрайды. `tar.gz` мұрағатын өзіңіз жаңартасыз.
 
 | OS | Жүктеп алу | Орнату |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG файлын ашып, Opensky қолданбасын **Applications** бумасына сүйреңіз. |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Орнатқышты іске қосыңыз. ZIP қолдансаңыз, буманы түгел ашып, `Opensky.exe` файлын іске қосыңыз. |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage үшін `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [Жұмыс үстелі құралдарын](../linux.md) орнатып, архивті ашыңыз да `./opensky` іске қосыңыз. |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | DMG файлын ашып, Opensky қолданбасын **Applications** бумасына сүйреңіз. |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Орнатқышты іске қосыңыз. ZIP қолдансаңыз, буманы түгел ашып, `Opensky.exe` файлын іске қосыңыз. |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | AppImage үшін `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · [Жұмыс үстелі құралдарын](../linux.md) орнатып, архивті ашыңыз да `./opensky` іске қосыңыз. |
 
 Mac пен Windows файлдарына цифрлық қолтаңба қойылған. Apple Mac қолданбасы мен диск кескінін нотариаттық тексеруден өткізген. Omarchy / Hyprland жүйесінде бір ғана дисплейді белсенді қалдырыңыз. X11 үшін `xdotool` керек.
 
@@ -52,35 +52,34 @@ Opensky-ден JB Hi-Fi сайтынан қызғылт Instax Mini 13 ізде�
 
 ## Жылдам бастау
 
-Тіркелгісіз тексеру үшін **Skip for now** таңдаңыз, `label Сәлем` енгізіп, <kbd>Enter</kbd> басыңыз. Экранда уақытша белгі шығады. Жүктеп алынған файлдар қалтасын ашу үшін `open downloads` деп жазыңыз.
+1. Opensky-ді ашып, баптау қадамдарын орындаңыз. Ол микрофонды тексереді, ЖИ таңдауға көмектеседі және қажетті рұқсатты сұрайды.
+2. Тіркелгіңіз жоқ па? **Decide later** таңдап, баптауды аяқтаңыз. Содан кейін жолаққа `label Сәлем` деп жазып, <kbd>Enter</kbd> басыңыз. Белгі аз уақыт көрінеді. [`open downloads`](../commands.md) жүктеулер қалтасын ашады.
+3. Opensky бірдеңені жіберер, сатып алар, жояр, жылжытар немесе жазар алдында сұрайды. **Allow** түймесін басыңыз немесе айтыңыз. Төлеу не жою үшін тышқанмен шерту немесе пернелерді басу керек.
 
-1. Дауыспен басқару немесе экран жайында сұрау үшін **Connection** ашыңыз. Google AI Studio кілті болса, әдепкі модель — **Gemini 4 Live**. Opensky бапталған қызметті немесе Codex ішіндегі ChatGPT сеансын да анықтайды. Дауысты пайдалану үшін **Voice** не **Live audio + video** белгісін іздеңіз.
-2. **Continue → Check all permissions** таңдаңыз. Mac жүйесінде **Accessibility** және **Screen Recording** рұқсаттарын беріп, қажет болса, қолданбаны қайта ашыңыз. Windows жүйесінде әкімші құқығымен ашылған терезелерді басқару мүмкін емес. Linux керек құралдарды тексереді. Дауыс үшін **Microphone** рұқсатын беріңіз.
-3. **Start listening** не **Use text only** таңдаңыз. Мәтіндік модель үшін **Save changes** басыңыз. Модель атауы енгізу өрісінің төменгі жағында көрінеді, оны **Settings → Connection** ішінде өзгертуге болады. <kbd>Ctrl</kbd> + <kbd>Space</kbd> немесе жүйелік науадағы **Show Opensky** пәрмені жолақты көрсетеді. Әрекет кезінде жолақ экранға бөгет жасамайды. Перне тіркесімі қабаттасса, **Preferences** ашыңыз.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac жүйесінде **Settings → Permissions → Microphone → Allow** таңдаңыз. Рұқсат берілмеген болса, macOS жүйесіндегі **Privacy & Security → Microphone** бөлімінде Opensky-ге рұқсат беріңіз де, қолданбадан толық шығып, қайта ашыңыз.
+Дауыс Mac пен Windows-та бірге келеді. Онда сөзіңіз әдепкіде өз компьютеріңізде мәтінге айналады. Тікелей әңгімеде дауысыңыз сол ЖИ-ге барады. **Turn speech into text on this computer** өшірулі болса, ChatGPT те сізді тікелей естиді. Linux-та басында солай. Сөйлемес бұрын **Settings → Voice** бөлімін қараңыз. Микрофон өшірулі болса, **Settings → Access** ашыңыз.
 
 > [!IMPORTANT]
-> Сеансты жолақтағы не науадағы **Stop** арқылы аяқтаңыз. Жалпы перне тіркесімі істесе, <kbd>Esc</kbd> тапсырманы тоқтатады, бір секунд ішінде қайталап басу жолақты жасырады. Hyprland жүйесінде <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> пернелеріне `opensky --stop` тағайындауға болады. **Gemini Live және MiniCPM Live тіпті үнсіз кезде микрофон мен негізгі экранды бөліседі.** MiniCPM деректі осы компьютерде өңдейді. **Listen automatically on launch** қолданба ашылғанда бөлісуді бастайды. Жеке терезелерді жауып, әрекеттерді бақылаңыз. **Stop** орындалып қойған әрекетті кері қайтармайды.
+> Сеансты жолақтағы не науадағы **Stop** арқылы аяқтаңыз. Жалпы перне тіркесімі істесе, <kbd>Esc</kbd> тапсырманы тоқтатады, бір секунд ішінде қайталап басу жолақты жасырады. Hyprland жүйесінде <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> пернелеріне `opensky --stop` тағайындауға болады. **Gemini Live және MiniCPM Live тіпті үнсіз кезде микрофон мен негізгі экранды бөліседі.** MiniCPM деректі осы компьютерде өңдейді. **Start listening when Opensky opens** қолданба ашылғанда бөлісуді бастайды. Жеке терезелерді жауып, әрекеттерді бақылаңыз. **Stop** орындалып қойған әрекетті кері қайтармайды.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### Қазақша пайдалану
 
-**Settings → Connection → Language** ашыңыз. Тіл ауыстырсаңыз **Automatic** қалдырыңыз немесе қысқа дауыстық пәрмен мен жауап үшін қазақ тілін таңдаңыз. `Төмен айналдыр` · `Жоғары айналдыр` · `Калькуляторды аш` · `Браузерді аш` терсеңіз, пәрмен жергілікті орындалады. Күрделі сұраулар мен дауыс тілдері модельге байланысты.
+**Settings → Voice → Language** ашыңыз. Тіл ауыстырсаңыз **Automatic** қалдырыңыз немесе қысқа дауыстық пәрмен мен жауап үшін қазақ тілін таңдаңыз. `Төмен айналдыр` · `Жоғары айналдыр` · `Калькуляторды аш` · `Браузерді аш` терсеңіз, пәрмен жергілікті орындалады. Күрделі сұраулар мен дауыс тілдері модельге байланысты.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## Интерфейс
 
-Суреттерде macOS және мысал деректер көрсетілген. Рұқсат тексерістері жүйеге байланысты. **Preferences** бөлімінде пернелерді, тінтуір жылдамдығын және қосымша нұсқауларды баптауға болады.
-
-| Жылдам бастау | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ Mac жүйесінде **Settings → Permissions → Microphone → Allow** т�
 
 **ChatGPT қажет пе?** Жоқ. Кірістірілген пәрмендер тіркелгісіз жұмыс істейді. Бұлттық қызметтер үшін қосымша ақы алынуы мүмкін.
 
-**Интернетсіз дауыспен басқаруға бола ма?** Иә. Кескіндерді танитын модель мен Whisper-дің көптілді нұсқасын жүктеп алыңыз. Екеуін де компьютеріңізде іске қосып, Ollama-ның бұлттық мүмкіндіктерін өшіріңіз. [Жергілікті іске қосу](#local)
+**Интернетсіз дауыспен басқаруға бола ма?** Иә. **Keep it on this Mac** / **this PC** — Бір рет 1.9 GB жүктегеннен кейін жеке әрі тегін. [Жергілікті іске қосу](#local)
 
 **Opensky-ден не сұрай аламын?** «Микрофонды өшіретін түймені көрсет.»
 
@@ -104,27 +103,32 @@ Mac жүйесінде **Settings → Permissions → Microphone → Allow** т�
 
 ## Қосылым мен модельді таңдау
 
-| **Settings → Connection** | Қосылым мен модельді таңдау | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Codex ішінде ChatGPT тіркелгісіне кіріңіз. Пауза кезінде дыбыс үзіндісі мен экран кескіні жіберіледі. Дауыс үшін **Voice** белгісі керек. | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | Аудио мен экран үздіксіз жіберіледі. Әдепкі модель — `gemini-4-live`. Мәтін режимінде кескін қажет кезде жіберіледі. | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Әдепкі модель — `gpt-realtime-2.1`. Қысқа пәрмендерге mini нұсқасын көріңіз. Сөйлей бастағанда экран кескіні жіберіледі, кідіргенде экран өзгерген болса, жаңа кескін жіберіледі. ChatGPT-тен бөлек есептеледі. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Қажет кезде мәтін мен экран кескінін жібереді. Әдепкі `openai/gpt-6.1-terra` тарифі жоғарырақ. Кескін мен құралдарды қолдайтын модельді таңдаңыз немесе `provider/model` енгізіңіз. Whisper дыбысты осы компьютерде мәтінге айналдырады, Vercel мен модель қызметі мәтін мен кескінді алады. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Қолжетімді болса `openai/gpt-6.1-terra` таңдалады. Модель кескін мен құралдарды қолдауы қажет. Дауыс үшін **Voice** белгісін қараңыз. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | Қосылым мен модельді таңдау |
+| --- | --- |
+| **Use ChatGPT** | ChatGPT жоспарыңызды пайдаланады. |
+| **Keep it on this Mac** / **this PC** | Бір рет 1.9 GB жүктегеннен кейін жеке әрі тегін. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-ChatGPT үшін **Sign in** таңдаңыз немесе `codex login` орындаңыз. Opensky Codex-ті дайын күйде ұстайды. Қолдау бар модельдерде **Fast** және **Ultrafast** сөйлеудің аяқталуын анықтайтын кідірісті 360-тан 260 мс-қа қысқартады және лимитті көбірек жұмсауы мүмкін. Сөйлем ортасында жиі тоқтасаңыз, **Use Codex settings** қолданыңыз. Қате болса, ақылы API-ге ауыспайды. Кілтті баптауға енгізіңіз немесе қолданба ашылмай тұрып `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `OPENAI_API_KEY` айнымалысын орнатыңыз. OpenRouter қосылымдарының кілті ортақ. Қызметті ауыстыру автоматты тыңдауды өшіреді.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Жергілікті іске қосу
 
-- **Ollama.** Ollama іске қосып, `ollama pull qwen3-vl:2b-instruct` пәрменін орындаңыз, содан кейін **Settings → Connection** ішінде модельді таңдаңыз. Әдепкі мекенжай `127.0.0.1:11434`. Офлайн режимге Ollama бұлт функцияларын өшіріңіз.
-- **MonstarX Studio.** Mac не Windows жүйесіндегі Studio-да кескін қабылдайтын модельді жүктеңіз, желіге бөлісуді өшіріп, жергілікті API `8080` портын қалдырыңыз. Opensky ішінен **MonstarX Studio** таңдап, **Refresh** басып, сақтаңыз. Studio 0.6.0 кескіндер үшін **Memory Saver** өшіруді қажет етеді.
-- **Whisper.** Төмендегі пәрмендерге Node.js 22.18+ немесе 24, CMake, C++ құралдары, curl және tar керек. Көптілді `base` моделі 148 МБ. Орнатуға `--small` қосқанда 488 МБ модель жүктеледі. Серверді іске қосып, **Refresh** басып, **Whisper ready** белгісін тексеріңіз. Дауыс мәтіні кіріктірілген пәрменге дәл келсе, экран кескіні мен көру моделі қолданылмайды. Қате танылған пәрмен іске қосылуы мүмкін, **Stop** басуға дайын болыңыз.
+- **Keep it on this Mac** / **this PC** — Бір рет 1.9 GB жүктегеннен кейін жеке әрі тегін.
+- **Connect your own server** — Linux-та немесе өз моделіңіз үшін серверді іске қосып, мекенжайын енгізіңіз. Linux-та дауысқа Whisper керек.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Келесі пәрмендерді Studio кодының бумасында орындаңыз. Модель шамамен 6,8 ГБ. Opensky-де **MiniCPM Live** таңдасаңыз, өзгеріп тұрған экран туралы мәтіндік жауап аласыз. Әр секундта дыбыс пен JPEG жергілікті серверге жіберіледі, үнсіздік те кіреді. Әрекет жасауға көру моделі мен Whisper таңдаңыз. **Stop** сеансты аяқтайды, `--memory-saver` қосылғанда модельді босатады. Серверді <kbd>Ctrl</kbd> + <kbd>C</kbd> арқылы тоқтатыңыз.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Opensky тегін. Кіріктірілген пәрмендер мен жер�
 
 ## Ақауларды жою
 
-Шерту нысанаға тимесе, бос құжатта масштаб пен фокусты тексеріңіз. Hyprland үшін XWayland, `grim`, `wtype`, `wlrctl` қажет. Басқа Wayland орталарын басқару әзірге қолжетімсіз. Linux жүйесінде науа белгішесіне күй хабарландыру қызметі, кілт сақтауға Secret Service не KWallet керек. Модельдер тізімі бос болса, серверді қосып **Refresh** басыңыз. **Text only** болса, Whisper тексеріңіз. Omarchy тоқтату пернесін алдын ала сынап, қолданбаны қарапайым пайдаланушымен қосыңыз.
+Дауыс Mac пен Windows-та бірге келеді. Онда сөзіңіз әдепкіде өз компьютеріңізде мәтінге айналады. Тікелей әңгімеде дауысыңыз сол ЖИ-ге барады. **Turn speech into text on this computer** өшірулі болса, ChatGPT те сізді тікелей естиді. Linux-та басында солай. Сөйлемес бұрын **Settings → Voice** бөлімін қараңыз. Микрофон өшірулі болса, **Settings → Access** ашыңыз. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

@@ -115,15 +115,20 @@ class Updates {
     });
     this.current = app.getVersion();
   }
-  schedule(enabled) {
+  // Only a saved “on” starts the daily check. Without a saved choice, people
+  // are told about GitHub first, and nothing is sent until they answer.
+  schedule(choice) {
     clearTimeout(this.launchTimer);
     clearInterval(this.timer);
-    this.enabled = !!enabled && this.app.isPackaged;
+    this.enabled = choice === true && this.app.isPackaged;
     if (!this.enabled) return;
     this.launchTimer = setTimeout(() => this.check(false), 30000);
     this.timer = setInterval(() => this.check(false), day);
     this.launchTimer.unref();
     this.timer.unref();
+  }
+  shouldTell(choice) {
+    return typeof choice !== "boolean" && this.app.isPackaged && !this.later;
   }
   async latest() {
     const response = await this.request(catalog, {

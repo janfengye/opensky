@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.8.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.9.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -23,7 +23,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,11 +36,11 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.8.0-linux-x64.AppImage
-./Opensky-0.8.0-linux-x64.AppImage
+chmod +x Opensky-0.9.0-linux-x64.AppImage
+./Opensky-0.9.0-linux-x64.AppImage
 ```
 
-Choose **Check for Updates** in the tray or **Settings → Preferences**. You can opt into daily checks on GitHub. Opensky asks before downloading and before restarting. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
+Choose **Check for updates** in the tray or **Settings → More → Updates**. Opensky asks before it downloads, before it restarts and before it starts checking GitHub every day. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
 
 ### tar.gz with manual updates
 
@@ -48,8 +48,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.8.0-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.8.0-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.0-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.0-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -72,7 +72,7 @@ Open the AppImage or run `opensky` from the extracted archive. Install the porta
 
 Opensky asks GNOME for permission through the desktop portal. It doesn’t need root, a shell extension or access to raw input devices.
 
-1. Open **Settings → Permissions → Desktop control** and click **Test**, or run your first command.
+1. When setup reaches **Let Opensky help on screen**, press **Choose a screen**. Later, use **Settings → Access → Test everything** or run a command.
 2. In GNOME’s dialog, choose a display and turn on **Allow Remote Interaction**. Keep **Remember This Selection** checked to skip the dialog next time.
 3. Click **Share**. GNOME shows an orange indicator in the top bar while Opensky can see and control your desktop. Click it to stop sharing. Stop in Opensky ends sharing too, and so does finishing the permission check. Otherwise it ends after 90 seconds without a command. GNOME keeps the indicator up for at least 5 seconds, even if sharing ended sooner.
 
@@ -96,7 +96,7 @@ Use the full path to the AppImage in place of `opensky` if you installed that ve
 OPENSKY_WAYLAND_LOCAL=1 opensky --ozone-platform=wayland
 ```
 
-1. From the tray, choose **Show Opensky** and check for **Wayland · Local commands only**. Try `label Hello` or `open calculator`. Esc hides the focused bar. Use **Stop** in the tray or run `opensky --ozone-platform=wayland --stop`. Global Esc is unavailable.
+1. From the tray, choose **Ask Opensky**. Try `label Hello` or `open calculator`. Esc hides the focused bar. Use **Stop** in the tray or run `opensky --ozone-platform=wayland --stop`. Global Esc is unavailable.
 2. Focus a scrollable page and summon the bar again from the tray or a compositor shortcut bound to the launch command. Type `scroll down` and place the pointer on the visible part of the page outside the bar before pressing Enter. Opensky waits for focus to return to the original window. **Scrolling goes to the pointer**, which can be over a different window.
 3. Hide private content before trying `screenshot`. It copies the whole display to the clipboard without a portal prompt. Clipboard history may keep the image. At fractional scales, the image from `grim` can differ from the display mode by a pixel.
 
@@ -106,7 +106,7 @@ Keyboard commands including `type` and `press` are disabled because a focus chan
 
 ## 4. Open Opensky from a launcher
 
-In a regular session, **Start at login** is optional in **Settings → Preferences**. It writes `~/.config/autostart/opensky.desktop`, or uses `$XDG_CONFIG_HOME` if you set it. The entry runs the AppImage when Opensky is an AppImage, otherwise the installed executable, and adds `--login`. A login start waits in the tray without the bar, microphone or screen sharing. Press the shortcut or choose **Show Opensky** to begin. Turning the setting off removes the file.
+In a regular session, **Settings → Open at login** is optional. It writes `~/.config/autostart/opensky.desktop`, or uses `$XDG_CONFIG_HOME` if you set it. The entry runs the AppImage when Opensky is an AppImage, otherwise the installed executable, and adds `--login`. A login start waits in the tray without the bar, microphone or screen sharing. Press the shortcut or choose **Ask Opensky** to begin. Turning the setting off removes the file.
 
 Each entry Opensky writes carries `X-Opensky-Managed=true`. Opensky only changes or removes a regular file with that marker. A file you or another program created, and any symlink at that path, is left alone: Opensky reports the setting as off and asks you to move the file before it will write its own. An entry you disabled with `Hidden=true` or `X-GNOME-Autostart-enabled=false` counts as off, and turning the setting off removes it.
 
@@ -121,7 +121,7 @@ For a desktop launcher that works while Opensky is closed, save `~/.local/share/
 Type=Application
 Name=Opensky
 Comment=Control your desktop by voice or text
-Exec=/home/you/Applications/Opensky-0.8.0-linux-x64.AppImage
+Exec=/home/you/Applications/Opensky-0.9.0-linux-x64.AppImage
 Icon=opensky
 Terminal=false
 ```

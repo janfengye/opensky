@@ -22,17 +22,17 @@
 
 ## I-download
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Gamitin ang **Settings → Preferences → Check for Updates** o ang system tray. Opsyonal ang **Check GitHub daily for updates**. Puwedeng mag-update sa loob ng app sa Mac at Linux AppImage. Manu-manong i-update ang `tar.gz`.
+Maghanap ng update sa tray o sa **Settings → More → Updates**. Puwedeng tingnan ng Opensky ang GitHub isang beses bawat araw, at magtatanong muna ito. Ikaw ang mag-a-update ng `tar.gz`.
 
 | OS | I-download | Pag-install |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Buksan ang DMG at i-drag ang Opensky sa **Applications**. |
-| Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Patakbuhin ang installer. Kung ZIP ang gamit, i-extract ang buong folder at buksan ang `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Para sa AppImage `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · I-install ang [desktop tools](../linux.md), i-extract ang archive at patakbuhin ang `./opensky`. |
+| macOS · Apple Silicon · 0.9.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Buksan ang DMG at i-drag ang Opensky sa **Applications**. |
+| Windows · x64 · 0.9.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Patakbuhin ang installer. Kung ZIP ang gamit, i-extract ang buong folder at buksan ang `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Para sa AppImage `chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`. **tar.gz** · I-install ang [desktop tools](../linux.md), i-extract ang archive at patakbuhin ang `./opensky`. |
 
 May digital signature ang mga download para sa Mac at Windows. Na-notaryo rin ng Apple ang Mac app at disk image. Sa Omarchy / Hyprland, isang display lang ang dapat na aktibo. Gumagamit ang X11 ng `xdotool`.
 
@@ -52,35 +52,34 @@ Hiniling ko sa Opensky na hanapin ang pink na Instax Mini 13 sa JB Hi-Fi, buksan
 
 ## Pagsisimula
 
-Subukan nang walang account. Piliin ang **Skip for now**, i-type ang `label Kumusta`, at pindutin ang <kbd>Enter</kbd>. May lalabas na pansamantalang label sa screen. I-type ang `open downloads` para buksan ang folder na Downloads.
+1. Buksan ang Opensky at sundan ang setup. Susubukan nito ang mikropono, tutulungan kang pumili ng AI, at hihingin ang access na kailangan.
+2. Walang account? Piliin ang **Decide later** at tapusin ang setup. Pagkatapos, i-type ang `label Kumusta` sa bar at pindutin ang <kbd>Enter</kbd>. Lalabas sandali ang isang label. Binubuksan ng [`open downloads`](../commands.md) ang Downloads folder mo.
+3. Nagtatanong ang Opensky bago magpadala, bumili, magbura, maglipat, o mag-record. Pindutin o sabihin ang **Allow**. Para magbayad o magbura, kailangang mag-click o pindutin ang mga key.
 
-1. Para magsalita o magtanong tungkol sa screen, buksan ang **Connection**. Kung may Google AI Studio key, unang gagamitin ang **Gemini 4 Live**. Matutukoy rin ang provider na na-configure na o ang ChatGPT login sa Codex. Para sa boses, hanapin ang modelong may **Voice** o **Live audio + video**.
-2. Piliin ang **Continue → Check all permissions**. Sa Mac, payagan ang **Accessibility** at **Screen Recording** at buksang muli ang app kung kailangan. Sa Windows, hindi nito makokontrol ang mga window na tumatakbo bilang administrator. Sa Linux, sinusuri ang desktop tools. Payagan ang **Microphone** para sa boses.
-3. Piliin ang **Start listening** o **Use text only**. Para sa text model piliin ang **Save changes**. Nasa ilalim ng input ang modelo at mababago ito sa **Settings → Connection**. Pindutin ang <kbd>Ctrl</kbd> + <kbd>Space</kbd> o piliin ang **Show Opensky** sa system tray. Tumatabi ang bar habang kumikilos ang Opensky. Tingnan ang **Preferences** kung may kaparehong shortcut.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Sa Mac, piliin ang **Settings → Permissions → Microphone → Allow**. Kung tinanggihan ang access, payagan ang Opensky sa **Privacy & Security → Microphone** ng macOS, saka isara nang tuluyan at buksang muli ang app.
+Kasama na ang boses sa Mac at Windows. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**, gaya sa simula sa Linux. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**.
 
 > [!IMPORTANT]
-> Piliin ang **Stop** sa bar o tray para tapusin ang session. Kung gumagana ang global shortcut, pindutin ang <kbd>Esc</kbd> para ihinto ang gawain at ulitin sa loob ng isang segundo para itago ang bar. Sa Hyprland, gamitin ang `opensky --stop` o italaga ito sa <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Patuloy na ibinabahagi ng Gemini Live at MiniCPM Live ang mikropono at pangunahing screen kahit tahimik.** Lokal ang proseso ng MiniCPM. Kapag naka-on ang **Listen automatically on launch**, magsisimula agad ang pagbabahagi sa pagbukas. Isara ang mga pribadong window at bantayan ang mga aksyon. Hindi binabawi ng **Stop** ang click o input na naisagawa na.
+> Piliin ang **Stop** sa bar o tray para tapusin ang session. Kung gumagana ang global shortcut, pindutin ang <kbd>Esc</kbd> para ihinto ang gawain at ulitin sa loob ng isang segundo para itago ang bar. Sa Hyprland, gamitin ang `opensky --stop` o italaga ito sa <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Patuloy na ibinabahagi ng Gemini Live at MiniCPM Live ang mikropono at pangunahing screen kahit tahimik.** Lokal ang proseso ng MiniCPM. Kapag naka-on ang **Start listening when Opensky opens**, magsisimula agad ang pagbabahagi sa pagbukas. Isara ang mga pribadong window at bantayan ang mga aksyon. Hindi binabawi ng **Stop** ang click o input na naisagawa na.
 
 [Opensky · Security](../../SECURITY.md)
 
 ### Gamitin ang sariling wika
 
-Buksan ang **Settings → Connection → Language**. Piliin ang **Automatic** kung nagpapalit-palit ng wika, o Filipino para sa maiikling utos at tugon. I-type ang `Mag-scroll pababa` · `Mag-scroll pataas` · `Buksan ang calculator` · `Buksan ang browser` para patakbuhin ito nang lokal. Nakadepende sa modelo ang mas kumplikadong utos at pagsasalita.
+Buksan ang **Settings → Voice → Language**. Piliin ang **Automatic** kung nagpapalit-palit ng wika, o Filipino para sa maiikling utos at tugon. I-type ang `Mag-scroll pababa` · `Mag-scroll pataas` · `Buksan ang calculator` · `Buksan ang browser` para patakbuhin ito nang lokal. Nakadepende sa modelo ang mas kumplikadong utos at pagsasalita.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
 ## Mga screenshot
 
-Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsuri ng permiso sa bawat desktop. Sa **Preferences** puwedeng baguhin ang shortcut, bilis ng mouse, at mga sariling tagubilin.
-
-| Pagsisimula | **Settings → Connection** |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
-| ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -94,7 +93,7 @@ Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsu
 
 **Kailangan ko ba ng ChatGPT?** Hindi. Gumagana ang mga built-in na utos kahit walang account. Maaaring may dagdag na bayad ang mga serbisyo sa cloud.
 
-**Puwede ba akong magbigay ng utos gamit ang boses kahit offline?** Oo. Mag-download ng modelong nakauunawa ng mga larawan at ng bersiyon ng Whisper na sumusuporta sa maraming wika. Patakbuhin ang dalawa sa iyong computer at i-off ang mga cloud feature ng Ollama. [Patakbuhin sa sariling computer](#local)
+**Puwede ba akong magbigay ng utos gamit ang boses kahit offline?** Oo. **Keep it on this Mac** / **this PC** — Pribado at libre pagkatapos ng isang 1.9 GB na download. [Patakbuhin sa sariling computer](#local)
 
 **Ano ang puwede kong hilingin sa Opensky?** “Ituro mo ang pindutan para i-mute ang mikropono.”
 
@@ -104,27 +103,32 @@ Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsu
 
 ## Piliin ang koneksyon at modelo
 
-| **Settings → Connection** | Piliin ang koneksyon at modelo | API / CLI |
-| --- | --- | --- |
-| ChatGPT · Codex | Mag-sign in sa Codex gamit ang ChatGPT. Ipinapadala ang voice clip at screenshot sa paghinto ng pagsasalita. Pumili ng modelong **Voice**. | [Codex CLI](https://developers.openai.com/codex/cli/) |
-| Gemini Live · Google AI Studio | Ini-stream ang audio at pagbabago sa screen. Default ang `gemini-4-live`. Nagpapadala lang ng larawan kapag kailangan sa text-only mode. | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
-| OpenAI API · Realtime | Default ang `gpt-realtime-2.1`. Para sa maiikling utos, subukan ang mini. May screenshot sa pagsisimula ng pagsasalita at panibago kung nagbago ang screen nang huminto ka. Hiwalay ang singil sa ChatGPT. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | Nagpapadala ng text at screenshot kung kailangan. Mas mataas ang presyo ng default na `openai/gpt-6.1-terra`. Pumili ng modelong tumatanggap ng larawan at tool calls o maglagay ng `provider/model`. Lokal ang transcription ng Whisper. Natatanggap ng Vercel at model provider ang text at screenshot. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | Default ang `openai/gpt-6.1-terra` kung available. Pumili ng modelong sumusuporta sa larawan at tool calls. Hanapin ang **Voice** para sa audio. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
-| Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
-| MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
-| MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
+| **Settings → Your AI** | Piliin ang koneksyon at modelo |
+| --- | --- |
+| **Use ChatGPT** | Ginagamit ang plan mo sa ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Pribado at libre pagkatapos ng isang 1.9 GB na download. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-Para sa ChatGPT, piliin ang **Sign in** o gamitin ang `codex login`. Nananatiling handa ang Codex. Sa mga suportadong modelo, pinaiikli ng **Fast** at **Ultrafast** ang paghintong nagtatapos sa utos mula 360 ms hanggang 260 ms, at mas maraming quota ang maaaring magamit. Piliin ang **Use Codex settings** kung humihinto ka habang nagsasalita. Kapag nabigo ang request, hindi lilipat sa API billing. Ilagay ang key sa settings o itakda ang `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `AI_GATEWAY_API_KEY` o `OPENAI_API_KEY` bago magbukas. Iisang key ang gamit ng dalawang koneksyong OpenRouter. Kapag lumipat ng provider, naka-off muna ang awtomatikong pakikinig.
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
+
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Patakbuhin sa sariling computer
 
-- **Ollama.** Buksan ang Ollama, patakbuhin ang `ollama pull qwen3-vl:2b-instruct`, at piliin ang modelo sa **Settings → Connection**. Default ang `127.0.0.1:11434`. I-off ang cloud features ng Ollama para gumana nang offline.
-- **MonstarX Studio.** Mag-load ng modelong tumatanggap ng larawan sa Studio sa Mac o Windows, i-off ang network sharing at gamitin ang lokal na API sa port `8080`. Sa Opensky, piliin ang **MonstarX Studio**, pindutin ang **Refresh**, at i-save. Sa Studio 0.6.0, i-off ang **Memory Saver** para sa mga larawan.
-- **Whisper.** Kailangan ng Node.js 22.18+ o 24, CMake, C++ toolchain, curl at tar ang mga utos sa ibaba. Ang multilingual `base` ay 148 MB; idagdag ang `--small` sa setup para sa 488 MB na modelo. Patakbuhin ang server, piliin ang **Refresh**, at hanapin ang **Whisper ready**. Kapag eksaktong tumugma ang transcript sa built-in na utos, walang screenshot o tawag sa vision model. Puwedeng mamali ang pagkakarinig ng Whisper, kaya panatilihing abot ang **Stop**.
+- **Keep it on this Mac** / **this PC** — Pribado at libre pagkatapos ng isang 1.9 GB na download.
+- **Connect your own server** — Sa Linux, o para sa sarili mong model, magpatakbo ng server at ilagay ang address nito. Kailangan ng Whisper ang boses sa Linux.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -133,14 +137,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Gamitin ang sumusunod sa source folder ng Studio. Mga 6.8 GB ang model files. Piliin ang **MiniCPM Live** para magtanong tungkol sa screen at makatanggap ng text na sagot. Isang segundo ng audio at isang JPEG ang ipinapadala sa lokal na server kahit tahimik. Para kumilos sa desktop, gumamit ng vision model at Whisper. Isinasara ng **Stop** ang session at inaalis ang modelo sa memory kapag may `--memory-saver`. Ihinto ang server gamit ang <kbd>Ctrl</kbd> + <kbd>C</kbd>.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama / Studio / Whisper / MiniCPM](../local.md) · [Whisper](../benchmarks/whisper.md)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 <a id="latency"></a>
 
@@ -195,7 +192,7 @@ Pinapalitan ng `screenshot` ng larawan ang laman ng clipboard. Nagsa-save ang `r
 
 ## Kapag may problema
 
-Subukan ang focus at display scaling sa isang blangkong dokumento kung mali ang click. Umaasa ang Hyprland sa XWayland, `grim`, `wtype`, at `wlrctl`. Hindi pa kontrolado ang ibang Wayland desktop. Sa Linux, kailangan ng status notifier para sa tray, at Secret Service o KWallet para makapag-save ng key. Kung walang modelo, simulan ang lokal na server at pindutin ang **Refresh**. Sa **Text only**, suriin ang Whisper. Subukan muna ang stop shortcut sa Omarchy at tumakbo bilang regular na user.
+Kasama na ang boses sa Mac at Windows. Doon, karaniwang ginagawang teksto ang sinasabi mo sa sarili mong computer. Sa live na usapan, napupunta ang boses mo sa AI na iyon. Direkta ka ring naririnig ng ChatGPT kapag naka-off ang **Turn speech into text on this computer**, gaya sa simula sa Linux. Tingnan ang **Settings → Voice** bago magsalita. Kung naka-off ang mikropono, buksan ang **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

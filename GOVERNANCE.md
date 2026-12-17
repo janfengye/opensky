@@ -2,7 +2,7 @@
 
 Hi, I’m [Saad Kamal](https://github.com/saadkamal). Thank you to everyone who’s helped build Opensky so far. When you narrow down a bug to a single keypress, translate a setup guide or come back after a release to confirm a fix, you make Opensky better for the next person who tries it.
 
-**Over the coming weeks and months, I plan to welcome more maintainers from this community.** I’m looking forward to sharing that responsibility with people who’ve been helping the project and would like to take a more active role.
+**Next year, I’d love to bring some of you into a core team.** I’ll set up a Discord server where we can get to know each other and work together. Until 31 December 2026, we’re [focusing on fixing bugs](ANNOUNCEMENT.md) so that Opensky is stable first.
 
 ## Interested in becoming a maintainer?
 

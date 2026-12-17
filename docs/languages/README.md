@@ -89,7 +89,7 @@ You’ll also find downloads, permissions, offline voice setup, model choices, c
 
 ## Voice and text
 
-In [the current downloads](../../README.md#download), go to **Settings → Connection → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests. Save your changes.
+In [the current downloads](../../README.md#download), go to **Settings → Voice → Language**. Choose **Automatic** if you switch languages, or select one to help with short spoken requests.
 
 - You can type a request in any language your model understands. The picker sets a preference for replies. It doesn’t install a language pack.
 - For [local speech](../local.md#add-voice-with-whisper), install multilingual Whisper. A model with `.en` in its name only recognizes English. Each cloud model has its own voice coverage.

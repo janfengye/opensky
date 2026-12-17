@@ -1,9 +1,10 @@
 name: Improvement proposal
-description: Discuss an idea and agree on a small first step before writing code.
+description: Tell us what you’d like Opensky to do and why it’s hard today.
 body:
   - type: markdown
     attributes:
       value: |
+        Thank you for the idea! Until 31 December 2026 we’re focusing on fixing bugs, and I’ll build new features myself so that everything fits together. [Here’s why](https://github.com/saadkamal/opensky/blob/main/ANNOUNCEMENT.md).
         Check the [roadmap](https://github.com/saadkamal/opensky/blob/main/ROADMAP.md) and existing issues first.
         Use invented examples. [Report vulnerabilities privately](https://github.com/saadkamal/opensky/security/advisories/new).
   - type: textarea
@@ -21,5 +22,5 @@ body:
   - type: input
     id: help
     attributes:
-      label: Would you like to help test, document or implement it?
-      description: Optional. Wait for agreement on scope before starting a large change.
+      label: Would you like to help test it?
+      description: Optional. Tell me which desktop you could try it on.

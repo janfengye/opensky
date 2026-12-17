@@ -82,7 +82,7 @@ const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
 const { Updates } = require("./updates");
-const { permissions, requestMicrophone } = require("./permissions");
+const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { Visibility, watchActiveWindow } = require("./visibility");
 const { Guard, needsReview } = require("./controls/guard");
@@ -101,6 +101,7 @@ const {
 } = require("./controls/review");
 const { paste } = require("./paste");
 const { portalDisplay, portalSource } = require("./gnome");
+const { createShare, primarySource } = require("./share");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
   pointerMode,
@@ -453,6 +454,20 @@ const updates = new Updates({
   },
 });
 let updateProgress = "";
+// Name GitHub before the first daily check. The bar shows this only when it
+// has nothing else to say, so it comes back until someone answers.
+function tellAboutUpdates() {
+  if (waylandOnly || !config.onboarded || setup?.active) return;
+  if (!updates.shouldTell(config.automaticUpdates)) return;
+  ui("offer", {
+    title: tr("Opensky checks for updates"),
+    text: tr(
+      "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
+    ),
+    left: { label: tr("Turn off"), act: "daily:off" },
+    right: { label: tr("Keep on"), act: "daily:on" },
+  });
+}
 async function checkForUpdates() {
   await updates.check();
 }
@@ -493,7 +508,7 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: !!config.automaticUpdates,
+    automaticUpdates: config.automaticUpdates === true,
     updateProgress,
     provider: connection,
     configured: configured(),
@@ -612,6 +627,8 @@ handle("setup", async (action, value) => {
     write(next);
     setup.close();
     refreshSettings();
+    // They’ve read enough for now. Mention update checks next time.
+    updates.later = true;
     return show();
   }
 });
@@ -716,10 +733,12 @@ handle("forgetKey", () => {
   refreshSettings();
   return settings();
 });
-handle("inspectServer", (address, key) =>
+handle("inspectServer", (address, key, name) =>
   inspectServer(
     address,
     typeof key === "string" && key ? key.trim() : readSavedServerKey(address),
+    fetch,
+    name,
   ).catch((error) => {
     throw error.text ? Error(tr(error.text, error.values)) : error;
   }),
@@ -756,7 +775,17 @@ const openMicrophone = () =>
   shell.openExternal(
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
   );
+const oldAccess =
+  mac && app.isPackaged
+    ? new OldAccess(path.join(process.resourcesPath, "../Info.plist"))
+    : null;
 handle("permissions", async (action) => {
+  // Only for something that's off, and only after a press on its button.
+  const off = { input: "allow", screen: "allow", mic: "settings" }[action];
+  const cleared =
+    off && oldAccess && permissionState()[action] === off
+      ? await oldAccess.clear(action)
+      : false;
   if (action === "input" && mac) {
     systemPreferences.isTrustedAccessibilityClient(true);
     if (!systemPreferences.isTrustedAccessibilityClient(false))
@@ -773,7 +802,11 @@ handle("permissions", async (action) => {
   if (action === "askMic" && mac)
     await requestMicrophone(systemPreferences, null).catch(() => {});
   if (action === "mic" && mac)
-    await requestMicrophone(systemPreferences, openMicrophone).catch(() => {});
+    // With the old entry gone, macOS can ask again in its own window.
+    await requestMicrophone(
+      systemPreferences,
+      cleared && permissionState().mic === "allow" ? null : openMicrophone,
+    ).catch(() => {});
   if (action === "mic" && process.platform === "win32")
     shell.openExternal("ms-settings:privacy-microphone");
   if (action === "help" && linux)
@@ -870,6 +903,7 @@ async function show() {
   bar.focus();
   ui("focus");
   if (waylandOnly && previous?.error) problem(previous.error.message);
+  tellAboutUpdates();
 }
 // The bar stays above other windows, so it would cover GNOME's dialog.
 async function share() {
@@ -946,6 +980,19 @@ function clearOverlay() {
     overlay.webContents.send("clear");
   }
 }
+const sharing = createShare(async () => {
+  const selected = driver.gnome && driver.portal.bounds;
+  if (driver.gnome && !selected) return null;
+  const sources = await desktopCapturer.getSources({
+    types: ["screen"],
+    thumbnailSize: { width: 0, height: 0 },
+  });
+  if (!driver.gnome)
+    return primarySource(sources, primary().id, driver.primaryScreen);
+  return selected === driver.portal.bounds
+    ? portalSource(sources, screen.getAllDisplays(), selected)
+    : null;
+});
 function cancel() {
   // Whisper interrupts at speech onset, before we know the next command.
   guard.reset(numbers.active);
@@ -960,6 +1007,7 @@ function stop(message = "") {
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
   cancel();
+  sharing.end();
   live?.close();
   live = null;
   // Ends GNOME's screen sharing. Only a new command or voice session opens it.
@@ -1793,6 +1841,13 @@ ipcMain.on("next", (event, act) => {
   confirmUpdate = null;
   answer?.(act === "update");
   if (waylandOnly) return;
+  if (act === "daily:later") return void (updates.later = true);
+  if (act === "daily:on" || act === "daily:off") {
+    // An old message must not undo a choice made in Settings since.
+    if (typeof config.automaticUpdates !== "boolean")
+      change("automaticUpdates", act === "daily:on");
+    return;
+  }
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
   if (act === "listen") return ui("listen");
   if (act !== "retry" && act !== "carry") return;
@@ -1987,34 +2042,11 @@ else
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };
-    session.defaultSession.setDisplayMediaRequestHandler(
-      async (req, callback) => {
-        if (waylandOnly || req.frame !== bar.webContents.mainFrame)
-          return callback({});
-        const token = epoch;
-        const selected = driver.gnome && driver.portal.bounds;
-        if (driver.gnome && !selected) return callback({});
-        try {
-          const sources = await desktopCapturer.getSources({
-            types: ["screen"],
-            thumbnailSize: { width: 0, height: 0 },
-          });
-          if (token !== epoch) return callback({});
-          if (driver.gnome) {
-            const source =
-              selected === driver.portal.bounds &&
-              portalSource(sources, screen.getAllDisplays(), selected);
-            return callback(source ? { video: source } : {});
-          }
-          const video =
-            sources.find((s) => s.display_id === String(primary().id)) ||
-            (sources.length === 1 ? sources[0] : null);
-          callback(video ? { video } : {});
-        } catch {
-          callback({});
-        }
-      },
-    );
+    session.defaultSession.setDisplayMediaRequestHandler((req, callback) => {
+      if (waylandOnly || req.frame !== bar.webContents.mainFrame)
+        return callback(null);
+      sharing.answer(callback);
+    });
     // GNOME forgets skipTaskbar when a window hides, then announces that it
     // “is ready” each time it returns. A toolbar never gets that notification.
     const type = driver.gnome ? { type: "toolbar" } : {};

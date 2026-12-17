@@ -2,6 +2,7 @@
 // check and every permission are simulated. No page or settings app opens.
 const assert = require("node:assert/strict");
 const { BrowserWindow, app, ipcMain, shell } = require("electron");
+const { setTimeout: wait } = require("node:timers/promises");
 
 module.exports = async function checkSetup({
   bar,
@@ -140,16 +141,32 @@ module.exports = async function checkSetup({
   await sees('step === "shortcut"');
   // Tell a page that failed to load from one that loaded but never showed.
   let failed = "";
-  app.once("browser-window-created", (_, win) =>
-    win.webContents.once("did-fail-load", (event, code, text) => {
+  let reached = "nothing was opened";
+  app.once("browser-window-created", (_, { webContents }) => {
+    reached = "a window was opened";
+    webContents.once("did-start-loading", () => (reached = "it began loading"));
+    webContents.once("dom-ready", () => (reached = "its page was read"));
+    webContents.once("render-process-gone", (event, { reason }) => {
+      failed = "Its process ended: " + reason;
+    });
+    webContents.once("did-fail-load", (event, code, text) => {
       failed = code + " " + text;
-    }),
-  );
+    });
+  });
   await run('go("practice")');
-  await until(() => {
+  // Hosted Macs can take many seconds to start another window. Only the start
+  // gets this long, and a panel that never arrives still fails.
+  const opened = Date.now();
+  while (!find("coach") || find("coach").webContents.isLoading()) {
     assert.equal(failed, "", "The practice panel failed to load");
-    return find("coach") && !find("coach").webContents.isLoading();
-  }, "the practice panel to load");
+    assert(
+      Date.now() - opened < 30000,
+      `The practice panel never loaded. Last seen: ${reached}`,
+    );
+    await wait(25);
+  }
+  if (Date.now() - opened > 2000)
+    console.log("Practice panel took", Date.now() - opened, "ms to load");
   const coach = find("coach");
   await until(() => coach.isVisible(), "the practice panel to show");
   const guide = (code) => coach.webContents.executeJavaScript(code, true);

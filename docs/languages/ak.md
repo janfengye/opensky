@@ -22,37 +22,39 @@
 
 ## Twe Opensky
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistem | Twe Opensky | Hyehyɛ |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Bue DMG na twe Opensky kɔ **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Bue `Setup.exe`. Sɛ wopaw ZIP a, yi folda no nyinaa fi mu na bue `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Hyehyɛ [kɔmputa nnwinnade](../linux.md), yi nkrataa a wɔamia no fi mu na bue `./opensky`. Sɛ wode AppImage di dwuma a (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Bue DMG na twe Opensky kɔ **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Bue `Setup.exe`. Sɛ wopaw ZIP a, yi folda no nyinaa fi mu na bue `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Hyehyɛ [kɔmputa nnwinnade](../linux.md), yi nkrataa a wɔamia no fi mu na bue `./opensky`. Sɛ wode AppImage di dwuma a (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Wɔde dijitaal nsaano nkyerɛwee ahyɛ Mac ne Windows fael no ase. Apple agye Mac dwumadi ne disk mfonini no atom. X11 de `xdotool` di dwuma. Wɔ Omarchy so, di Hyprland akwankyerɛ no akyi na ma adwumahyɛbea no ntena mfɛnsere no so na hyehyɛ akwan tiawa. Hyprland hia skrin baako a ɛreyɛ adwuma.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Fa **Settings → Preferences → Check for Updates** anaa sistem tray hwehwɛ nea wɔayɛ no foforo. Sɛ wopɛ a, paw **Check GitHub daily for updates**. Wubetumi ahyehyɛ foforo no wɔ Mac ne Linux AppImage dwumadi no mu. Sɛ wode tar.gz di dwuma a, yɛ no foforo wo nsa ano.
+Hwehwɛ nkɔso foforo wɔ tray no mu anaa **Settings → More → Updates**. Opensky betumi ahwɛ GitHub pɛnkoro da biara, na edi kan bisa wo. Wo ara yɛ `tar.gz` no foforo.
 
 <a id="quick-start"></a>
 
 ## Hyɛ ase
 
-1. Wunni akawnt? Paw **Skip for now**. Kyerɛw `label Akwaaba` na mia <kbd>Enter</kbd>. “Akwaaba” bɛda adi. Kyerɛw `open downloads` na fa bue Downloads folda no.
-2. Sɛ wopɛ sɛ wokasa anaa wubisa skrin no ho asɛm a, bue **Settings → Connection** na paw **Voice** anaa **Live audio + video**. Sɛ wowɔ Google AI Studio safoa a, Gemini 4 Live na ɛdi kan. Opensky tumi hu ChatGPT akawnt a wɔabue wɔ Codex mu nso. Paw **Continue → Check all permissions**. Wɔ Mac so, ma **Accessibility** ne **Screen Recording** kwan, na sɛ wobisa a, bue Opensky bio. Ma **Microphone** kwan ma nne. Windows ntumi nni mfɛnsere a admin tumi wom so. Linux hwɛ kɔmputa nnwinnade no.
-3. Paw **Start listening** anaa **Use text only**. Sɛ ɛyɛ AI a ɛkenkan nkyerɛwee a, paw **Save changes**. Wubehu nea ɔde dwumadi no ma ne AI ko no wɔ baabi a wokyerɛw no ase. Fa <kbd>Ctrl</kbd> + <kbd>Space</kbd> anaa **Show Opensky** a ɛwɔ sistɛm no mu bue adwumahyɛbea no. Sɛ ɛreyɛ adwuma a, ɛhintaw. Hwɛ **Preferences** bere a ɔkwan tiawa no ne foforo hyia.
+1. Bue Opensky na di nhyehyɛe no akyi. Ɛsɔ wo microphone hwɛ, ɛboa wo ma wopaw AI, na ɛsrɛ kwan a ehia.
+2. Wunni akawnt? Paw **Decide later** na wie nhyehyɛe no. Afei kyerɛw `label Akwaaba` wɔ bar no mu na mia <kbd>Enter</kbd>. Nkyerɛwee bi bɛda adi kakra. [`open downloads`](../commands.md) bue wo Downloads folda.
+3. Opensky bisa wo ansa na akɔmena, atɔ, apopa, atu anaa akyere biribi. Mia anaa ka **Allow**. Sɛ wutua ka anaa wopopa biribi a, ɛsɛ sɛ woklik anaa womia safoa no.
 
-Wɔ Mac so, paw **Settings → Permissions → Microphone → Allow**. Sɛ wɔamma kwan a, ma Opensky kwan wɔ macOS **Privacy & Security → Microphone** mu, to no mu koraa na bue no bio.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Nne ka ho wɔ Mac ne Windows so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a, sɛnea ɛte wɔ Linux so mfitiase no. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**.
 
 ### Fa wo kasa di dwuma
 
-Bue **Settings → Connection → Language**. Paw **Automatic** na kasa nsesa anaa paw Akan. Fa AI a ɛte Twi sɔ `Dɛn na wuhu?` hwɛ. Ahyɛde a edidi so no tumi yɛ adwuma a AI nka ho.
+Bue **Settings → Voice → Language**. Paw **Automatic** na kasa nsesa anaa paw Akan. Fa AI a ɛte Twi sɔ `Dɛn na wuhu?` hwɛ. Ahyɛde a edidi so no tumi yɛ adwuma a AI nka ho.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Wɔ video no mu no, Opensky huu Instax Mini 13 a ne kɔla yɛ pink wɔ JB Hi-Fi.
 
 ### Opensky mfɛnsere
 
-| Ahyɛde | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Ahyɛde](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Wɔ video no mu no, Opensky huu Instax Mini 13 a ne kɔla yɛ pink wɔ JB Hi-Fi.
 
 **Mehia ChatGPT anaa?** Dabi. Wubetumi de ahyɛde a ɛka dwumadi no ho no adi dwuma a wunni akontaabu. Ebia intanɛt so nnwuma bi begye sika.
 
-**Metumi de me nne adi dwuma a minnya intanɛt anaa?** Yiw. Twe mfonini nhwehwɛmu model ne Whisper a ɛte kasa bebree. Ma abien no nyinaa nyɛ adwuma wɔ wo kɔmputa no so na dum Ollama cloud no. [AI a ɛyɛ adwuma wɔ wo kɔmputa no so](#local)
+**Metumi de me nne adi dwuma a minnya intanɛt anaa?** Yiw. **Keep it on this Mac** / **this PC** — Ɛyɛ kokoam na wontua hwee, bere a woatwe 1.9 GB pɛnkoro no. [AI a ɛyɛ adwuma wɔ wo kɔmputa no so](#local)
 
 **Dɛn na metumi abisa?** “Kyerɛ me bɔtn a wɔde dum maekrofon no.”
 
@@ -117,23 +119,32 @@ Wɔ video no mu no, Opensky huu Instax Mini 13 a ne kɔla yɛ pink wɔ JB Hi-Fi.
 
 ## Paw nkitahodi
 
-| Nkitahodi | Sɛnea ɛyɛ adwuma |
+| **Settings → Your AI** | Paw nkitahodi |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Paw **Sign in** anaa fa `codex login`. Sɛ wugyae kasa kakra a, ɛmena nne no fã ne skrin mfonini. Wɔ AI a ɛgye tom mu no, **Fast** ne **Ultrafast** tew twɛn bere fi 360 kɔ 260 ms na ebetumi adi Codex kyɛfa no mu pii. Sɛ abisade bi antumi anyɛ a, ɛnsakra nkɔ API ka so. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Ɛmena nne ne skrin titiriw bere a ɛretie wo. Fa `gemini-4-live` ne Google safoa anaa `google/gemini-3.8-live` ne OpenRouter safoa a ɛwɔ realtime tumi (alpha) di dwuma. Sɛ ɛyɛ nkyerɛwee nko a, ɛmena mfonini bere a ehia. |
-| OpenAI API · Realtime | Fa OpenAI API safoa foforo a ɛwɔ Realtime kwan. `gpt-realtime-2.1` na ɛdi kan. Sɔ mini hwɛ wɔ ahyɛde tiaa ho. Ɛmena mfonini bere a wufi ase kasa ne bere a skrin no sesa ansa na woagyae kasa. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Kyerɛw gateway safoa, na paw `openai/gpt-6.1-terra`, AI a egye mfonini ne nnwinnade, anaa `provider/model` ID. Whisper dan nne nkyerɛwee wɔ wo kɔmputa no so. Vercel ne AI dwumadi no gye nkyerɛwee ne mfonini a ehia. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` na ɛdi kan sɛ ɛwɔ hɔ a. Paw AI a egye mfonini ne nnwinnade. **Voice** gye nne tiaa bi. OpenRouter ne nea ɔde AI no ma gye abisade. |
+| **Use ChatGPT** | Ɛde wo ChatGPT nhyehyɛe di dwuma. |
+| **Keep it on this Mac** / **this PC** | Ɛyɛ kokoam na wontua hwee, bere a woatwe 1.9 GB pɛnkoro no. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Fa nsafoa no hyɛ **Settings → Connection** anaa hyɛ nsakrae a ɛsɛ ansa na woafi ase. OpenRouter akwan abien no de safoa baako di dwuma. Sɛ wosakra nea ɔde dwumadi no ma a, egyae tie a ɛyɛ ankasa. Dum cloud wɔ [Ollama](https://ollama.com/download), fa `ollama pull qwen3-vl:2b-instruct`, na paw AI wɔ `127.0.0.1:11434`. Wɔ [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) wɔ Mac anaa Windows so, bue AI a ɛte mfonini ase te sɛ Qwen4. Dum nkitahodi a wɔkyɛ, ma API no ntena `127.0.0.1:8080`, na mia **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## AI a ɛyɛ adwuma wɔ wo kɔmputa no so
 
-Sɛ wotwe AI no wie a, akwannu a ɛwɔ kɔmputa no so no tumi yɛ adwuma a intanɛt nni hɔ. Fa Whisper a efi Studio koodu no mu ka Ollama, Studio anaa Vercel ho ma nne. Ehia Node.js 22.18+ anaa 24, CMake, C++, curl ne tar. Ɛtwe `base` a ɛte kasa pii (148 MB). Fa `--small` ka nhyehyɛe no ho ma 488 MB. Ma server no nkɔ so nyɛ adwuma, mia **Refresh**, na hwɛ **Whisper ready**. Ahyɛde a wohu no pɛpɛɛpɛ nhia mfonini AI. Whisper yi nni Akan koodu. Twerɛ anaa paw nne AI a ɛte wo kasa.
+- **Keep it on this Mac** / **this PC** — Ɛyɛ kokoam na wontua hwee, bere a woatwe 1.9 GB pɛnkoro no.
+- **Connect your own server** — Wɔ Linux so, anaa sɛ wopɛ w’ankasa model a, fi server ase na kyerɛw ne address. Nne wɔ Linux so hia Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** de MiniCPM-o 4.5 a ɛwɔ kɔmputa no so (bɛyɛ 6.8 GB) di dwuma. Egye nne ne mfonini baako simasin biara, sɛ woyɛ dinn mpo, na ɛde nkyerɛwee bua. Sɛ wopɛ sɛ wode nne mia bɔtn anaa wokyerɛw a, fa mfonini AI ne Whisper. Fa ahyɛde a edidi so no di dwuma wɔ Studio folda mu.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Ankorankoro nsɛm
 
-Gemini Live ne MiniCPM Live kyɛ maekrofon ne skrin titiriw no sɛ woyɛ dinn mpo. MiniCPM yɛ adwuma wɔ kɔmputa no so na sɛ egyae mpofirim a, ebetumi agyaw fael bere tiaa bi. **Listen automatically on launch** fi ase kyɛ bere a wubue no. To ankorankoro mfɛnsere mu, na hwɛ biribiara a ɛyɛ. AI betumi amia baabi a ɛmfata anaa afa krataafa nsɛm sɛ ahyɛde.
+Gemini Live ne MiniCPM Live kyɛ maekrofon ne skrin titiriw no sɛ woyɛ dinn mpo. MiniCPM yɛ adwuma wɔ kɔmputa no so na sɛ egyae mpofirim a, ebetumi agyaw fael bere tiaa bi. **Start listening when Opensky opens** fi ase kyɛ bere a wubue no. To ankorankoro mfɛnsere mu, na hwɛ biribiara a ɛyɛ. AI betumi amia baabi a ɛmfata anaa afa krataafa nsɛm sɛ ahyɛde.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky yɛ kwa. Ahyɛde ne AI a ɛwɔ kɔmputa so no nni API ka. ChatGPT de Cod
 
 ## Siesie ɔhaw
 
-Sɛ AI ahorow biara nna adi a, hyɛ server no ase na mia **Refresh**. Sɛ wuhu **Text only** a, hwɛ Whisper ne maekrofon kwan. Wɔ Mac so bue bio bere a woama kwan no. Wɔ Linux so hwɛ nnwinnade ne sistɛm tray, na bue Secret Service anaa KWallet sɛ wopɛ sɛ wode safoa sie. Gyae sɛ ɛmia baabi a ɛmfata. Yi AI akɛse foforo fi memory mu sɛ MiniCPM mmue a.
+Nne ka ho wɔ Mac ne Windows so. Ɛhɔ no, wo kasa dan nkyerɛwee wɔ wo kɔmputa so gye sɛ wosesa no. Wɔ nkɔmmɔbɔ a ɛrekɔ so mu no, wo nne kɔ AI no nkyɛn. ChatGPT nso te wo nne tẽẽ sɛ **Turn speech into text on this computer** adum a, sɛnea ɛte wɔ Linux so mfitiase no. Hwɛ **Settings → Voice** ansa na woakasa. Sɛ microphone no adum a, bue **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

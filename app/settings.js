@@ -109,8 +109,41 @@ function aiStatus() {
     ? tr("Key from {variable}", { variable: saved.env })
     : tr("Key saved on {computer}", { computer: here() });
 }
+// Where the sound goes. Only ChatGPT works both ways without a live
+// conversation, so only there it's a choice.
+function hearing() {
+  const computer = { computer: here() };
+  if (prefs.provider !== "chatgpt")
+    return tip(
+      prefs.hears === "ai"
+        ? tr("{service} hears you directly while you talk.", {
+            service: tr(serviceName(prefs.provider)),
+          })
+        : tr(
+            "Speech is turned into text on {computer}. The sound is never saved or sent.",
+            computer,
+          ),
+    );
+  return (
+    prefs.voice &&
+    toggles(
+      tr("Turn speech into text on {computer}", computer),
+      tr(
+        prefs.hears === "here"
+          ? "The sound is never saved or sent"
+          : "Off. ChatGPT hears you directly.",
+      ),
+      prefs.hears === "here",
+      attempt((on) => set("localVoice", on)),
+    )
+  );
+}
 const connect = (connection, model) =>
   sky.invoke("connect", { connection, model }).then(applyPrefs);
+
+// Identify the destination even when a model or permission changes the rows.
+const section = (name, title, detail, props) =>
+  opens(title, detail, () => go(name), { ...props, "data-page": name });
 
 const pages = {
   main() {
@@ -118,8 +151,9 @@ const pages = {
     const places =
       prefs.platform === "darwin" ? ["Menu bar", "Dock"] : ["Tray", "Taskbar"];
     return [
-      opens(tr("Your AI"), aiLine(), () => go("ai")),
-      opens(
+      section("ai", tr("Your AI"), aiLine()),
+      section(
+        "voice",
         tr("Voice"),
         !prefs.voice
           ? tr("Off")
@@ -128,19 +162,18 @@ const pages = {
                 service: tr(serviceName(prefs.provider)),
               })
             : tr("Turned into text on {computer}", { computer: here() }),
-        () => go("voice"),
       ),
-      opens(tr("Ask before"), tr(askNames[prefs.reviewMode]), () => go("ask")),
-      opens(
+      section("ask", tr("Ask before"), tr(askNames[prefs.reviewMode])),
+      section(
+        "access",
         tr("Access"),
         tr(off ? "Something is off" : "Everything is on"),
-        () => go("access"),
         { warn: off },
       ),
-      opens(
+      section(
+        "shortcut",
         tr("Shortcut"),
         prefs.shortcutKeys.join(" ") || tr("Not set"),
-        () => go("shortcut"),
         { warn: !prefs.shortcutKeys.length && !prefs.shortcutFixed },
       ),
       prefs.platform !== "linux" &&
@@ -165,7 +198,7 @@ const pages = {
           prefs.startAtLogin,
           attempt((on) => sky.invoke("startAtLogin", on).then(applyPrefs)),
         ),
-      opens(tr("More"), "", () => go("more"), {
+      section("more", tr("More"), "", {
         value: tr("Version {version}", { version: prefs.version }),
       }),
     ];
@@ -189,10 +222,10 @@ const pages = {
     const live = isLive(prefs.provider);
     const name = tr(serviceName(prefs.provider));
     return [
-      opens(
+      section(
+        "switch",
         name,
         prefs.configured ? aiStatus() : tr("Not set up yet"),
-        () => go("switch"),
         { value: tr("Switch") },
       ),
       list.length > 0 && h(".lab", null, tr("Model")),
@@ -214,7 +247,7 @@ const pages = {
       (chat ||
         browsable.includes(prefs.provider) ||
         ["custom", "ollama"].includes(prefs.provider)) &&
-        opens(tr("More models"), "", () => go("models")),
+        section("models", tr("More models"), ""),
       chat &&
         row(
           tr("Speed"),
@@ -312,7 +345,7 @@ const pages = {
         prefs.voice,
         attempt((on) => set("voice", on)),
       ),
-      opens(tr("Language"), languageName(prefs.language), () => go("language")),
+      section("language", tr("Language"), languageName(prefs.language)),
       prefs.voice &&
         toggles(
           tr("Start listening when Opensky opens"),
@@ -324,16 +357,7 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
-      tip(
-        prefs.hears === "ai"
-          ? tr("{service} hears you directly while you talk.", {
-              service: tr(serviceName(prefs.provider)),
-            })
-          : tr(
-              "Speech is turned into text on {computer}. The sound is never saved or sent.",
-              { computer: here() },
-            ),
-      ),
+      hearing(),
     ];
   },
   language() {
@@ -458,13 +482,15 @@ const pages = {
   },
   more() {
     return [
-      opens(
+      section(
+        "commands",
         tr("What you can say"),
         tr("Quick commands that skip your AI"),
-        () => go("commands"),
       ),
-      opens(tr("Instructions"), tr("How Opensky should work with you"), () =>
-        go("instructions"),
+      section(
+        "instructions",
+        tr("Instructions"),
+        tr("How Opensky should work with you"),
       ),
       row(
         tr("Pause when I move the mouse"),
@@ -494,7 +520,7 @@ const pages = {
           prefs.shareControls,
           attempt((on) => set("shareControls", on)),
         ),
-      opens(tr("Updates"), "", () => go("updates")),
+      section("updates", tr("Updates"), ""),
       opens(tr("Set up again"), "", () =>
         sky.invoke("openSetup", "welcome").catch(fail),
       ),
@@ -702,20 +728,28 @@ function draw1(title, back, ...nodes) {
     ...nodes.flat().filter(Boolean),
   );
 }
+const positions = new Map();
 function go(next) {
   stopRecording();
-  page = next;
+  const settings = $("settings");
+  const from = page;
   const [title, back] = titles[next] || [];
+  if (back === from) positions.set(from, settings.scrollTop);
+  page = next;
   draw1(title, back, pages[next]());
-  $("settings").scrollTop = 0;
+  const opener = settings.querySelector(`[data-page="${from}"]`);
+  settings.scrollTop = opener ? (positions.get(next) ?? 0) : 0;
   refresh();
+  if (opener) return opener.focus();
   // Start at the search field or the title, so Tab reaches the controls next.
   if (next !== "main")
-    $("settings").querySelector("input.find, [role=heading]").focus();
+    settings.querySelector("input.find, [role=heading]").focus();
 }
 function openSettings(next = "main") {
   if (prefs?.wayland) return;
   closeSheet();
+  positions.clear();
+  page = "";
   $("settings").hidden = false;
   go(Object.hasOwn(pages, next) ? next : "main");
 }
@@ -765,8 +799,11 @@ sky
     applyPrefs(saved);
     // A login launch stays quiet: no microphone, screen or ChatGPT process
     // until the bar is opened and the person asks.
-    if (saved.wayland || saved.startedAtLogin || !saved.onboarded) return;
-    if (saved.autoListen && saved.voice) await beginVoice(true);
-    else if (saved.provider === "chatgpt") sky.send("warm");
+    if (!saved.wayland && !saved.startedAtLogin && saved.onboarded) {
+      if (saved.autoListen && saved.voice) await beginVoice(true);
+      else if (saved.provider === "chatgpt") sky.send("warm");
+    }
+    settled = true;
+    offer();
   })
   .catch(fail);

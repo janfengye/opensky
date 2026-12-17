@@ -22,37 +22,39 @@
 
 ## Kumanura
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.0](https://github.com/saadkamal/opensky/releases/tag/v0.9.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sisitemu | Kumanura | Gushyiramo |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Fungura DMG ukurure Opensky uyishyire muri **Applications**. |
-| Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Koresha `Setup.exe`. Kuri ZIP, pakurura ububiko bwose ukore `Opensky.exe`. |
-| Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Shyiramo [ibikoresho bya mudasobwa](../linux.md), upakurure dosiye ukore `./opensky`. Gutangira AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-mac-arm64.zip) | Fungura DMG ukurure Opensky uyishyire muri **Applications**. |
+| Windows · x64 · 0.9.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-win-x64.zip) | Koresha `Setup.exe`. Kuri ZIP, pakurura ububiko bwose ukore `Opensky.exe`. |
+| Linux · x64 · 0.9.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.0/Opensky-0.9.0-linux-x64.tar.gz) | Shyiramo [ibikoresho bya mudasobwa](../linux.md), upakurure dosiye ukore `./opensky`. Gutangira AppImage (`chmod +x Opensky-0.9.0-linux-x64.AppImage && ./Opensky-0.9.0-linux-x64.AppImage`). |
 
 Amadosiye ya Mac na Windows yashyizweho umukono wa mudasobwa. Apple yemeje porogaramu ya Mac n’ishusho ya disiki. X11 ikoresha `xdotool`. Kuri Omarchy kurikiza amabwiriza ya Hyprland kugira ngo umurongo ugume hejuru kandi ushyireho amahinanzira. Hyprland ikenera ekara imwe ikora.
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-**Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
+**Windows 0.9.0** · [Settings → More → Pause when I move the mouse → Less](../commands.md#gamepads-and-pointer-drift)
 
-Reba ivugurura muri **Settings → Preferences → Check for Updates** cyangwa mu gace ka sisitemu. Niba ubishaka, shyiraho **Check GitHub daily for updates**. Mac na Linux AppImage bishobora gushyiramo ivugurura muri porogaramu. Vugurura pake ya tar.gz ubwawe.
+Shakira amavugurura muri tray cyangwa muri **Settings → More → Updates**. Opensky ishobora kureba GitHub rimwe ku munsi, kandi ibanza kubaza. Vugurura `tar.gz` wowe ubwawe.
 
 <a id="quick-start"></a>
 
 ## Gutangiza
 
-1. Kugira ngo uyigerageze nta konti, hitamo **Skip for now**. Andika `label Muraho` ukande <kbd>Enter</kbd>. “Muraho” iragaragara kuri ekara. Andika `open downloads` kugira ngo ufungure ububiko bwa Downloads.
-2. Ku ijwi cyangwa ibibazo ku ekara, fungura **Settings → Connection**, uhitemo **Voice** cyangwa **Live audio + video**. Gemini 4 Live ni yo ibanza ku rufunguzo rwa Google AI Studio. Opensky ishobora kubona konti ya ChatGPT yinjiye muri Codex. Hitamo **Continue → Check all permissions**. Muri Mac emerera **Accessibility** na **Screen Recording** wongere ufungure bisabwe. Emerera **Microphone** ku ijwi. Windows ntiyobora amadirishya afite ububasha bw’umuyobozi. Linux igenzura ibikoresho.
-3. Hitamo **Start listening** cyangwa **Use text only**. Kuri moderi y’inyandiko kanda **Save changes**. Utanga serivisi na moderi bagaragara munsi y’ahandikirwa. Fungura umurongo na <kbd>Ctrl</kbd> + <kbd>Space</kbd> cyangwa **Show Opensky** mu gace k’amashusho ya sisitemu. Umurongo urihisha mu kazi. Reba **Preferences** ku ihinanzira.
+1. Fungura Opensky ukurikize igenamiterere. Igerageza mikoro yawe, igufasha guhitamo AI, kandi isaba uburenganzira ikeneye.
+2. Nta konti ufite? Hitamo **Decide later** urangize igenamiterere. Hanyuma wandike `label Muraho` mu murongo ukande <kbd>Enter</kbd>. Akarango kagaragara akanya gato. [`open downloads`](../commands.md) ifungura ububiko bwa Downloads.
+3. Opensky ibaza mbere yo kohereza, kugura, gusiba, kwimura cyangwa gufata amashusho y’ikintu. Kanda cyangwa uvuge **Allow**. Kwishyura cyangwa gusiba bisaba gukanda n’imbeba cyangwa ku mfunguzo.
 
-Kuri Mac hitamo **Settings → Permissions → Microphone → Allow**. Niba uruhushya rwanze, emerera Opensky muri **Privacy & Security → Microphone** ya macOS, ufungire porogaramu burundu uyifungure bushya.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
+
+Ijwi ririmo kuri Mac na Windows. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije, nk’uko biba bimeze mu ntangiriro kuri Linux. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**.
 
 ### Koresha ururimi rwawe
 
-Fungura **Settings → Connection → Language**. Koresha **Automatic** guhindura indimi cyangwa uhitemo Ikinyarwanda. Gerageza `Ni iki kiri kuri ekara?` kuri moderi yumva Ikinyarwanda. Amabwiriza ari hasi akora nta moderi.
+Fungura **Settings → Voice → Language**. Koresha **Automatic** guhindura indimi cyangwa uhitemo Ikinyarwanda. Gerageza `Ni iki kiri kuri ekara?` kuri moderi yumva Ikinyarwanda. Amabwiriza ari hasi akora nta moderi.
 
-[**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
+[**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [Whisper · 12](../benchmarks/whisper.md)
 
 <a id="commands"></a>
 
@@ -87,13 +89,13 @@ Muri videwo Opensky yabonye Instax Mini 13 y’iroza kuri JB Hi-Fi, ifungura ibi
 
 ### Amadirishya ya Opensky
 
-| Itegeko | Voice |
+| **Ask Opensky** | **Settings** |
 | --- | --- |
-| ![Itegeko](../screenshots/command.png) | ![Voice](../screenshots/listening.png) |
-| **Settings → Connection** | **Permissions** |
-| ![Connection](../screenshots/connect.png) | ![Permissions](../screenshots/permissions.png) |
+| ![Ask Opensky](../screenshots/bar-reply.png) | ![Settings](../screenshots/settings-main.png) |
+| **Your AI** | **Access** |
+| ![Your AI](../screenshots/setup-ai.png) | ![Access](../screenshots/setup-access.png) |
 
-[Gemini Live](../screenshots/gemini.png) · [Vercel AI Gateway](../screenshots/vercel.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Studio](../screenshots/studio.png) · [MiniCPM Live](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
+[**Voice**](../screenshots/settings-voice.png) · [**Ask before**](../screenshots/settings-ask.png) · [**More**](../screenshots/settings-more.png)
 
 <a id="compare"></a>
 
@@ -107,7 +109,7 @@ Muri videwo Opensky yabonye Instax Mini 13 y’iroza kuri JB Hi-Fi, ifungura ibi
 
 **Nkeneye ChatGPT?** Oya. Amabwiriza asanzwe muri porogaramu akora nta konti. Serivisi zo kuri interineti zishobora kwishyuza amafaranga y’inyongera.
 
-**Nshobora gukoresha ijwi nta interineti?** Yego. Kurura moderi isobanukirwa amashusho na Whisper yumva indimi nyinshi. Bikoreshe byombi kuri mudasobwa yawe maze uzimye imikorere ya cloud ya Ollama. [Moderi zikora kuri mudasobwa](#local)
+**Nshobora gukoresha ijwi nta interineti?** Yego. **Keep it on this Mac** / **this PC** — Ni ibanga kandi ni ubuntu nyuma yo gukurura 1.9 GB inshuro imwe. [Moderi zikora kuri mudasobwa](#local)
 
 **Ni iki nasaba Opensky?** “Nyereka buto yo kuzimya mikoro.”
 
@@ -117,23 +119,32 @@ Muri videwo Opensky yabonye Instax Mini 13 y’iroza kuri JB Hi-Fi, ifungura ibi
 
 ## Guhitamo ihuriro
 
-| Ihuriro | Uko rikora |
+| **Settings → Your AI** | Guhitamo ihuriro |
 | --- | --- |
-| ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Hitamo **Sign in** cyangwa ukoreshe `codex login`. Iyo uhagaze kuvuga yohereza agace k’ijwi n’ifoto. **Fast** na **Ultrafast** bigabanya akanya kuva kuri 360 kugera kuri 260 ms kuri moderi zibishobora, kandi bishobora gukoresha umugabane munini wa Codex. Ikibazo ntigihindurira ubwishyu kuri API. |
-| Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Yohereza ijwi na ekara nkuru mu gihe yumva. Koresha `gemini-4-live` ku rufunguzo rwa Google cyangwa `google/gemini-3.8-live` ku rwa OpenRouter rufite realtime (alfa). Ku nyandiko amashusho yoherezwa igihe akenewe. |
-| OpenAI API · Realtime | Koresha urufunguzo rwihariye rwa OpenAI API rufite Realtime. Ibanza ni `gpt-realtime-2.1`. Gerageza mini ku mabwiriza magufi. Ifoto yoherezwa utangiye kuvuga, n’indi iyo ekara yahindutse. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Shyiramo urufunguzo rwa gateway, uhitemo `openai/gpt-6.1-terra` cyangwa moderi yakira amashusho n’ibikoresho, cyangwa ID ya `provider/model`. Whisper yandika ijwi kuri mudasobwa. Vercel n’utanga moderi bahabwa inyandiko n’amashusho akenewe. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` ibanza iyo ihari. Hitamo moderi yakira amashusho n’ibikoresho. **Voice** yakira n’agace k’ijwi. OpenRouter n’utanga moderi bahabwa ubusabe. |
+| **Use ChatGPT** | Ikoresha ifatabuguzi ryawe rya ChatGPT. |
+| **Keep it on this Mac** / **this PC** | Ni ibanga kandi ni ubuntu nyuma yo gukurura 1.9 GB inshuro imwe. |
+| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
-`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
+| **Use an API key** | **Model** | **Live conversation** |
+| --- | --- | --- |
+| [OpenAI API](https://platform.openai.com/api-keys) | `gpt-6.1-terra` | `gpt-realtime-2.1` |
+| [Google AI Studio](https://aistudio.google.com/apikey) | `gemini-4-neon` | `gemini-4-live` |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` | `google/gemini-3.8-live` |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | `openai/gpt-6.1-terra` | – |
+| [DeepSeek API](https://platform.deepseek.com/api_keys) | `deepseek-flash` | – |
+| [TrustedRouter API](https://trustedrouter.com/console/api-keys) | `anthropic/claude-haiku-5.5` | – |
 
-Shyira imfunguzo muri **Settings → Connection** cyangwa uzishyire mu mpinduragaciro mbere yo gutangira. Amahuriro abiri ya OpenRouter asangira urufunguzo. Guhindura utanga serivisi bizimya kumva byikora. Zimya serivisi y’igicu muri [Ollama](https://ollama.com/download), koresha `ollama pull qwen3-vl:2b-instruct`, uhitemo moderi kuri `127.0.0.1:11434`. Muri [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) kuri Mac cyangwa Windows, shyiramo moderi y’amashusho nka Qwen4, uzimye gusangira ku muyoboro, ugumishe API kuri `127.0.0.1:8080` maze ukande **Refresh**.
+`GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
+
+[What leaves your computer? (English)](../../SECURITY.md#what-leaves-your-computer)
 
 <a id="local"></a>
 
 ## Moderi zikora kuri mudasobwa
 
-Moderi zimaze kumanurwa zikora nta interineti. Ongeraho ijwi muri Ollama, Studio cyangwa Vercel ukoresheje Whisper yo muri kode ya Studio. Hakenewe Node.js 22.18+ cyangwa 24, CMake, C++, curl na tar. Uburyo bukurikira bumanura `base` y’indimi nyinshi (148 MB). Ongeraho `--small` ku itegeko ryo gushyiramo kuri 488 MB. Seriveri ikomeze gukora, ukande **Refresh** urebe **Whisper ready**. Itegeko ryumviswe neza rikora ritanyuze muri moderi y’amashusho. Niba Whisper itumva ururimi rwawe, andika cyangwa uhitemo moderi y’ijwi irwumva.
+- **Keep it on this Mac** / **this PC** — Ni ibanga kandi ni ubuntu nyuma yo gukurura 1.9 GB inshuro imwe.
+- **Connect your own server** — Kuri Linux, cyangwa kuri moderi yawe bwite, tangiza seriveri wandike aderesi yayo. Ijwi kuri Linux rikenera Whisper.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -142,18 +153,11 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-**MiniCPM Live** ikoresha MiniCPM-o 4.5 kuri mudasobwa, hafi 6.8 GB. Yakira ijwi n’ifoto buri segonda no mu gihe ucecetse, igasubiza yandika. Gukanda no kwandika n’ijwi bisaba moderi y’amashusho na Whisper. Koresha amabwiriza akurikira uri mu bubiko bwa Studio.
-
-```sh
-npm run setup:opensky -- minicpm
-npm run opensky -- minicpm --memory-saver
-```
-
-[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper) · [MiniCPM Live](../local.md#minicpm-live)
+[Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · [Whisper](../local.md#add-voice-with-whisper)
 
 ## Ibanga
 
-Gemini Live na MiniCPM Live bisangira mikoro na ekara nkuru n’iyo ucecetse. MiniCPM ikorera kuri mudasobwa, ikaba yasiga amadosiye y’igihe gito iramutse ihagaze gitunguranye. **Listen automatically on launch** itangira gusangira porogaramu ifunguwe. Funga amadirishya y’ibanga kandi ukurikirane ibikorwa. Moderi ishobora kwibeshya kuri buto cyangwa gufata amagambo yo ku rupapuro nk’amabwiriza.
+Gemini Live na MiniCPM Live bisangira mikoro na ekara nkuru n’iyo ucecetse. MiniCPM ikorera kuri mudasobwa, ikaba yasiga amadosiye y’igihe gito iramutse ihagaze gitunguranye. **Start listening when Opensky opens** itangira gusangira porogaramu ifunguwe. Funga amadirishya y’ibanga kandi ukurikirane ibikorwa. Moderi ishobora kwibeshya kuri buto cyangwa gufata amagambo yo ku rupapuro nk’amabwiriza.
 
 [SECURITY.md](../../SECURITY.md) · [Linux / Omarchy](../linux.md)
 
@@ -194,7 +198,7 @@ Opensky ni ubuntu. Amabwiriza na moderi bya mudasobwa nta kiguzi cya API. ChatGP
 
 ## Gukemura ibibazo
 
-Urutonde ruramutse ruri ubusa, tangiza seriveri ukande **Refresh**. Niba **Text only** igaragara, genzura Whisper n’uruhushya rwa mikoro. Kuri Mac fungura bushya nyuma y’impushya. Kuri Linux genzura ibikoresho n’agace ka sisitemu, ufungure Secret Service cyangwa KWallet kubika urufunguzo. Hagarika iyo gukanda bitageze aho ushaka. Kuramo izindi moderi nini niba MiniCPM itajya mu bubiko.
+Ijwi ririmo kuri Mac na Windows. Aho, ibyo uvuga bisanzwe bihinduka inyandiko kuri mudasobwa yawe. Mu kiganiro cy’ako kanya, ijwi ryawe rijya kuri iyo AI. ChatGPT na yo irakumva mu buryo butaziguye iyo **Turn speech into text on this computer** izimije, nk’uko biba bimeze mu ntangiriro kuri Linux. Reba **Settings → Voice** mbere yo kuvuga. Niba mikoro izimije, fungura **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

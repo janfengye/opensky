@@ -1,4 +1,5 @@
-const { accessSync, constants } = require("node:fs");
+const { execFile } = require("node:child_process");
+const { accessSync, constants, readFileSync } = require("node:fs");
 const path = require("node:path");
 function available(file) {
   return (process.env.PATH || "").split(path.delimiter).some((dir) => {
@@ -88,4 +89,41 @@ async function requestMicrophone(system, openSettings) {
     "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.",
   );
 }
-module.exports = { permissions, requestMicrophone };
+// macOS ties a permission to an app's ID and its signature. If another build
+// with the same ID was allowed before, System Settings shows Opensky switched
+// on, but macOS still refuses this one. Remove that old entry before asking.
+const lists = {
+  input: "Accessibility",
+  screen: "ScreenCapture",
+  mic: "Microphone",
+};
+class OldAccess {
+  constructor(plist, run = execFile, read = readFileSync) {
+    Object.assign(this, { plist, run, read, done: new Set() });
+  }
+  // At most once each time Opensky runs. macOS can report new screen access
+  // only after a restart, so a second reset could remove a fresh permission.
+  async clear(kind) {
+    if (!Object.hasOwn(lists, kind) || this.done.has(kind)) return false;
+    this.done.add(kind);
+    try {
+      const id =
+        /<key>CFBundleIdentifier<\/key>\s*<string>([\w.-]+)<\/string>/.exec(
+          this.read(this.plist, "utf8"),
+        )?.[1];
+      // Without an ID, tccutil would reset every app on the Mac.
+      if (!id?.includes(".")) return false;
+      return await new Promise((resolve) =>
+        this.run(
+          "/usr/bin/tccutil",
+          ["reset", lists[kind], id],
+          { timeout: 5000 },
+          (error) => resolve(!error),
+        ),
+      );
+    } catch {
+      return false;
+    }
+  }
+}
+module.exports = { permissions, requestMicrophone, OldAccess };
