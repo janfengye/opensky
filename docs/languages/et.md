@@ -129,8 +129,8 @@ Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · 
 | Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Edastab heli ja pilti. Tekstirežiimis saadab pilte ainult vajaduse korral. |
 | Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Vajab reaalajaliidese juurdepääsu (alfa). |
 | OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Helivoog ja ekraanipildid rääkimise ajal. Arveldatakse ChatGPT-st eraldi. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | Whisper töötleb heli kohapeal. Mudeli kasutamisel saadetakse tekst ja ekraanipilt. Vaikemudeli hind on kõrgem. |
-| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-4-neon` | Vali pilte ja tööriistu toetav mudel. Heli jaoks otsi märget **Voice**. |
+| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `openai/gpt-6.1-terra` | Whisper töötleb heli kohapeal. Mudeli kasutamisel saadetakse tekst ja ekraanipilt. Vaikemudeli hind on kõrgem. |
+| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `openai/gpt-6.1-terra` | Vali pilte ja tööriistu toetav mudel. Heli jaoks otsi märget **Voice**. |
 | [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Kohalik nägemismudel, soovi korral koos Whisperiga. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Kasutab Studios laaditud nägemismudelit. |
 | [MiniCPM Live](../local.md#minicpm-live) | `127.0.0.1:9060` | Kohalik heli ja üks kaader sekundis. Vastab ainult tekstiga. |

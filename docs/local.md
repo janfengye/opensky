@@ -36,6 +36,10 @@ This applies to text in Ollama, MonstarX Studio, Vercel AI Gateway, OpenRouter A
 
 ## Add voice with Whisper
 
+**After 0.8.0, the macOS and Windows apps include Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice, stops it when you quit and keeps your audio on this computer. New ChatGPT connections use it by default. If you turned local speech off before, open **Settings → Connection** and choose **Recognize speech on this computer**.
+
+The rest of this section is for Linux, Opensky 0.8.0 and earlier, or running your own server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.
+
 I added two optional servers to the [Studio source tree](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md). You can run either from a terminal without installing the Studio desktop app. They’re separate from the Studio 0.6.0 downloads. For the setup scripts you’ll need Node.js 22.18+ or 24, CMake, a C++ toolchain, curl and tar. I tested the builds on Apple silicon. The Windows and Linux helper builds still need testing on those platforms.
 
 ```sh

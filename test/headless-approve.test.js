@@ -8,6 +8,7 @@ const {
   terminalApprover,
   openTerminal,
   describe,
+  printable,
 } = require("../app/headless/approve");
 
 function terminal(answer) {
@@ -69,6 +70,17 @@ test("cancelling while the prompt waits stops it", async () => {
 test("a step can't hide escape sequences in the prompt", () => {
   const text = describe({ action: "type", text: "\u001b[2Kok‮\u009b" });
   assert.equal(text, 'type "\\u001b[2Kok\\u202e\\u009b"');
+});
+
+test("supplementary-plane control characters escape as valid JSON surrogate pairs", () => {
+  const tag = "\u{E0067}";
+  const encoded = printable(JSON.stringify({ text: tag }));
+  assert.equal(encoded, '{"text":"\\udb40\\udc67"}');
+  assert.deepEqual(JSON.parse(encoded), { text: tag });
+  assert.equal(
+    describe({ action: "type", text: tag }),
+    'type "\\udb40\\udc67"',
+  );
 });
 
 test("the prompt shows only the fields each action uses", () => {

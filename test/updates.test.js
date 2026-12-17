@@ -93,11 +93,9 @@ function fixture(answers, overrides = {}) {
       );
       return Response.json([mac]);
     },
-    dialog: {
-      showMessageBox: async (opts) => {
-        events.push(opts.buttons[0]);
-        return { response: answers.shift() };
-      },
+    ask: async ({ action }) => {
+      events.push(action || "OK");
+      return answers.shift();
     },
     engine: () => engine,
     busy: () => false,
@@ -107,7 +105,7 @@ function fixture(answers, overrides = {}) {
   return { client, events, engine };
 }
 test("download and restart are separate user choices", async () => {
-  const { client, events, engine } = fixture([1, 0, 1, 0]);
+  const { client, events, engine } = fixture([false, true, false, true]);
   await client.check();
   assert.deepEqual(events, ["Download update"]);
   await client.check();
@@ -124,37 +122,34 @@ test("download and restart are separate user choices", async () => {
   assert.deepEqual(events.slice(-2), ["stop", "install"]);
 });
 test("Chinese update prompts preserve version numbers and the choice to defer", async () => {
-  for (const [locale, download, later] of [
-    ["zh-Hans", "下载更新", "稍后"],
-    ["zh-Hant", "下載更新", "稍後"],
+  for (const [locale, download] of [
+    ["zh-Hans", "下载更新"],
+    ["zh-Hant", "下載更新"],
   ]) {
     let prompt;
     const { client, events } = fixture([], {
       tr: (text, values) => translate(locale, text, values),
-      dialog: {
-        showMessageBox: async (options) => {
-          prompt = options;
-          return { response: 1 };
-        },
+      ask: async (options) => {
+        prompt = options;
+        return false;
       },
     });
     await client.check();
-    assert.deepEqual(prompt.buttons, [download, later]);
-    assert.match(prompt.message, /Opensky 0\.10\.1/);
-    assert.match(prompt.detail, /0\.6\.2/);
-    assert.equal(prompt.cancelId, 1);
+    assert.equal(prompt.action, download);
+    assert.match(prompt.title, /Opensky 0\.10\.1/);
+    assert.match(prompt.text, /0\.6\.2/);
     assert.deepEqual(events, []);
   }
 });
 test("an active task blocks installation even if it starts inside the confirmation dialog", async () => {
   let n = 0;
-  const { client, events } = fixture([0, 0], { busy: () => ++n > 1 });
+  const { client, events } = fixture([true, true], { busy: () => ++n > 1 });
   await client.check();
   assert.ok(!events.includes("install"));
 });
 test("a source build only opens the official release page", async () => {
   let target;
-  const { client, events } = fixture([0], {
+  const { client, events } = fixture([true], {
     app: { getVersion: () => "0.6.2", isPackaged: false },
     shell: {
       openExternal: async (url) => {
@@ -226,8 +221,9 @@ test("verifyManifest throws a manifest error for non-array or null-entry files",
 test("download progress ignores non-finite percentages and clamps valid ones", async () => {
   const listeners = new Map();
   const progress = [];
-  const { client } = fixture([0, 1], {
-    progress: (text) => progress.push(text),
+  const { client } = fixture([true, false], {
+    progress: (text, percent) =>
+      percent !== undefined && progress.push([text, percent]),
     engine: () => ({
       on(event, fn) {
         listeners.set(event, fn);
@@ -251,18 +247,18 @@ test("download progress ignores non-finite percentages and clamps valid ones", a
     }),
   });
   await client.check();
-  assert.deepEqual(
-    progress.filter((t) => t.startsWith("Downloading update")),
-    [
-      "Downloading update · 0%",
-      "Downloading update · 43%",
-      "Downloading update · 100%",
-    ],
-  );
+  // Once when the download starts, then for every valid number.
+  const text = "Getting Opensky 0.10.1";
+  assert.deepEqual(progress, [
+    [text, 0],
+    [text, 0],
+    [text, 43],
+    [text, 100],
+  ]);
 });
 
 test("an updater error while the restart prompt is open invalidates its confirmation", async () => {
-  const { client, engine, events } = fixture([0, 1, 1]);
+  const { client, engine, events } = fixture([true, false, false]);
   let fail;
   engine.on = (event, listener) => {
     if (event === "error") fail = listener;
@@ -271,14 +267,12 @@ test("an updater error while the restart prompt is open invalidates its confirma
   assert.ok(client.ready);
 
   const prompt = Promise.withResolvers();
-  const show = client.dialog.showMessageBox;
-  client.dialog.showMessageBox = (options) =>
-    options.buttons[0] === "Restart and install"
-      ? prompt.promise
-      : show(options);
+  const { ask } = client;
+  client.ask = (options) =>
+    options.action === "Restart" ? prompt.promise : ask(options);
   const restart = client.check();
   fail(Error("Update unavailable"));
-  prompt.resolve({ response: 0 });
+  prompt.resolve(true);
   await restart;
 
   assert.equal(client.ready, null);

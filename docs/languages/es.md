@@ -129,8 +129,8 @@ Prueba estos atajos en inglés. [`open downloads` · `next tab` · `zoom in` · 
 | Gemini Live · Google AI Studio | [Google AI Studio](https://aistudio.google.com/apikey) · `gemini-4-live` | Transmite audio e imágenes. En modo texto solo envía imágenes cuando hacen falta. |
 | Gemini Live · OpenRouter | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-3.8-live` | Requiere acceso en tiempo real (alfa). |
 | OpenAI API · Realtime | [OpenAI](https://platform.openai.com/api-keys) · `gpt-realtime-2.1` | Audio en directo y capturas al hablar. Se factura aparte de ChatGPT. |
-| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `google/gemini-4-neon-fast` | El audio se procesa con Whisper. Si hace falta el modelo, salen la transcripción y la captura. La tarifa del modelo predeterminado es más alta. |
-| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `google/gemini-4-neon` | Elige un modelo compatible con imágenes y herramientas. Para audio busca **Voice**. |
+| Vercel AI Gateway | [Vercel](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) · `openai/gpt-6.1-terra` | El audio se procesa con Whisper. Si hace falta el modelo, salen la transcripción y la captura. La tarifa del modelo predeterminado es más alta. |
+| OpenRouter API | [OpenRouter](https://openrouter.ai/settings/keys) · `openai/gpt-6.1-terra` | Elige un modelo compatible con imágenes y herramientas. Para audio busca **Voice**. |
 | [Ollama](https://ollama.com/download) | `127.0.0.1:11434` | Modelo visual local y Whisper opcional. |
 | [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | `127.0.0.1:8080` | Usa el modelo visual cargado en Studio. |
 | [MiniCPM Live](../local.md#minicpm-live) | `127.0.0.1:9060` | Audio local y una imagen por segundo. Solo responde por escrito. |

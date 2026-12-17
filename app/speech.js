@@ -23,6 +23,7 @@ function isLoud(data) {
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.
   client.partial?.("");
+  if (client.missed) return client.missed();
   const message = "Whisper didn’t recognize a command. Try again or type it.";
   client.done(client.tr?.(message) ?? message);
 }

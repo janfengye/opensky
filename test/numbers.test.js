@@ -126,8 +126,9 @@ test("numbering keeps duplicate names distinct, hides private data and consumes 
   await numbers.run("show");
   assert.equal(events[0].length, 2);
   assert(events[0][0].x < events[0][1].x);
-  // The badge sits at the corner. Clicking still targets the real center.
-  assert.deepEqual(events[0][0], { x: save.x, y: save.y });
+  // The badge sits beside the control, so its name can be read. Clicking
+  // still targets the real center.
+  assert.deepEqual(events[0][0], { x: save.x - 19, y: save.y + 15 });
   assert.deepEqual(Object.keys(events[0][0]).sort(), ["x", "y"]);
   guard.reset(numbers.active);
   guard.reset(numbers.active);
@@ -157,6 +158,26 @@ test("skip ambiguous hits, private labels and colliding badges; keep edge badges
   assert.equal(events[0].length, 2);
   for (const { x, y } of events[0])
     assert(x >= 16 && x <= 984 && y >= 14 && y <= 786);
+});
+
+test("badges never cover another control while there is room", async (t) => {
+  const row = [0, 1, 2].map((i) => ({
+    ...save,
+    id: "row" + i,
+    name: "Item " + i,
+    x: 100 + i * 66,
+  }));
+  const { numbers, events } = setup(t, row);
+  await numbers.run("show");
+  assert.equal(events[0].length, 3);
+  for (const { x, y } of events[0])
+    for (const c of row)
+      assert(
+        x + 14 <= c.x ||
+          x - 14 >= c.x + c.width ||
+          y + 14 <= c.y ||
+          y - 14 >= c.y + c.height,
+      );
 });
 
 test("expired, hidden and invalid numbers cannot reach review", async (t) => {

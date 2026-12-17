@@ -119,8 +119,8 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 持续发送音频，默认 `gpt-realtime-2.1`，简短指令可试 mini。开始说话时发送截图，到暂停时画面如有变化再补传。费用与 ChatGPT 分开。 | [OpenAI API](https://platform.openai.com/api-keys) |
 | DeepSeek API | 默认使用 `deepseek-flash`，关闭思考模式。可选择支持图片输入的模型。 | [DeepSeek API 密钥](https://platform.deepseek.com/api_keys) |
-| Vercel AI Gateway | 发送文本和按需截取的画面。默认是价格较高的 `google/gemini-4-neon-fast`。可选择支持图片和工具调用的模型或输入 `provider/model`。Whisper 在本机转写语音，Vercel 和模型提供商会收到转写文本与截图。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | 默认在可用时使用 `google/gemini-4-neon`。选择支持图片和工具调用的模型，语音需有 **Voice** 标记。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | 发送文本和按需截取的画面。默认是价格较高的 `openai/gpt-6.1-terra`。可选择支持图片和工具调用的模型或输入 `provider/model`。Whisper 在本机转写语音，Vercel 和模型提供商会收到转写文本与截图。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | 默认在可用时使用 `openai/gpt-6.1-terra`。选择支持图片和工具调用的模型，语音需有 **Voice** 标记。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | TrustedRouter API | 默认使用 `anthropic/claude-haiku-5.5`。可选择支持图片输入和工具调用的模型，也可填写模型 ID。 | [TrustedRouter 密钥](https://trustedrouter.com/console/api-keys) |
 | [OpenAI-compatible API](../screenshots/custom.png) · 0.7.0 | 连接自己的 Chat Completions 服务器。请选择支持图片输入和工具调用的模型。 | [服务器会收到哪些数据](../../SECURITY.md#custom-gateways) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
@@ -134,6 +134,8 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 **DeepSeek 和 TrustedRouter 的语音输入。** 这两种连接都可以直接打字使用。要用语音，请启动[本地 Whisper](../local.md#add-voice-with-whisper)，再点 **Refresh**。音频留在本机。需要调用模型时，Opensky 会把转写文本和必要的截图发给 DeepSeek，或发给 TrustedRouter 及所选模型的提供商。
 
 **自定义模型服务器。** 在 **Settings → Connection** 选择 **OpenAI-compatible API**（兼容 OpenAI 的 API）。在 **Base URL** 填入服务器的基础地址，例如 `https://gateway.example.com/v1`。Opensky 会自动加上 `/chat/completions`。在 **Model** 填入服务器提供的模型 ID。如果服务器允许匿名访问，**API key** 可留空。
+
+**Azure OpenAI。** 在 **Base URL** 填入 `https://<resource>.openai.azure.com/openai/v1`，将 `<resource>` 替换为资源名称。在 **Model** 填入部署名称。使用 Opensky 0.8.0 时请保留 `/openai/v1`，从 `main` 构建的版本也支持省略这段路径。
 
 只连接你信任的服务器，它会收到请求内容和必要的截图。远程连接请使用 HTTPS。本机服务器可用 `http://127.0.0.1:8080/v1`，请根据实际设置调整端口。要使用语音，请启动[本地 Whisper](../local.md#add-voice-with-whisper)，再点 **Refresh**。
 

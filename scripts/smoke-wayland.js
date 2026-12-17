@@ -88,16 +88,26 @@ app
               "list workflows",
               "delete workflow badge",
             ]) {
-              await run('$("answer").textContent=""');
+              await run('hint = ""; refresh()');
               await command({ sender: bar.webContents }, input);
               assert.equal(
-                await run('$("answer").textContent'),
+                await run("input.placeholder"),
                 "Try scroll, screenshot, open or label.",
               );
             }
           } finally {
             bar.isFocused = focused;
           }
+          // A problem only offers OK, and no button name reaches voice or setup.
+          for (const act of ["listen", "carry", "retry", "setup:voice"])
+            await run(`sky.send("next", ${JSON.stringify(act)})`);
+          await wait(100);
+          assert.equal(await run("mode"), "idle");
+          assert(
+            !BrowserWindow.getAllWindows().some((w) =>
+              w.webContents.getURL().endsWith("setup.html"),
+            ),
+          );
           assert(!fs.existsSync(path.join(dir, "workflows.json")));
           assert.equal(fs.readFileSync(prefs, "utf8"), saved);
           console.log("Local commands only");

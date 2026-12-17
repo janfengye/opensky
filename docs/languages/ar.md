@@ -122,8 +122,8 @@
 | ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | اختر **Sign in** أو شغّل `codex login`. يرسل مقطع الكلام واللقطة بعد التوقّف. يقلّل **Fast** و**Ultrafast** زمن الصمت اللازم لإنهاء الأمر من 360 إلى 260 ملّي ثانية على النماذج المتوافقة، وقد يزيدان استهلاك حصة Codex. لا يتحوّل الطلب الفاشل إلى فوترة API. |
 | Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | يبثّ الصوت والشاشة الأساسية أثناء الاستماع. استخدم مفتاح Google مع `gemini-4-live` أو مفتاح OpenRouter يدعم الاتصال الآني (ألفا) مع `google/gemini-3.8-live`. في الوضع النصي تُرسل الصور عند الحاجة. |
 | OpenAI API · Realtime | استخدم مفتاح OpenAI API منفصلًا يدعم Realtime. الافتراضي `gpt-realtime-2.1`، ويمكن اختيار mini للأوامر القصيرة. يُبثّ الصوت وتُرسل لقطة عند بدء الكلام وأخرى إن تغيّرت الشاشة قبل التوقّف. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | أدخل مفتاح البوابة واختر `google/gemini-4-neon-fast` أو نموذجًا يدعم الصور واستدعاء الأدوات أو معرّف `provider/model` مخصّصًا. سعر Fast أعلى. يعالج Whisper الصوت محليًا، وتتلقّى Vercel ومزوّد النموذج النص والصور اللازمة. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | الافتراضي `google/gemini-4-neon` عند توفّره. اختر نموذجًا يدعم الصور والأدوات. نماذج **Voice** تقبل مقاطع الصوت. يتلقّى OpenRouter ومزوّد النموذج بيانات الطلب. |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | أدخل مفتاح البوابة واختر `openai/gpt-6.1-terra` أو نموذجًا يدعم الصور واستدعاء الأدوات أو معرّف `provider/model` مخصّصًا. يعالج Whisper الصوت محليًا، وتتلقّى Vercel ومزوّد النموذج النص والصور اللازمة. |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | الافتراضي `openai/gpt-6.1-terra` عند توفّره. اختر نموذجًا يدعم الصور والأدوات. نماذج **Voice** تقبل مقاطع الصوت. يتلقّى OpenRouter ومزوّد النموذج بيانات الطلب. |
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
 

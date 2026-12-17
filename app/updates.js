@@ -88,7 +88,7 @@ class Updates {
   constructor({
     tr = (text, values) => translate("en", text, values),
     app,
-    dialog,
+    ask,
     shell,
     Notification,
     busy,
@@ -102,7 +102,7 @@ class Updates {
     Object.assign(this, {
       tr,
       app,
-      dialog,
+      ask,
       shell,
       Notification,
       busy,
@@ -142,17 +142,13 @@ class Updates {
       this.arch,
     );
   }
-  async confirm(message, detail, action) {
-    const result = await this.dialog.showMessageBox({
-      type: "info",
-      title: this.tr("Opensky updates"),
-      message,
-      detail,
-      buttons: action ? [this.tr(action), this.tr("Later")] : [this.tr("OK")],
-      defaultId: 0,
-      cancelId: action ? 1 : 0,
+  async confirm(title, text, action) {
+    const accepted = await this.ask({
+      title,
+      text,
+      action: action && this.tr(action),
     });
-    return !!action && result.response === 0;
+    return !!action && accepted === true;
   }
   async check(manual = true) {
     if (this.checking) return;
@@ -217,16 +213,14 @@ class Updates {
         return await this.confirm(
           this.tr("Update downloaded"),
           this.tr(
-            "Stop the current session, then choose Check for Updates again to restart.",
+            "Stop what Opensky is doing, then check for updates again to restart.",
           ),
         );
       if (
         await this.confirm(
           this.tr("Opensky {version} is ready", { version: update.version }),
-          this.tr(
-            "Restart to install the update. Your preferences will be preserved.",
-          ),
-          "Restart and install",
+          this.tr("It restarts in a few seconds and keeps your settings."),
+          "Restart",
         )
       ) {
         // An updater error can clear the download while the dialog is open.
@@ -269,7 +263,8 @@ class Updates {
         if (typeof percent !== "number" || !Number.isFinite(percent)) return;
         const clamped = Math.max(0, Math.min(100, Math.round(percent)));
         this.progress(
-          this.tr("Downloading update · {percent}%", { percent: clamped }),
+          this.tr("Getting Opensky {version}", { version: this.getting }),
+          clamped,
         );
       });
       // Squirrel can still reject the signature after quitAndInstall is called.
@@ -289,8 +284,10 @@ class Updates {
     const check = await engine.checkForUpdates();
     if (!check?.isUpdateAvailable) throw Error("Update unavailable");
     verifyManifest(check.updateInfo, update);
+    this.getting = update.version;
     this.progress(
-      this.tr("Downloading Opensky {version}…", { version: update.version }),
+      this.tr("Getting Opensky {version}", { version: update.version }),
+      0,
     );
     await engine.downloadUpdate();
     this.progress("");

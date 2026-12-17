@@ -189,8 +189,8 @@ test("DeepSeek saves its own key and rejects keys for other services", () => {
   for (const [key, message] of [
     ["sk-or-v1-abc", /OpenRouter/],
     ["vck_abc", /Vercel/],
-    ["AIzaSyExample", /Gemini/],
-    ["sk-proj-abc", /OpenAI API/],
+    ["AIzaSyExample", /Google/],
+    ["sk-proj-abc", /OpenAI/],
   ])
     assert.throws(
       () => saveConfig({}, { ...prefs, key }, storage, {}),

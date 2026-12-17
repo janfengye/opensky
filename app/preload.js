@@ -10,10 +10,10 @@ contextBridge.exposeInMainWorld("sky", {
         "resize",
         "stop",
         "hide",
-        "quit",
         "result",
         "audio",
         "command",
+        "next",
         "warm",
       ].includes(name)
     )
@@ -23,22 +23,17 @@ contextBridge.exposeInMainWorld("sky", {
     if (
       [
         "voice",
-        "save",
         "settings",
-        "checkUpdates",
-        "automaticUpdates",
-        "startAtLogin",
-        "pointerMode",
-        "account",
-        "routerModels",
-        "gatewayModels",
-        "localModels",
-        "localSetup",
-        "localGuide",
-        "checkWhisper",
+        "set",
+        "connect",
+        "models",
         "permissions",
-        "testScreen",
-        "getKey",
+        "testAccess",
+        "shortcut",
+        "startAtLogin",
+        "checkUpdates",
+        "openLink",
+        "openSetup",
       ].includes(name)
     )
       return ipc.invoke(name, ...args);

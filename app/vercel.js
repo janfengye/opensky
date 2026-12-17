@@ -1,6 +1,6 @@
 const ChatCompletions = require("./chat-completions");
 const { ready, transcribe } = require("./local-services");
-const { normalizeBaseUrl } = require("./gateway-url");
+const { normalizeBaseUrl, chatCompletionsPath } = require("./gateway-url");
 const { validModel, hasCapability } = require("./providers");
 
 const base = "https://ai-gateway.vercel.sh/v1";
@@ -53,7 +53,8 @@ class CustomGateway extends WhisperGateway {
 
   constructor(key, options, request) {
     super(key, options, request);
-    this.endpoint = normalizeBaseUrl(options.baseUrl) + "/chat/completions";
+    const root = normalizeBaseUrl(options.baseUrl);
+    this.endpoint = root + chatCompletionsPath(root);
   }
 }
 

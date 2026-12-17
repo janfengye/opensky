@@ -110,8 +110,8 @@ macOS वरील स्क्रीनशॉट नमुना डेटा �
 | Gemini Live · Google AI Studio | आवाज व स्क्रीन अपडेट स्ट्रीम होतात. सुरुवातीचे मॉडेल `gemini-4-live` आहे. फक्त मजकूर मोडमध्ये गरजेनुसार चित्र जाते. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | सुरुवातीला `gpt-realtime-2.1`, लहान आज्ञेसाठी mini वापरून पाहा. बोलायला सुरुवात केल्यावर चित्र जाते, थांबल्यावर स्क्रीन बदलली असल्यास पुन्हा जाते. ChatGPT पेक्षा स्वतंत्र बिल आहे. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | मजकूर आणि गरजेनुसार स्क्रीनशॉट पाठवते. सुरुवातीचे `google/gemini-4-neon-fast` जास्त दराचे आहे. चित्र व टूल कॉल घेणारे मॉडेल किंवा `provider/model` निवडा. Whisper आवाजाचा मजकूर याच संगणकावर बनवते, Vercel आणि मॉडेल सेवा मजकूर आणि चित्र घेतात. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | उपलब्ध असल्यास `google/gemini-4-neon` वापरते. चित्र व टूल कॉल घेणारे मॉडेल निवडा. आवाजासाठी **Voice** पहा. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | मजकूर आणि गरजेनुसार स्क्रीनशॉट पाठवते. सुरुवातीचे `openai/gpt-6.1-terra` जास्त दराचे आहे. चित्र व टूल कॉल घेणारे मॉडेल किंवा `provider/model` निवडा. Whisper आवाजाचा मजकूर याच संगणकावर बनवते, Vercel आणि मॉडेल सेवा मजकूर आणि चित्र घेतात. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | उपलब्ध असल्यास `openai/gpt-6.1-terra` वापरते. चित्र व टूल कॉल घेणारे मॉडेल निवडा. आवाजासाठी **Voice** पहा. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

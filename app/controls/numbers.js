@@ -49,26 +49,55 @@ function numberCommand(input, active = false, language) {
     return 0;
 }
 
-// Anchor badges to the top left so the label stays readable. Only the
-// badge positions (logical pixels) leave the main process.
+// Put each number beside its control when there's room, so the name stays
+// readable. Otherwise it sits on the control's corner. Only the positions
+// (logical pixels) leave the main process.
+const half = 14;
 function layout(items, { width, height }) {
   const points = [],
     targets = [];
   const ordered = items
     .slice()
     .sort((a, b) => a.top - b.top || a.left - b.left);
-  for (const item of ordered) {
+  const rects = ordered.map((item) => ({
+    left: (item.left * width) / 1000,
+    top: (item.top * height) / 1000,
+    right: ((item.left + item.w) * width) / 1000,
+    bottom: ((item.top + item.h) * height) / 1000,
+  }));
+  const crowded = (x, y) =>
+    points.some((p) => Math.abs(p.x - x) < 33 && Math.abs(p.y - y) < 32);
+  const free = ([x, y]) =>
+    x >= half + 2 &&
+    y >= half + 2 &&
+    x <= width - half - 2 &&
+    y <= height - half - 2 &&
+    !crowded(x, y) &&
+    !rects.some(
+      (r) =>
+        x + half > r.left &&
+        x - half < r.right &&
+        y + half > r.top &&
+        y - half < r.bottom,
+    );
+  for (const [i, item] of ordered.entries()) {
     if (hit(items, item.x, item.y) !== item) continue;
-    const x = Math.max(
-      18,
-      Math.min(width - 18, Math.round((item.left * width) / 1000)),
-    );
-    const y = Math.max(
-      16,
-      Math.min(height - 16, Math.round((item.top * height) / 1000)),
-    );
-    if (points.some((p) => Math.abs(p.x - x) < 36 && Math.abs(p.y - y) < 32))
-      continue;
+    const r = rects[i];
+    const middle = (r.top + r.bottom) / 2;
+    const center = (r.left + r.right) / 2;
+    const beside = [
+      [r.left - half - 5, middle],
+      [r.right + half + 5, middle],
+      [center, r.bottom + half + 3],
+      [center, r.top - half - 3],
+    ].find(free);
+    const [x, y] = (
+      beside || [
+        Math.max(half + 2, Math.min(width - half - 2, r.left)),
+        Math.max(half + 2, Math.min(height - half - 2, r.top)),
+      ]
+    ).map(Math.round);
+    if (!beside && crowded(x, y)) continue;
     points.push({ x, y });
     targets.push(item);
     if (targets.length === limit) break;

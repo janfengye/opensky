@@ -26,10 +26,13 @@ function openTerminal(file = "/dev/tty") {
 
 // Escape control and format characters so model text can't move the cursor,
 // clear a line or reorder what the terminal shows. Newlines and tabs stay.
+const escapeCodeUnit = (u) =>
+  "\\u" + u.charCodeAt(0).toString(16).padStart(4, "0");
 const printable = (text) =>
-  String(text).replace(
-    /(?![\n\t])\p{C}/gu,
-    (c) => "\\u" + c.codePointAt(0).toString(16).padStart(4, "0"),
+  String(text).replace(/(?![\n\t])\p{C}/gu, (c) =>
+    c.length === 1
+      ? escapeCodeUnit(c)
+      : escapeCodeUnit(c[0]) + escapeCodeUnit(c[1]),
   );
 const quote = (text) => printable(JSON.stringify(text));
 const pointer = (a) => a === "move" || a.includes("click") || a === "scroll";

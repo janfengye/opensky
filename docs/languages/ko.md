@@ -110,8 +110,8 @@ macOS에서 예시 데이터로 촬영한 화면입니다. 권한 검사는 운�
 | Gemini Live · Google AI Studio | 오디오와 화면 업데이트를 실시간으로 보내며 기본 모델은 `gemini-4-live`입니다. 답변은 막대에 표시되고 텍스트 모드에서는 필요할 때 화면 이미지를 보냅니다. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 기본 모델은 `gpt-realtime-2.1`입니다. 짧은 요청에는 mini도 사용할 수 있습니다. 사용자가 말할 때 화면을 찍고, 발화가 끝날 때 화면이 바뀌었다면 다시 전송합니다. ChatGPT 구독과 별도로 청구됩니다. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | 텍스트와 필요한 화면 이미지를 전송합니다. 기본값은 더 비싼 요금제의 `google/gemini-4-neon-fast`입니다. 이미지와 도구 호출을 지원하는 모델이나 원하는 `provider/model` ID를 선택합니다. Whisper가 음성을 기기에서 받아쓰고 Vercel과 모델 제공업체에 텍스트와 화면 이미지를 전송합니다. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | 사용 가능하면 `google/gemini-4-neon`이 기본값입니다. 이미지와 도구를 지원하는 모델을 선택합니다. 음성을 쓰려면 **Voice** 표시를 확인하세요. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | 텍스트와 필요한 화면 이미지를 전송합니다. 기본값은 더 비싼 요금제의 `openai/gpt-6.1-terra`입니다. 이미지와 도구 호출을 지원하는 모델이나 원하는 `provider/model` ID를 선택합니다. Whisper가 음성을 기기에서 받아쓰고 Vercel과 모델 제공업체에 텍스트와 화면 이미지를 전송합니다. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | 사용 가능하면 `openai/gpt-6.1-terra`이 기본값입니다. 이미지와 도구를 지원하는 모델을 선택합니다. 음성을 쓰려면 **Voice** 표시를 확인하세요. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

@@ -8,7 +8,7 @@
 
 **[Download Opensky](#download)** · [33-second demo](https://saadkamal.github.io/opensky/#demo) · [Quick start](#quick-start) · [Compare with Skydive](#opensky-vs-openai-skydive) · [FAQ](#frequently-asked-questions) · [74 languages](docs/languages/README.md)
 
-[Community discussions](https://github.com/saadkamal/opensky/discussions) · [Roadmap and where to help](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [How decisions are made](GOVERNANCE.md)
+[Community discussions](https://github.com/saadkamal/opensky/discussions) · [Roadmap and where to help](ROADMAP.md) · [See what’s coming](design/SCREENS.md) · [Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [How decisions are made](GOVERNANCE.md)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="docs/demo/opensky.gif" width="640" alt="Asked to pull up reviews for a pink camera, Opensky opens the review and spots that it covers the white version."></a>
@@ -27,11 +27,11 @@
 
 [Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Build from source](#build-from-source)
 
-| Desktop | Download | First launch |
-| --- | --- | --- |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Open the DMG and drag Opensky to Applications. |
-| Windows · x64 | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`. |
-| Linux · x64 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+| Desktop               | Download                                                                                                                                                                                                                       | First launch                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
+| Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
+| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
 **The Mac and Windows downloads are signed.** Apple also notarized the Mac app and disk image.
 
@@ -57,12 +57,12 @@ Keep the AppImage in a folder you can write to. The Linux archive and source bui
 
 For voice control or questions about your screen, open **Settings → Connection → Help me choose**.
 
-| What you want to do | Where to start |
-| --- | --- |
-| Control your desktop offline | Run a vision model in [Ollama or MonstarX Studio](docs/local.md) and add [Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| Use your ChatGPT subscription | [Sign in through Codex](docs/fast-voice.md#i-have-a-chatgpt-subscription-and-want-quick-commands). You can keep microphone audio local with Whisper. |
-| Ask questions as the screen changes | Choose [Gemini Live](docs/fast-voice.md#i-want-it-to-follow-my-screen-as-i-talk) for live microphone and screen sharing. |
-| Connect your own model server | Choose [OpenAI-compatible API](SECURITY.md#custom-gateways) and enter a model that supports images and tool calls. |
+| What you want to do                 | Where to start                                                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Control your desktop offline        | Run a vision model in [Ollama or MonstarX Studio](docs/local.md) and add [Whisper](docs/local.md#add-voice-with-whisper) for voice.                  |
+| Use your ChatGPT subscription       | [Sign in through Codex](docs/fast-voice.md#i-have-a-chatgpt-subscription-and-want-quick-commands). You can keep microphone audio local with Whisper. |
+| Ask questions as the screen changes | Choose [Gemini Live](docs/fast-voice.md#i-want-it-to-follow-my-screen-as-i-talk) for live microphone and screen sharing.                             |
+| Connect your own model server       | Choose [OpenAI-compatible API](SECURITY.md#custom-gateways) and enter a model that supports images and tool calls.                                   |
 
 [All connections](#choose-a-connection) · [Costs](#what-does-it-cost) · [Screenshots](#inside-opensky) · [What each provider receives](SECURITY.md#what-leaves-your-computer)
 
@@ -124,12 +124,12 @@ Try typing `Desplázate hacia abajo`, `مرر للأسفل`, `Sogeza chini` or `
 
 Both apps let you control your desktop by voice or text. With Opensky, you choose the model and whether it processes your screen and audio locally or in the cloud.
 
-| | Opensky | OpenAI Skydive |
-| --- | --- | --- |
-| Desktop | [macOS, Windows and Linux downloads](#download) | ChatGPT desktop app for macOS 26 or later |
-| Access | Free under the [MIT license](LICENSE). Built-in commands need no account. Hosted models can cost extra. | Eligible ChatGPT Pro plans and Business Premium seats |
-| Voice and screen | [Local speech and vision](docs/local.md), screenshots on demand or live sharing with Gemini Live | Live screen video and microphone audio in voice mode |
-| Models | [ChatGPT, Gemini, OpenAI Realtime, OpenRouter, TrustedRouter, local models and compatible APIs](#choose-a-connection) | OpenAI models in ChatGPT |
+|                  | Opensky                                                                                                               | OpenAI Skydive                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Desktop          | [macOS, Windows and Linux downloads](#download)                                                                       | ChatGPT desktop app for macOS 26 or later             |
+| Access           | Free under the [MIT license](LICENSE). Built-in commands need no account. Hosted models can cost extra.               | Eligible ChatGPT Pro plans and Business Premium seats |
+| Voice and screen | [Local speech and vision](docs/local.md), screenshots on demand or live sharing with Gemini Live                      | Live screen video and microphone audio in voice mode  |
+| Models           | [ChatGPT, Gemini, OpenAI Realtime, OpenRouter, TrustedRouter, local models and compatible APIs](#choose-a-connection) | OpenAI models in ChatGPT                              |
 
 Skydive availability varies by region. See [OpenAI’s access guide](https://learn.chatgpt.com/docs/features/skydive) and [launch announcement](https://openai.com/index/meet-skydive/) for the December 2026 details.
 
@@ -188,10 +188,10 @@ All 20 warm scrolls went the right way in **262–271 ms**. I used generated spe
 
 ### Which setup should I use?
 
-| I want to… | I’d start with | What I measured |
-| --- | --- | --- |
-| Get started with live screen sharing | **Gemini 4 Live** and a [Google AI Studio key](https://aistudio.google.com/apikey). One connection handles voice and screen updates. | **1.31 s** to request a label after a color change. |
-| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it. | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer. |
+| I want to…                            | I’d start with                                                                                                                                       | What I measured                                                                                                      |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Get started with live screen sharing  | **Gemini 4 Live** and a [Google AI Studio key](https://aistudio.google.com/apikey). One connection handles voice and screen updates.                 | **1.31 s** to request a label after a color change.                                                                  |
+| Navigate quickly with my ChatGPT plan | **Local Whisper + ChatGPT via Codex**. Select Terra if your account offers it.                                                                       | **266 ms** to see a scroll in the test window. A request that needs ChatGPT takes longer.                            |
 | Keep speech and images on my computer | **[Ollama + Whisper](docs/local.md#ollama)** with `qwen3-vl:2b-instruct`, or a vision model in **[MonstarX Studio](docs/local.md#monstarx-studio)**. | **1.14 s** for the 2B model to point at a control from a screenshot. Built-in scroll commands skip the vision model. |
 
 Those are three different tasks. [How I timed each one](docs/latency.md)
@@ -200,10 +200,10 @@ Those are three different tasks. [How I timed each one](docs/latency.md)
 
 I asked Gemini Live to label the background color on a simulated desktop. Halfway through the voice clip, I switched the screen from blue to red. **All eight runs came back red**, four per model.
 
-| Live model | Time to connect | End of speech to first action request |
-| --- | ---: | ---: |
-| Gemini 4 Live · Google AI Studio | 0.83 s | **1.31 s** |
-| Gemini 3.8 Live · OpenRouter | 3.47 s | **1.16 s** |
+| Live model                       | Time to connect | End of speech to first action request |
+| -------------------------------- | --------------: | ------------------------------------: |
+| Gemini 4 Live · Google AI Studio |          0.83 s |                            **1.31 s** |
+| Gemini 3.8 Live · OpenRouter     |          3.47 s |                            **1.16 s** |
 
 These are medians from real API calls with generated speech. Setup happens once per session. The second timer starts at the end of the clip and stops when an action is ready, before any click or keystroke. [See all eight runs and try the test yourself](docs/latency.md).
 
@@ -211,13 +211,13 @@ These are medians from real API calls with generated speech. Setup happens once 
 
 I asked each model to point at seven controls in the [original screenshots](docs/benchmarks/screenshots/). The clock starts with an image in memory and stops when Opensky has checked the proposed mark. Every attempt counts, including misses.
 
-| Vision model | Median wait | Points inside the control |
-| --- | ---: | ---: |
-| Qwen3-VL 2B · Ollama | **1.14 s** | 7/7 |
-| Gemma 3 4B · Ollama | 1.58 s | 1/7 |
-| Qwen4 35B-A3B · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | 1.77 s | 7/7 |
-| Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
-| Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
+| Vision model                                                                    | Median wait | Points inside the control |
+| ------------------------------------------------------------------------------- | ----------: | ------------------------: |
+| Qwen3-VL 2B · Ollama                                                            |  **1.14 s** |                       7/7 |
+| Gemma 3 4B · Ollama                                                             |      1.58 s |                       1/7 |
+| Qwen4 35B-A3B · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |      1.77 s |                       7/7 |
+| Qwen3-VL 4B · Ollama                                                            |      2.33 s |                       7/7 |
+| Qwen3-VL 8B · Ollama                                                            |      4.94 s |                       7/7 |
 
 **MiniCPM Live** answered a different question. I changed the color of a circle while speaking. It named the new color in all six warm trials, with a median wait of **1.31 s** for text. Studio’s Memory Saver reduced the server’s sampled peak from **11.47 to 9.89 GiB** in a separate session. MiniCPM can answer questions on its own. For desktop actions, choose a vision model and Whisper.
 
@@ -237,20 +237,22 @@ For “scroll down” I took a shortcut. Whisper starts transcribing while Opens
 
 Open **Settings → Connection → Help me choose** for a recommendation. [Compare the three setups](docs/fast-voice.md) or pick a provider below.
 
-| In Settings → Connection | How it works | What you need |
-| --- | --- | --- |
-| ChatGPT subscription · Codex | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice**. |
-| Gemini Live · Google AI Studio | Streams audio and screen updates. Defaults to `gemini-4-live`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
-| Gemini Live · OpenRouter | Streams to `google/gemini-3.8-live`. | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha) |
-| OpenAI API · Realtime | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`. | OpenAI API key with Realtime access. Billed separately from ChatGPT. |
-| [OpenAI-compatible API](docs/screenshots/custom.png) | Sends text and screenshots to your own Chat Completions endpoint. | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| DeepSeek API | Sends text and a screenshot on demand. Defaults to `deepseek-flash` with thinking off. | [DeepSeek API key](https://platform.deepseek.com/api_keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| Vercel AI Gateway | Sends text and a screenshot on demand. Defaults to `google/gemini-4-neon-fast`. | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| OpenRouter API | Sends a prompt or voice clip with a screenshot. Defaults to `google/gemini-4-neon` when available. | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Look for **Voice** for audio. |
-| TrustedRouter API | Sends prompts and screenshots on demand through TrustedRouter. Defaults to `anthropic/claude-haiku-5.5`. | [TrustedRouter key](https://trustedrouter.com/console/api-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice. |
-| Ollama | Local commands and screen questions. Add Whisper for speech. | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model. |
-| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech. | The [local API](docs/local.md#monstarx-studio) on this computer. |
-| MiniCPM Live | Processes audio and a screen image every second on your computer. Replies in text and cannot click or type. | [Studio’s MiniCPM server](docs/local.md#minicpm-live). No second model or API key. |
+| In Settings → Connection                                        | How it works                                                                                                                                                                                                             | What you need                                                                                                                                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ChatGPT subscription · Codex                                    | Sends a voice clip and screenshot after you pause. With [local Whisper](docs/local.md#using-whisper-with-a-chatgpt-subscription), simple navigation runs on your computer and other requests send text and a screenshot. | [Codex CLI](https://developers.openai.com/codex/cli/) signed in with ChatGPT. Choose a **Voice** model or enable **Use local Whisper for voice**.                              |
+| Gemini Live · Google AI Studio                                  | Streams audio and screen updates. Defaults to `gemini-4-live`.                                                                                                                                                           | [Google Gemini API key](https://aistudio.google.com/apikey)                                                                                                                    |
+| Gemini Live · OpenRouter                                        | Streams to `google/gemini-3.8-live`.                                                                                                                                                                                     | [OpenRouter key](https://openrouter.ai/settings/keys) with realtime access (alpha)                                                                                             |
+| OpenAI API                                                      | Sends text and a screenshot on demand through the Responses API, with storage turned off. Defaults to `gpt-6.1-terra`.                                                                                                   | [OpenAI API key](https://platform.openai.com/api-keys). Billed separately from ChatGPT.                                                                                        |
+| Google API                                                      | Sends text and a screenshot on demand. Defaults to `gemini-4-neon`.                                                                                                                                                      | [Google Gemini API key](https://aistudio.google.com/apikey)                                                                                                                    |
+| OpenAI API · Realtime                                           | Streams audio and sends screenshots as you speak. Defaults to `gpt-realtime-2.1`.                                                                                                                                        | OpenAI API key with Realtime access. Billed separately from ChatGPT.                                                                                                           |
+| [OpenAI-compatible API](docs/screenshots/custom.png)            | Sends text and screenshots to your own Chat Completions endpoint.                                                                                                                                                        | Base URL, a model ID with image and tool support, and a key if required. Add [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                  |
+| DeepSeek API                                                    | Sends text and a screenshot on demand. Defaults to `deepseek-flash` with thinking off.                                                                                                                                   | [DeepSeek API key](https://platform.deepseek.com/api_keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                       |
+| Vercel AI Gateway                                               | Sends text and a screenshot on demand. Defaults to `openai/gpt-6.1-terra`.                                                                                                                                               | [AI Gateway key](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.            |
+| OpenRouter API                                                  | Sends text and a screenshot on demand. Defaults to `openai/gpt-6.1-terra`.                                                                                                                                               | [OpenRouter key](https://openrouter.ai/settings/keys) and a [model](https://openrouter.ai/models) that supports images and tools. Speech is turned into text on your computer. |
+| TrustedRouter API                                               | Sends prompts and screenshots on demand through TrustedRouter. Defaults to `anthropic/claude-haiku-5.5`.                                                                                                                 | [TrustedRouter key](https://trustedrouter.com/console/api-keys) and optional [local Whisper](docs/local.md#add-voice-with-whisper) for voice.                                  |
+| Ollama                                                          | Local commands and screen questions. Add Whisper for speech.                                                                                                                                                             | [Ollama](https://ollama.com/) with `qwen3-vl:2b-instruct` or another installed vision model.                                                                                   |
+| [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) | Uses the vision model you’ve loaded in Studio. Add Whisper for speech.                                                                                                                                                   | The [local API](docs/local.md#monstarx-studio) on this computer.                                                                                                               |
+| MiniCPM Live                                                    | Processes audio and a screen image every second on your computer. Replies in text and cannot click or type.                                                                                                              | [Studio’s MiniCPM server](docs/local.md#minicpm-live). No second model or API key.                                                                                             |
 
 <details>
 <summary>Signing in, changing models and tuning voice speed</summary>
@@ -259,7 +261,8 @@ Open **Settings → Connection → Help me choose** for a recommendation. [Compa
 - **Gemini Live.** Use the mic to start sharing. **Stop** ends both streams. In text-only mode, Opensky sends images on demand. Replies appear as text in the bar.
 - **OpenAI Realtime.** Try [GPT-Realtime-2.1 mini](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini) for short commands. Opensky uploads a screenshot when you start speaking and sends a fresh one if the screen has changed by the time you pause. Select a model or enter its ID. A saved choice overrides `OPENSKY_MODEL`.
 - **OpenAI-compatible API.** Open [Settings → Connection](docs/screenshots/custom.png) and enter the model ID your gateway uses. With `https://gateway.example.com/v1` as the base URL, Opensky sends requests to `/v1/chat/completions`. For a server on this computer, you can use an address like `http://127.0.0.1:8080/v1`. Leave the key blank for a server that accepts anonymous requests. For voice, start [local Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. [What the server receives and how to set an environment key](SECURITY.md#custom-gateways).
-- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast). It uses a higher-priced tier. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model.
+  For Azure OpenAI, set **Base URL** to `https://<resource>.openai.azure.com/openai/v1` and **Model** to your deployment name. Opensky 0.8.0 needs the `/openai/v1` suffix. Builds from `main` also accept the bare resource URL.
+- **Vercel AI Gateway.** In **Settings → Connection**, choose **Vercel AI Gateway**, paste your gateway key and [pick a model](docs/screenshots/vercel.png). The default is `openai/gpt-6.1-terra`. For continuous voice and video, use **Gemini Live · Google AI Studio** with a Google key. The list shows models that advertise image input and tool calls. You can also enter a custom `provider/model` ID. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. Vercel and the model provider receive the transcript and screen images when you need the model.
 - **DeepSeek.** Choose **DeepSeek API** and paste your key. The list shows DeepSeek models that accept images. The default is `deepseek-flash`. Opensky turns thinking off so actions start sooner. For voice, start [Whisper](docs/local.md#add-voice-with-whisper) and click **Refresh**. Audio stays on your computer. DeepSeek receives the transcript and screen images when you need the model.
 - **TrustedRouter.** Choose **TrustedRouter API** and paste your key. The catalog shows models that advertise image input and tool calls. You can also enter a custom model ID. For voice, start local Whisper and click **Refresh**. [What the provider receives](SECURITY.md#what-leaves-your-computer).
 - **API keys.** Paste your key in Settings or set `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `TRUSTEDROUTER_API_KEY`, `AI_GATEWAY_API_KEY`, `DEEPSEEK_API_KEY` or `OPENAI_API_KEY` before launch. Both OpenRouter options share one key. Switching providers turns off automatic listening until you enable it again.
@@ -273,15 +276,15 @@ Opensky is free. Built-in commands and [local models](docs/local.md) have no API
 
 For paid APIs, I assumed 30 six-second voice commands per hour, one action and a follow-up per command, and a new session every three commands.
 
-| Connection | 1 hour | 5 hours | 8 hours |
-| --- | ---: | ---: | ---: |
-| OpenAI · GPT-Realtime-2.1 mini | $0.22 | $1.10 | $1.76 |
-| OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
-| Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
-| DeepSeek · V4.1 Flash, off-peak | $0.02 | $0.12 | $0.20 |
-| OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 min of sharing per hour | $0.63 | $3.15 | $5.04 |
-| Gemini Live · 60 min of sharing per hour | $3.08 | $15.39 | $24.63 |
+| Connection                               | 1 hour | 5 hours | 8 hours |
+| ---------------------------------------- | -----: | ------: | ------: |
+| OpenAI · GPT-Realtime-2.1 mini           |  $0.22 |   $1.10 |   $1.76 |
+| OpenAI · GPT-Realtime-2.1                |  $1.33 |   $6.63 |  $10.61 |
+| Vercel AI Gateway · Gemini 4 Neon Fast   |  $0.92 |   $4.58 |   $7.34 |
+| DeepSeek · V4.1 Flash, off-peak          |  $0.02 |   $0.12 |   $0.20 |
+| OpenRouter · Gemini 4 Neon               |  $0.55 |   $2.76 |   $4.41 |
+| Gemini Live · 10 min of sharing per hour |  $0.63 |   $3.15 |   $5.04 |
+| Gemini Live · 60 min of sharing per hour |  $3.08 |  $15.39 |  $24.63 |
 
 Both Gemini Live estimates cover the same 30 commands. The difference is how long you leave sharing on between requests. DeepSeek charges double during peak hours (01:00–04:00 and 06:00–10:00 UTC on weekdays, except Chinese public holidays). [See the rates and adjust the estimate for your own use](docs/costs.md). All amounts are in USD.
 
@@ -293,16 +296,16 @@ Try `open downloads`, `next tab`, `zoom in`, `double click` and `bold the select
 
 [Browse the local commands and see what stays on your computer →](docs/commands.md)
 
-| Type this | What happens |
-| --- | --- |
-| `open calculator` · `open files` · `open browser` | Open an app. The available apps depend on your desktop. |
-| `scroll down` · `scroll up 400` | Scroll under the pointer. |
-| `click` | Click at the pointer. Submit with Enter. |
-| `type Hello` | Type `Hello` into the active app. |
-| `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. |
-| `label Look here` | Show a temporary label on the screen. |
-| `screenshot` | Copy the screen to the clipboard, replacing its contents. |
-| `record 3` | Save a silent WebM in Movies or Videos. Choose 1–15 seconds. |
+| Type this                                         | What happens                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| `open calculator` · `open files` · `open browser` | Open an app. The available apps depend on your desktop.      |
+| `scroll down` · `scroll up 400`                   | Scroll under the pointer.                                    |
+| `click`                                           | Click at the pointer. Submit with Enter.                     |
+| `type Hello`                                      | Type `Hello` into the active app.                            |
+| `press primary+a`                                 | Send Command+A on Mac or Ctrl+A on Windows and Linux.        |
+| `label Look here`                                 | Show a temporary label on the screen.                        |
+| `screenshot`                                      | Copy the screen to the clipboard, replacing its contents.    |
+| `record 3`                                        | Save a silent WebM in Movies or Videos. Choose 1–15 seconds. |
 
 I ran `label` 20 times on an Apple Silicon Mac with the bar already open. The median was **7.7 ms** and the 95th percentile was **10.1 ms** from submission to the overlay update, before the screen refreshed. Try `npm run smoke` on your machine.
 
@@ -342,17 +345,17 @@ npm ci --ignore-scripts
 npm start
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `npm run check` | Check formatting and run the offline tests. |
-| `npm run audit:deps` | [Check dependencies](SECURITY.md#dependency-checks) for known vulnerabilities and verify registry signatures. Requires internet access. |
-| `npm run test:scroll` | Time a spoken scroll in an isolated window with [local Whisper](docs/fast-voice.md#run-the-test). |
-| `npm run test:gemini` | Time a [Gemini Live request](docs/latency.md#run-it-yourself) with a simulated desktop. API charges may apply. |
-| `npm run smoke` | Launch an isolated graphical test with synthetic screen data. |
-| `npm run cli -- "request"` | Run a text request from the [command line](docs/cli.md) without the app window. |
-| `npm run pack` | Build and inspect an unpacked app for this OS. |
-| `npm run dist` | Build installers and archives for your platform. |
-| `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots. |
+| Command                        | Purpose                                                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                | Check formatting and run the offline tests.                                                                                             |
+| `npm run audit:deps`           | [Check dependencies](SECURITY.md#dependency-checks) for known vulnerabilities and verify registry signatures. Requires internet access. |
+| `npm run test:scroll`          | Time a spoken scroll in an isolated window with [local Whisper](docs/fast-voice.md#run-the-test).                                       |
+| `npm run test:gemini`          | Time a [Gemini Live request](docs/latency.md#run-it-yourself) with a simulated desktop. API charges may apply.                          |
+| `npm run smoke`                | Launch an isolated graphical test with synthetic screen data.                                                                           |
+| `npm run cli -- "request"`     | Run a text request from the [command line](docs/cli.md) without the app window.                                                         |
+| `npm run pack`                 | Build and inspect an unpacked app for this OS.                                                                                          |
+| `npm run dist`                 | Build installers and archives for your platform.                                                                                        |
+| `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots.                                                           |
 
 If you try Opensky on a new desktop, I’d love to hear which shortcuts worked and whether the clicks landed where you expected. [Report a bug](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) or [find your way around the code](CONTRIBUTING.md).
 

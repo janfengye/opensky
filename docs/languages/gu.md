@@ -110,8 +110,8 @@ Mac પર **Settings → Permissions → Microphone → Allow** પસંદ �
 | Gemini Live · Google AI Studio | અવાજ અને સ્ક્રીન અપડેટ સ્ટ્રીમ કરે છે. ડિફૉલ્ટ `gemini-4-live` છે. ફક્ત ટેક્સ્ટમાં જરૂર પડે ત્યારે છબી જાય છે. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | ડિફૉલ્ટ `gpt-realtime-2.1` છે, નાના આદેશ માટે mini અજમાવો. બોલવાનું શરૂ થાય ત્યારે અને અટકતાં સ્ક્રીન બદલાઈ હોય તો નવી છબી જાય છે. ChatGPT થી અલગ બિલ છે. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | જરૂર પ્રમાણે ટેક્સ્ટ અને છબી મોકલે છે. `google/gemini-4-neon-fast` ડિફૉલ્ટ છે અને વધુ ખર્ચાળ છે. છબી અને ટૂલ કૉલ લેતું મોડેલ અથવા `provider/model` પસંદ કરો. Whisper અવાજ સ્થાનિક રીતે લખાણમાં ફેરવે છે; Vercel અને મોડેલ સેવા લખાણ અને છબી મેળવે છે. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | ઉપલબ્ધ હોય તો `google/gemini-4-neon` ડિફૉલ્ટ છે. છબી અને ટૂલ કૉલ્સવાળું મોડેલ લો. અવાજ માટે **Voice** જુઓ. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | જરૂર પ્રમાણે ટેક્સ્ટ અને છબી મોકલે છે. `openai/gpt-6.1-terra` ડિફૉલ્ટ છે અને વધુ ખર્ચાળ છે. છબી અને ટૂલ કૉલ લેતું મોડેલ અથવા `provider/model` પસંદ કરો. Whisper અવાજ સ્થાનિક રીતે લખાણમાં ફેરવે છે; Vercel અને મોડેલ સેવા લખાણ અને છબી મેળવે છે. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | ઉપલબ્ધ હોય તો `openai/gpt-6.1-terra` ડિફૉલ્ટ છે. છબી અને ટૂલ કૉલ્સવાળું મોડેલ લો. અવાજ માટે **Voice** જુઓ. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

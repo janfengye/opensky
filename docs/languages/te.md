@@ -110,8 +110,8 @@ Macలో **Settings → Permissions → Microphone → Allow** ఎంచుక�
 | Gemini Live · Google AI Studio | ఆడియో, తెర మార్పులను స్ట్రీమ్ చేస్తుంది. డిఫాల్ట్ `gemini-4-live`. టెక్స్ట్ మోడ్‌లో అవసరమైనప్పుడు చిత్రం పంపుతుంది. | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | డిఫాల్ట్ `gpt-realtime-2.1`; చిన్న ఆదేశాలకు mini ప్రయత్నించండి. మాట మొదలయ్యాక, ఆగేటప్పటికి తెర మారితే మళ్లీ చిత్రం పంపుతుంది. ChatGPTకి వేరుగా బిల్లు వస్తుంది. | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | టెక్స్ట్, అవసరమైన తెర చిత్రాన్ని పంపుతుంది. డిఫాల్ట్ `google/gemini-4-neon-fast` ధర ఎక్కువ. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ లేదా `provider/model` ఎంచుకోండి. Whisper మాటను ఈ కంప్యూటర్‌లోనే టెక్స్ట్ చేస్తుంది, Vercel, మోడల్ ప్రదాతకు టెక్స్ట్, చిత్రాలు అందుతాయి. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | అందుబాటులో ఉంటే డిఫాల్ట్ `google/gemini-4-neon`. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ ఎంచుకోండి. ఆడియో కోసం **Voice** చూడండి. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | టెక్స్ట్, అవసరమైన తెర చిత్రాన్ని పంపుతుంది. డిఫాల్ట్ `openai/gpt-6.1-terra` ధర ఎక్కువ. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ లేదా `provider/model` ఎంచుకోండి. Whisper మాటను ఈ కంప్యూటర్‌లోనే టెక్స్ట్ చేస్తుంది, Vercel, మోడల్ ప్రదాతకు టెక్స్ట్, చిత్రాలు అందుతాయి. | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | అందుబాటులో ఉంటే డిఫాల్ట్ `openai/gpt-6.1-terra`. చిత్రాలు, టూల్ కాల్స్ తీసుకునే మోడల్ ఎంచుకోండి. ఆడియో కోసం **Voice** చూడండి. | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

@@ -75,21 +75,29 @@ test("the bar receives UI data without the privileged Electron event", () => {
   assert.deepEqual(received, ["status", "Ready"]);
 });
 
-function review(decode) {
+function review(decode, tall = 0) {
   const sent = [];
   const handlers = {};
-  const elements = { preview: { decode } };
+  const elements = { preview: { decode, naturalWidth: 240 } };
   load(
     "controls/review-preload.js",
     {
       ipcRenderer: {
+        on: () => {},
         once: (name, handler) => (handlers[name] = handler),
         send: (...args) => sent.push(args),
       },
     },
     {
-      documentElement: {},
-      getElementById: (id) => (elements[id] ??= {}),
+      documentElement: { classList: { add() {} } },
+      getElementById: (id) =>
+        (elements[id] ??= Object.assign(elements[id] ?? {}, {
+          setAttribute() {},
+          scrollHeight: id === "details" ? tall : 0,
+          clientHeight: 0,
+          scrollTop: 0,
+        })),
+      querySelector: () => ({ getBoundingClientRect: () => ({ height: 180 }) }),
     },
   );
   const ready = handlers.proposal(
@@ -120,7 +128,18 @@ test("approval waits for the preview and ignores synthetic clicks", async () => 
   await ready;
   assert.equal(elements.details.textContent, "<b>sample</b>");
   elements.allow.onclick({ isTrusted: false });
-  assert.deepEqual(sent, [["opensky:painted"]]);
+  assert.deepEqual(sent, [["opensky:painted", 180], ["opensky:read"]]);
   elements.allow.onclick({ isTrusted: true });
   assert.deepEqual(sent.at(-1), ["opensky:review", true]);
+});
+
+test("long text has to be read to its end before Allow works", async () => {
+  const { sent, elements, ready } = review(async () => {}, 900);
+  await ready;
+  assert.notEqual(elements.allow.disabled, false);
+  assert(!sent.some(([name]) => name === "opensky:read"));
+  elements.details.scrollTop = 900;
+  elements.details.onscroll();
+  assert.equal(elements.allow.disabled, false);
+  assert.deepEqual(sent.at(-1), ["opensky:read"]);
 });

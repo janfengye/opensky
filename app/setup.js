@@ -1,875 +1,1273 @@
-const names = {
-  chatgpt: "ChatGPT",
-  api: "OpenAI",
-  gemini: "Google Gemini",
-  routerlive: "OpenRouter",
-  openrouter: "OpenRouter",
-  trustedrouter: "TrustedRouter",
-  vercel: "Vercel AI Gateway",
-  deepseek: "DeepSeek",
-  custom: "OpenAI-compatible API",
-  ollama: "Ollama",
-  studio: "MonstarX Studio",
-  minicpm: "Local live",
-};
-const descriptions = {
-  chatgpt:
-    "Uses your Codex sign-in and ChatGPT plan limits. Selected screen images and voice clips go to ChatGPT.",
-  api: "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.",
-  gemini:
-    "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products. Replies appear as text in the bar and aren’t read aloud.",
-  routerlive:
-    "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha. Replies appear as text in the bar and aren’t read aloud.",
-  vercel:
-    "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.",
-  deepseek:
-    "DeepSeek receives prompts and screenshots on demand. Thinking is off for faster, steadier clicks. Voice uses local Whisper.",
-  custom:
-    "Choose a model that accepts images and tool calls. Your server receives prompts and screenshots on demand. Whisper keeps microphone audio on this computer.",
-  openrouter:
-    "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.",
-  trustedrouter:
-    "TrustedRouter and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.",
-  ollama:
-    "Choose a local vision model. Turn off Ollama cloud features. Whisper runs on this computer for voice commands.",
-  studio:
-    "Load a vision model in MonstarX Studio, then refresh. Whisper handles spoken commands locally. No API key needed.",
-  minicpm:
-    "While listening, MiniCPM receives your mic and a screen image every second, even in silence. It writes temporary files on this computer. Replies are read-only. Type built-in commands to act.",
-};
-const localProviders = ["studio", "minicpm", "ollama"];
-let localSpeech = false;
+// First-run setup. Every screen says one thing and offers one main button.
+// Every “no” and every failure has a way back.
+const $ = (id) => document.getElementById(id);
+const view = $("view");
+const scene = new Sky($("sky"));
+$("close").append(draw("close"));
+
 let prefs,
-  page,
-  generation = 0,
-  choices = [],
-  remove = false,
-  first = false,
-  checking = false;
-const tested = new Set();
-const selected = () => $("provider").value;
-const modelId = () =>
-  $("model").hidden ? $("modelList").value : $("model").value.trim();
-const chatWhisper = () => selected() === "chatgpt" && $("localVoice").checked;
-const gatewayProviders = ["trustedrouter", "vercel", "deepseek", "custom"];
-const usesWhisper = () =>
-  chatWhisper() ||
-  ["studio", "ollama", ...gatewayProviders].includes(selected());
-const languageEntry = () =>
-  prefs.languages.find(({ id }) => id === $("language").value);
-const speechBlocked = () => usesWhisper() && languageEntry()?.whisper === false;
-const canSpeak = () =>
-  !speechBlocked() &&
-  (chatWhisper()
-    ? localSpeech && choices.some((m) => m.id === modelId())
-    : choices.some((m) => m.id === modelId() && m.audio) ||
-      selected() === "api" ||
-      (["ollama", ...gatewayProviders].includes(selected()) && localSpeech));
+  step = "welcome",
+  // Opened from Settings to connect another AI, then closed again.
+  single = false,
+  // What stopped the current screen, if something did.
+  trouble = "",
+  asked = false,
+  token = 0,
+  task = 0,
+  taskDone = false,
+  download,
+  wave;
+const mac = () => prefs.platform === "darwin";
+const here = () =>
+  tr(
+    mac()
+      ? "this Mac"
+      : prefs.platform === "win32"
+        ? "this PC"
+        : "this computer",
+  );
+const heights = {
+  welcome: 0,
+  mic: 0.12,
+  voice: 0.12,
+  ai: 0.24,
+  chatgpt: 0.24,
+  local: 0.24,
+  key: 0.24,
+  server: 0.24,
+  access: 0.36,
+  shortcut: 0.47,
+  practice: 0.56,
+  ready: 1,
+};
+const path = () => [
+  "welcome",
+  "mic",
+  "ai",
+  ...(prefs.platform === "win32" ? [] : ["access"]),
+  "shortcut",
+  "practice",
+  "ready",
+];
+const place = {
+  voice: "mic",
+  chatgpt: "ai",
+  local: "ai",
+  key: "ai",
+  server: "ai",
+};
+const at = (name) => path().indexOf(place[name] || name);
 
-let languageNames;
-function loadLanguages() {
-  languageNames = uiLanguage.startsWith("zh-")
-    ? new Intl.DisplayNames(uiLanguage, { type: "language", fallback: "none" })
-    : null;
-  $("language").replaceChildren(
-    new Option(tr("Automatic · Match my request"), "auto"),
-    ...prefs.languages.map(({ id, label, native }) => {
-      const name = languageNames?.of(id) || label;
-      const text = !native || name === native ? name : name + " · " + native;
-      return new Option(text, id);
-    }),
-  );
-  $("language").value = prefs.language;
-}
-
-function updateLanguage() {
-  const entry = languageEntry();
-  $("languageHint").hidden = !entry && !usesWhisper();
-  $("languageHint").textContent =
-    selected() === "minicpm"
-      ? tr(
-          "MiniCPM handles spoken language itself. This setting applies to built-in text commands.",
-        )
-      : speechBlocked()
-        ? tr(
-            "Text only. Whisper can’t transcribe {language}. To speak, choose a connection that supports it.",
-            { language: languageNames?.of(entry.id) || entry.label },
-          )
-        : usesWhisper()
-          ? tr(
-              "Use multilingual Whisper for speech. Older base.en installs only recognize English.",
-            )
-          : tr(
-              "Applies to commands and replies. Voice support depends on the model.",
-            );
-  const examples = $("languageExamples");
-  examples.hidden = !entry?.examples;
-  examples.replaceChildren();
-  if (entry?.examples) {
-    examples.append(tr("Try "));
-    for (const text of entry.examples.slice(0, 2)) {
-      const example = document.createElement("bdi");
-      example.lang = entry.id;
-      example.textContent = "“" + text + "”";
-      if (examples.childElementCount) examples.append(tr(" or "));
-      examples.append(example);
-    }
-  }
-}
-const message = (e) =>
-  e.message.replace(/^Error invoking remote method '[^']+': Error: /, "");
-function warning(text = "") {
-  $("setupError").hidden = !text;
-  $("setupError").textContent = text;
-  if (text) $("setupError").scrollIntoView({ block: "nearest" });
-}
-function displayModel(provider, id) {
-  $("activeModel").title = $("activeModel").textContent =
-    tr(names[provider]) + " · " + (id || tr("Automatic model"));
-  $("identity").hidden = !$("settings").hidden;
-}
-function buttons() {
-  const next = first && page !== "Permissions";
-  $("save").textContent = next
-    ? tr("Continue")
-    : first && canSpeak()
-      ? tr("Start listening")
-      : tr("Save changes");
-  $("secondary").textContent = next
-    ? tr("Skip for now")
-    : first && canSpeak()
-      ? tr("Use text only")
-      : tr("Cancel");
-  $("save").disabled =
-    checking ||
-    (!choices.length &&
-      [
-        "chatgpt",
-        "openrouter",
-        "trustedrouter",
-        "vercel",
-        "deepseek",
-        "studio",
-        "minicpm",
-      ].includes(selected()));
-  $("secondary").disabled = checking;
-}
-function tabs(name) {
-  page = name;
-  $("guidePage").hidden = name !== "Guide";
-  $("settingsTabs").hidden = $("settingsActions").hidden = name === "Guide";
-  for (const tab of ["Connection", "Permissions", "Options"]) {
-    $(
-      tab === "Connection"
-        ? "connectionPage"
-        : tab === "Permissions"
-          ? "permissionPage"
-          : "optionsPage",
-    ).hidden = name !== tab;
-    $("tab" + tab).setAttribute("aria-pressed", String(name === tab));
-  }
-  $("settings").scrollTop = 0;
-  warning();
-  buttons();
-  if (page === "Permissions") refreshPermissions();
-}
-for (const tab of ["Connection", "Permissions", "Options"])
-  $("tab" + tab).onclick = () => tabs(tab);
-function capabilities() {
-  const tiers =
-    selected() === "chatgpt" && choices.find((m) => m.id === modelId())?.tiers;
-  $("speedOptions").hidden = !tiers?.length;
-  $("speed").replaceChildren(
-    new Option(tr("Use Codex settings"), ""),
-    ...(tiers || []).map((t) => new Option(t.name, t.id)),
-  );
-  if (tiers && tiers.some((t) => t.id === prefs.speed))
-    $("speed").value = prefs.speed;
-  refreshVoice();
-}
-let customRoot = "";
-function updateCustomRoot() {
-  const cred = prefs.credentials.custom;
-  let root = "";
-  let hint = tr("Use HTTPS or a local server. Opensky adds /chat/completions.");
-  try {
-    root = normalizeBaseUrl($("baseUrl").value);
-  } catch (error) {
-    if ($("baseUrl").value.trim()) hint = tr(error.message);
-  }
-  // Never carry a freshly typed key across a change of destination either.
-  if (customRoot !== root) $("key").value = "";
-  customRoot = root;
-  const changed = !!prefs.customBaseUrl && root !== prefs.customBaseUrl;
-  const fromEnv = !!root && root === cred.envBaseUrl;
-  const saved = cred.saved && !changed && !remove;
-  if (changed && root)
-    hint = tr(
-      "Saving a new URL clears the previous key and turns off automatic listening.",
-    );
-  $("baseHint").textContent = hint;
-  $("key").disabled = !root || fromEnv;
-  $("key").placeholder = fromEnv
-    ? tr("Using {variable}", { variable: "OPENSKY_CUSTOM_API_KEY" })
-    : saved
-      ? tr("Saved in your key store")
-      : remove
-        ? tr("Key will be removed on save")
-        : tr("Leave blank if no key is required");
-  $("remove").hidden = !saved || fromEnv;
-  $("autoListen").disabled = changed;
-  if (changed) $("autoListen").checked = false;
-}
-$("baseUrl").oninput = () => {
-  warning();
-  updateCustomRoot();
-  refreshVoice();
-};
-function refreshVoice() {
-  updateLanguage();
-  const live = prefs.liveModels[selected()] || selected() === "minicpm";
-  $("capability").textContent = live
-    ? tr("Live audio + video")
-    : canSpeak()
-      ? tr("Voice + screen")
-      : tr("Text + screen");
-  $("voiceOptions").hidden = !canSpeak();
-  $("micDetail").textContent = canSpeak()
-    ? tr("Allow voice commands. Optional for typing.")
-    : tr(
-        "You can check access now. Choose a voice model or enable local speech to listen.",
-      );
-  $("voiceNote").textContent = $("autoListen").disabled
-    ? tr(
-        "Save the new API URL first. You can then turn on automatic listening here.",
-      )
-    : selected() === "minicpm"
-      ? tr(
-          "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens.",
-        )
-      : usesWhisper()
-        ? tr(
-            "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed.",
-          )
-        : live
-          ? tr(
-              "Opening Opensky will stream your mic and primary screen to {provider} until you stop. API charges may apply.",
-              {
-                provider:
-                  selected() === "gemini"
-                    ? "Google"
-                    : tr("OpenRouter and Google"),
-              },
-            )
-          : selected() === "api"
-            ? tr(
-                "Starts streaming microphone audio to OpenAI when Opensky opens.",
-              )
-            : tr(
-                "Starts the microphone when Opensky opens. Spoken commands and screen images go to {provider}.",
-                { provider: names[selected()] },
-              );
-  buttons();
-}
-function populate(list, custom = false, saved = prefs.models[selected()]) {
-  choices = list;
-  const menu = $("modelList");
-  const manual = selected() === "custom";
-  $("modelLabel").htmlFor = manual ? "model" : "modelList";
-  menu.replaceChildren(
-    ...list.map(
-      (m) =>
-        new Option(
-          m.id +
-            (m.audio && (!usesWhisper() || chatWhisper())
-              ? tr(" · Voice")
-              : ""),
-          m.id,
-        ),
-    ),
-  );
-  if (custom) menu.add(new Option(tr("Custom model…"), "custom"));
-  menu.hidden = manual;
-  if (list.some((m) => m.id === saved)) menu.value = saved;
-  else if (
-    custom &&
-    saved &&
-    (selected() !== "ollama" || !list.length || saved !== prefs.models.ollama)
-  )
-    menu.value = "custom";
-  $("model").value = saved || "";
-  $("model").hidden = !manual && menu.value !== "custom";
-  capabilities();
-}
-$("modelList").onchange = () => {
-  $("model").hidden = $("modelList").value !== "custom";
-  if (!$("model").hidden) $("model").focus();
-  capabilities();
-};
-$("model").oninput = capabilities;
-$("language").onchange = refreshVoice;
-let speechCheck = 0;
-async function checkChatSpeech() {
-  const ticket = ++speechCheck;
-  const providerTicket = generation;
-  localSpeech = false;
-  $("localPanel").hidden = !chatWhisper();
-  $("notice").textContent = chatWhisper()
-    ? tr(
-        "Audio stays on this computer. If Whisper stops, you can still type. ChatGPT plan limits apply to model requests.",
-      )
-    : tr(descriptions.chatgpt);
-  refreshVoice();
-  if (!chatWhisper()) return;
-  $("localState").textContent = tr("Checking local Whisper…");
-  const result = await sky
-    .invoke("gatewayModels", "chatgpt")
-    .catch(() => ({ speech: false }));
-  if (ticket !== speechCheck || providerTicket !== generation) return;
-  localSpeech = result.speech;
-  $("localState").textContent = localSpeech
-    ? tr("Whisper ready")
-    : tr("Text only · Start Whisper to use voice");
-  refreshVoice();
-}
-$("localVoice").onchange = () => {
-  $("autoListen").checked = false;
-  return checkChatSpeech();
-};
-async function loadProvider(login = false, detect = false, refresh = false) {
-  const ticket = ++generation;
-  $("chooseSetup").disabled = login;
-  const id = selected();
-  const cred = prefs.credentials[id];
-  // Switching providers must never opt someone into sharing their screen on launch.
-  if (!refresh)
-    $("autoListen").checked =
-      prefs.provider === id &&
-      prefs.autoListen &&
-      (id !== "chatgpt" || chatWhisper() === !!prefs.localVoice);
-  $("controlOptions").hidden = id === "minicpm" || prefs.hypr || prefs.gnome;
-  if (!refresh)
-    $("shareControls").checked = prefs.provider === id && !!prefs.shareControls;
-  $("getKey").hidden = !cred || !!cred.env || id === "custom";
-  if (!refresh) {
-    remove = false;
-    $("key").value = "";
-    $("autoListen").disabled = false;
-    if (id === "custom") {
-      $("baseUrl").value = prefs.customBaseUrl || cred.envBaseUrl;
-      updateCustomRoot();
-    }
-  }
-  warning();
-  $("customBase").hidden = id !== "custom";
-  $("api").hidden = !cred;
-  $("plan").hidden = id !== "chatgpt";
-  $("chatVoice").hidden = id !== "chatgpt";
-  $("localPanel").hidden = !localProviders.includes(id) && !usesWhisper();
-  localSpeech = false;
-  $("notice").textContent = tr(descriptions[id]);
-  $("fallback").hidden = true;
-  $("login").hidden = true;
-  $("account").textContent = login
-    ? tr("Finish signing in in your browser…")
-    : tr("Checking ChatGPT…");
-  if (cred)
-    $("keyLabel").textContent =
-      id === "custom"
-        ? tr("API key (optional)")
-        : tr("{provider} API key", { provider: names[id] });
-  if (cred && id !== "custom" && !refresh) {
-    $("key").disabled = !!cred.env;
-    $("key").placeholder = cred.env
-      ? tr("Using {variable}", { variable: cred.env })
-      : cred.saved
-        ? tr("Saved in your key store")
-        : id === "vercel"
-          ? tr("Paste your AI Gateway key")
-          : id === "gemini"
-            ? tr("Paste your Google AI Studio key")
-            : id === "openrouter" || id === "routerlive"
-              ? "sk-or-…"
-              : id === "trustedrouter"
-                ? "sk-tr-v1-…"
-                : "sk-…";
-    $("remove").hidden = !cred.saved || !!cred.env;
-  }
-  if (prefs.liveModels[id]) {
-    populate(prefs.liveModels[id].map((id) => ({ id, audio: true })));
-    return;
-  }
-  if (id === "api") {
-    populate(
-      [
-        { id: "gpt-realtime-2.1", audio: true },
-        { id: "gpt-realtime-2.1-mini", audio: true },
-        { id: "gpt-realtime", audio: true },
-      ],
-      true,
-    );
-    return;
-  }
-  if (gatewayProviders.includes(id)) {
-    $("localState").textContent = tr("Checking local Whisper…");
-    // A refresh keeps the menu, so an overlapping refresh still sees the pick.
-    if (!refresh) {
-      populate([]);
-      if (id !== "custom")
-        $("modelList").replaceChildren(
-          new Option(tr("Loading vision models…"), ""),
-        );
-    }
-    const result = await sky.invoke("gatewayModels", id);
-    if (ticket !== generation) return;
-    localSpeech = result.speech;
-    $("localState").textContent = localSpeech
-      ? tr("Whisper ready")
-      : tr("Text only · Start Whisper to use voice");
-    if (id === "custom") {
-      refreshVoice();
-      return;
-    }
-    // DeepSeek lists models only with a key, so a new user sees the default.
-    const listed = id !== "deepseek" || cred.saved || cred.env;
-    if (!result.models.length && listed) {
-      warning(
-        id === "deepseek"
-          ? tr("Couldn’t load DeepSeek models. Check your key or refresh.")
-          : id === "trustedrouter"
-            ? tr(
-                "Couldn’t load the TrustedRouter catalog. Check the model ID or refresh.",
-              )
-            : tr(
-                "Couldn’t load the gateway catalog. Check the model ID or refresh.",
-              ),
-      );
-    }
-    // Read the pick after loading so edits made during Refresh survive.
-    const picked = refresh && modelId();
-    populate(
-      result.models.length ? result.models : [{ id: prefs.models[id] }],
-      true,
-      picked || undefined,
-    );
-    return;
-  }
-  if (localProviders.includes(id)) {
-    $("localState").textContent = tr("Checking local services…");
-    const keepModel = refresh && id === "ollama";
-    if (!keepModel) {
-      populate([]);
-      $("modelList").replaceChildren(new Option(tr("Looking for models…"), ""));
-    }
-    const result = await sky.invoke("localModels", id);
-    if (ticket !== generation) return;
-    localSpeech = result.speech;
-    const mini = id === "minicpm";
-    const models =
-      mini && !result.error ? [prefs.models.minicpm] : result.models;
-    $("localState").textContent =
-      tr(result.error) ||
-      (mini
-        ? tr("Live server ready · On this computer")
-        : result.speech
-          ? tr("Whisper ready")
-          : tr("Text only · Start Whisper to use voice"));
-    // Read the draft after discovery so edits made during Refresh survive.
-    const picked = keepModel && modelId();
-    populate(
-      models.map((id) => ({ id, audio: mini || localSpeech })),
-      id === "ollama",
-      picked || undefined,
-    );
-    if (!models.length && id !== "ollama")
-      $("modelList").replaceChildren(new Option(tr("No model connected"), ""));
-    return;
-  }
-  populate([]);
-  $("modelList").add(new Option(tr("Checking available models…"), ""));
-  if (id === "chatgpt") checkChatSpeech();
-  let list = [],
-    reason = "";
-  try {
-    list =
-      id === "chatgpt"
-        ? await sky.invoke("account", login)
-        : await sky.invoke("routerModels");
-  } catch (e) {
-    reason = tr(message(e));
-  }
-  if (ticket !== generation) return;
-  if (id === "chatgpt") {
-    $("chooseSetup").disabled = false;
-    if (!list.length && detect) {
-      $("provider").value = prefs.fallbackProvider;
-      const loading = loadProvider();
-      $("fallback").hidden = false;
-      $("fallback").textContent = tr(
-        "No usable ChatGPT session detected. Enter a key above or select ChatGPT to sign in.",
-      );
-      await loading;
-      return;
-    }
-    $("account").textContent = list.length
-      ? tr("Connected to ChatGPT")
-      : reason || tr("Sign in to load your models.");
-    $("login").hidden = !!list.length;
-    if (!list.length) {
-      $("modelList").replaceChildren(new Option(tr("No available models"), ""));
-      return;
-    }
-  }
-  if (id === "openrouter" && !list.length) {
-    list = [{ id: prefs.defaults.openrouter, audio: true }];
-    warning(
-      tr("Could not load the OpenRouter catalog. Showing the default model."),
-    );
-  }
-  populate(list);
-}
-$("rescan").onclick = () =>
-  chatWhisper() ? checkChatSpeech() : loadProvider(false, false, true);
-$("localGuide").onclick = () =>
-  sky.invoke("localGuide").catch((e) => warning(message(e)));
-$("login").onclick = () => loadProvider(true);
-$("getKey").onclick = () =>
-  sky.invoke("getKey", selected()).catch((e) => warning(message(e)));
-$("provider").onchange = () => loadProvider();
-$("remove").onclick = () => {
-  remove = true;
-  $("key").value = "";
-  $("key").placeholder = tr("Key will be removed on save");
-  $("remove").hidden = true;
-};
-function isReady(name, state) {
-  // Never let an old successful media test mask a macOS grant that was revoked.
-  return state === "ready" || (state === "test" && tested.has(name));
-}
-async function refreshPermissions() {
-  const p = await sky.invoke("permissions");
-  prefs.permissions = p;
-  $("inputName").textContent =
-    prefs.platform === "darwin" ? tr("Accessibility") : tr("Desktop control");
-  $("inputDetail").textContent = tr(p.detail);
-  $("screenDetail").textContent = tr(
-    p.screenDetail || "Read your screen to locate controls.",
-  );
-  for (const name of ["input", "screen", "mic"]) {
-    const ready = isReady(name, p[name]);
-    const button = $(name + "Perm");
-    button.disabled = ready || checking || p[name] === "restricted";
-    button.textContent = ready
-      ? tr("✓ Ready")
-      : p[name] === "settings"
-        ? tr("Settings ↗")
-        : p[name] === "restricted"
-          ? tr("Restricted")
-          : p[name] === "help"
-            ? tr("Setup ↗")
-            : p[name] === "allow"
-              ? tr("Allow ↗")
-              : tr("Test");
-  }
-}
-async function checkPermission(name) {
-  if (prefs.permissions[name] === "help") {
-    await sky.invoke("permissions", "help");
-    return;
-  }
-  if (name === "mic" && prefs.platform === "darwin") {
-    await sky.invoke("permissions", "mic");
-    return;
-  }
-  if (name === "input") {
-    await sky.invoke("permissions", "input");
-    // GNOME has no setting to read, so this opened a session and captured the
-    // screen. One permission covers both. Don't ask twice.
-    if (prefs.gnome) tested.add("input").add("screen");
-    return;
-  }
-  try {
-    if (name === "screen" && (await sky.invoke("testScreen"))) {
-      tested.add(name);
-      return;
-    }
-    const sample =
-      name === "mic"
-        ? await navigator.mediaDevices.getUserMedia({ audio: true })
-        : await navigator.mediaDevices.getDisplayMedia({
-            video: true,
-            audio: false,
-          });
-    sample.getTracks().forEach((t) => t.stop());
-    tested.add(name);
-  } catch (e) {
-    if (
-      prefs.platform === "darwin" ||
-      (name === "mic" && prefs.platform === "win32")
-    )
-      await sky.invoke("permissions", name);
-    throw Error(
-      tr("{permission} access failed. {error}", {
-        permission: tr(name === "mic" ? "Microphone" : "Screen"),
-        error: message(e),
-      }) +
-        (prefs.platform === "darwin"
-          ? tr(" After granting access, quit and reopen Opensky.")
-          : ""),
-    );
-  }
-}
-async function checkAccess(names) {
-  if (checking) return;
-  checking = true;
-  buttons();
-  warning();
-  $("checkAll").disabled = true;
-  for (const tab of ["Connection", "Permissions", "Options"])
-    $("tab" + tab).disabled = true;
-  const errors = [];
-  try {
-    await refreshPermissions();
-    for (const name of names) {
-      if ($("settings").hidden) break;
-      if (isReady(name, prefs.permissions[name])) continue;
-      if (prefs.permissions[name] === "help" && names.length > 1) {
-        errors.push(
-          tr(
-            name === "input"
-              ? prefs.permissions.detail
-              : prefs.permissions.screenDetail,
-          ),
-        );
-        continue;
-      }
-      try {
-        await checkPermission(name);
-      } catch (e) {
-        errors.push(tr(message(e)));
-      }
-    }
-  } finally {
-    checking = false;
-    $("checkAll").disabled = false;
-    for (const tab of ["Connection", "Permissions", "Options"])
-      $("tab" + tab).disabled = false;
-    buttons();
-    await refreshPermissions();
-    if (errors.length) warning(errors.join(" "));
-  }
-}
-for (const name of ["input", "screen", "mic"])
-  $(name + "Perm").onclick = () => checkAccess([name]);
-$("checkAll").onclick = () => checkAccess(["input", "screen", "mic"]);
-window.addEventListener("focus", () => {
-  if (page === "Permissions" && !$("settings").hidden && !checking) {
-    tested.clear();
-    refreshPermissions();
-  }
-});
-function closeSettings() {
-  generation++;
-  $("settings").hidden = true;
-  $("command").hidden = false;
-  $("identity").hidden = !prefs?.onboarded;
-  $("key").value = "";
-  resizeBar();
-  input.focus();
-}
-async function openSettings(saved, reconnect = false) {
-  sky.send("stop");
-  prefs = saved || (await sky.invoke("settings"));
-  tested.clear();
-  first = !prefs.onboarded;
-  $("title").textContent = first
-    ? tr("Welcome to Opensky")
-    : tr("Opensky settings");
-  $("subtitle").textContent = first
-    ? tr("Choose a connection, then check access.")
-    : tr("Manage your connection and desktop access.");
-  $("command").hidden = $("identity").hidden = true;
-  $("settings").hidden = false;
-  $("quitLabel").textContent = tr("Quit Opensky");
-  $("shortcut").textContent = prefs.shortcut;
-  $("startAtLogin").checked = !!prefs.startAtLogin;
-  $("startAtLogin").disabled =
-    !prefs.startAtLoginAvailable || !!prefs.startAtLoginError;
-  $("loginUnavailable").hidden = !!prefs.startAtLoginAvailable;
-  $("loginError").hidden = !prefs.startAtLoginError;
-  $("loginError").textContent = prefs.startAtLoginError || "";
-  $("pointerMode").value = prefs.pointerMode;
-  $("appVersion").textContent = "Opensky " + prefs.version;
-  $("updateRow").hidden = !prefs.packaged;
-  $("automaticUpdates").checked = prefs.automaticUpdates;
-  $("provider").value = prefs.provider;
-  $("localVoice").checked = !!prefs.localVoice;
-  loadLanguages();
-  $("preferences").value = prefs.preferences;
-  $("slow").checked = prefs.slow;
-  $("reviewMode").value = prefs.reviewMode;
-  $("autoListen").checked = prefs.autoListen;
-  tabs("Connection");
-  resizeBar();
-  await loadProvider(false, first || reconnect);
-}
-$("back").onclick = closeSettings;
-$("quit").onclick = () => sky.send("quit");
-$("gear").onclick = () => openSettings();
-async function save(listen) {
-  if (page === "Guide" || checking || $("save").disabled) return;
-  const id = selected();
-  const cred = prefs.credentials[id];
-  if (
-    id !== "custom" &&
-    cred &&
-    !cred.env &&
-    !cred.saved &&
-    !$("key").value.trim()
-  ) {
-    tabs("Connection");
-    warning(
-      tr("Enter your {provider} API key or choose another connection.", {
-        provider: names[id],
+function rail() {
+  const last = path().length - 1;
+  const now = at(step) / last;
+  const ticks = [];
+  for (let i = 0; i <= last * 4; i++) {
+    const part = i / (last * 4);
+    const classes = [i % 4 ? "" : "tall", part <= now ? "done" : ""];
+    ticks.push(
+      h("i", {
+        class: classes.join(" ").trim() || null,
+        style: `top:${(1 - part) * 368}px`,
       }),
     );
-    $("key").focus();
-    return;
   }
-  if (id === "custom") {
-    updateCustomRoot();
-    if (!customRoot) {
-      tabs("Connection");
-      $("baseUrl").focus();
-      warning(
-        $("baseUrl").value.trim()
-          ? $("baseHint").textContent
-          : tr("Enter the API base URL."),
+  const before = $("needle")?.style.top || "368px";
+  const needle = h("i", { id: "needle", style: "top:" + before });
+  $("rail").replaceChildren(...ticks, needle);
+  needle.getBoundingClientRect();
+  needle.style.top = (1 - now) * 368 - 0.7 + "px";
+}
+const announce = (text) => ($("live").textContent = text);
+function copy(title, text, top) {
+  const order = tr("Step {now} of {total}", {
+    now: at(step) + 1,
+    total: path().length,
+  });
+  announce(title + ". " + text + (single ? "" : " " + order));
+  return h(
+    ".copy" + (top ? ".top" : ""),
+    null,
+    h("h1.in.d1", { tabindex: "-1" }, title),
+    h("p.sub.in.d2", { id: "sub" }, text),
+  );
+}
+const link = (text, onclick) => h("button.link", { onclick }, text);
+const primary = (text, onclick, props) =>
+  btn("pri", text, onclick, { id: "next", ...props });
+const foot = (...right) =>
+  h(
+    ".foot.in.d3",
+    null,
+    !(step === "welcome" || (single && step === start)) &&
+      round("back", tr("Back"), "back", goBack),
+    h("span.gap"),
+    ...right,
+  );
+// Nodes for one screen. A canvas left on the last one must stop drawing.
+function show(...nodes) {
+  wave?.stop();
+  wave = null;
+  view.replaceChildren(...nodes.filter(Boolean));
+}
+const line = (state, title, detail, right) => {
+  const node = h(
+    ".ln",
+    null,
+    h("span.st" + (state ? "." + state : "")),
+    words(title, detail),
+    h("span.r", null, right),
+  );
+  node.state = (next, text) => {
+    node.firstChild.className = "st" + (next ? " " + next : "");
+    if (text !== undefined) node.lastChild.textContent = text;
+  };
+  return node;
+};
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let start;
+function go(next, problem = "") {
+  token++;
+  trouble = problem;
+  step = next;
+  if (next !== "voice") asked = false;
+  scene.climb(heights[next]);
+  $("win").classList.toggle("bright", next === "ready");
+  rail();
+  sky.send("step", next);
+  screens[next]();
+  // Keyboard and screen reader start at the heading, then the main button.
+  (view.querySelector("input") || view.querySelector("h1"))?.focus();
+}
+function after() {
+  if (single) return sky.send("close");
+  const list = path();
+  go(list[at(step) + 1]);
+}
+function goBack() {
+  if (place[step]) return go(trouble && step !== "voice" ? step : place[step]);
+  go(path()[at(step) - 1]);
+}
+// The keys as they are printed, and as people say them.
+const signs = { "⌃": "control", "⌥": "option", "⌘": "command", "⇧": "shift" };
+const spelled = (keys) =>
+  keys
+    .map((key) => (signs[key] || key).replace(/^./, (c) => c.toUpperCase()))
+    .join(" + ");
+const say = (text) => "“" + text + "”";
+const spokenLanguage = () => {
+  const wanted = prefs.language === "auto" ? prefs.locale : prefs.language;
+  const base = (id) => id.split("-")[0];
+  return (
+    prefs.languages.find((l) => l.id === wanted) ||
+    prefs.languages.find((l) => base(l.id) === base(wanted))
+  );
+};
+const scrollPhrase = () =>
+  spokenLanguage()?.id === "en"
+    ? "Scroll down"
+    : spokenLanguage()?.examples?.[0] || "Scroll down";
+const spoken = () => prefs.voice;
+
+const screens = {
+  welcome() {
+    const text = h("span");
+    const mark = h("i.st");
+    const canvas = h("canvas");
+    const stop = h("i.rnd.stop", { "aria-hidden": "true" }, draw("stop"));
+    const bar = h(
+      ".sample.surface",
+      { "aria-hidden": "true" },
+      h("img", { src: "../assets/icon.svg", alt: "" }),
+      text,
+      canvas,
+      mark,
+      stop,
+    );
+    show(
+      h(".stage.in", null, bar),
+      copy(
+        tr("Your computer, by voice"),
+        tr(
+          "Say what you want, or type it. Opensky sees your screen and does the clicking.",
+        ),
+      ),
+      foot(primary(tr("Set up Opensky"), after)),
+    );
+    demo(text, canvas, mark, stop);
+  },
+  mic() {
+    if (prefs.platform === "linux" && !prefs.packagedVoice) {
+      show(
+        h(".stage.in", null, h(".micbig.no", null, draw("mic"))),
+        copy(
+          tr("Voice needs one more step"),
+          tr(
+            "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.",
+          ),
+        ),
+        foot(
+          link(tr("Open the guide"), () => sky.invoke("getKey", "voiceGuide")),
+          primary(tr("Type for now"), withoutVoice),
+        ),
       );
       return;
     }
-  }
-  if (!modelId()) {
-    tabs("Connection");
-    warning(tr("Choose a model first."));
-    return;
-  }
-  if (first && page !== "Permissions") {
-    tabs("Permissions");
-    return;
-  }
-  const start = listen && canSpeak() && (!remove || !!$("key").value.trim());
-  if (start) {
-    await checkAccess(["input", "screen", "mic"]);
-    if ($("settings").hidden || !$("setupError").hidden) return;
-  }
-  try {
-    $("save").disabled = true;
-    const requestedReview = $("reviewMode").value;
-    prefs = await sky.invoke("save", {
-      provider: id,
-      model: modelId(),
-      baseUrl: id === "custom" ? customRoot : undefined,
-      language: $("language").value,
-      speed: $("speed").value,
-      localVoice: chatWhisper(),
-      key: cred ? $("key").value.trim() : "",
-      remove,
-      preferences: $("preferences").value,
-      slow: $("slow").checked,
-      reviewMode: requestedReview,
-      shareControls: !$("controlOptions").hidden && $("shareControls").checked,
-      autoListen: canSpeak() && $("autoListen").checked && (!first || start),
+    const off =
+      trouble === "mic" ||
+      (mac() && ["settings", "restricted"].includes(prefs.permissions.mic));
+    const act = off ? micSettings : askMicrophone;
+    const button = h(
+      "button.micbig" + (off ? ".no" : ""),
+      { "aria-label": tr("Turn on microphone"), onclick: act },
+      draw("mic"),
+    );
+    show(
+      h(".stage.in", null, button),
+      off
+        ? copy(
+            tr("The microphone is off"),
+            tr(
+              mac()
+                ? "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it."
+                : "Windows keeps the switch in Settings. Opensky takes you straight to it.",
+            ),
+          )
+        : copy(
+            tr("Let Opensky hear you"),
+            tr(
+              mac()
+                ? "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac."
+                : "Press the button and start talking. Your speech turns into text right on this computer.",
+            ),
+          ),
+      foot(
+        link(tr(off ? "Type instead" : "Continue without voice"), withoutVoice),
+        primary(
+          tr(off ? "Open Microphone Settings" : "Turn on microphone"),
+          act,
+        ),
+      ),
+    );
+    if (off) watchMicrophone();
+  },
+  voice() {
+    const roll = h(
+      "div",
+      null,
+      ...examples.map(([title, text, picture]) => {
+        const drawing = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        drawing.setAttribute("viewBox", "0 0 118 72");
+        drawing.setAttribute("aria-hidden", "true");
+        drawing.innerHTML = picture;
+        return h(
+          ".say",
+          null,
+          drawing,
+          h("div", null, h("b", null, tr(title)), h("p", null, tr(text))),
+        );
+      }),
+    );
+    roll.id = "roll";
+    show(
+      h(
+        ".stage.paper.in",
+        null,
+        h("h2", null, tr("Things you can say")),
+        h(".roll", null, roll),
+      ),
+      copy(
+        tr("Say {phrase}", { phrase: say(scrollPhrase()) }),
+        tr("Go ahead. It’s listening."),
+      ),
+      foot(link(tr("Skip"), after)),
+    );
+    const mine = token;
+    sky.invoke("setup", "listen").catch((error) => voiceTrouble(error, mine));
+    setTimeout(() => {
+      if (mine === token && !$("next"))
+        $("sub").textContent = tr(
+          "Nothing yet. Check that the right microphone is selected, or skip this.",
+        );
+    }, 8000);
+  },
+  ai() {
+    const way = (kind, icon, title, text, next, badge) =>
+      h(
+        "button.way" + (kind ? "." + kind : ""),
+        { onclick: () => go(next) },
+        badge && h("em", null, badge),
+        draw(icon),
+        h("span", null, h("strong", null, title), h("small", null, text)),
+      );
+    show(
+      copy(
+        tr("Choose your AI"),
+        tr(
+          "It reads your screen and works out the steps. You can switch any time.",
+        ),
+        true,
+      ),
+      h(
+        ".ways.in.d2",
+        null,
+        way(
+          "big",
+          "chat",
+          tr("Use ChatGPT"),
+          tr(
+            "Sign in with the account you have. Requests count toward your plan.",
+          ),
+          "chatgpt",
+          tr("Best for most people"),
+        ),
+        way(
+          "",
+          "here",
+          tr("Keep it on {computer}", { computer: here() }),
+          tr("Private and free. One 1.9 GB download."),
+          "local",
+        ),
+        way(
+          "",
+          "key",
+          tr("Use an API key"),
+          tr("OpenAI, Google, OpenRouter, Vercel and more."),
+          "key",
+        ),
+        way(
+          "",
+          "server",
+          tr("Connect your own server"),
+          tr("On your network or online, if it’s OpenAI compatible."),
+          "server",
+        ),
+      ),
+      foot(
+        prefs.configured
+          ? primary(
+              tr("Keep {service}", {
+                service: tr(serviceName(prefs.provider)),
+              }),
+              after,
+            )
+          : link(tr("Decide later"), after),
+      ),
+    );
+  },
+  async chatgpt() {
+    if (trouble) {
+      show(
+        copy(
+          tr("ChatGPT isn’t connected yet"),
+          tr("Nothing has changed. You can try again or choose another way."),
+          true,
+        ),
+        h(".card.in.d2", null, line("no", tr("Sign in"), tr(trouble))),
+        foot(
+          link(tr("Choose another way"), () => go("ai")),
+          primary(tr("Try again"), () => go("chatgpt")),
+        ),
+      );
+      return;
+    }
+    const add = line(
+      "go",
+      tr("Add the ChatGPT connector"),
+      tr("A small helper from OpenAI"),
+    );
+    const sign = line("", tr("Sign in"), tr("Opens in your browser"));
+    const pick = line(
+      "",
+      tr("Pick the best model on your plan"),
+      tr("Needs to see the screen and answer quickly"),
+    );
+    const bar = h("i");
+    const progress = h(".prog", { hidden: true }, bar);
+    const next = primary(tr("Continue"), after, { disabled: true });
+    show(
+      copy(
+        tr("Connecting ChatGPT"),
+        tr("Opensky handles each of these for you."),
+        true,
+      ),
+      h(".card.in.d2", null, add, progress, sign, pick),
+      foot(next),
+    );
+    const mine = token;
+    const current = () => mine === token;
+    onConnector = ({ done, total }) => {
+      if (!current()) return;
+      progress.hidden = false;
+      bar.style.width = (100 * done) / total + "%";
+      add.lastChild.textContent = tr("{done} of {total} MB", {
+        done: Math.round(done / 1e6),
+        total: Math.round(total / 1e6),
+      });
+    };
+    try {
+      await sky.invoke("connector");
+      if (!current()) return;
+      progress.hidden = true;
+      add.state("ok", tr("Added"));
+      sign.state("go", tr("Waiting for you"));
+      const models = await sky.invoke("account", true);
+      if (!current()) return;
+      sign.state("ok", tr("Signed in"));
+      pick.state("go");
+      const best =
+        chatModels
+          .map((m) => models.find((x) => x.id === m.id))
+          .find(Boolean) || models[0];
+      if (!best)
+        throw Error("Your plan has no model that can see the screen yet.");
+      prefs = await sky.invoke("connect", {
+        connection: "chatgpt",
+        model: best.id,
+      });
+      if (!current()) return;
+      pick.state("ok", modelName(best.id));
+      view.querySelector("h1").textContent = tr("ChatGPT is connected");
+      $("sub").textContent = tr(
+        "Opensky picked {model}. You can change it in Settings.",
+        { model: modelName(best.id) },
+      );
+      next.disabled = false;
+      next.focus();
+    } catch (error) {
+      if (current()) go("chatgpt", reason(error));
+    }
+  },
+  async local() {
+    const memory = line("", tr("Enough memory"), " ");
+    const storage = line("", tr("Enough storage"), " ");
+    const model = line(
+      "",
+      "Qwen3-VL 2B",
+      tr(
+        "Good at questions and simple steps. ChatGPT does better at longer tasks.",
+      ),
+      "1.9 GB",
+    );
+    const bar = h("i");
+    const next = primary(tr("Download"), null, { disabled: true });
+    show(
+      copy(
+        tr("Private on {computer}", { computer: here() }),
+        tr("Your screen and voice stay here. Works offline once downloaded."),
+        true,
+      ),
+      h(".card.in.d2", null, memory, storage, model, h(".prog", null, bar)),
+      foot(next),
+    );
+    const mine = token;
+    const gb = (bytes) => (bytes / 1e9).toFixed(1);
+    const update = (state) => {
+      if (mine !== token) return;
+      const { memory: ram, storage: free, needs } = state;
+      memory.querySelector("small").textContent = tr("Needs {size} GB", {
+        size: needs.memory,
+      });
+      memory.state(ram >= needs.memory ? "ok" : "no", Math.round(ram) + " GB");
+      const room = state.have ? true : free >= needs.storage;
+      storage.querySelector("small").textContent = room
+        ? tr("Needs {size} GB free", { size: needs.storage })
+        : tr("Free {size} GB, then check again", {
+            size: Math.ceil((needs.storage - free) * 10) / 10,
+          });
+      storage.state(
+        room ? "ok" : "no",
+        tr("{size} GB free", { size: Math.floor(free) }),
+      );
+      bar.style.width = (100 * state.done) / (state.total || 1) + "%";
+      next.disabled = false;
+      const amount = tr("{done} of {total} GB", {
+        done: gb(state.done),
+        total: gb(state.total),
+      });
+      if (state.state === "ready") {
+        model.state("ok", tr("Ready"));
+        bar.style.width = "100%";
+        next.textContent = tr("Continue");
+        next.onclick = async () => {
+          next.disabled = true;
+          await use();
+          after();
+        };
+      } else if (state.state === "getting") {
+        model.state("go", amount);
+        next.textContent = tr("Continue while it downloads");
+        next.onclick = async () => {
+          await use();
+          after();
+        };
+      } else if (state.state === "checking") {
+        model.state("go", tr("Checking"));
+        next.textContent = tr("Continue while it downloads");
+      } else {
+        const stopped = ["stopped", "failed", "changed"].includes(state.state);
+        model.state(
+          stopped ? "no" : "",
+          stopped ? amount : gb(state.total) + " GB",
+        );
+        if (stopped)
+          $("sub").textContent = tr(
+            "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
+          );
+        next.textContent = tr(
+          !room ? "Check again" : stopped ? "Resume" : "Download",
+        );
+        if (!state.supported) {
+          $("sub").textContent = tr(
+            "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.",
+          );
+          next.textContent = tr("Choose another way");
+          next.onclick = () => go("ai");
+        } else if (ram < needs.memory) {
+          $("sub").textContent = tr(
+            "This model needs more memory than {computer} has. ChatGPT or an API key works well here.",
+            { computer: here() },
+          );
+          next.textContent = tr("Choose another way");
+          next.onclick = () => go("ai");
+        } else
+          next.onclick = () =>
+            sky.invoke("onDevice", room ? "download" : "check").then(update);
+      }
+    };
+    const use = async () => {
+      prefs = await sky.invoke("connect", {
+        connection: "here",
+        model: "qwen3-vl-2b",
+      });
+    };
+    download = update;
+    update(await sky.invoke("onDevice", "check"));
+  },
+  key() {
+    let service,
+      choice,
+      mine = token;
+    const field = h("input.field", {
+      type: "text",
+      "aria-label": tr("API key"),
+      placeholder: tr("Paste a key"),
+      autocomplete: "off",
+      spellcheck: "false",
     });
-    applyLanguage(prefs);
-    $("reviewMode").value = prefs.reviewMode;
-    closeSettings();
-    displayModel(id, prefs.models[id]);
-    showApprovalReset(requestedReview, prefs.reviewMode);
-    if (start) await beginVoice();
-    else if (id === "chatgpt") sky.send("warm");
-  } catch (e) {
-    tabs("Connection");
-    warning(tr(message(e)));
-  } finally {
-    buttons();
+    const tag = h("span.tag");
+    const note = h("div");
+    const below = h("div");
+    const next = primary(
+      tr("Continue"),
+      async () => {
+        next.disabled = true;
+        next.textContent = tr("Checking…");
+        try {
+          prefs = await sky.invoke("connect", {
+            connection: choice.connection,
+            model: choice.id,
+            key: field.value.trim(),
+          });
+          field.value = "";
+          if (mine === token) after();
+        } catch (error) {
+          if (mine !== token) return;
+          tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
+          note.replaceChildren(
+            h("p.tip.warn", { role: "alert" }, tr(reason(error))),
+          );
+          next.textContent = tr("Try again");
+          next.disabled = false;
+        }
+      },
+      { disabled: true },
+    );
+    function pick(found) {
+      service = found;
+      tag.replaceChildren(h("i.st.ok"), service.name);
+      privacy();
+      choice = service.models[0];
+      below.replaceChildren(
+        choices(
+          tr("Model"),
+          service.models.map((m, i) => ({
+            value: m.connection + " " + m.id,
+            title: m.name,
+            detail: tr(m.detail),
+            badge: !i && service.models.length > 1 && tr("Suggested"),
+          })),
+          choice.connection + " " + choice.id,
+          (value) => {
+            choice = service.models.find(
+              (m) => m.connection + " " + m.id === value,
+            );
+          },
+        ),
+      );
+      next.disabled = false;
+    }
+    function privacy() {
+      note.replaceChildren(
+        safe(
+          service?.name === "Google"
+            ? tr(
+                "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.",
+                { computer: here() },
+              )
+            : service
+              ? tr(
+                  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.",
+                  { computer: here(), service: service.name },
+                )
+              : tr(
+                  "Encrypted on {computer}. Only ever sent to the service it belongs to.",
+                  { computer: here() },
+                ),
+        ),
+      );
+    }
+    function read() {
+      const value = field.value.trim();
+      // Keys stay hidden once something is there.
+      field.type = value ? "password" : "text";
+      service = choice = null;
+      tag.replaceChildren();
+      next.disabled = true;
+      next.textContent = tr("Continue");
+      privacy();
+      const known = recognize(value);
+      if (known.service)
+        return pick(services.find((s) => s.name === known.service));
+      if (known.ask)
+        return below.replaceChildren(
+          h(
+            ".from",
+            null,
+            tr("A few services use keys like this. Which one is yours from?"),
+            h(
+              ".chips",
+              null,
+              ...known.ask.map((name) =>
+                h(
+                  "button",
+                  {
+                    onclick: () => pick(services.find((s) => s.name === name)),
+                  },
+                  name,
+                ),
+              ),
+            ),
+          ),
+        );
+      below.replaceChildren(
+        h(
+          ".from",
+          null,
+          known.unknown
+            ? tr("Opensky doesn’t recognize this key. It works with keys from")
+            : tr("Works with keys from these. Choose one to get a key."),
+          h(
+            ".chips",
+            null,
+            ...services.map((s) =>
+              h(
+                "button",
+                { onclick: () => sky.invoke("getKey", s.keyPage) },
+                s.name,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    field.oninput = read;
+    field.onkeydown = (event) => {
+      if (event.key === "Enter" && !next.disabled) next.click();
+    };
+    show(
+      copy(
+        tr("Paste your API key"),
+        tr(
+          "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.",
+        ),
+        true,
+      ),
+      h(".card.in.d2", null, h(".keyw", null, field, tag), note, below),
+      foot(next),
+    );
+    read();
+  },
+  server() {
+    const mine = token;
+    const address = h("input.field", {
+      "aria-label": tr("Server address"),
+      placeholder: "http://192.168.1.20:11434/v1",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    const key = h("input.field.short", {
+      type: "password",
+      "aria-label": tr("Key, only if your server needs one"),
+      placeholder: tr("Key, only if your server needs one"),
+      autocomplete: "off",
+    });
+    const tag = h("span.tag");
+    const note = h("div");
+    const below = h("div");
+    const next = primary(tr("Connect"), connect, { disabled: true });
+    let chosen;
+    function read() {
+      chosen = null;
+      const value = address.value.trim();
+      const local = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i;
+      const open = /^http:/i.test(value) && !local.test(value);
+      tag.replaceChildren();
+      below.replaceChildren();
+      key.hidden = false;
+      next.disabled = !/^https?:\/\/[^/\s]+/i.test(value);
+      next.textContent = tr("Connect");
+      next.onclick = connect;
+      note.replaceChildren(
+        safe(
+          open
+            ? tr(
+                "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.",
+              )
+            : tr(
+                "Your screen and requests go only to this address. Voice stays on {computer}.",
+                { computer: here() },
+              ),
+          open,
+        ),
+      );
+    }
+    async function connect() {
+      next.disabled = true;
+      tag.replaceChildren(h("i.st.go"), tr("Testing"));
+      below.replaceChildren();
+      const tested = address.value.trim();
+      try {
+        const { models, root } = await sky.invoke(
+          "inspectServer",
+          tested,
+          key.value,
+        );
+        if (mine !== token || tested !== address.value.trim()) return;
+        const usable = models.filter((m) => m.sees !== false);
+        if (!usable.length)
+          throw Error(
+            "None of its models can see pictures. Load one that can.",
+          );
+        tag.replaceChildren(h("i.st.ok"), tr("Connected"));
+        key.hidden = true;
+        chosen = usable[0].id;
+        below.replaceChildren(
+          choices(
+            tr("Model"),
+            models.slice(0, 40).map((m, i) => ({
+              value: m.id,
+              title: m.id,
+              detail: tr(
+                m.sees
+                  ? "Can see your screen. Passed a quick test."
+                  : m.sees === false
+                    ? "Can’t see pictures, so it can’t help on screen."
+                    : "Not tested yet.",
+              ),
+              badge: !i && m.sees && tr("Suggested"),
+              disabled: m.sees === false,
+            })),
+            chosen,
+            (id) => {
+              chosen = id;
+            },
+          ),
+        );
+        next.textContent = tr("Continue");
+        next.onclick = async () => {
+          next.disabled = true;
+          try {
+            prefs = await sky.invoke("connect", {
+              connection: "custom",
+              model: chosen,
+              key: key.value,
+              address: root,
+            });
+            key.value = "";
+            if (mine === token) after();
+          } catch (error) {
+            problem(error);
+          }
+        };
+      } catch (error) {
+        if (mine === token && tested === address.value.trim()) problem(error);
+        return;
+      }
+      next.disabled = false;
+    }
+    function problem(error) {
+      const text = reason(error);
+      const silent = text === tr("No answer from this address.");
+      tag.replaceChildren(
+        h("i.st.no"),
+        tr(silent ? "No answer" : "Not connected"),
+      );
+      below.replaceChildren(
+        h(
+          ".from",
+          { role: "alert" },
+          silent
+            ? tr(
+                "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.",
+              )
+            : tr(text),
+        ),
+      );
+      next.disabled = false;
+      next.textContent = tr("Try again");
+      next.onclick = connect;
+    }
+    address.oninput = read;
+    for (const field of [address, key])
+      field.onkeydown = (event) => {
+        if (event.key === "Enter" && !next.disabled) next.click();
+      };
+    show(
+      copy(
+        tr("Connect your own server"),
+        tr(
+          "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.",
+        ),
+        true,
+      ),
+      h(".card.in.d2", null, h(".keyw", null, address, tag), key, note, below),
+      foot(next),
+    );
+    if (prefs.customBaseUrl) address.value = prefs.customBaseUrl;
+    read();
+  },
+  access() {
+    const { input, screen } = prefs.permissions;
+    const fine = (state) =>
+      state === "ready" || (!mac() && state === "test" && asked);
+    const all = fine(input) && fine(screen);
+    const row = (kind, title, text, state, off) => {
+      if (fine(state)) return line("ok", title, text, tr("On"));
+      const skipped = trouble === "later" || state === "help";
+      return h(
+        "button.ln",
+        { onclick: () => openAccess(kind) },
+        h("span.st" + (skipped ? ".no" : "")),
+        words(title, skipped ? off : text),
+        h("span.r", null, h("span.btn.sec.sm", null, tr("Turn on"))),
+      );
+    };
+    const heading = all
+      ? [
+          "You’re in control",
+          "Say or press Stop at any time to end what Opensky is doing.",
+        ]
+      : trouble === "later"
+        ? [
+            "Some access is still off",
+            "You can turn it on now, or carry on and do it later.",
+          ]
+        : [
+            "Let Opensky help on screen",
+            mac()
+              ? "macOS asks you to allow two things. Drag Opensky into each list and you’re done."
+              : "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.",
+          ];
+    show(
+      copy(tr(heading[0]), tr(heading[1]), true),
+      h(
+        ".card.large.in.d2",
+        null,
+        row(
+          "ctl",
+          tr("Click and type"),
+          tr("Only when you ask for something"),
+          input,
+          tr("Off. Opensky can explain and point, but can’t click."),
+        ),
+        row(
+          "scr",
+          tr("See your screen"),
+          tr("To find the right button, and to check its work"),
+          screen,
+          tr("Off. Opensky can’t find things on your screen."),
+        ),
+      ),
+      all
+        ? foot(primary(tr("Continue"), after))
+        : trouble === "later"
+          ? foot(btn("sec", tr("Continue for now"), after))
+          : foot(
+              link(tr("Not now"), () => go("access", "later")),
+              primary(
+                tr(mac() ? "Open System Settings" : "Choose a screen"),
+                () => openAccess(fine(input) ? "scr" : "ctl"),
+              ),
+            ),
+    );
+  },
+  shortcut() {
+    const keys = prefs.shortcutKeys;
+    if (!keys.length) {
+      show(
+        copy(
+          tr("Open it from the tray"),
+          tr(
+            "Other apps already use the usual shortcuts. You can choose your own keys in Settings.",
+          ),
+        ),
+        foot(primary(tr("Continue"), after)),
+      );
+      return;
+    }
+    const caps = keys.map((key) => {
+      const [sign, name] = signs[key] ? [key, signs[key]] : ["", key];
+      return h(
+        "button.kc" + (key === "Space" ? ".wide" : ""),
+        { onclick: pressed },
+        h("span", null, sign || " "),
+        mac() ? name.toLowerCase() : name,
+      );
+    });
+    show(
+      h(".keys.in", null, ...caps),
+      copy(
+        tr("Call it from anywhere"),
+        tr("Press {keys} together.", { keys: spelled(keys) }),
+      ),
+      foot(link(tr("Skip"), after)),
+    );
+  },
+  practice() {
+    show(
+      copy(tr("Try it for real"), tr("Follow the panel on your desktop.")),
+      foot(primary(tr("Continue"), () => go("ready"))),
+    );
+    task = 0;
+    coach(false);
+  },
+  ready() {
+    const { input, screen, mic } = prefs.permissions;
+    const seen =
+      prefs.platform !== "darwin" || (input === "ready" && screen === "ready");
+    const hears =
+      prefs.voice && !["settings", "restricted", "allow"].includes(mic);
+    const on = (text) => h("span", null, h("i.st.ok"), text);
+    const off = (text, next) =>
+      h(
+        "button",
+        { onclick: () => go(next) },
+        h("i.st.no"),
+        text,
+        " ",
+        h("u", null, tr("Turn on")),
+      );
+    const live = prefs.hears === "ai" && prefs.configured;
+    const service = tr(serviceName(prefs.provider));
+    const toggle = h(
+      "button.tog",
+      { role: "switch", "aria-checked": String(prefs.startAtLogin) },
+      h("span.sw"),
+      tr("Open at login"),
+    );
+    toggle.onclick = async () => {
+      const next = toggle.getAttribute("aria-checked") !== "true";
+      toggle.setAttribute("aria-checked", String(next));
+      try {
+        prefs = await sky.invoke("startAtLogin", next);
+      } catch {
+        toggle.setAttribute("aria-checked", String(!next));
+      }
+    };
+    const keys = prefs.shortcutKeys;
+    show(
+      h("img.logo", { src: "../assets/icon.svg", alt: "" }),
+      h(
+        ".sum.in.d3",
+        null,
+        hears
+          ? on(
+              live
+                ? tr("Voice through {service}", { service })
+                : tr("Voice on {computer}", { computer: here() }),
+            )
+          : off(tr("Voice is off."), "mic"),
+        prefs.configured ? on(service) : off(tr("No AI yet."), "ai"),
+        prefs.platform !== "win32" &&
+          (seen
+            ? on(tr("Screen access"))
+            : off(tr("Screen access is off."), "access")),
+        keys.length > 0 && on(keys.join(mac() ? " " : " + ")),
+      ),
+      copy(
+        tr("Opensky is ready"),
+        keys.length
+          ? tr(
+              mac()
+                ? "Press {keys} whenever you need it. It’s also in your menu bar and Dock."
+                : "Press {keys} whenever you need it. It’s also in your tray and taskbar.",
+              { keys: spelled(keys) },
+            )
+          : tr("Open it from the tray whenever you need it."),
+      ),
+      foot(
+        prefs.startAtLoginAvailable && toggle,
+        primary(tr("Start using Opensky"), () => sky.invoke("setup", "finish")),
+      ),
+    );
+  },
+};
+
+/* The three requests on the first screen. They stop when it is left. */
+async function demo(text, canvas, mark, stop) {
+  const mine = token;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  wave = new Wave(canvas);
+  const ridge = wave;
+  const set = (state) => {
+    canvas.hidden = state !== "talk";
+    mark.hidden = state === "talk";
+    stop.hidden = state !== "work";
+    mark.className = "st " + (state === "done" ? "ok" : "go");
+    if (state === "talk") ridge.start();
+    else ridge.stop();
+  };
+  const list = [
+    ["Put my screenshots in a folder", "Moved 9 screenshots"],
+    ["Where did I go over budget?", "Groceries and eating out"],
+    ["Turn on dark mode", "Dark mode is on"],
+  ];
+  for (let i = 0; ; i++) {
+    const [ask, answer] = list[i % list.length].map((s) => tr(s));
+    set("talk");
+    const parts = ask.includes(" ") ? ask.split(" ") : [...ask];
+    const glue = ask.includes(" ") ? " " : "";
+    for (let n = 1; n <= parts.length; n++) {
+      if (mine !== token) return;
+      text.textContent = still ? ask : parts.slice(0, n).join(glue);
+      ridge.set(0.35 + 0.5 * Math.abs(Math.sin(n * 2.1)));
+      if (!still) await pause(glue ? 190 : 80);
+    }
+    for (const [state, words, ms] of [
+      ["talk", ask, 400],
+      ["work", ask, 1400],
+      ["done", answer, 1800],
+    ]) {
+      if (mine !== token) return;
+      ridge.set(0.1);
+      set(state);
+      text.textContent = words;
+      await pause(ms);
+    }
   }
 }
-$("settings").onsubmit = (e) => {
-  e.preventDefault();
-  save(first);
-};
-$("secondary").onclick = () =>
-  first && page === "Permissions" && canSpeak() ? save(false) : closeSettings();
-sky
-  .invoke("settings")
-  .then(async (saved) => {
-    prefs = saved;
-    setUiLanguage(saved.locale);
-    applyLanguage(saved);
-    if (saved.wayland) {
-      $("gear").hidden = true;
-      $("identity").hidden = false;
-      $("activeModel").textContent = tr("Wayland · Local commands only");
-      input.placeholder = "label Hello";
-      return;
-    }
-    if (!saved.onboarded) {
-      await openSettings(saved);
-      return;
-    }
-    displayModel(saved.provider, saved.models[saved.provider]);
-    // A login launch stays quiet: no microphone, screen or Codex process until
-    // the bar is opened and the person asks.
-    if (saved.startedAtLogin) return;
-    if (saved.autoListen) await beginVoice(true);
-    else if (saved.provider === "chatgpt") sky.send("warm");
-  })
-  .catch(fail);
 
-$("checkUpdates").onclick = async () => {
-  try {
-    await sky.invoke("checkUpdates");
-  } catch (e) {
-    warning(message(e));
+/* Voice */
+async function withoutVoice() {
+  prefs = await sky.invoke("set", "voice", false);
+  go("ai");
+}
+async function askMicrophone() {
+  if (!prefs.voice) prefs = await sky.invoke("set", "voice", true);
+  prefs.permissions = await sky.invoke("permissions", "askMic");
+  if (mac() && prefs.permissions.mic !== "ready") return go("mic", "mic");
+  go("voice");
+}
+async function micSettings() {
+  if (!prefs.voice) prefs = await sky.invoke("set", "voice", true);
+  await sky.invoke("permissions", "mic");
+  if (!mac()) go("voice");
+}
+// macOS doesn't tell apps about the switch, so look for it.
+async function watchMicrophone() {
+  const mine = token;
+  while (mine === token) {
+    await pause(800);
+    prefs = await sky.invoke("settings");
+    if (mine === token && mac() && prefs.permissions.mic === "ready")
+      return go("voice");
   }
-};
-$("pointerMode").onchange = async () => {
-  const select = $("pointerMode");
-  select.disabled = true;
-  try {
-    await sky.invoke("pointerMode", select.value);
-    prefs.pointerMode = select.value;
-  } catch (e) {
-    select.value = prefs.pointerMode;
-    warning(message(e));
-  } finally {
-    select.disabled = false;
+}
+function voiceTrouble(error, mine) {
+  if (mine !== token) return;
+  if (/microphone/i.test(reason(error))) return go("mic", "mic");
+  $("sub").textContent = tr(
+    "Voice couldn’t start. You can skip this and type, then try again later.",
+  );
+}
+function heard({ text, scroll, failed, reason }) {
+  if (step !== "voice") return;
+  if (failed) return voiceTrouble(Error(reason || ""), token);
+  if (!text) return;
+  if (!scroll) {
+    if (!$("next"))
+      $("sub").textContent = tr("Heard {words}. Now try {phrase}.", {
+        words: say(text),
+        phrase: say(scrollPhrase()),
+      });
+    return;
   }
-};
-$("startAtLogin").onchange = async () => {
-  const toggle = $("startAtLogin");
-  toggle.disabled = true;
+  const roll = $("roll");
+  const room = roll.parentElement.clientHeight;
+  const far = Math.max(0, roll.scrollHeight - room);
+  roll.style.transform = `translateY(${-Math.min(far, 294)}px)`;
+  view.querySelector("h1").textContent = tr("It heard you");
+  $("sub").textContent = tr(
+    "That happened on {computer}. The sound was never saved or sent.",
+    { computer: here() },
+  );
+  announce(tr("It heard you"));
+  if (!$("next"))
+    view.querySelector(".foot").lastChild.replaceWith(
+      primary(tr("Continue"), () => {
+        sky.invoke("setup", "quiet");
+        after();
+      }),
+    );
+}
+
+/* Access */
+async function openAccess(kind) {
+  asked = true;
   try {
-    toggle.checked = await sky.invoke("startAtLogin", toggle.checked);
-    prefs.startAtLogin = toggle.checked;
-  } catch (e) {
-    toggle.checked = !toggle.checked;
-    warning(message(e));
-  } finally {
-    toggle.disabled = false;
+    prefs.permissions = await sky.invoke(
+      "permissions",
+      kind === "ctl" ? "input" : "screen",
+    );
+    if (mac()) await sky.invoke("setup", "helper", kind);
+    else go("access");
+  } catch {
+    go("access", "later");
   }
-};
-$("automaticUpdates").onchange = async () => {
-  const toggle = $("automaticUpdates");
-  toggle.disabled = true;
-  try {
-    await sky.invoke("automaticUpdates", toggle.checked);
-    prefs.automaticUpdates = toggle.checked;
-  } catch (e) {
-    toggle.checked = prefs.automaticUpdates;
-    warning(message(e));
-  } finally {
-    toggle.disabled = false;
+}
+
+/* Shortcut */
+async function pressed() {
+  if (step !== "shortcut" || $("next")) return;
+  const keys = [...view.querySelectorAll(".kc")];
+  for (const key of keys) key.classList.add("down");
+  sky.invoke("setup", "showBar");
+  await pause(220);
+  for (const key of keys) key.classList.remove("down");
+  if (step !== "shortcut" || $("next")) return;
+  view.querySelector("h1").textContent = tr("There it is");
+  $("sub").textContent = tr(
+    "Same keys to hide it. You can pick a different shortcut in Settings.",
+  );
+  announce(tr("There it is"));
+  const next = primary(tr("Continue"), after);
+  view.querySelector(".foot").lastChild.replaceWith(next);
+}
+
+/* Practice */
+const tasks = [
+  {
+    ask: "Turn on dark mode",
+    text: "This one happens on your real computer, and it’s easy to undo.",
+    done: ["Done", "Ask to switch it back whenever you like."],
+  },
+  {
+    ask: "How do I make text bigger?",
+    text: "Ask how, and it shows you where to click.",
+    done: ["There it is", "Click it yourself, or ask Opensky to do it."],
+  },
+  {
+    ask: "Put my screenshots in a folder",
+    text: "Before it moves, sends or buys anything, it checks with you.",
+    done: [
+      "That’s all it takes",
+      "Opensky always asks before a step like that.",
+    ],
+  },
+];
+function coach(done) {
+  taskDone = done;
+  const current = tasks[task];
+  const phrase = say(tr(current.ask));
+  sky.send("guide", {
+    title: done
+      ? tr(current.done[0])
+      : tr(spoken() ? "Say {phrase}" : "Type {phrase}", { phrase }),
+    text: tr(done ? current.done[1] : current.text),
+    at: task,
+    done,
+    next: tr("Continue"),
+    skip: tr("Skip"),
+    back: tr("Back"),
+  });
+}
+function coachButton(action) {
+  if (step !== "practice") return;
+  if (action === "back") {
+    if (taskDone) return coach(false);
+    if (!task) return go("shortcut");
+    task--;
+    return coach(false);
   }
+  if (++task >= tasks.length) return go("ready");
+  coach(false);
+}
+
+let onConnector = () => {};
+sky.on((name, data) => {
+  if (name === "prefs") prefs = data;
+  else if (name === "go") {
+    single = !!prefs?.onboarded && !["welcome", "mic"].includes(data);
+    start = data === "ai" ? "ai" : data;
+    go(data);
+  } else if (name === "heard") heard(data);
+  else if (name === "pressed") pressed();
+  else if (name === "connector") onConnector(data);
+  else if (name === "onDevice" && step === "local") download?.(data);
+  else if (name === "coach") coachButton(data);
+  else if (name === "ended" && step === "practice") {
+    if (["done", "reply"].includes(data) && !taskDone) coach(true);
+  } else if (name === "granted" && step === "access") {
+    sky.invoke("settings").then((next) => {
+      prefs = next;
+      const { input, screen } = prefs.permissions;
+      go("access");
+      // The second list follows by itself.
+      if (data === "ctl" && input === "ready" && screen !== "ready")
+        openAccess("scr");
+    });
+  }
+});
+$("close").onclick = () => sky.send("close");
+document.onkeydown = (event) => {
+  if (event.isComposing) return;
+  if (event.key === "Enter" && event.target === view.querySelector("h1"))
+    $("next")?.click();
 };
+// System Settings may have changed something while this window was away.
+window.addEventListener("focus", async () => {
+  if (!prefs) return;
+  const before = JSON.stringify(prefs.permissions);
+  prefs = await sky.invoke("settings");
+  if (step === "access" && JSON.stringify(prefs.permissions) !== before)
+    go("access", trouble);
+});
+Promise.all([sky.invoke("settings"), sky.invoke("setup", "begin")]).then(
+  ([saved, wanted]) => {
+    prefs = saved;
+    setPlatform(prefs.platform);
+    setUiLanguage(prefs.locale);
+    single =
+      prefs.onboarded &&
+      !!wanted.step &&
+      !["welcome", "mic"].includes(wanted.step);
+    start = wanted.step;
+    const first = wanted.step || "welcome";
+    go(screens[first] ? first : "welcome");
+  },
+);

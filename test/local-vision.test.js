@@ -289,3 +289,96 @@ test("LocalVision keeps a cancelled turn silent and translates timeouts", async 
   assert.deepEqual(errors, []);
   assert.deepEqual(done, []);
 });
+
+// The private model on this computer, with scripted replies and no server.
+function onDevice(replies, overrides) {
+  const requests = [];
+  const actions = [];
+  const { client, errors, done } = setup(
+    {
+      provider: "here",
+      model: "qwen3-vl-2b",
+      server: async () => "http://127.0.0.1:1/secret",
+      act: async (steps) => void actions.push(...steps),
+      ...overrides,
+    },
+    async (url, options) => {
+      requests.push({ url, ...JSON.parse(options.body) });
+      const content = replies.shift();
+      assert.notEqual(content, undefined, "One request too many");
+      return ok({
+        choices: [
+          {
+            finish_reason: "stop",
+            message: {
+              content:
+                typeof content === "string" ? content : JSON.stringify(content),
+            },
+          },
+        ],
+      });
+    },
+  );
+  return { client, errors, done, requests, actions };
+}
+
+test("a question to the private model is answered and can never click", async () => {
+  // Even a reply that looks like an action stays words on the screen.
+  const click = '{"steps":[{"action":"click","x":500,"y":500}]}';
+  const { client, errors, done, requests, actions } = onDevice([
+    { kind: "question" },
+    click,
+  ]);
+  await client.ask("Where did I go over budget?");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(done, [click]);
+  assert.deepEqual(actions, []);
+  // Sorting the words doesn't need a picture. Answering does.
+  const pictures = requests.map((r) =>
+    JSON.stringify(r.messages).includes("image_url"),
+  );
+  assert.deepEqual(pictures, [false, true]);
+  assert(requests.every((r) => r.url.startsWith("http://127.0.0.1:1/secret/")));
+});
+
+test("the private model never repeats a click, or claims that it worked", async () => {
+  const step = {
+    steps: [{ action: "click", x: 500, y: 500, effect: "none" }],
+  };
+  const { client, errors, done, actions } = onDevice([
+    { kind: "task" },
+    step,
+    { steps: [{ ...step.steps[0], x: 510, y: 495 }] },
+  ]);
+  await client.ask("Open the Share menu");
+  assert.deepEqual(errors, []);
+  assert.equal(actions.length, 1);
+  assert.match(done[0], /can’t tell if it’s finished/);
+});
+
+test("the private model finishes when it says so", async () => {
+  const { client, done, actions } = onDevice([
+    { kind: "task" },
+    { steps: [{ action: "scroll", dy: 600, effect: "none" }] },
+    { answer: "Done" },
+  ]);
+  await client.ask("Go down a bit on this page");
+  assert.equal(actions.length, 1);
+  assert.deepEqual(done, ["Done"]);
+});
+
+test("stopping the private model while it sorts prevents everything after it", async () => {
+  let client;
+  const setupResult = onDevice([{ kind: "task" }], {
+    server: async () => {
+      if (client.stopNow) client.close();
+      client.stopNow = true;
+      return "http://127.0.0.1:1/secret";
+    },
+  });
+  ({ client } = setupResult);
+  await client.ask("Open the Share menu");
+  assert.deepEqual(setupResult.actions, []);
+  assert.deepEqual(setupResult.done, []);
+  assert.deepEqual(setupResult.errors, []);
+});

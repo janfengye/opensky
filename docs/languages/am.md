@@ -122,8 +122,8 @@
 | ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | **Sign in** ይምረጡ ወይም `codex login` ያስኪዱ። ከቆሙ በኋላ ድምፅና ምስል ይላካሉ። **Fast** እና **Ultrafast** በሚደግፉ ሞዴሎች የቆይታ ገደቡን ከ360 ወደ 260 ms ያሳጥራሉ። ተጨማሪ የCodex ድርሻ ሊጠቀሙ ይችላሉ። ስህተት ሲኖር ወደ ክፍያ API በራሱ አይቀየርም። |
 | Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | ሲያዳምጥ ድምፅና ዋናውን ማያ ይልካል። በGoogle ቁልፍ `gemini-4-live`፣ በOpenRouter realtime መዳረሻ (አልፋ) `google/gemini-3.8-live` ይጠቀሙ። በጽሑፍ ሁነታ ምስል ሲያስፈልግ ይላካል። |
 | OpenAI API · Realtime | የተለየ የOpenAI API ቁልፍ ከRealtime መዳረሻ ጋር ይጠቀሙ። ነባሪው `gpt-realtime-2.1` ነው። ለአጭር ትዕዛዞች mini ይሞክሩ። ሲጀምሩ እና ማያው ከተለወጠ የማያ ገጽ ምስል ከድምፅ ጋር ይላካል። |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | የgateway ቁልፍ ያስገቡ። `google/gemini-4-neon-fast` ወይም ምስልና የመሣሪያ ጥሪ የሚደግፍ ሞዴል ይምረጡ። `provider/model` መለያ ማስገባት ይቻላል። Fast ከፍ ያለ ዋጋ አለው። Whisper ድምፅን በኮምፒውተሩ ይጽፋል። ጽሑፍና ምስል ወደ Vercel እና ሞዴል አቅራቢው ይላካሉ። |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | ከተገኘ `google/gemini-4-neon` ነባሪ ነው። ምስልና መሣሪያ የሚደግፍ ሞዴል ይምረጡ። **Voice** ያለው የድምፅ ቅንጣት ይቀበላል። ጥያቄውን OpenRouter እና የሞዴል አቅራቢው ይቀበላሉ። |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | የgateway ቁልፍ ያስገቡ። `openai/gpt-6.1-terra` ወይም ምስልና የመሣሪያ ጥሪ የሚደግፍ ሞዴል ይምረጡ። `provider/model` መለያ ማስገባት ይቻላል። Whisper ድምፅን በኮምፒውተሩ ይጽፋል። ጽሑፍና ምስል ወደ Vercel እና ሞዴል አቅራቢው ይላካሉ። |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | ከተገኘ `openai/gpt-6.1-terra` ነባሪ ነው። ምስልና መሣሪያ የሚደግፍ ሞዴል ይምረጡ። **Voice** ያለው የድምፅ ቅንጣት ይቀበላል። ጥያቄውን OpenRouter እና የሞዴል አቅራቢው ይቀበላሉ። |
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
 

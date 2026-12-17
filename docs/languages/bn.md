@@ -110,8 +110,8 @@ Mac-এ **Settings → Permissions → Microphone → Allow** চাপুন।
 | Gemini Live · Google AI Studio | অডিও ও পর্দার পরিবর্তন ধারাবাহিকভাবে যায়। ডিফল্ট `gemini-4-live`। শুধু লেখার মোডে দরকার হলে ছবি পাঠায়। | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | ডিফল্ট `gpt-realtime-2.1`। ছোট নির্দেশে mini চেষ্টা করুন। কথা শুরু হলে ছবি পাঠায়, থামার সময় পর্দা বদলালে আবার পাঠায়। ChatGPT-এর থেকে আলাদা বিল। | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | দরকারমতো লেখা ও পর্দার ছবি পাঠায়। ডিফল্ট `google/gemini-4-neon-fast`-এর দাম বেশি। ছবি ও টুল-কল সমর্থিত মডেল বাছুন বা `provider/model` লিখুন। Whisper এই কম্পিউটারে অডিও লিখে নেয়, Vercel ও মডেল পরিষেবা লেখা ও ছবি পায়। | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | পাওয়া গেলে ডিফল্ট `google/gemini-4-neon`। ছবি ও টুল সমর্থিত মডেল নিন, কণ্ঠের জন্য **Voice** খুঁজুন। | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | দরকারমতো লেখা ও পর্দার ছবি পাঠায়। ডিফল্ট `openai/gpt-6.1-terra`-এর দাম বেশি। ছবি ও টুল-কল সমর্থিত মডেল বাছুন বা `provider/model` লিখুন। Whisper এই কম্পিউটারে অডিও লিখে নেয়, Vercel ও মডেল পরিষেবা লেখা ও ছবি পায়। | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | পাওয়া গেলে ডিফল্ট `openai/gpt-6.1-terra`। ছবি ও টুল সমর্থিত মডেল নিন, কণ্ঠের জন্য **Voice** খুঁজুন। | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

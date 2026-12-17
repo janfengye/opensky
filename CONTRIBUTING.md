@@ -33,11 +33,25 @@ Two optional tests contact providers. `npm run test:chatgpt` sends a fixed quest
 | Command recognition, tool contract and batch validation | [commands.js](app/commands.js) |
 | Window lifecycle, interruption and action execution | [main.js](app/main.js) |
 | Desktop drivers | [native.js](app/native.js) and [linux.js](app/linux.js) |
-| Renderer and trusted bridge | [bar.js](app/bar.js) and [preload.js](app/preload.js) |
-| Audio and speech boundaries | [audio.js](app/audio.js) and [speech.js](app/speech.js) |
-| Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [local-vision.js](app/local-vision.js), [minicpm.js](app/minicpm.js) and [openrouter.js](app/openrouter.js) |
-| Setup and provider selection | [setup.js](app/setup.js), [providers.js](app/providers.js) and [permissions.js](app/permissions.js) |
+| Bar, settings and trusted bridge | [bar.js](app/bar.js), [settings.js](app/settings.js) and [preload.js](app/preload.js) |
+| Tray, taskbar and Dock | [presence.js](app/presence.js) and [menu.js](app/menu.js) |
+| Audio, speech boundaries and the packaged servers | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js) and [on-device.js](app/on-device.js) |
+| Model sessions | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [codex.js](app/codex.js), [realtime.js](app/realtime.js), [local-vision.js](app/local-vision.js), [minicpm.js](app/minicpm.js), [openai.js](app/openai.js) and [openrouter.js](app/openrouter.js) |
+| Setup and provider selection | [setup-window.js](app/setup-window.js), [setup.js](app/setup.js), [ai.js](app/ai.js), [connections.js](app/connections.js), [providers.js](app/providers.js) and [permissions.js](app/permissions.js) |
+| What went wrong, and the way back | [trouble.js](app/trouble.js) |
+| How anything looks, reads or behaves | [DESIGN.md](DESIGN.md), then the [pictures](design/SCREENS.md) and [components](design/COMPONENTS.md) |
 | Icons and banner | Edit the SVG files, then run `npm run assets` |
+
+## Change how Opensky looks
+
+Read [DESIGN.md](DESIGN.md) first. It applies to every window, menu, message and label, including ones written by a coding agent.
+
+1. Draw the change in [the prototype](design/prototype.html), with the screens for “no” and “it failed”.
+2. Add its name to [FLOWS.md](design/FLOWS.md), and update [COMPONENTS.md](design/COMPONENTS.md) if a part changed.
+3. Run `npm run design`, then `npm run design:screens -- <name>` in a graphical session to photograph it.
+4. Build it in the app with the names in `app/tokens.css`. `npm run check` fails on new raw colors, text sizes and corners.
+
+If you’re changing a rule or a token, send that on its own and say what it fixes.
 
 ## Before opening a pull request
 
@@ -58,6 +72,10 @@ Run `npm run screenshots` in a graphical session to capture the README gallery. 
 Edit the [article](docs/inside-opensky/README.md) and run `npm run post` to rebuild its GitHub Pages copy and charts. The interactive figure reads the [recorded points](docs/benchmarks/README.md) at build time. Check the medians and targets offline with `npm run results`. For a new benchmark, save the original responses and record any scoring corrections separately.
 
 ## Package a build
+
+The macOS and Windows packages include a speech server built from pinned [whisper.cpp](https://github.com/ggml-org/whisper.cpp) source and a 60 MB multilingual model. They also include the server from pinned [llama.cpp](https://github.com/ggml-org/llama.cpp) source, about 20 MB, for people who keep their AI on the computer. That model isn’t in the package. Opensky downloads it when someone chooses it. `npm run pack` and `npm run dist` prepare all of this. You’ll need Git, CMake and a C++ toolchain (Xcode Command Line Tools, or Visual Studio Build Tools with the C++ workload). The result is cached in `vendor/`. To change the version, edit the commit in [scripts/whisper.js](scripts/whisper.js) or [scripts/llama.js](scripts/llama.js). [packaging/servers](packaging/servers) holds the small addition that stops a server when Opensky ends.
+
+Build Windows packages on Windows. The script links the Visual C++ runtime into the server, because a clean PC doesn’t have it, and adds a second copy for processors without AVX. Run `npm run test:whisper -- <path to resources/whisper>` on the unpacked app to transcribe a public recording, restart a stopped server and check that a force quit leaves nothing running. `npm run test:llama -- <path to resources/llama>` starts the other server. Add `--model <folder>` with the two files named in [on-device.js](app/on-device.js) to test an answer too.
 
 Run `npm run dist -- --publish never` on the OS and architecture you’re targeting. For Linux x64, you can use `npm run dist:linux`. Building on the target OS lets npm install the correct optional Koffi binary.
 

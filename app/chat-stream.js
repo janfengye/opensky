@@ -213,4 +213,4 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw new IncompleteResponseError("The model response ended early.");
 }
 
-module.exports = { readMessage, IncompleteResponseError };
+module.exports = { events, readMessage, IncompleteResponseError };

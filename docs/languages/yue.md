@@ -110,8 +110,8 @@ Mac 同 Windows 嘅下載檔都有簽署。Apple 已經公證 Mac 應用程式�
 | Gemini Live · Google AI Studio | 預設 `gemini-4-live`，一路上傳把聲同畫面更新，文字答覆會喺指令列出現。純文字模式有需要先傳畫面。 | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 預設 `gpt-realtime-2.1`，短指令都可以試 mini。你開始講嗰陣傳一張圖，停口時畫面有變就再傳。費用同 ChatGPT 分開。 | [OpenAI API](https://platform.openai.com/api-keys) |
-| Vercel AI Gateway | 傳送文字同有需要嘅截圖。預設係收費較高嘅 `google/gemini-4-neon-fast`，可以揀支援圖片同工具呼叫嘅模型或輸入 `provider/model`。Whisper 喺本機轉錄把聲，文字同截圖會傳畀 Vercel 同模型供應商。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
-| OpenRouter API | 有得用嘅話預設係 `google/gemini-4-neon`。揀支援圖片同工具嘅模型。用語音要睇有冇 **Voice**。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
+| Vercel AI Gateway | 傳送文字同有需要嘅截圖。預設係收費較高嘅 `openai/gpt-6.1-terra`，可以揀支援圖片同工具呼叫嘅模型或輸入 `provider/model`。Whisper 喺本機轉錄把聲，文字同截圖會傳畀 Vercel 同模型供應商。 | [AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) |
+| OpenRouter API | 有得用嘅話預設係 `openai/gpt-6.1-terra`。揀支援圖片同工具嘅模型。用語音要睇有冇 **Voice**。 | [OpenRouter](https://openrouter.ai/settings/keys) · [Models](https://openrouter.ai/models) |
 | Ollama | `qwen3-vl:2b-instruct` · Whisper | [Ollama](../local.md#ollama) |
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |

@@ -430,6 +430,20 @@ test("Stop discards in-flight frames, pending setup and later socket events", as
   await connecting;
   assert(!other.ready);
 });
+test("ask after close is a no-op and schedules no turn timer", async (t) => {
+  let armed = 0;
+  const statuses = [];
+  const { bot } = setup(t, "gemini", {
+    arm: () => armed++,
+    status: (text) => statuses.push(text),
+  });
+  bot.close();
+  await bot.ask("hi");
+  assert.equal(armed, 0);
+  assert.deepEqual(statuses, []);
+  assert.equal(bot.turn, null);
+  assert.equal(bot.timer ?? null, null);
+});
 test("Google refreshes only an idle session and ignores old socket messages", async (t) => {
   const { bot, actions } = setup(t);
   const ws = await start(bot);

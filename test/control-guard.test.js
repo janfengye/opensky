@@ -247,9 +247,14 @@ test("an approval applies once to the original target and cannot come from model
     assert(needsReview(step));
   assert(!needsReview({ action: "scroll", dy: 100 }));
 });
-test("action approval level is saved and defaults to every action", () => {
+test("action approval level is saved and never loosens by itself", () => {
   const prefs = { provider: "chatgpt", model: "vision", preferences: "" };
-  assert.equal(saveConfig({}, prefs, {}, {}).reviewMode, "all");
+  assert.equal(saveConfig({}, prefs, {}, {}).reviewMode, "matters");
+  // Someone who set up an earlier version keeps being asked every time.
+  assert.equal(
+    saveConfig({ onboarded: true }, prefs, {}, {}).reviewMode,
+    "all",
+  );
   for (const mode of reviewModes)
     assert.equal(
       saveConfig({}, { ...prefs, reviewMode: mode }, {}, {}).reviewMode,
@@ -289,7 +294,7 @@ test("a new connection or custom API root resets action approval", () => {
     reviewMode: "never",
   };
   saved = saveConfig(saved, custom, storage, {});
-  assert.equal(saved.reviewMode, "all");
+  assert.equal(saved.reviewMode, "matters");
   saved = saveConfig(saved, { ...custom, reviewMode: "never" }, storage, {});
   assert.equal(saved.reviewMode, "never");
   assert.equal(
@@ -302,12 +307,15 @@ test("a new connection or custom API root resets action approval", () => {
     storage,
     {},
   );
-  assert.equal(saved.reviewMode, "all");
+  assert.equal(saved.reviewMode, "matters");
   saved = saveConfig(saved, { ...chatgpt, reviewMode: "never" }, storage, {});
-  assert.equal(saved.reviewMode, "all");
+  assert.equal(saved.reviewMode, "matters");
   saved = saveConfig(saved, { ...chatgpt, reviewMode: "never" }, storage, {});
   assert.equal(saved.reviewMode, "never");
   saved = saveConfig(saved, custom, storage, {});
+  assert.equal(saved.reviewMode, "matters");
+  // Moving to another AI never turns off questions someone asked for.
+  saved = saveConfig(saved, { ...chatgpt, reviewMode: "all" }, storage, {});
   assert.equal(saved.reviewMode, "all");
 });
 test("action approval levels ask for the selected subset of actions", async () => {
@@ -445,6 +453,19 @@ test("coordinate retry protection respects the gesture and ends with the command
   await guard.observe("before");
   await guard.before(click, noop);
   assert.deepEqual(events, ["ask", "ask", "ask"]);
+});
+test("an unverified positionless click cannot repeat while the screen is unchanged", async () => {
+  const { guard, events } = setup({ snapshot: () => view() });
+  const bare = { action: "click" };
+  await guard.observe("before");
+  await guard.before(bare, noop);
+  await guard.after(bare, false);
+  await guard.observe("before");
+  await assert.rejects(guard.before(bare, noop), /no visible effect/);
+  assert.deepEqual(events, ["ask"]);
+  // A different gesture or a positioned click is still allowed.
+  await guard.before({ action: "right_click" }, noop);
+  assert.deepEqual(events, ["ask", "ask"]);
 });
 test("a late screen update is sampled once without sending more input", async () => {
   const { guard, events } = setup({

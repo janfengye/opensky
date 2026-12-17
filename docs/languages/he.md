@@ -122,8 +122,8 @@
 | ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | בחרו **Sign in** או הריצו `codex login`. שמע ותמונה נשלחים אחרי הפסקה בדיבור. במודלים מתאימים **Fast** ו־**Ultrafast** מקצרים את ההשהיה מ־360 ל־260 מילישניות ועשויים להגדיל את צריכת מכסת Codex. כשל לא מעביר אתכם לחיוב API. |
 | Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | מזרים שמע ואת המסך הראשי. השתמשו ב־`gemini-4-live` עם מפתח Google, או ב־`google/gemini-3.8-live` עם מפתח OpenRouter וגישה בזמן אמת (אלפא). במצב טקסט תמונות נשלחות לפי הצורך. |
 | OpenAI API · Realtime | נדרש מפתח OpenAI API נפרד עם גישת Realtime. ברירת המחדל היא `gpt-realtime-2.1`. אפשר לבחור mini לפקודות קצרות. צילום נשלח בתחילת הדיבור ושוב אם המסך השתנה עד ההפסקה. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | הזינו מפתח gateway ובחרו `google/gemini-4-neon-fast`, מודל תמונות וכלים אחר או מזהה `provider/model` מותאם. תעריף Fast גבוה יותר. Whisper מתמלל מקומית. Vercel וספק המודל מקבלים תמלול ותמונות לפי הצורך. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | ברירת המחדל היא `google/gemini-4-neon` כשהוא זמין. בחרו מודל שתומך בתמונות וכלים. **Voice** מאפשר גם שליחת קטעי שמע. OpenRouter וספק המודל מקבלים את נתוני הבקשה. |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | הזינו מפתח gateway ובחרו `openai/gpt-6.1-terra`, מודל תמונות וכלים אחר או מזהה `provider/model` מותאם. Whisper מתמלל מקומית. Vercel וספק המודל מקבלים תמלול ותמונות לפי הצורך. |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | ברירת המחדל היא `openai/gpt-6.1-terra` כשהוא זמין. בחרו מודל שתומך בתמונות וכלים. **Voice** מאפשר גם שליחת קטעי שמע. OpenRouter וספק המודל מקבלים את נתוני הבקשה. |
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
 

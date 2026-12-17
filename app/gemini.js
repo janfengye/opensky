@@ -316,6 +316,7 @@ class Gemini {
     this.timer = setTimeout(expire, 30000);
   }
   async ask(text) {
+    if (this.closed) return;
     const turn = this.begin();
     turn.preparing = true;
     await this.connect();

@@ -122,8 +122,8 @@ Na vidiyo Opensky chọtara Instax Mini 13 pink na JB Hi-Fi, mepee nyocha ndị 
 | ChatGPT · [Codex CLI](https://developers.openai.com/codex/cli/) | Họrọ **Sign in** ma ọ bụ gbaa `codex login`. Mgbe ị kwụsịrị ikwu, ọ na-eziga obere olu na onyonyo. **Fast** na **Ultrafast** na-ebelata nkwụsị site na 360 ruo 260 ms n’ụdị kwekọrọ, ha nwekwara ike iji oke Codex karịa. Ọdịda anaghị agbanwe gaa n’ụgwọ API. |
 | Gemini Live · [Google AI Studio](https://aistudio.google.com/apikey)<br>Gemini Live · [OpenRouter](https://openrouter.ai/settings/keys) | Na-eziga olu na ihuenyo mbụ mgbe ọ na-ege ntị. Jiri `gemini-4-live` na igodo Google ma ọ bụ `google/gemini-3.8-live` na igodo OpenRouter nwere ikike realtime (alpha). N’usoro ederede, a na-eziga onyonyo mgbe achọrọ ya. |
 | OpenAI API · Realtime | Jiri igodo OpenAI API dị iche nwere ikike Realtime. Nhọrọ mbụ bụ `gpt-realtime-2.1`. Nwalee mini maka iwu mkpirikpi. Ọ na-eziga onyonyo mgbe okwu bidoro na onyonyo ọhụrụ ma ọ bụrụ na ihuenyo gbanwere. |
-| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Tinye igodo gateway, họrọ `google/gemini-4-neon-fast`, ụdị na-anabata onyonyo na ngwaọrụ, ma ọ bụ ID `provider/model`. Fast dị ọnụ karịa. Whisper na-ede olu n’ime kọmputa. Vercel na onye nwe ụdị AI na-enweta ederede na onyonyo achọrọ. |
-| [OpenRouter API](https://openrouter.ai/settings/keys) | `google/gemini-4-neon` bụ nhọrọ mbụ mgbe ọ dị. Họrọ ụdị na-anabata onyonyo na ngwaọrụ. **Voice** na-anabata obere olu. OpenRouter na onye nwe ụdị ahụ na-enweta arịrịọ. |
+| [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) | Tinye igodo gateway, họrọ `openai/gpt-6.1-terra`, ụdị na-anabata onyonyo na ngwaọrụ, ma ọ bụ ID `provider/model`. Whisper na-ede olu n’ime kọmputa. Vercel na onye nwe ụdị AI na-enweta ederede na onyonyo achọrọ. |
+| [OpenRouter API](https://openrouter.ai/settings/keys) | `openai/gpt-6.1-terra` bụ nhọrọ mbụ mgbe ọ dị. Họrọ ụdị na-anabata onyonyo na ngwaọrụ. **Voice** na-anabata obere olu. OpenRouter na onye nwe ụdị ahụ na-enweta arịrịọ. |
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `OPENAI_API_KEY`
 

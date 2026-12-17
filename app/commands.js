@@ -240,6 +240,7 @@ const actions = [
   "record",
   "wait",
 ];
+const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 const tool = {
@@ -256,7 +257,7 @@ const tool = {
         maxItems: maxSteps,
         items: {
           type: "object",
-          required: ["action"],
+          required: ["action", "effect"],
           properties: {
             action: { type: "string", enum: actions },
             x: number,
@@ -276,6 +277,12 @@ const tool = {
             seconds: {
               type: "number",
               description: "Recording length, 1–15 seconds",
+            },
+            effect: {
+              type: "string",
+              enum: effects,
+              description:
+                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Opensky asks the person first.",
             },
           },
         },

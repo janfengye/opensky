@@ -32,9 +32,20 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
   cancelled(signal);
   const bounds = await read(screen.bounds());
   const at = await read(screen.cursor());
-  // Model clicks and scrolls without a position use the pointer as it was.
+  // Model clicks and scrolls without a position use the latest pointer in the
+  // batch, or the cursor as it was before the batch started.
+  let positioned = null;
   const bound = steps.map((s) => {
+    if (
+      s.x != null &&
+      s.y != null &&
+      (s.action === "move" || pointer(s.action))
+    ) {
+      positioned = { x: s.x, y: s.y };
+      return s;
+    }
     if (!review || !pointer(s.action) || s.x != null) return s;
+    if (positioned) return { ...s, ...positioned };
     const x = ((at.x - bounds.x) * 1000) / bounds.width,
       y = ((at.y - bounds.y) * 1000) / bounds.height;
     if (!(x >= 0 && y >= 0 && x < 1000 && y < 1000))

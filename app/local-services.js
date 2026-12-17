@@ -11,6 +11,11 @@ function endpoint(name, env = process.env) {
     throw Error("Invalid local port for " + name + ".");
   return "http://127.0.0.1:" + port;
 }
+// The speech server packaged with Opensky. Without it, people run their own.
+let packaged = null;
+function usePackagedWhisper(server) {
+  packaged = server;
+}
 class WhisperUnavailable extends Error {
   constructor(
     text = "The service at {url} did not report ready. Check the whisper-server port and model.",
@@ -91,6 +96,20 @@ async function verifyOllama(model, request = fetch, signal) {
     throw Error("Choose an installed Ollama model with vision support.");
 }
 async function ready(name, request = fetch, signal) {
+  if (name === "whisper" && packaged) {
+    // Never look for another speech server when this installation is damaged.
+    if (packaged.incomplete)
+      throw new WhisperUnavailable(
+        "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.",
+      );
+    const url = await packaged.start().catch(() => {
+      throw new WhisperUnavailable(
+        "Voice couldn’t start. Try again, or reopen Opensky. You can still type.",
+      );
+    });
+    signal?.throwIfAborted();
+    return url;
+  }
   const health = await get(name, "/health", request, signal).catch((error) => {
     if (name !== "whisper") return null;
     signal?.throwIfAborted();
@@ -215,6 +234,11 @@ async function transcribe(wav, request, signal, language, tr) {
     throw Error(
       "Whisper has no speech model for this language. Type a command or choose another connection.",
     );
+  // Start the server before the time limit for this clip begins.
+  const server = packaged;
+  const url = server
+    ? await ready("whisper", request, signal)
+    : endpoint("whisper");
   const form = new FormData();
   form.append(
     "file",
@@ -239,7 +263,7 @@ async function transcribe(wav, request, signal, language, tr) {
       "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.",
       tr,
     );
-  const res = await request(endpoint("whisper") + "/inference", {
+  const res = await request(url + "/inference", {
     method: "POST",
     body: form,
     redirect: "error",
@@ -247,7 +271,9 @@ async function transcribe(wav, request, signal, language, tr) {
   }).catch((error) => {
     if (error.message === "fetch failed")
       throw Error(
-        "Local Whisper disconnected. Restart whisper-server and try again.",
+        server
+          ? "Voice stopped unexpectedly. Try again."
+          : "Local Whisper disconnected. Restart whisper-server and try again.",
       );
     throw timeout(error);
   });
@@ -273,6 +299,7 @@ async function transcribe(wav, request, signal, language, tr) {
 }
 module.exports = {
   WhisperUnavailable,
+  usePackagedWhisper,
   studioId,
   endpoint,
   localModel,

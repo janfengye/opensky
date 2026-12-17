@@ -142,8 +142,14 @@ function reporter({ json, stdout, stderr }) {
   const print = (stream, text) => stream.write(printable(text) + "\n");
   return (event) => {
     if (json) return print(stdout, JSON.stringify(event));
-    if (event.type === "done") return print(stdout, event.text);
-    if (event.type === "error") return print(stderr, event.message);
+    if (event.type === "done") {
+      previous = "";
+      return print(stdout, event.text);
+    }
+    if (event.type === "error") {
+      previous = "";
+      return print(stderr, event.message);
+    }
     const text = describe(event);
     const skip =
       event.type === "status" && previous && text.startsWith(previous);

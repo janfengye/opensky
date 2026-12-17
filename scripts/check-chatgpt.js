@@ -18,6 +18,15 @@ process.on("uncaughtException", (e) => {
   console.error(e);
   process.exit(1);
 });
+fs.writeFileSync(
+  path.join(dir, "preferences.json"),
+  JSON.stringify({
+    onboarded: true,
+    provider: "chatgpt",
+    model: "gpt-6.1-terra",
+    voice: false,
+  }),
+);
 require("../app/main");
 app
   .whenReady()
@@ -27,44 +36,27 @@ app
       w.webContents.getURL().endsWith("bar.html"),
     );
     const run = (code) => bar.webContents.executeJavaScript(code);
-
-    for (let i = 0; i < 100; i++) {
-      if (
-        await run(
-          'document.getElementById("account").textContent==="Connected to ChatGPT"',
-        )
-      )
-        break;
-      await wait(100);
-    }
-    assert.equal(
-      await run('document.getElementById("account").textContent'),
-      "Connected to ChatGPT",
+    const models = await run('sky.invoke("models")');
+    assert(models.length, "Sign in to ChatGPT in Opensky or Codex first");
+    const { id } = models.find((m) => m.id === "gpt-6.1-terra") || models[0];
+    await run(
+      `sky.invoke("connect", { connection: "chatgpt", model: ${JSON.stringify(id)} })`,
     );
-    console.log(
-      "Detected signed-in ChatGPT",
-      await run('$("modelList").value'),
-    );
-    if (process.env.SKY_TEST_IMAGES)
-      fs.writeFileSync(
-        "/tmp/sky4-signed.png",
-        (await bar.webContents.capturePage()).toPNG(),
-      );
+    console.log("Detected signed-in ChatGPT", id);
     const image =
       "data:image/png;base64," +
       fs
         .readFileSync(path.join(__dirname, "../assets/icon.png"))
         .toString("base64");
     await run(
-      `navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(Error('Real capture disabled'));media=async()=>"${image}";document.getElementById('settings').requestSubmit();document.getElementById('secondary').click()`,
+      `navigator.mediaDevices.getDisplayMedia=()=>Promise.reject(Error('Real capture disabled'));media=async()=>"${image}";0`,
     );
-    await wait(1500);
     await run(
       "sky.send('command','Name the dominant color of this icon in one word. Do not act.')",
     );
     for (let i = 0; i < 250; i++) {
       await wait(100);
-      const answer = await run('document.getElementById("answer").textContent');
+      const answer = await run('$("sheet").innerText');
       if (/blue/i.test(answer)) {
         console.log("Received correct icon color");
         await run("sky.send('stop')");
@@ -72,7 +64,7 @@ app
         app.quit();
         return;
       }
-      if (answer && !answer.includes("…")) throw Error(answer);
+      if (answer && (await run('mode === "idle"'))) throw Error(answer);
     }
     throw Error("Timed out");
   })

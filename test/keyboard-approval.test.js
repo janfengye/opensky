@@ -41,6 +41,7 @@ function desktop(platform) {
     "./linux": { linux: () => driver },
     "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
+    "./controls/front": { frontApp: () => null },
     "./controls/review": {
       reviewing: () => false,
       patchMatches: (a, b) => a === b,
@@ -57,7 +58,8 @@ function desktop(platform) {
   // Skip native startup and replace only the display, timing and input.
   const boot = compileFunction(
     readFileSync(filename, "utf8") +
-      `\nbar = { isDestroyed: () => false, isFocused: () => false, webContents: { send() {} } };
+      `\nconfig = { reviewMode: "all" };
+      bar = { isDestroyed: () => false, isFocused: () => false, webContents: { send() {} } };
       visibility = { park: () => false, restore() {} };
       guard.read = async () => String(state.frame);
       guard.delay = async () => {};

@@ -29,8 +29,8 @@ The CLI reads keys from the environment only. It never reads the keys saved in t
 
 | Provider     | Environment                                                                       | Default model                  |
 | ------------ | --------------------------------------------------------------------------------- | ------------------------------ |
-| `openrouter` | `OPENROUTER_API_KEY`                                                              | `google/gemini-4-neon`         |
-| `vercel`     | `AI_GATEWAY_API_KEY`                                                              | `google/gemini-4-neon-fast`    |
+| `openrouter` | `OPENROUTER_API_KEY`                                                              | `openai/gpt-6.1-terra`         |
+| `vercel`     | `AI_GATEWAY_API_KEY`                                                              | `openai/gpt-6.1-terra`         |
 | `custom`     | `OPENSKY_CUSTOM_BASE_URL` and, if the gateway needs one, `OPENSKY_CUSTOM_API_KEY` | none, pass `--model`           |
 | `ollama`     | none. Set `OPENSKY_OLLAMA_PORT` for a port other than 11434                       | `qwen3-vl:2b-instruct`         |
 | `chatgpt`    | none. Run `codex login` first                                                     | picked from your Codex account |

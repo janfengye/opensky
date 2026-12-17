@@ -12,3 +12,4 @@
 
 - [ ] I reviewed the full diff, including any generated or assistant-written changes.
 - [ ] I checked the relevant cases in [SECURITY.md](https://github.com/saadkamal/opensky/blob/main/SECURITY.md#reviewing-contributions) and listed anything still untested.
+- [ ] Anything people see or hear follows [DESIGN.md](https://github.com/saadkamal/opensky/blob/main/DESIGN.md), with before and after pictures above.

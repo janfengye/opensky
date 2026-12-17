@@ -67,10 +67,10 @@ test("a provider comes from the environment in table order", () => {
   const router = selectProvider({}, both);
   assert.equal(router.id, "openrouter");
   assert.equal(router.key, "sk-or-a");
-  assert.equal(router.model, "google/gemini-4-neon");
+  assert.equal(router.model, "openai/gpt-6.1-terra");
   const vercel = selectProvider({}, { AI_GATEWAY_API_KEY: "vck_b" });
   assert.equal(vercel.id, "vercel");
-  assert.equal(vercel.model, "google/gemini-4-neon-fast");
+  assert.equal(vercel.model, "openai/gpt-6.1-terra");
   assert.equal(
     selectProvider({ provider: "vercel", model: "x/y" }, both).model,
     "x/y",
@@ -270,6 +270,27 @@ test("stdin exits 0 when every request succeeds", async () => {
   assert.equal(await run.code, 0);
   assert.equal(run.stdout(), "one\ntwo\n");
   assert.equal(run.clients.length, 1);
+});
+
+test("stdin resets status deduplication after done and error", async () => {
+  const run = harness({
+    stdin: "first\nsecond\nthird\n",
+    async ask(client, text) {
+      if (text === "first") {
+        client.status("Looking…");
+        return client.done("ok first");
+      }
+      if (text === "second") {
+        client.status("Looking…");
+        return client.fail("Nope");
+      }
+      client.status("Looking… again");
+      client.done("ok third");
+    },
+  });
+  assert.equal(await run.code, 1);
+  assert.equal(run.stdout(), "ok first\nok third\n");
+  assert.equal(run.stderr(), "Looking…\nLooking…\nNope\nLooking… again\n");
 });
 
 test("a built-in command runs without the model", async () => {
@@ -737,6 +758,53 @@ test("a model click is bound to where the pointer was before the prompt", async 
   assert.deepEqual(d.log, [
     ["move", 100, 100],
     ["click", 100, 100],
+  ]);
+});
+
+test("a positionless click after a move in the same batch binds to the move target", async () => {
+  const d = screenDesk();
+  let pointer = { x: 100, y: 100 };
+  d.cursor = async () => pointer;
+  d.driver.move = async (p) => d.log.push(["move", p.x, p.y]) && (pointer = p);
+  const review = during(() => {});
+  const run = harness({
+    ...d,
+    ...review,
+    argv: ["move", "and", "click"],
+    ask: model([{ action: "move", x: 500, y: 500 }, { action: "click" }]),
+  });
+  assert.equal(await run.code, 0);
+  assert.deepEqual(review.shown, [
+    [
+      { action: "move", x: 500, y: 500 },
+      { action: "click", x: 500, y: 500 },
+    ],
+  ]);
+  assert.deepEqual(d.log, [
+    ["move", 500, 500],
+    ["move", 500, 500],
+    ["click", 500, 500],
+  ]);
+
+  // Works even when the pre-batch cursor started off the primary display.
+  const offscreen = screenDesk();
+  let offPointer = { x: -200, y: 100 };
+  offscreen.cursor = async () => offPointer;
+  offscreen.driver.move = async (p) =>
+    offscreen.log.push(["move", p.x, p.y]) && (offPointer = p);
+  const offReview = during(() => {});
+  const offRun = harness({
+    ...offscreen,
+    ...offReview,
+    argv: ["move", "onto", "display"],
+    ask: model([{ action: "move", x: 500, y: 500 }, { action: "click" }]),
+  });
+  assert.equal(await offRun.code, 0);
+  assert.deepEqual(offReview.shown, [
+    [
+      { action: "move", x: 500, y: 500 },
+      { action: "click", x: 500, y: 500 },
+    ],
   ]);
 });
 

@@ -9,8 +9,11 @@ const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
+const { connectorPath } = require("./connector");
 
 function command() {
+  const own = connectorPath();
+  if (own && existsSync(own)) return [own, []];
   const win = process.platform === "win32";
   const home = homedir();
   const folders = [
@@ -37,7 +40,7 @@ function command() {
     if (win && existsSync(js)) return ["node.exe", [js]];
   }
   throw Error(
-    "Install Codex CLI, then reopen Settings and sign in with ChatGPT.",
+    "Sign in with ChatGPT in Settings first. Opensky adds the Codex CLI for you.",
   );
 }
 
@@ -477,4 +480,4 @@ class Subscription {
     }
   }
 }
-module.exports = { Subscription, Server };
+module.exports = { Subscription, Server, command };

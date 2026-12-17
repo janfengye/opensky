@@ -21,6 +21,14 @@ The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells
 - **Linux.** Verify that sharing ends on Stop on [GNOME Wayland](https://github.com/saadkamal/opensky/issues/55). Check the [four experimental commands](docs/linux.md#niri-and-sway) on one display on [niri or Sway](https://github.com/saadkamal/opensky/issues/85).
 - **Regression tests.** In [#149](https://github.com/saadkamal/opensky/issues/149), show that replaying a workflow after a manual page change cannot click Next twice. In [#45](https://github.com/saadkamal/opensky/issues/45), start with a simulated desktop that changes focus during approval.
 
+## In progress · A simpler Opensky
+
+We’re rebuilding how Opensky looks and how you set it up, on macOS and Windows first and then Linux. You’ll be able to speak right after installing it, with no separate voice setup. Opensky will suggest an AI, walk you through each permission and ask for approval only when a mistake would cost something.
+
+<a href="design/SCREENS.md"><img src="design/screens/ai.jpg" width="400" alt="Design for choosing an AI, with ChatGPT suggested and three alternatives"></a> <a href="design/SCREENS.md"><img src="design/screens/bar-reply.jpg" width="400" alt="Design for the new bar, answering a question about a budget spreadsheet"></a>
+
+These are designs. They aren’t in a release yet. See [every screen](design/SCREENS.md), [each step](design/FLOWS.md) and [the rules behind them](DESIGN.md), including [what’s built so far](DESIGN.md#whats-built).
+
 ## Later · Larger changes
 
 We’ll revisit new providers, wider platform support and longer automation plans once the affected commands have repeatable tests and someone can maintain them. Proposals that expand access need a clear consent model, a way to stop safely and a failure test. A timer expiring is never consent.

@@ -20,8 +20,8 @@ test("Gemini 4 defaults respect explicit model choices and provider credentials"
   assert.equal(availableKey({ geminiSecret: "saved" }, {}), "gemini");
   const models = modelSettings({}, {});
   assert.equal(models.gemini, "gemini-4-live");
-  assert.equal(models.vercel, "google/gemini-4-neon-fast");
-  assert.equal(models.openrouter, "google/gemini-4-neon");
+  assert.equal(models.vercel, "openai/gpt-6.1-terra");
+  assert.equal(models.openrouter, "openai/gpt-6.1-terra");
   const saved = {
     vercel: "openai/gpt-5.4-mini",
     gemini: "gemini-3.8-live",

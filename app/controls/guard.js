@@ -1,5 +1,6 @@
 const { setTimeout: wait } = require("node:timers/promises");
 const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const { cost, needsHand } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -31,7 +32,11 @@ const mutates = (s) =>
   ["type", "press", "scroll", "open"].includes(s.action);
 function signature({ action, x, y, dy, text }, item) {
   if (action.includes("click")) {
-    if (!item) return { action, x, y };
+    if (!item) {
+      return Number.isFinite(x) && Number.isFinite(y)
+        ? { action, x, y }
+        : JSON.stringify([action]);
+    }
     return JSON.stringify([action, item.target.window, item.target.control.id]);
   }
   if (action === "scroll") return JSON.stringify([action, dy]);
@@ -60,6 +65,7 @@ class Guard {
     showLabel,
     delay = wait,
     reviewMode = () => "all",
+    front = () => null,
   }) {
     Object.assign(this, {
       access,
@@ -70,15 +76,18 @@ class Guard {
       showLabel,
       delay,
       reviewMode,
+      front,
     });
     this.reset();
   }
-  asks(step, item) {
+  asks(step, item, kind) {
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;
     const mode = this.reviewMode();
     if (mode === "never") return false;
+    // Ask when a mistake would pay, send, delete, move or record something.
+    if (mode === "matters") return !!kind;
     if (mode === "clicks") return step.action.includes("click");
     return true;
   }
@@ -90,14 +99,58 @@ class Guard {
     this.observation = this.retry = this.cached = this.attempt = null;
     this.unverified = false;
     this.unverifiedClick = false;
+    // Words typed for one request must never appear in a question about another.
+    this.typed = null;
+    this.typedBefore = false;
   }
   get signal() {
     return this.controller.signal;
   }
+  // Remember what Opensky typed and in which window, so “Send” can show the
+  // exact words. A window that can't be identified leaves them out. So does
+  // typing twice, because the last words may be only part of the message.
+  wrote(text) {
+    const app = this.front();
+    const again = this.typedBefore;
+    this.typedBefore = true;
+    this.typed = null;
+    if (!app || again) return;
+    if (!this.observation?.map) this.map().catch(() => {});
+    this.typed = {
+      app: app.id,
+      window: this.looked,
+      text,
+      at: performance.now(),
+    };
+  }
+  // Look again right before the question. The person may have moved to another
+  // window of the same app since the last screen was read.
+  async written(app, item) {
+    const last = this.typed;
+    if (!last || !app || last.app !== app.id) return "";
+    if (performance.now() - last.at >= 3e5) return "";
+    return (await this.inWindow(await last.window, item)) ? last.text : "";
+  }
+  async inWindow(window, item) {
+    if (!window) return false;
+    if (item)
+      return (
+        item.target.window === window &&
+        !!(await this.access.run("matches", item.target))
+      );
+    await this.map();
+    return (await this.looked) === window;
+  }
   map() {
     const bounds = this.bounds();
-    if (!bounds) return Promise.resolve([]);
-    return this.access.run("snapshot").then((s) => controlMap(s, bounds));
+    const snapshot = bounds
+      ? this.access.run("snapshot")
+      : Promise.resolve(null);
+    this.looked = snapshot.then(
+      (s) => s?.window || "",
+      () => "",
+    );
+    return snapshot.then((s) => (bounds ? controlMap(s, bounds) : []));
   }
   // Bind the review to the exact control shown, even when several have
   // the same name. Never replace it with a new snapshot at this position.
@@ -174,13 +227,32 @@ class Guard {
     if (!frame) stale();
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
-    if (review && (requireReview || this.asks(step, item))) {
-      if (!(await this.approve({ step, item, frame, signal })))
-        throw Error("Action cancelled");
+    const app = review ? this.front() : null;
+    const kind = review ? cost(step, { item, app }) : null;
+    if (review && (requireReview || this.asks(step, item, kind))) {
+      const typed = this.typed;
+      const words = await this.written(app, item);
+      signal.throwIfAborted();
+      const proposal = {
+        step,
+        item,
+        frame,
+        signal,
+        kind,
+        app,
+        words,
+        hand: needsHand(step, kind, item),
+      };
+      if (!(await this.approve(proposal))) throw Error("Action cancelled");
       signal.throwIfAborted();
       await this.delay(85);
       signal.throwIfAborted();
       await check(true);
+      // The question was about this app. Never answer it in another one.
+      if (app && this.front()?.id !== app.id) stale();
+      // It also quoted words from one window, so the key must go to that one.
+      if (words && !(await this.inWindow(await typed.window, item))) stale();
+      signal.throwIfAborted();
     }
     // A target must still look as it did in the proposal after confirmation.
     // This also protects unlabelled controls and apps with no accessibility API.
@@ -233,6 +305,8 @@ class Guard {
   }
   async after(step, more) {
     if (!mutates(step)) return "";
+    // Any other input can send the words or open another conversation.
+    if (!["type", "scroll"].includes(step.action)) this.typed = null;
     const { signal, observation } = this;
     if (!observation) return "";
     const next = async () => {

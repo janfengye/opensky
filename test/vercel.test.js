@@ -144,7 +144,7 @@ test("Whisper gets the audio, the gateway gets text and one fresh image after ea
       assert(!options.body.includes("YXVkaW8="));
       assert(!options.body.includes("input_audio"));
       const { messages, model, tools } = JSON.parse(options.body);
-      assert.equal(model, "google/gemini-4-neon-fast");
+      assert.equal(model, "openai/gpt-6.1-terra");
       assert.equal(tools[0].function.name, "desktop");
       assert.equal(messages.at(-1).content[1].image_url.url, "screen" + frames);
       if (frames === 1) {

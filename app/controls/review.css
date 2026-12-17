@@ -1,81 +1,69 @@
-* {
-  box-sizing: border-box;
-}
-body {
-  background: #151b28;
-  color: #f0f4ff;
-  font: 14px system-ui;
-  margin: 0;
-  padding: 16px 18px;
-  border: 1px solid #354258;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-header,
-footer {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 650;
-}
-.icon {
-  width: 23px;
-  height: 23px;
-}
-#title {
-  margin-left: auto;
-  color: #b9c6db;
-  font-weight: 500;
-}
 main {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
-  gap: 5px;
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
+  width: 352px;
 }
-#action {
-  font-size: 17px;
+header {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+  height: 42px;
+  padding: 0 6px 0 7px;
+}
+header img {
+  border-radius: var(--radius-small);
+  height: 28px;
+  width: 28px;
+}
+#waiting {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wave {
+  height: 26px;
+  width: 56px;
+}
+section {
+  padding: 4px 16px 16px;
 }
 #details {
-  white-space: pre-wrap;
+  max-height: 160px;
   overflow: auto;
-  overflow-wrap: anywhere;
-  line-height: 20px;
-  max-height: 95px;
+  white-space: pre-wrap;
+}
+#picture {
+  background: var(--color-well);
+  border-radius: var(--radius-tile);
+  height: 104px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  position: relative;
 }
 #preview {
+  display: block;
+  position: absolute;
+  width: 100%;
+}
+#preview.whole {
+  height: 100%;
   object-fit: contain;
-  max-width: 100%;
-  min-height: 0;
-  align-self: start;
-  border-radius: 5px;
 }
-p,
-kbd {
-  color: #afbed6;
-  font: 12px system-ui;
+#ring {
+  border: 3px solid var(--color-sky);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--color-primary);
+  height: 40px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
 }
-p {
-  margin: 10px 0;
+#how {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+  padding-top: 12px;
 }
-button {
-  padding: 9px 15px;
-  border-radius: 9px;
-  color: inherit;
-  background: #273348;
-  border: 0;
-  font: 600 14px system-ui;
-  cursor: pointer;
-}
-kbd {
-  margin-left: auto;
-}
-#allow {
-  background: #245ed5;
-}
-button:hover {
-  filter: brightness(120%);
+#how:empty {
+  display: none;
 }
