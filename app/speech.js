@@ -27,19 +27,27 @@ function noTranscript(client) {
   const message = "Whisper didn’t recognize a command. Try again or type it.";
   client.done(client.tr?.(message) ?? message);
 }
+// How long somebody can think in the middle of a sentence, in 20 ms blocks.
+// Only local speech can wait this long, because it knows the words by then and
+// doesn't keep a finished command waiting.
+const thinkingBlocks = 45;
 class Speech {
   constructor(start, submit, prepare, rate = 24000) {
     this.rate = rate;
+    // The shortest pause that can end a request.
     this.pauseBlocks = 18;
     this.prepare = prepare;
     this.start = start;
     this.submit = submit;
     this.reset();
   }
-  useLocalTranscription(recognize, onPartial) {
+  // `complete` says whether these words are a whole built-in command. It must
+  // not act on them.
+  useLocalTranscription(recognize, onPartial, complete = () => false) {
     this.pauseBlocks = 13;
     this.recognize = recognize;
     this.onPartial = onPartial;
+    this.complete = complete;
   }
   discardTranscript() {
     this.pending?.controller.abort();
@@ -72,10 +80,57 @@ class Speech {
     if (pending) {
       const text = await pending.result;
       signal.throwIfAborted();
-      if (pending.timeout) throw pending.timeout;
-      if (text) return text;
+      const { error, last } = pending;
+      // A timed-out clip already used the full Whisper budget. Other failures
+      // get one more try.
+      if (error && (last || error.cause?.name === "TimeoutError")) throw error;
+      if (text || last) return text;
     }
     return this.recognize(audio, signal);
+  }
+  // Turn what was said so far into text, on this computer only.
+  hear(last) {
+    const controller = new AbortController();
+    const pending = { controller, last };
+    this.pending = pending;
+    pending.result = this.recognize(
+      wave(Buffer.concat(this.parts), this.rate),
+      controller.signal,
+    )
+      .then(
+        (text) => (pending.text = text),
+        (error) => (pending.error = error),
+      )
+      .then(() => {
+        pending.settled = true;
+        if (this.pending === pending) this.decide();
+        return pending.text;
+      });
+  }
+  // The shortest pause is over. A whole command ends the request. Anything
+  // else gives the speaker time to go on.
+  decide() {
+    if (this.quiet < this.pauseBlocks || this.loud) return;
+    const { pending } = this;
+    if (!pending) return this.hear(true);
+    if (!pending.settled || pending.stale) return;
+    const { text, error, last } = pending;
+    if (text) {
+      if (this.complete(text)) this.end(true);
+    } else if (last || error?.cause?.name === "TimeoutError") this.end();
+    else this.hear(true);
+  }
+  end(command) {
+    if (this.pending?.stale) this.discardTranscript();
+    // The submitted turn now owns cancellation of the local request.
+    const { pending } = this;
+    this.pending = null;
+    const audio = wave(Buffer.concat(this.parts), this.rate);
+    this.reset();
+    // The bar leaves the picture only now. Until here it shows that Opensky is
+    // still listening, with Stop in reach.
+    if (!command) this.prepare?.();
+    this.submit(audio, pending);
   }
   reset() {
     this.discardTranscript();
@@ -103,47 +158,37 @@ class Speech {
         this.partialBlocks = 0;
       }
     } else {
-      if (loud && this.pending) this.discardTranscript();
+      this.loud = loud ? this.loud + 1 : 0;
+      // Later in a pause, a short noise isn't the speaker going on. In case it
+      // was a word after all, the whole clip is transcribed again at the end.
+      const talking = loud && (this.quiet < this.pauseBlocks || this.loud >= 4);
+      if (talking) this.discardTranscript();
+      else if (loud && this.pending) this.pending.stale = true;
       if (!loud) this.discardPartial();
-      if (loud && !this.partialRequest) {
+      if (talking && !this.partialRequest) {
         this.partialBlocks++;
         if (this.partialBlocks >= 15) {
           this.partialBlocks = 0;
           this.startPartial();
         }
       }
-      this.quiet = loud ? 0 : this.quiet + 1;
-      // Hide the bar while waiting for the end of speech. The screenshot itself
-      // is still acquired at submission so a resumed sentence gets a fresh view.
-      if (this.quiet === this.pauseBlocks - 7) {
-        this.prepare?.();
-        // Only Whisper can start early. Keep every action, screenshot and
-        // remote request behind the normal end-of-speech boundary.
-        // Limit repeat work on the local server during longer dictation.
-        if (this.recognize && this.parts.length <= 150 && this.attempts < 2) {
-          this.attempts++;
-          const controller = new AbortController();
-          const clip = wave(Buffer.concat(this.parts), this.rate);
-          // A timed-out clip already used the full Whisper budget. Report it
-          // only if this pause ends the sentence. Other failures can retry.
-          const pending = { controller };
-          pending.result = this.recognize(clip, controller.signal).catch(
-            (error) => {
-              if (error?.cause?.name === "TimeoutError")
-                pending.timeout = error;
-            },
-          );
-          this.pending = pending;
-        }
+      this.quiet = talking ? 0 : this.quiet + 1;
+      // Only Whisper can start early. Keep every action, screenshot and remote
+      // request behind the end of speech. Limit repeat work on the local
+      // server during longer dictation.
+      if (
+        this.recognize &&
+        this.quiet === this.pauseBlocks - 7 &&
+        this.parts.length <= 150 &&
+        this.attempts < 2
+      ) {
+        this.attempts++;
+        this.hear(false);
       }
-      if (this.quiet >= this.pauseBlocks || this.parts.length >= 1500) {
-        // The submitted turn now owns cancellation of the local request.
-        const pending = this.pending;
-        this.pending = null;
-        const audio = wave(Buffer.concat(this.parts), this.rate);
-        this.reset();
-        this.submit(audio, pending);
-      }
+      const limit = this.recognize ? thinkingBlocks : this.pauseBlocks;
+      if ((!loud && this.quiet >= limit) || this.parts.length >= 1500)
+        this.end();
+      else if (this.recognize) this.decide();
     }
   }
 }

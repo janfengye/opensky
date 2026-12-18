@@ -88,17 +88,123 @@ function windowsClick({ x, y }, [left, top, width, height], flag, count) {
   return events;
 }
 
+// Counts how often a mouse button went down, whoever asks about it. Windows says
+// once if a button was pressed since the last look, even if it's up again.
+function countPresses(read) {
+  const buttons = [1, 2, 4, 5, 6];
+  const down = new Set();
+  let count = 0;
+  function held(key) {
+    const state = read(key);
+    if (!buttons.includes(key)) return state;
+    if (state & 1 || (state < 0 && !down.has(key))) count++;
+    if (state < 0) down.add(key);
+    else down.delete(key);
+    return state;
+  }
+  held.clicks = () => {
+    buttons.forEach(held);
+    return count;
+  };
+  return held;
+}
+
+// Counts how often a key went down. Shift, Ctrl, Alt and the Windows key do
+// nothing by themselves. Opensky's own keys are up again before anyone looks.
+const modifiers = new Set([
+  16, 17, 18, 91, 92, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5,
+]);
+function countStrokes(held) {
+  let down = new Set(),
+    count = 0;
+  return () => {
+    const now = new Set(windowsKeys(held));
+    for (const key of now) if (!down.has(key) && !modifiers.has(key)) count++;
+    down = now;
+    return count;
+  };
+}
+
+// While the keyboard moves from one app to another, Windows names no window in
+// front, and often the taskbar in between. That usually takes less than 15 ms and
+// isn't a person taking over, so look again for a moment. Nothing may be sent
+// until a window is back, and the caller decides if it's the right one. `check`
+// runs after every pause and throws if someone takes over meanwhile. `passing`
+// tells which windows only pass through, unless it's the `expected` one.
+async function foreground(
+  active,
+  check,
+  delay = require("node:timers/promises").setTimeout,
+  { expected, passing = () => false } = {},
+) {
+  const deadline = performance.now() + 400;
+  for (;;) {
+    const window = active();
+    if (
+      (window && (window === expected || !passing(window))) ||
+      performance.now() >= deadline
+    )
+      return window;
+    await delay(5);
+    await check();
+  }
+}
+
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
 // receiving window time to process each code point, including surrogate pairs.
 // The caller must supply the window selected before any approval wait.
 async function typeWindowsText(text, driver, check, delay, target) {
   for (const character of text) {
     await check();
-    if (!target || driver.active() !== target)
+    const { active, passing } = driver;
+    const now =
+      target &&
+      (await foreground(active, check, delay, { expected: target, passing }));
+    if (!target || now !== target)
       throw Error("Paused · The target changed. Ask again.");
     await driver.type(character);
     await delay(15);
   }
+}
+
+// Split text into key events for a Mac, in parts of at most 60 characters. The
+// caller checks the window before each part. Calculator and other apps without
+// a text box read only the first character of an event, so short text and
+// numbers get an event for each. Long text would arrive too slowly that way.
+// A line break or tab on its own could press a button, so it stays with its
+// neighbors. Emoji, accents and joined letters are never cut, unless one is
+// longer than the 20 code units that macOS accepts.
+function* macText(text) {
+  const segments = new Intl.Segmenter("und", { granularity: "grapheme" });
+  const pieces = [...segments.segment(text)].flatMap(({ segment }) =>
+    segment.length > 20 ? segment.match(/.{1,10}/gsu) : segment,
+  );
+  const alone =
+    !/\p{Cc}/u.test(text) && (pieces.length <= 60 || !/\p{L}/u.test(text));
+  const size = (value) => [...value].length;
+  let part = [],
+    total = 0;
+  for (const piece of pieces) {
+    const length = size(piece);
+    const control = /^\p{Cc}+$/u.test(piece);
+    if (total + length > 60 && !control) {
+      yield part;
+      part = [];
+      total = 0;
+    }
+    total += length;
+    const joined = (part.at(-1) ?? "") + piece;
+    if (
+      alone ||
+      !part.length ||
+      // Leave room for a line break after it.
+      joined.length > (control ? 20 : 18) ||
+      (size(joined) > 12 && !control)
+    )
+      part.push(piece);
+    else part[part.length - 1] = joined;
+  }
+  if (part.length) yield part;
 }
 
 // Windows fires on key down. Only keys held at the first sample may
@@ -136,8 +242,10 @@ function waitForApprovalRelease(held, options) {
   return waitForRelease(held, [13, 16, 17, 0xa0, 0xa1, 0xa2, 0xa3], options);
 }
 
-function waitForEnterRelease(held, options) {
-  return waitForRelease(held, [13], options);
+// People who type fast press Enter before the last letter is up. `keys` are the
+// ones that were down when they sent the command. All of them have to lift.
+function waitForEnterRelease(held, { keys = [13], ...options }) {
+  return waitForRelease(held, keys, options);
 }
 
 module.exports = {
@@ -145,9 +253,14 @@ module.exports = {
   movedDuringAction,
   watchMovement,
   alignWindowsPointer,
+  windowsKeys,
   windowsTyping,
   windowsClick,
+  countPresses,
+  countStrokes,
+  foreground,
   typeWindowsText,
+  macText,
   waitForApprovalRelease,
   waitForEnterRelease,
 };

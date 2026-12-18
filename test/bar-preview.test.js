@@ -139,6 +139,7 @@ function loadBar(options = {}) {
     // The two buttons under a message.
     buttons: () => get("sheet").children.at(-1).children,
     ui: (name, data) => emit(name, data),
+    key: (event) => sandbox.document.onkeydown(event),
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
 }
@@ -380,4 +381,35 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.deepEqual(sent, []);
   await ui("reset");
   assert.equal(stopped, 1);
+});
+
+test("the bar takes a new request after someone took over", async () => {
+  const pause = async () => {
+    const bar = loadBar();
+    await bar.ui("end", { kind: "paused", text: "Paused. You took over." });
+    assert.equal(bar.get("carry").hidden, false);
+    assert.equal(bar.get("prompt").hidden, true);
+    return bar;
+  };
+  // Opening it again.
+  const opened = await pause();
+  await opened.ui("opened");
+  assert.equal(opened.get("carry").hidden, true);
+  assert.equal(opened.get("prompt").hidden, false);
+  // Typing. The first letter counts, and nothing has to be stopped.
+  const typed = await pause();
+  typed.key({ key: "h", target: {}, preventDefault() {} });
+  assert.equal(typed.get("prompt").hidden, false);
+  assert.equal(typed.get("prompt").value, "h");
+  assert.deepEqual(typed.sent, []);
+  // With the microphone still on, typing turns it off, as it does while
+  // Opensky listens.
+  const heard = loadBar();
+  await heard.submit();
+  await heard.ui("end", { kind: "paused", text: "Paused. You took over." });
+  assert.equal(heard.get("carry").hidden, false);
+  heard.sent.length = 0;
+  heard.key({ key: "h", target: {}, preventDefault() {} });
+  assert.equal(heard.get("prompt").value, "h");
+  assert.deepEqual(heard.sent, [["stop"]]);
 });

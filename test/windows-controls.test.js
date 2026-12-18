@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { PassThrough } = require("node:stream");
 const { spawnSync } = require("node:child_process");
-const { createAdapter } = require("../app/controls/windows");
+const { createAdapter, createKeys } = require("../app/controls/windows");
 
 const window = "a".repeat(64);
 const control = {
@@ -19,7 +19,7 @@ const target = { window, control };
 const snapshot = { window, controls: [control] };
 
 // No UI Automation calls. The test drives both sides of the helper handshake.
-function bridge() {
+function bridge(limits) {
   const child = new EventEmitter();
   child.exitCode = null;
   child.stdin = new PassThrough();
@@ -42,7 +42,7 @@ function bridge() {
   child.adapter = createAdapter((file, args, options) => {
     child.command = { file, args, options };
     return child;
-  });
+  }, limits);
   return child;
 }
 
@@ -198,13 +198,68 @@ test("Windows kills a cancelled probe and ignores late data", async () => {
   assert.equal(fresh.command, undefined);
 });
 
-test("Windows bounds unresponsive helpers", async (t) => {
+test("Windows bounds unresponsive helpers and doesn't take silence for a no", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const child = bridge();
-  const result = child.adapter.matches(target);
-  t.mock.timers.tick(1999);
-  assert.equal(child.killed, true);
-  assert.equal(await result, false);
+  for (const [method, answer] of [
+    ["snapshot", null],
+    ["matches", "late"],
+    ["press", "unsent"],
+  ]) {
+    const child = bridge();
+    const result = child.adapter[method](target);
+    t.mock.timers.tick(1999);
+    assert.equal(child.killed, true);
+    assert.equal(await result, answer);
+    assert.equal(child.lines.length, 1);
+    // PowerShell that can't be started says nothing about the button either.
+    const broken = bridge();
+    const failed = broken.adapter[method](target);
+    broken.emit("error", Error("spawn"));
+    assert.equal(await failed, answer);
+    // It started in time and the app hasn't answered since. That isn't a slow
+    // computer, and the button may be gone.
+    const stuck = bridge();
+    const silent = stuck.adapter[method](target);
+    stuck.stdout.write('"ready"\r\n');
+    await new Promise(setImmediate);
+    t.mock.timers.tick(1999);
+    assert.equal(await silent, method === "snapshot" ? null : false);
+    // It started with too little time left to tell.
+    const slow = bridge();
+    const tardy = slow.adapter[method](target);
+    t.mock.timers.tick(1500);
+    slow.stdout.write('"rea');
+    slow.stdout.write('dy"\r\n');
+    await new Promise(setImmediate);
+    t.mock.timers.tick(499);
+    assert.equal(await tardy, answer);
+    // The answer still counts after it said that it's ready.
+    if (method === "press") continue;
+    const fine = bridge();
+    const good = fine.adapter[method](target);
+    fine.stdout.write('"ready"\r\n');
+    fine.send(snapshot);
+    fine.close();
+    assert.deepEqual(await good, method === "snapshot" ? snapshot : true);
+  }
+  // An answer with too little time left to hear how the press went: don't
+  // press, and say so.
+  const tight = bridge({ timeout: 300 });
+  const pressed = tight.adapter.press(target);
+  tight.send(snapshot);
+  await new Promise(setImmediate);
+  assert.equal(await pressed, "unsent");
+  assert.equal(tight.lines.length, 1);
+  // Once the press may have gone out, or while somebody is taking over, silence
+  // is never an invitation to click again.
+  for (const check of [async () => true, () => new Promise(() => {})]) {
+    const child = bridge();
+    const result = child.adapter.press({ ...target, check });
+    child.send(snapshot);
+    await new Promise(setImmediate);
+    t.mock.timers.tick(1999);
+    assert.equal(await result, false);
+  }
 });
 
 // Send a real newline-delimited request. Stop just before the first desktop
@@ -259,7 +314,10 @@ exit 0`,
         .filter(Boolean)
         .join("\n"),
     );
-    assert.equal(result.stdout.trim(), "ActiveWindow:" + process.pid);
+    assert.deepEqual(result.stdout.trim().split(/\r?\n/), [
+      '"ready"',
+      "ActiveWindow:" + process.pid,
+    ]);
   },
 );
 
@@ -295,4 +353,197 @@ test("Windows cannot proceed after cancellation during an async check", async ()
   resolve(true);
   assert.equal(await result, false);
   assert.equal(child.lines.length, 1);
+});
+
+// The helper that says where keys go. It stays ready between questions.
+function keys(idle) {
+  const children = [];
+  const adapter = createKeys((file, args, options) => {
+    const child = new EventEmitter();
+    Object.assign(child, { exitCode: null, file, args, options, asked: [] });
+    child.stdin = new PassThrough();
+    child.stdout = new PassThrough();
+    child.stdin.on("data", (chunk) =>
+      child.asked.push(...chunk.toString().trim().split("\n").map(JSON.parse)),
+    );
+    child.kill = () => {
+      child.killed = true;
+    };
+    child.answer = (focus, id = child.asked.at(-1).id) =>
+      child.stdout.write(JSON.stringify({ id, focus }) + "\r\n");
+    children.push(child);
+    return child;
+  }, idle);
+  return { adapter, children };
+}
+const turn = () => new Promise(setImmediate);
+const focus = {
+  window,
+  frame: { x: 0, y: 0, width: 900, height: 700 },
+  field: { id: "c".repeat(64), x: 10, y: 20, width: 300, height: 30 },
+};
+
+test("Windows says which control gets the keys from one helper", async () => {
+  const { adapter, children } = keys();
+  adapter.warm();
+  await turn();
+  const [child] = children;
+  assert.equal(child.options.env.OPENAI_API_KEY, undefined);
+  // Getting ready reads nothing about any window.
+  assert.deepEqual(child.asked, [{ follow: true, id: 1 }]);
+  // Until then the answer is unknown, and nobody waits for it.
+  assert.equal(await adapter.focus(), null);
+  assert.equal(child.asked.length, 1);
+  child.answer(null);
+  await turn();
+  const first = adapter.focus();
+  await turn();
+  assert.deepEqual(child.asked[1], { self: process.pid, follow: true, id: 2 });
+  child.answer({
+    ...focus,
+    title: "private",
+    field: { ...focus.field, name: "private" },
+  });
+  assert.deepEqual(await first, focus);
+  const second = adapter.focus();
+  await turn();
+  child.answer({ ...focus, field: null });
+  assert.deepEqual(await second, { ...focus, field: null });
+  assert.equal(children.length, 1);
+  adapter.dispose();
+  assert.equal(child.killed, true);
+});
+
+async function ready(desk) {
+  desk.adapter.warm();
+  await turn();
+  desk.children.at(-1).answer(null);
+  await turn();
+  return desk;
+}
+
+test("Windows treats an odd answer about the keys as unknown", async () => {
+  const { adapter, children } = await ready(keys());
+  for (const [answer, expected] of [
+    [null, null],
+    [{ ...focus, window: "x" }, null],
+    [
+      { ...focus, field: { ...focus.field, id: "" } },
+      { ...focus, field: null },
+    ],
+    [
+      { ...focus, field: { ...focus.field, width: 0 } },
+      { ...focus, field: null },
+    ],
+    [
+      { ...focus, field: { ...focus.field, x: "1" } },
+      { ...focus, field: null },
+    ],
+    [
+      { ...focus, frame: null },
+      { ...focus, frame: null },
+    ],
+  ]) {
+    const asked = adapter.focus();
+    await turn();
+    children[0].answer(answer);
+    assert.deepEqual(await asked, expected);
+  }
+  adapter.dispose();
+});
+
+test("Windows never mixes up a late answer, and replaces a broken helper", async (t) => {
+  const desk = await ready(keys());
+  const { adapter, children } = desk;
+  const controller = new AbortController();
+  const late = adapter.focus({ signal: controller.signal });
+  await turn();
+  controller.abort();
+  assert.equal(await late, null);
+  const next = adapter.focus();
+  await turn();
+  children[0].answer({ ...focus, window: "d".repeat(64) }, 2);
+  children[0].answer(focus, 3);
+  assert.deepEqual(await next, focus);
+  assert.equal(children.length, 1);
+  const broken = adapter.focus();
+  await turn();
+  children[0].stdout.write("no JSON\n");
+  assert.equal(await broken, null);
+  assert.equal(children[0].killed, true);
+  // The next question starts another one.
+  assert.equal(await adapter.focus({ signal: AbortSignal.abort() }), null);
+  assert.equal(children.length, 1);
+  assert.equal(await adapter.focus(), null);
+  await turn();
+  children[1].answer(null);
+  await turn();
+  const gone = adapter.focus();
+  await turn();
+  children[1].exitCode = 1;
+  children[1].emit("close", 1);
+  assert.equal(await gone, null);
+  // One that never answers is stuck. Starting may take much longer.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  await adapter.focus();
+  t.mock.timers.tick(29_999);
+  assert.equal(children[2].killed, undefined);
+  children[2].answer(null, children[2].asked[0]?.id ?? 5);
+  await turn();
+  const never = adapter.focus();
+  t.mock.timers.tick(5000);
+  assert.equal(await never, null);
+  assert.equal(children[2].killed, true);
+});
+
+test("Windows ends the helper after a while without work", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { adapter, children } = keys(1000);
+  adapter.warm();
+  t.mock.timers.tick(999);
+  assert.equal(children[0].killed, undefined);
+  t.mock.timers.tick(1);
+  assert.equal(children[0].killed, true);
+});
+
+// The real helper, with no question about the desktop.
+test(
+  "Windows keeps the real helper ready until its input closes",
+  { skip: process.platform !== "win32" },
+  async () => {
+    const { adapter, children } = keys();
+    adapter.warm();
+    const { file, args, options } = children[0];
+    adapter.dispose();
+    const ask = [
+      { follow: true, id: 1 },
+      { follow: true, id: 2 },
+    ];
+    const result = spawnSync(file, args, {
+      ...options,
+      stdio: "pipe",
+      input: ask.map((line) => JSON.stringify(line) + "\n").join(""),
+      encoding: "utf8",
+      timeout: 15_000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(
+      result.stdout.trim().split(/\r?\n/).map(JSON.parse),
+      ask.map(({ id }) => ({ id, focus: null })),
+    );
+  },
+);
+
+test("Windows stops starting a helper that never answers", async () => {
+  const { adapter, children } = keys();
+  for (let i = 0; i < 20; i++) {
+    assert.equal(await adapter.focus(), null);
+    await turn();
+    const child = children[i];
+    child?.emit("error", Error("not allowed"));
+    child?.emit("close");
+    await turn();
+  }
+  assert.equal(children.length, 3);
+  adapter.dispose();
 });

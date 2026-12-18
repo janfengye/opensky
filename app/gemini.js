@@ -241,7 +241,8 @@ class Gemini {
           this.ready = true;
           this.finishConnect = null;
           this.screen = new ScreenStream(
-            this.frame,
+            // Whether somebody asked for something, or it's only listening.
+            (background) => this.frame(background, !!this.turn),
             (data) => this.send(this.wire.image(data)),
             (e) => fail(e.message),
           );

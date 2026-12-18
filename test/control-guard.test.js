@@ -213,10 +213,15 @@ test("Chinese pointing leaves ambiguous, stale and compound requests alone", asy
 test("centered navigation buttons require approval before native activation", async () => {
   const { guard, events } = setup({ screen: ["before", "after"] });
   await guard.observe("before");
-  assert.deepEqual(await guard.before(click, noop), { pressed: true });
+  // A slow app can take a while. Clicks from then on are the person's.
+  let clicks = 4;
+  guard.clicks = () => clicks++;
+  const pressed = await guard.before(click, noop);
+  assert.equal(pressed.pressed, true);
+  assert(pressed.hands.clicks < clicks);
   assert.deepEqual(events, ["ask", "press"]);
   assert.match(await guard.after(click, false), /screen changed/);
-  assert.equal(guard.takeFrame(), "after");
+  assert.equal(guard.takeFrame().frame, "after");
   assert.equal(guard.takeFrame(), null);
   for (const step of [
     click,
@@ -402,7 +407,8 @@ test("reducing model prompts never waives sensitive workflow approvals", async (
 
 test("if an approved target changes, or a native press fails, never retry with the pointer", async () => {
   for (const options of [
-    { screen: ["changed"] },
+    // It stays changed, however often Opensky looks.
+    { screen: Array(9).fill("changed") },
     { press: () => false },
     {
       press: () => {
@@ -417,6 +423,68 @@ test("if an approved target changes, or a native press fails, never retry with t
     await guard.observe("before");
     await assert.rejects(guard.before(click, noop), /Paused/);
     assert.deepEqual(events, options.screen ? ["ask"] : ["ask", "press"]);
+  }
+});
+test("a button check that the helper was too slow for leaves it to the picture", async () => {
+  // Nothing was pressed. The window must be the one the button was seen in.
+  const focus = (window) => async () =>
+    window && { window, frame: null, field: null };
+  const start = async (options) => {
+    const { guard, events } = setup({ press: () => "unsent", ...options });
+    guard.access.focus = focus("private-window");
+    await guard.observe("before");
+    return { guard, events, result: await guard.before(click, noop) };
+  };
+  const { guard, events, result } = await start();
+  assert.equal(result.pressed, undefined);
+  await guard.recheck(result, click);
+  // It isn't asked again, because that would take as long.
+  assert.deepEqual(events, ["ask", "press"]);
+
+  const moved = await start({ screen: ["before", "moved"] });
+  await assert.rejects(moved.guard.recheck(moved.result, click), /changed/);
+  for (const window of ["other", null]) {
+    const elsewhere = await start();
+    elsewhere.guard.access.focus = focus(window);
+    await assert.rejects(
+      elsewhere.guard.recheck(elsewhere.result, click),
+      /changed/,
+    );
+  }
+
+  // The same for a click next to the middle of a button. Only the helper's own
+  // slow start counts. An app that doesn't answer, or no answer for any other
+  // reason, still stops the click.
+  const beside = { ...click, x: 515 };
+  for (const [answer, window, goes] of [
+    [true, null, true],
+    ["late", "private-window", true],
+    ["late", "other", false],
+    ["late", null, false],
+    [null, "private-window", false],
+    [false, "private-window", false],
+    [
+      // An app that doesn't answer until Opensky gives up.
+      ({ signal }) =>
+        new Promise((done) => signal.addEventListener("abort", () => done())),
+      "private-window",
+      false,
+    ],
+  ]) {
+    const { guard } = setup({
+      matches: (arg) => (typeof answer === "function" ? answer(arg) : answer),
+    });
+    guard.access.focus = focus(window);
+    await guard.observe("before");
+    const result = await guard.before(beside, noop);
+    const again = guard.recheck(result, beside);
+    if (goes) await again;
+    else await assert.rejects(again, /changed/, String(answer));
+    // Words are only quoted for the window they were typed in.
+    const [item] = await guard.map();
+    guard.access.pending = null;
+    assert.equal(await guard.inWindow("private-window", item), goes);
+    assert.equal(await guard.inWindow("other", item), false);
   }
 });
 test("a fresh patch is checked at the raw click even if the app lacks controls", async () => {
@@ -544,7 +612,7 @@ test("unrelated motion cannot confirm a click or unlock dependent input", async 
     /near the click.*Remaining actions were skipped/,
   );
   assert.deepEqual(samples, ["clock1", "clock2"]);
-  assert.equal(guard.takeFrame(), "clock2");
+  assert.equal(guard.takeFrame().frame, "clock2");
   assert.equal(guard.unverifiedClick, true);
   await assert.rejects(
     guard.before({ action: "press", text: "enter" }, noop),
@@ -611,13 +679,13 @@ test("delayed local feedback counts and unrelated actions keep whole-frame check
   };
   await guard.observe("before");
   assert.match(await guard.after(click, false), /screen changed/);
-  assert.equal(guard.takeFrame(), "local");
+  assert.equal(guard.takeFrame().frame, "local");
   assert.equal(guard.unverified, false);
   assert.match(
     await guard.after({ action: "scroll", dy: 3 }, false),
     /screen changed/,
   );
-  assert.equal(guard.takeFrame(), "scrolled");
+  assert.equal(guard.takeFrame().frame, "scrolled");
 });
 test("cancellation discards pending approval and verification", async () => {
   const { guard, events } = setup({

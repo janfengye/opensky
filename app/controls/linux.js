@@ -1,10 +1,11 @@
 const { execFile } = require("node:child_process");
+const { focusData } = require("./map");
 
 // Optional system bindings (python3-dbus and python3-xlib). Use the AT-SPI
 // wire protocol directly so an object is identified by its unique bus owner
 // and path across calls. Never request the text, value, or title of a window.
 const helper = String.raw`
-import dbus, hashlib, json, os, re, sys
+import dbus, hashlib, json, os, re, sys, time
 from collections import deque
 from Xlib import Xatom, display
 
@@ -18,6 +19,8 @@ ROLES = {7: 'checkbox', 35: 'menuitem', 37: 'tab', 43: 'button',
 WINDOWS = {16, 23, 69}  # dialog, frame, window
 INPUTS = {11, 40, 51, 52, 61, 79}  # combo, password, slider, spin, text, entry
 ACTIVE = 1 << 1
+EDITABLE = 1 << 7
+FOCUSED = 1 << 12
 VISIBLE = (1 << 25) | (1 << 30)  # showing and visible
 ENABLED = (1 << 8) | (1 << 24)   # enabled and sensitive
 EXCLUDED = (1 << 6) | (1 << 7) | (1 << 15) | (1 << 27)  # defunct, editable, iconified, stale
@@ -170,6 +173,30 @@ def verify(win, frame, owner, target, press):
         return False
     return not press or bool(call(obj, 'DoAction', 'i', 0, interface=ACTION))
 
+def keyboard(win):
+    # The control that gets the keys, as an opaque ID and a place. Never ask for
+    # its name or text. The outermost match also covers what is inside it.
+    until = time.monotonic() + 0.4
+    pending = deque([win])
+    for _ in range(400):
+        if not pending or time.monotonic() > until:
+            return None
+        obj = pending.popleft()
+        if obj[0] != win[0]:
+            continue
+        bits = call(obj, 'GetState')[0]
+        if bits & VISIBLE != VISIBLE:
+            continue
+        if bits & FOCUSED and obj != win:
+            left, top, width, height = extents(obj)
+            if width <= 0 or height <= 0:
+                return None
+            return dict(id=identity(obj), x=left, y=top, width=width, height=height)
+        # Never look inside a text box or a password field.
+        if not bits & EDITABLE and call(obj, 'GetRole') != 40:
+            pending.extend(children(obj))
+    return None
+
 def main(request):
     global x, root, screen, bus
     x = display.Display()
@@ -190,6 +217,16 @@ def main(request):
         if state(win) & ACTIVE and focused() == owner:
             return dict(window=token, controls=controls)
         return None
+    if request['op'] == 'focus':
+        try:
+            field = keyboard(win)
+        except Exception:
+            field = None
+        if not state(win) & ACTIVE or focused() != owner:
+            return None
+        left, top, width, height = frame
+        return dict(window=token, field=field,
+                    frame=dict(x=left, y=top, width=width, height=height))
     if token != request['window']:
         return False
     return verify(win, frame, owner, request['control'], request['op'] == 'press')
@@ -278,7 +315,13 @@ function createAdapter({
     return (await run({ op, window, control: expected }, signal)) === true;
   }
 
+  async function focus({ signal } = {}) {
+    const reply = await run({ op: "focus" }, signal);
+    return focusData(reply, token);
+  }
+
   return {
+    focus,
     snapshot: ({ signal } = {}) => run({ op: "snapshot" }, signal),
     matches: (target) => check("matches", target),
     press: (target) => check("press", target),

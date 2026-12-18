@@ -1,5 +1,6 @@
 // Names the app that will receive a key or click. Opensky uses this to tell a
 // search field from a terminal or a chat. It stays on this computer.
+const { setTimeout: wait } = require("node:timers/promises");
 let read;
 function mac() {
   const ffi = require("koffi");
@@ -11,6 +12,7 @@ function mac() {
   const text = lib.func("objc_msgSend", "const char *", ["void *", "void *"]);
   const number = lib.func("objc_msgSend", "int", ["void *", "void *"]);
   const pid = name("processIdentifier");
+  const bundle = name("bundleURL");
   const workspace = send(find("NSWorkspace"), name("sharedWorkspace"));
   const string = (object, key) => {
     const value = object && send(object, name(key));
@@ -20,7 +22,13 @@ function mac() {
     const app = send(workspace, name("frontmostApplication"));
     const id = string(app, "bundleIdentifier");
     return id
-      ? { id, name: string(app, "localizedName"), pid: number(app, pid) }
+      ? {
+          id,
+          name: string(app, "localizedName"),
+          // The name on disk, which is the same in every language.
+          file: string(send(app, bundle), "lastPathComponent"),
+          pid: number(app, pid),
+        }
       : null;
   };
 }
@@ -131,4 +139,56 @@ function frontApp(platform = process.platform) {
     return null;
   }
 }
-module.exports = { frontApp, frontWindow, settledWindow };
+// macOS brings Opensky forward when somebody clicks in one of its windows, even
+// in one that can't take the keyboard. After “Allow”, the keys would then go to
+// the bar. Give them back to the app the person was in. Opensky still checks
+// that it's the app from the question before it does anything.
+function bringForward(pid) {
+  const ffi = require("koffi");
+  const lib = ffi.load("/usr/lib/libobjc.A.dylib");
+  const find = lib.func("void *objc_getClass(const char *)");
+  const name = lib.func("void *sel_registerName(const char *)");
+  const get = lib.func("objc_msgSend", "void *", ["void *", "void *", "int"]);
+  const activate = lib.func("objc_msgSend", "bool", [
+    "void *",
+    "void *",
+    "uint64_t",
+  ]);
+  const app = get(
+    find("NSRunningApplication"),
+    name("runningApplicationWithProcessIdentifier:"),
+    pid,
+  );
+  if (app) activate(app, name("activateWithOptions:"), 0);
+}
+function keepFront({
+  read = frontApp,
+  activate = bringForward,
+  own = process.pid,
+  delay = wait,
+} = {}) {
+  let last = null;
+  const look = () => {
+    const app = read();
+    if (app?.pid && app.pid !== own) last = app.pid;
+  };
+  look();
+  const timer = setInterval(look, 100);
+  const stop = () => clearInterval(timer);
+  return {
+    stop,
+    async restore(signal) {
+      stop();
+      // The click arrives a moment before macOS brings Opensky forward, so
+      // wait until it hasn't happened for a while.
+      for (let i = 0, calm = 0; i < 40 && calm < 8; i++) {
+        if (signal.aborted) return;
+        const forward = read()?.pid === own;
+        calm = forward ? 0 : calm + 1;
+        if (forward && last) activate(last);
+        await delay(20);
+      }
+    },
+  };
+}
+module.exports = { keepFront, frontApp, frontWindow, settledWindow };

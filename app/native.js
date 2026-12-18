@@ -1,8 +1,11 @@
 // Bind once. No shell or helper process on the input path.
 const ffi = require("koffi");
 const {
+  windowsKeys,
   windowsTyping,
   windowsClick,
+  countPresses,
+  countStrokes,
   waitForApprovalRelease,
   waitForEnterRelease,
 } = require("./input-guard");
@@ -74,13 +77,20 @@ function quartz() {
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
   const held = lib.func("bool CGEventSourceButtonState(int, uint32_t)");
-  const emit = (e) => {
-    post(0, e);
+  const counter = lib.func(
+    "uint32_t CGEventSourceCounterForEventType(int, uint32_t)",
+  );
+  const emit = (e, place = 0) => {
+    post(place, e);
     release(e);
   };
   return {
     typing: () => idle(1, 10) < 0.032,
     pressing: () => [0, 1, 2].some((button) => held(1, button)),
+    // How often a mouse button has gone down. Only the difference means something.
+    clicks: () => [1, 3, 25].reduce((sum, type) => sum + counter(1, type), 0),
+    // The same for keys. What Opensky types isn't in here.
+    strokes: () => counter(1, 10),
     move: (p) => emit(mouse(null, 5, p, 0)),
     click(p, button, count) {
       const right = button === "right";
@@ -97,13 +107,15 @@ function quartz() {
       flags(e, mask);
       emit(e);
     },
-    type(value) {
-      for (const chunk of value.match(/.{1,12}/gsu) || []) {
+    // Takes the key events that macText prepares. They enter after the hardware
+    // (1), or `typing` above would take them for the person's own keys.
+    type(events) {
+      for (const text of events) {
         for (const down of [true, false]) {
           const e = keyboard(null, 0, down);
           flags(e, 0);
-          unicode(e, chunk.length, Buffer.from(chunk, "utf16le"));
-          emit(e);
+          unicode(e, text.length, Buffer.from(text, "utf16le"));
+          emit(e, 1);
         }
       }
     },
@@ -118,7 +130,9 @@ function windows() {
   const send = lib.func("uint32_t SendInput(uint32_t, const void *, int)");
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
-  const held = lib.func("int16_t GetAsyncKeyState(int)");
+  const classOf = lib.func("int GetClassNameW(void *, void *, int)");
+  const held = countPresses(lib.func("int16_t GetAsyncKeyState(int)"));
+  const strokes = countStrokes(held);
   const metric = lib.func("int GetSystemMetrics(int)");
   const clip = lib.func("int ClipCursor(const void *)");
   const affinity = lib.func(
@@ -143,9 +157,20 @@ function windows() {
   return {
     active,
     focus,
+    // The taskbar has the keyboard for a moment while it moves between apps.
+    passing(window) {
+      const name = Buffer.alloc(64);
+      const length = classOf(window, name, 32);
+      return /^Shell_(?:Secondary)?TrayWnd$/.test(
+        name.toString("utf16le", 0, length * 2),
+      );
+    },
     typing: () => windowsTyping(held),
     pressing: () => [1, 2, 4].some((button) => held(button) < 0),
+    clicks: () => held.clicks(),
+    strokes,
     enterHeld: () => held(13) < 0,
+    heldKeys: () => [...windowsKeys(held)],
     // The number Windows gives the main display, or null if that's unclear.
     // Chromium numbers the screens it captures in the same order.
     primaryScreen() {

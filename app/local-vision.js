@@ -1,5 +1,6 @@
 const { conversation } = require("./conversation");
 const { LocalCommands, validate, tool } = require("./commands");
+const { complete } = require("./complete");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
@@ -137,6 +138,7 @@ class LocalVision {
       (audio, signal) =>
         transcribe(audio, this.request, signal, this.language, this.tr),
       this.partial && ((text) => this.partial(text)),
+      (text) => complete(text, this.shortcuts, this.language),
     );
   }
   voiceReady() {

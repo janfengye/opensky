@@ -4,7 +4,14 @@ const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
 const { existsSync, realpathSync } = require("node:fs");
-const { tool, validate, maxSteps, LocalCommands } = require("./commands");
+const {
+  tool,
+  validate,
+  maxSteps,
+  navigation,
+  LocalCommands,
+} = require("./commands");
+const { complete } = require("./complete");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -153,18 +160,6 @@ class Server {
   }
 }
 
-// Only exact, single navigation commands can bypass a ChatGPT turn.
-function navigation(step) {
-  return (
-    step?.action === "scroll" ||
-    step?.action === "open" ||
-    (step?.action === "press" &&
-      /^(?:primary\+[0-9tfl=-]|ctrl\+(?:shift\+)?tab|pageup|pagedown|left|right|up|down)$/.test(
-        step.text,
-      ))
-  );
-}
-
 // Remember only the last inline screenshot sent in this turn. A remote URL
 // could return different pixels on every request.
 function frameHash(url) {
@@ -211,6 +206,14 @@ class Subscription {
         (audio, signal) =>
           transcribe(audio, this.request, signal, this.language, this.tr),
         this.partial && ((text) => this.partial(text)),
+        (text) => {
+          // Other commands go to ChatGPT, so they wait for the rest too.
+          const step = this.shortcuts.peek(text, this.language);
+          return (
+            (!step || navigation(step)) &&
+            complete(text, this.shortcuts, this.language)
+          );
+        },
       );
     }
     this.ready = this.start();

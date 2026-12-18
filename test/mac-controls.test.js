@@ -287,3 +287,73 @@ test("macOS limits traversal and never presses non-buttons", (t) => {
   assert.equal(ax.press(request), false);
   assert.deepEqual(ax.performed, []);
 });
+
+test("macOS says which control gets the keys, without its name or text", (t) => {
+  const ax = fixture(t);
+  const field = ax.add({
+    AXRole: "AXTextField",
+    AXTitle: "private label",
+    AXValue: "private words",
+  });
+  ax.app.AXFocusedUIElement = field;
+  const first = ax.focus();
+  assert.deepEqual(first, {
+    window: first.window,
+    frame: { x: -800, y: 0, width: 800, height: 600 },
+    field: { id: first.field.id, x: -650, y: 75.5, width: 80, height: 30 },
+  });
+  assert.doesNotMatch(JSON.stringify(first), /private/);
+  for (const { keys } of ax.reads)
+    for (const key of ["AXValue", "AXTitle", "AXDescription"])
+      assert(!keys.includes(key));
+  // Looking at the buttons in between changes nothing.
+  ax.snapshot();
+  assert.deepEqual(ax.focus(), first);
+  field.AXPosition.pair[1] += 40;
+  assert.equal(ax.focus().field.id, first.field.id);
+  assert.equal(ax.focus().field.y, 115.5);
+  // Another control, or the same place in another window, gets another ID.
+  ax.app.AXFocusedUIElement = { ...field };
+  const next = ax.focus();
+  assert.equal(next.window, first.window);
+  assert.notEqual(next.field.id, first.field.id);
+  // Going back to the first one is noticed, also after one missing answer.
+  ax.app.AXFocusedUIElement = field;
+  assert.equal(ax.focus().field.id, first.field.id);
+  const { AXSize } = field;
+  delete field.AXSize;
+  assert.equal(ax.focus().field, null);
+  field.AXSize = AXSize;
+  assert.equal(ax.focus().field.id, first.field.id);
+  ax.app.AXFocusedWindow = { ...ax.win };
+  assert.notEqual(ax.focus().window, first.window);
+});
+
+test("macOS never guesses which control gets the keys", (t) => {
+  const ax = fixture(t);
+  for (const el of [
+    undefined,
+    ax.win,
+    ax.app,
+    { ...ax.button, pid: process.pid },
+    { ...ax.button, AXSize: undefined },
+  ]) {
+    ax.app.AXFocusedUIElement = el;
+    const { window, frame, field } = ax.focus();
+    assert(window && frame);
+    assert.equal(field, null);
+  }
+  ax.app.AXFocusedUIElement = ax.button;
+  // The focus moved to another app while it was being read.
+  let n = 0;
+  ax.onFocus = () => {
+    if (++n === 3) ax.app.AXFrontmost = false;
+  };
+  assert.equal(ax.focus(), null);
+  assert.equal(ax.focus(), null);
+  ax.app.AXFrontmost = true;
+  ax.onFocus = null;
+  assert.equal(ax.focus({ signal: { aborted: true } }), null);
+  ax.trusted = false;
+  assert.equal(ax.focus(), null);
+});

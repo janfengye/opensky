@@ -1,6 +1,6 @@
 const { spawn } = require("node:child_process");
 const { win32: path } = require("node:path");
-const { cleanName } = require("./map");
+const { cleanName, focusData } = require("./map");
 
 // Windows PowerShell ships with the .NET Framework UI Automation client. Keep
 // it out of Electron's UI thread: a single provider call can block indefinitely.
@@ -37,6 +37,21 @@ public sealed class ControlInfo {
     return other != null && id == other.id && role == other.role && name == other.name &&
       x == other.x && y == other.y && width == other.width && height == other.height;
   }
+}
+
+public sealed class Place {
+  public string id;
+  public double x, y, width, height;
+
+  public static Place From(Rect box) {
+    return box.IsEmpty || box.Width < 1 || box.Height < 1 ? null :
+      new Place { x = box.X, y = box.Y, width = box.Width, height = box.Height };
+  }
+}
+
+public sealed class FocusInfo {
+  public string window;
+  public Place frame, field;
 }
 
 public sealed class ActiveWindow {
@@ -96,6 +111,29 @@ public sealed class ActiveWindow {
     return handle != IntPtr.Zero && GetForegroundWindow() == handle &&
       GetWindowThreadProcessId(handle, out pid) != 0 && pid == owner &&
       IsWindowVisible(handle) && IsWindowEnabled(handle) && !IsIconic(handle);
+  }
+
+  // Which control gets the keys. Only an opaque ID and a place. Its name, kind
+  // and text are never asked for.
+  public static FocusInfo Focus(int self) {
+    var view = new ActiveWindow(self);
+    var info = new FocusInfo {
+      window = view.window, frame = Place.From(view.root.Current.BoundingRectangle)
+    };
+    try {
+      var element = AutomationElement.FocusedElement;
+      if (element != null && element.Current.ProcessId != self && element.Current.HasKeyboardFocus &&
+          !Automation.Compare(element, view.root)) {
+        var field = Place.From(element.Current.BoundingRectangle);
+        if (field != null) {
+          field.id = Identity(element, view.window);
+          info.field = field;
+        }
+      }
+    } catch (Exception) {
+      info.field = null;
+    }
+    return view.Active() ? info : null;
   }
 
   bool Allowed(AutomationElement element) {
@@ -206,6 +244,19 @@ public sealed class ActiveWindow {
 $line = [Console]::ReadLine()
 if ($null -eq $line) { exit 0 }
 $request = ConvertFrom-Json -InputObject $line
+# Compiling takes a second, so this one stays and answers until stdin closes.
+if ($request.follow) {
+  while ($null -ne $line) {
+    $request = ConvertFrom-Json -InputObject $line
+    $focus = $null
+    if ($request.self) { try { $focus = [ActiveWindow]::Focus($request.self) } catch {} }
+    $writer.WriteLine((ConvertTo-Json -InputObject @{ id = $request.id; focus = $focus } -Depth 4 -Compress))
+    $line = [Console]::ReadLine()
+  }
+  exit 0
+}
+# Starting took until here. From now on the app is being asked.
+$writer.WriteLine('"ready"')
 $view = [ActiveWindow]::new($request.self)
 if ($request.window) {
   if ($request.window -cne $view.window) { exit 1 }
@@ -306,7 +357,10 @@ function openHelper(start) {
   );
 }
 
-function createAdapter(start = process.platform === "win32" && spawn) {
+function createAdapter(
+  start = process.platform === "win32" && spawn,
+  { timeout = 1850 } = {},
+) {
   function run(method, options) {
     const { window, control, signal, check } = options ?? {};
     const reading = method === "snapshot",
@@ -336,18 +390,27 @@ function createAdapter(start = process.platform === "win32" && spawn) {
         if (done) return;
         done = true;
         clearTimeout(timer);
+        clearTimeout(ready);
         signal?.removeEventListener("abort", cancel);
         if (child?.exitCode === null) child.kill();
         resolve(value);
       };
       const cancel = () => finish(failure);
-      const timeout = 1850,
-        deadline = performance.now() + timeout;
-      const timer = setTimeout(cancel, timeout);
+      // Starting PowerShell takes about a second, and longer on a slow computer.
+      // If it wasn't ready in time, that doesn't mean the control changed, so
+      // the caller is told: "late" for a check, "unsent" for a press. That's
+      // only said while nothing can have been pressed. Once it's ready, an app
+      // that keeps it waiting is a different matter and counts as a no.
+      const unknown = reading ? null : press ? "unsent" : "late";
+      let ready, stuck;
+      const late = () =>
+        finish(confirmed || checking || stuck ? failure : unknown);
+      const deadline = performance.now() + timeout;
+      const timer = setTimeout(late, timeout);
       try {
         child = openHelper(start);
         signal?.addEventListener("abort", cancel, { once: true });
-        child.once("error", cancel);
+        child.once("error", late);
         child.stdin.once("error", cancel);
         child.stdout.once("error", cancel);
         child.once("close", (code) =>
@@ -362,6 +425,10 @@ function createAdapter(start = process.platform === "win32" && spawn) {
           buffer += chunk;
           if (checking || buffer.length > 96 * 1024 || result !== undefined)
             return cancel();
+          if (!ready && /^"ready"\r?\n/.test(buffer)) {
+            buffer = buffer.replace(/^"ready"\r?\n/, "");
+            ready = setTimeout(() => (stuck = true), 600);
+          }
           if (!buffer.includes("\n")) return;
           try {
             const reply = JSON.parse(buffer);
@@ -378,8 +445,10 @@ function createAdapter(start = process.platform === "win32" && spawn) {
               if ((await check()) === false) return cancel();
               checking = false;
             }
-            if (done || signal?.aborted || performance.now() >= deadline)
-              return cancel();
+            if (done || signal?.aborted) return cancel();
+            // Too little time left to hear how the press went. Nothing was
+            // pressed yet, so say that instead.
+            if (performance.now() >= deadline - 400) return finish(unknown);
             confirmed = true;
             child.stdin.end("invoke\n");
           } catch {
@@ -401,4 +470,106 @@ function createAdapter(start = process.platform === "win32" && spawn) {
   };
 }
 
-module.exports = { createAdapter, ...createAdapter() };
+// One helper that stays ready between requests, because starting it takes about
+// a second. It only looks when asked, and leaves after a while without work.
+function createKeys(
+  start = process.platform === "win32" && spawn,
+  idle = 600_000,
+) {
+  let helper,
+    count = 0,
+    // How often it left without a single answer, such as where PowerShell isn't
+    // allowed. Starting it again and again wouldn't help.
+    failures = 0;
+  function close(old = helper) {
+    if (!old) return;
+    if (helper === old) helper = undefined;
+    clearTimeout(old.idle);
+    for (const resolve of old.waiting.values()) resolve(null);
+    old.waiting.clear();
+    if (old.child.exitCode === null) old.child.kill();
+  }
+  function open() {
+    if (helper) return helper;
+    if (failures >= 3) throw Error("The keyboard helper doesn’t start.");
+    const current = (helper = {
+      child: openHelper(start),
+      waiting: new Map(),
+      buffer: "",
+    });
+    const gone = () => {
+      if (helper === current && !current.ready) failures++;
+      close(current);
+    };
+    current.gone = gone;
+    const { child } = current;
+    child.once("error", gone).once("close", gone);
+    child.stdin.once("error", gone);
+    child.stdout.once("error", gone);
+    child.stdout.setEncoding("utf8").on("data", (chunk) => {
+      current.buffer += chunk;
+      const lines = current.buffer.split("\n");
+      current.buffer = lines.pop();
+      if (current.buffer.length > 4096) return gone();
+      for (const line of lines)
+        try {
+          const { id, focus } = JSON.parse(line);
+          current.ready = true;
+          failures = 0;
+          current.waiting.get(id)?.(focusData(focus, token));
+        } catch {
+          return gone();
+        }
+    });
+    child.unref?.();
+    return current;
+  }
+  function ask(request, signal) {
+    if (!start || signal?.aborted) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      let current;
+      try {
+        current = open();
+      } catch {
+        helper = undefined;
+        return resolve(null);
+      }
+      const id = ++count;
+      // A helper that never answers is stuck, so it goes. The first answer can
+      // take several seconds on a slow computer.
+      const stuck = setTimeout(
+        () => current.gone(),
+        current.ready ? 5000 : 30_000,
+      );
+      stuck.unref();
+      const abort = () => resolve(null);
+      current.waiting.set(id, (value) => {
+        clearTimeout(stuck);
+        current.waiting.delete(id);
+        signal?.removeEventListener("abort", abort);
+        resolve(value);
+      });
+      signal?.addEventListener("abort", abort, { once: true });
+      clearTimeout(current.idle);
+      current.idle = setTimeout(() => close(current), idle);
+      current.idle.unref();
+      current.child.stdin.write(
+        JSON.stringify({ ...request, follow: true, id }) + "\n",
+      );
+    });
+  }
+  const warm = () => void ask({});
+  return {
+    // Until it's ready, the answer is unknown. Waiting would only hold up the
+    // request, and by then the picture is too old for the answer.
+    async focus({ signal } = {}) {
+      if (helper?.ready) return ask({ self: process.pid }, signal);
+      if (!helper && !signal?.aborted) warm();
+      return null;
+    },
+    warm,
+    dispose: () => close(),
+  };
+}
+
+module.exports = { createAdapter, createKeys, ...createAdapter() };

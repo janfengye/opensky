@@ -6,6 +6,7 @@ const {
   pointerMode,
   movedDuringAction,
   typeWindowsText,
+  macText,
 } = require("../input-guard");
 const { createOpen } = require("./open");
 
@@ -187,7 +188,14 @@ function createRunner({
         // One code point per helper on Linux, so focus, takeover and cancel
         // are checked before each one, and a cancel stops the running helper.
         const linux = platform === "linux";
-        for (const chunk of linux ? [...s.text] : s.text.match(/.{1,60}/gsu)) {
+        // A Mac gets the same key events as in the app, in parts of at most 60
+        // characters. A line break never goes out alone.
+        const chunks = linux
+          ? [...s.text]
+          : platform === "darwin"
+            ? macText(s.text)
+            : s.text.match(/.{1,60}/gsu);
+        for (const chunk of chunks) {
           await check();
           await send("type", chunk, signal);
           await pause(12);

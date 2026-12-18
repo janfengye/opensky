@@ -218,11 +218,24 @@ test("typing is chunked on macOS and sent per character elsewhere", async () => 
     const d = desk();
     d.driver.active = () => "editor";
     await runner(d, { platform }).act([{ action: "type", text }]);
+    // A Mac gets the key events themselves, as the app sends them.
+    assert.equal(
+      d.log.every(([, t]) => Array.isArray(t) === (platform === "darwin")),
+      true,
+      platform,
+    );
     assert.deepEqual(
-      d.log.map(([, t]) => t.length),
+      d.log.map(([, t]) => [].concat(t).join("").length),
       sizes,
     );
   }
+  // A line break alone could press a button.
+  const d = desk();
+  const note = "Hi Anna,\nsee you";
+  await runner(d, { platform: "darwin" }).act([{ action: "type", text: note }]);
+  const events = d.log.flatMap(([, t]) => t);
+  assert.equal(events.join(""), note);
+  assert(!events.includes("\n"), JSON.stringify(events));
 });
 
 test("a click without a position stays where the pointer was", async () => {

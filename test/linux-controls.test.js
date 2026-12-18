@@ -123,6 +123,7 @@ def invoke(owner, path, interface, method, signature, args, timeout):
         if path == '/hidden': flags &= ~(1 << 25)
         if path == '/editable': flags |= 1 << 7
         if path == '/button' and scene == 'disabled': flags &= ~enabled
+        if path == scene: flags |= 1 << 12
         return [flags, 0]
     if method == 'GetRole':
         return {'/win':23, '/inactive':16, '/password':40, '/link':88, '/panel':39}.get(path, 43)
@@ -221,6 +222,21 @@ test(
       }),
       false,
     );
+    // Where keys go is an opaque ID and a place, never a name. The fixture fails
+    // if a name or the inside of a password field is asked for.
+    scene = "/link";
+    const at = await driver.focus();
+    assert.deepEqual(at, {
+      window,
+      frame: { x: 10, y: 10, width: 780, height: 580 },
+      field: { id: controls[1].id, x: 180, y: 50, width: 80, height: 24 },
+    });
+    scene = "/editable";
+    assert.notEqual((await driver.focus()).field.id, at.field.id);
+    for (scene of ["normal", "/win"])
+      assert.deepEqual(await driver.focus(), { ...at, field: null });
+    for (scene of ["blur", "self"]) assert.equal(await driver.focus(), null);
+    assert.deepEqual(errors, []);
     for (scene of [
       "blur",
       "covered",

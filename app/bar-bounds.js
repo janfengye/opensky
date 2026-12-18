@@ -51,4 +51,9 @@ class BarBounds {
     return this.last;
   }
 }
-module.exports = { compact, BarBounds };
+// The Dock or the taskbar took or gave back some room, for example for the icon
+// of an app that just opened. Nothing on the display moved, so clicks still
+// land where they should.
+const onlyRoom = (metrics) =>
+  !!metrics?.length && metrics.every((metric) => metric === "workArea");
+module.exports = { compact, BarBounds, onlyRoom };

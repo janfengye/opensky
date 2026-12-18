@@ -12,7 +12,8 @@ function macAdapter() {
     old.once("exit", () => clearTimeout(timeout));
   }
   function invoke(method, { signal, check, ...target }) {
-    if (signal.aborted || (!worker && method !== "snapshot")) return null;
+    if (signal.aborted || (!worker && !["snapshot", "focus"].includes(method)))
+      return null;
     if (!worker) {
       worker = new Worker(require.resolve("./worker"), {
         env: {},
@@ -48,19 +49,36 @@ function macAdapter() {
     snapshot: (options) => invoke("snapshot", options),
     matches: (options) => invoke("matches", options),
     press: (options) => invoke("press", options),
+    focus: (options) => invoke("focus", options),
   };
 }
 
 // Exactly one operation can access the active snapshot. A timeout invalidates
 // subsequent targeting. Never replay input if the outcome is uncertain.
 class Access {
-  constructor(adapter, limit) {
+  // `keys` is a second line for asking where keys go. Looking at the buttons
+  // can take a while, and neither question may cancel the other.
+  constructor(adapter, limit, keys) {
     this.adapter = adapter;
     this.limit = limit;
+    this.keys = keys;
   }
   close() {
     this.pending?.abort();
     this.adapter?.close?.();
+    this.keys?.close();
+  }
+  // The window and the control that would get a key now, and where they are.
+  // Null when the system can't say. One question at a time, oldest first.
+  focus() {
+    if (!this.keys) return null;
+    return (this.asked = Promise.resolve(this.asked).then(() =>
+      this.keys.run("focus"),
+    ));
+  }
+  // Windows needs a few seconds to get ready for that question.
+  warm() {
+    this.keys?.adapter.warm?.();
   }
   async run(method, target = {}) {
     if (!this.adapter || (this.pending && method !== "snapshot")) return null;
@@ -86,11 +104,19 @@ class Access {
 function platformAccess() {
   switch (process.platform) {
     case "darwin":
-      return new Access(macAdapter());
+      return new Access(macAdapter(), undefined, new Access(macAdapter(), 600));
     case "win32":
-      return new Access(require("./windows"), 2000);
+      return new Access(
+        require("./windows"),
+        2000,
+        new Access(require("./windows").createKeys(), 2000),
+      );
     case "linux":
-      return new Access(require("./linux"), 900);
+      return new Access(
+        require("./linux"),
+        900,
+        new Access(require("./linux"), 900),
+      );
     default:
       return new Access(null);
   }

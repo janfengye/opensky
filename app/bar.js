@@ -427,12 +427,17 @@ async function listenOnOpen() {
 }
 // Typing instead of speaking goes into the bar and stops listening.
 function typeInstead(e) {
-  if (!waiting && !(mode === "listening" && !said)) return;
+  const paused = mode === "paused";
+  if (!waiting && !paused && !(mode === "listening" && !said)) return;
   if (e.metaKey || e.ctrlKey || e.altKey || [...e.key].length !== 1) return;
   if (e.key === " " && e.target.closest?.("button")) return;
   e.preventDefault();
-  reset();
-  sky.send("stop");
+  if (paused) show("idle");
+  // After a pause the microphone can still be on.
+  if (!paused || voice) {
+    reset();
+    sky.send("stop");
+  }
   input.value += e.key;
   refresh();
   input.focus();
@@ -558,6 +563,8 @@ sky.on("ui", async (name, data) => {
       if ($("settings").hidden) input.focus();
       break;
     case "opened":
+      // Opening the bar again starts something new.
+      if (mode === "paused") show("idle");
       opened = true;
       listenOnOpen();
       break;

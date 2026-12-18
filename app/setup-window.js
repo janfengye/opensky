@@ -197,8 +197,10 @@ class Setup {
       null,
       16000,
     );
-    speech.useLocalTranscription((audio, signal) =>
-      this.transcribe(audio, signal),
+    speech.useLocalTranscription(
+      (audio, signal) => this.transcribe(audio, signal),
+      undefined,
+      (text) => this.isScroll(text),
     );
     speech.turn = turn;
     this.trial = speech;

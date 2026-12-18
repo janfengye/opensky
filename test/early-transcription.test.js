@@ -5,6 +5,8 @@ const { endpoint } = require("../app/local-services");
 const LocalVision = require("../app/local-vision");
 const { Vercel, CustomGateway } = require("../app/vercel");
 const { OpenRouter } = require("../app/openrouter");
+const { complete } = require("../app/complete");
+const { LocalCommands } = require("../app/commands");
 
 function setup(Client, recognize, partial) {
   const actions = [],
@@ -161,6 +163,145 @@ for (const Client of [LocalVision, Vercel, CustomGateway]) {
     },
   );
 }
+
+for (const Client of [LocalVision, Vercel, CustomGateway]) {
+  const words = "Open the sample document budget final";
+  test(
+    Client.name + " joins a request with a pause for thought in it",
+    async () => {
+      const { client, input, signals, actions, errors } = setup(Client, (n) =>
+        n === 1 ? "Open the sample document" : words,
+      );
+      const log = [],
+        heard = [];
+      client.cancel = () => log.push("new request");
+      client.status = (text) => log.push(text);
+      client.speech.prepare = () => log.push("bar hidden");
+      // The built-in workflow hook sees every request before it goes anywhere.
+      client.workflow = async (text) => void heard.push(text);
+      // 700 ms, like somebody looking for the file name.
+      input(35);
+      await tick();
+      assert.equal(signals.length, 1);
+      assert.deepEqual(log, []);
+      assert.deepEqual(heard, []);
+      input(20, true);
+      assert(signals[0].aborted);
+      input(44);
+      await tick();
+      assert.deepEqual(log, []);
+      input(1);
+      await tick();
+      assert.deepEqual(log, ["bar hidden", "Transcribing locally…"]);
+      assert.deepEqual(heard, [words]);
+      assert.deepEqual(actions, []);
+      assert.deepEqual(errors, []);
+      client.close();
+    },
+  );
+
+  test(Client.name + " can be stopped during a pause", async () => {
+    const { client, input, signals, actions, errors } = setup(
+      Client,
+      () => "Open the sample",
+    );
+    input(40);
+    await tick();
+    client.close();
+    input(40);
+    await tick();
+    assert.equal(signals.length, 1);
+    assert.deepEqual(actions, []);
+    assert.deepEqual(errors, []);
+  });
+}
+
+test("a command runs as soon as a slow transcript arrives", async () => {
+  const late = Promise.withResolvers();
+  const { input, signals, actions } = setup(LocalVision, () => late.promise);
+  input(20);
+  await tick();
+  assert.deepEqual(actions, []);
+  late.resolve("Scroll down.");
+  await tick();
+  assert.equal(signals.length, 1);
+  assert.deepEqual(actions, [{ action: "scroll", dy: 600 }]);
+});
+
+test("a slow transcript never runs a command while the speaker goes on", async () => {
+  const late = Promise.withResolvers();
+  const { input, actions } = setup(LocalVision, (n) =>
+    n === 1 ? late.promise : "Scroll down to the map",
+  );
+  input(20);
+  input(2, true);
+  late.resolve("Scroll down.");
+  await tick();
+  assert.deepEqual(actions, []);
+  input(10, true);
+  input(20);
+  await tick();
+  assert.deepEqual(actions, []);
+});
+
+test("a short noise in a pause neither ends nor prolongs it", async () => {
+  const { client, input, signals } = setup(LocalVision, (n) =>
+    n === 1 ? "Scroll" : "Scroll up",
+  );
+  const heard = [];
+  client.workflow = async (text) => void heard.push(text);
+  input(30);
+  await tick();
+  input(2, true);
+  input(12);
+  await tick();
+  assert.deepEqual(heard, []);
+  input(1);
+  await tick();
+  // It may have been a word, so the whole clip counts.
+  assert.deepEqual(heard, ["Scroll up"]);
+  assert.equal(signals.length, 2);
+  client.close();
+});
+
+test("only a whole command that can’t go on skips the longer wait", () => {
+  const commands = new LocalCommands();
+  commands.completed({ action: "scroll", dy: 600 });
+  for (const text of [
+    "Scroll down",
+    "a little more",
+    "Open Chrome",
+    "New tab",
+    "go back",
+    "Take a screenshot",
+    "Press the left arrow key",
+    "Show numbers",
+    "向下滚动",
+    "打开 Chrome",
+  ])
+    assert(complete(text, commands, "auto"), text);
+  for (const text of [
+    "Click",
+    "Double click",
+    "Click 3",
+    "Type hello",
+    "Label the",
+    "Press a",
+    "Press enter",
+    "Press delete",
+    "Record 10",
+    "Open the sample document",
+    "Scroll down to the map",
+    "What does this",
+    "",
+  ])
+    assert(!complete(text, commands, "auto"), text);
+  // Looking at the words doesn't use up the follow-up.
+  assert.deepEqual(commands.match("a little more"), {
+    action: "scroll",
+    dy: 200,
+  });
+});
 
 test("a Simplified Whisper transcript stays local with Traditional Chinese selected", async () => {
   const { client, input, actions, errors } = setup(

@@ -99,6 +99,16 @@ test("a late position never throws the mouse across the screen", async () => {
   assert.deepEqual(moves.at(-1), [10, 20]);
 });
 
+test("a late position near the target leaves the mouse where it was", async () => {
+  const d = desk();
+  const moves = [];
+  // The target is close, so the distance alone can't show that it's late.
+  d.pointer.cursor = () => ({ x: 10, y: 20 });
+  d.pointer.driver.move = (p) => moves.push([p.x, p.y]);
+  await d.pointer.borrow({ x: 90, y: 60 }, fine, () => {});
+  assert.deepEqual(moves.at(-1), [10, 20]);
+});
+
 test("it waits for a drag to end, and gives up without touching the mouse", async () => {
   const d = desk({ pressing: (state) => state.waits < 3 });
   await d.pointer.borrow(target, fine, () => d.log.push(["click"]));

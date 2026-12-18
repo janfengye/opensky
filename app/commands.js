@@ -193,6 +193,18 @@ function local(input, language, platform = process.platform) {
   return quickCommand(input, language);
 }
 
+// Only exact, single navigation commands can bypass a ChatGPT turn.
+function navigation(step) {
+  return (
+    step?.action === "scroll" ||
+    step?.action === "open" ||
+    (step?.action === "press" &&
+      /^(?:primary\+[0-9tfl=-]|ctrl\+(?:shift\+)?tab|pageup|pagedown|left|right|up|down)$/.test(
+        step.text,
+      ))
+  );
+}
+
 // Resolve a short follow-up only after a successful local scroll. Never infer
 // clicks, target coordinates, or a direction from a model's previous actions.
 class LocalCommands {
@@ -202,9 +214,14 @@ class LocalCommands {
   reset() {
     this.previous = null;
   }
-  match(input, language = "auto") {
-    const previous = this.previous;
+  match(input, language) {
+    const step = this.peek(input, language);
     this.reset();
+    return step;
+  }
+  // The same answer, without using up the follow-up.
+  peek(input, language = "auto") {
+    const { previous } = this;
     if (
       previous &&
       this.now() - previous.at < 15000 &&
@@ -340,6 +357,7 @@ module.exports = {
   spoken,
   withoutCommandPrefix,
   local,
+  navigation,
   normalizeShortcut,
   LocalCommands,
   programs,

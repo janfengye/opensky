@@ -393,7 +393,9 @@ test("other Whisper commands go to ChatGPT as text with a fresh frame, even on a
     const { bot, events, push } = withWhisper(() => text, Mock);
     await bot.voiceReady();
     push(8, true);
-    push(12);
+    // They may be thinking about the rest, so it waits longer than for a
+    // command that can run here.
+    push(44);
     await tick();
     assert.deepEqual(events, []);
     push(1);

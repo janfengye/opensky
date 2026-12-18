@@ -20,6 +20,30 @@ const cleanName = (name) =>
     ? name.trim().replace(/\s+/gu, " ")
     : "";
 
+// Where keys go, as a helper reported it. Anything odd means unknown. An odd
+// control is dropped, so that its whole window has to look the same.
+function focusData(value, token) {
+  const box = (from) => {
+    if (!from) return null;
+    const { x, y, width, height } = from;
+    return [x, y, width, height].every(
+      (n) => Number.isFinite(n) && Math.abs(n) <= 1_000_000,
+    ) &&
+      width > 0 &&
+      height > 0
+      ? { x, y, width, height }
+      : null;
+  };
+  if (!value || !token(value.window)) return null;
+  const { window, field } = value;
+  const at = token(field?.id) && box(field);
+  return {
+    window,
+    frame: box(value.frame),
+    field: at ? { id: field.id, ...at } : null,
+  };
+}
+
 function controlMap(snapshot, bounds) {
   const items = [];
   if (
@@ -118,4 +142,12 @@ function findLabel(items, { label, button }) {
   });
   return matches.length === 1 ? matches[0] : null;
 }
-module.exports = { controlMap, hints, hit, pointTarget, findLabel, cleanName };
+module.exports = {
+  controlMap,
+  focusData,
+  hints,
+  hit,
+  pointTarget,
+  findLabel,
+  cleanName,
+};

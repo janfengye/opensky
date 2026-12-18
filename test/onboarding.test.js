@@ -281,7 +281,7 @@ test("OpenRouter voice, vision, action feedback and text use the selected model"
   assert.deepEqual(events, [[{ action: "scroll", dy: 50 }], "Finished"]);
   assert(!JSON.stringify(bot.history).includes("base64"));
 });
-test("voice preparation overlaps the pause without submitting partial speech", () => {
+test("the bar stays until the speech is submitted, however often the speaker pauses", () => {
   const { Speech } = require("../app/speech");
   const events = [];
   const speech = new Speech(
@@ -293,13 +293,13 @@ test("voice preparation overlaps the pause without submitting partial speech", (
     for (let i = 0; i < count; i++) speech.push(Buffer.alloc(960, level));
   };
   push(12, 40);
-  push(11, 0);
-  assert.deepEqual(events, ["start", "prepare"]);
+  push(17, 0);
+  assert.deepEqual(events, ["start"]);
   push(5, 40);
   push(17, 0);
-  assert(!events.includes("submit"));
+  assert.deepEqual(events, ["start"]);
   push(1, 0);
-  assert.equal(events.at(-1), "submit");
+  assert.deepEqual(events, ["start", "prepare", "submit"]);
 });
 
 test("macOS requests the microphone once and respects each permission state", async () => {
