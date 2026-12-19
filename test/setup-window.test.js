@@ -11,6 +11,71 @@ Module._load = function (name, ...rest) {
 const { whenDrawn } = require("../app/setup-window");
 Module._load = load;
 
+test("both GNOME access rows remember a successful test only on this visit", async () => {
+  const { readFileSync } = require("node:fs");
+  const { runInNewContext } = require("node:vm");
+  let fail = false,
+    heading,
+    button;
+  const requests = [];
+  const page = {
+    append() {},
+    replaceChildren() {},
+    querySelector() {},
+    classList: { toggle() {} },
+    style: {},
+  };
+  const permissions = { input: "test", screen: "test" };
+  const context = {
+    document: { getElementById: () => page },
+    window: { addEventListener() {} },
+    Sky: class {
+      climb() {}
+    },
+    draw() {},
+    tr: (s) => s,
+    words() {},
+    round() {},
+    h(tag, props, value) {
+      if (tag.startsWith("h1.")) heading = value;
+      return { getBoundingClientRect() {}, style: {} };
+    },
+    btn(kind, label) {
+      button = label;
+    },
+    sky: {
+      on() {},
+      send() {},
+      async invoke(name, action) {
+        if (name !== "permissions") return new Promise(() => {});
+        requests.push(action);
+        if (fail) throw Error("Cancelled");
+        return permissions;
+      },
+    },
+  };
+  const source = readFileSync(require.resolve("../app/setup.js"), "utf8");
+  runInNewContext(
+    source +
+      '\nprefs={platform:"linux",gnome:true,permissions:{input:"test", screen:"test"}};',
+    context,
+  );
+  for (const row of ["ctl", "scr"]) {
+    context.go("access");
+    assert.equal(button, "Choose a screen");
+    fail = true;
+    await context.openAccess(row);
+    assert.equal(button, "Continue for now");
+    fail = false;
+    await context.openAccess(row);
+    assert.equal(heading, "You’re in control");
+    assert.equal(button, "Continue");
+    context.go("access", "later");
+    assert.equal(button, "Continue for now");
+  }
+  assert.deepEqual(requests, ["input", "input", "screen", "screen"]);
+});
+
 function fixture(t) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const win = Object.assign(new EventEmitter(), {

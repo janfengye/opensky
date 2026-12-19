@@ -136,6 +136,103 @@ test("Subscription guards malformed delta, completed item, and missing turn payl
   bot.close();
 });
 
+test("Codex can start and finish a turn or call the desktop in one read", async (t) => {
+  const { server, child } = withFakeCodex(t);
+  const { Subscription } = require("../app/codex");
+  const replies = [],
+    actions = [],
+    errors = [],
+    responses = [];
+  const bot = new Subscription(
+    null,
+    {
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/png;base64,AA==",
+      act: async (steps) => actions.push(steps),
+      done: (text) => replies.push(text),
+      error: (message) => errors.push(message),
+    },
+    class {
+      constructor() {
+        return server;
+      }
+    },
+  );
+  t.after(() => bot.close());
+  const send = (...lines) =>
+    child.stdout.write(
+      lines.map((line) => JSON.stringify(line) + "\n").join(""),
+    );
+  child.stdin.on("data", (line) => {
+    const msg = JSON.parse(line);
+    if (msg.result) responses.push(msg);
+  });
+  for (const [i, result] of [
+    {},
+    { account: { type: "chatgpt" } },
+    { data: [{ model: "mock", inputModalities: ["image"] }] },
+    { thread: { id: "t" } },
+  ].entries()) {
+    send({ id: i + 1, result });
+    await tick();
+  }
+  const start = (id) => ({ id, result: { turn: { id: String(id) } } });
+  const call = (id, turnId) => ({
+    id,
+    method: "item/tool/call",
+    params: {
+      threadId: "t",
+      turnId,
+      tool: "desktop",
+      arguments: { steps: [{ action: "wait" }] },
+    },
+  });
+  const done = (id) => ({
+    method: "turn/completed",
+    params: { threadId: "t", turn: { id, status: "completed" } },
+  });
+  let asking = bot.ask("First sample");
+  await tick();
+  send(
+    start(5),
+    {
+      method: "item/agentMessage/delta",
+      params: { threadId: "t", turnId: "5", delta: "Hello" },
+    },
+    done("5"),
+  );
+  await asking;
+  await tick();
+  assert.deepEqual(replies, ["Hello"]);
+  assert.equal(bot.current, null);
+  asking = bot.ask("Second sample");
+  await tick();
+  send(start(6), call(11, "5"), call(12, "6"));
+  await asking;
+  await tick();
+  assert.deepEqual(actions, [[{ action: "wait" }]]);
+  assert.deepEqual(
+    responses.map((m) => [m.id, m.result.success]),
+    [
+      [11, false],
+      [12, true],
+    ],
+  );
+  send(done("6"));
+  await tick();
+  asking = bot.ask("Cancelled sample");
+  await tick();
+  send(start(7), call(13, "7"), done("7"));
+  bot.interrupt();
+  await asking;
+  await tick();
+  assert.equal(actions.length, 1);
+  assert.deepEqual(replies, ["Hello", "Done"]);
+  assert.deepEqual(errors, []);
+});
+
 test("closed Subscription ignores late ask and audio calls", async () => {
   const { Subscription } = require("../app/codex");
   const statuses = [];

@@ -187,6 +187,73 @@ test("only the expected program leaves the ChatGPT connector's package", async (
   await assert.rejects(extract(archive, wanted, output), { kind: "changed" });
 });
 
+// Only the network is replaced. Exercise the installer on both package layouts.
+for (const [platform, arch, target, ext] of [
+  ["win32", "x64", "x86_64-pc-windows-msvc", ".exe"],
+  ["darwin", "arm64", "aarch64-apple-darwin", ""],
+])
+  test(
+    platform + " connector installs and repairs the desktop host",
+    async (t) => {
+      const dir = folder(t);
+      const cli = "codex" + ext,
+        host = "codex-code-mode-host" + ext;
+      const base = "package/vendor/" + target + "/bin/";
+      const entries = [
+        [base + host, Buffer.from("host")],
+        [base + cli, Buffer.from("cli")],
+        ["../other", Buffer.from("ignored")],
+      ];
+      let source = tar(entries),
+        downloads = 0;
+      const mod = {};
+      const { compileFunction } = require("node:vm");
+      const installer = compileFunction(
+        fs.readFileSync(require.resolve("../app/connector"), "utf8"),
+        ["module", "require", "process"],
+      );
+      installer(
+        mod,
+        (name) =>
+          name === "./download"
+            ? {
+                DownloadError: require("../app/download").DownloadError,
+                async download(info, archive) {
+                  downloads++;
+                  assert.equal(info.algorithm, "sha512");
+                  fs.mkdirSync(path.dirname(archive), { recursive: true });
+                  fs.writeFileSync(archive, source);
+                },
+              }
+            : require(name),
+        { platform, arch },
+      );
+      const { useConnectorFolder, installConnector, connectorPath } =
+        mod.exports;
+      useConnectorFolder(dir);
+      const output = await installConnector();
+      const bin = path.dirname(output);
+      const helper = path.join(bin, host);
+      assert.deepEqual(fs.readdirSync(bin).sort(), [cli, host].sort());
+      assert.equal(fs.readFileSync(helper, "utf8"), "host");
+      assert.equal(connectorPath(), output);
+      await installConnector();
+      assert.equal(downloads, 1);
+      fs.unlinkSync(helper);
+      assert.ok(!connectorPath());
+      fs.writeFileSync(output, "running");
+      source = tar([[base + host, Buffer.alloc(0)], ...entries.slice(1)]);
+      await assert.rejects(installConnector(), { kind: "changed" });
+      assert.deepEqual(fs.readdirSync(bin), [cli]);
+      source = tar(entries);
+      await Promise.all([installConnector(), installConnector()]);
+      assert.equal(downloads, 3);
+      assert.equal(fs.readFileSync(output, "utf8"), "running");
+      assert.equal(fs.readFileSync(helper, "utf8"), "host");
+      assert.equal(connectorPath(), output);
+    },
+  );
+
 test("the private model only starts when all of it is here", async (t) => {
   const dir = folder(t);
   let started = 0;

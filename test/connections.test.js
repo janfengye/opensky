@@ -56,7 +56,7 @@ test("checking a key sends it to its own service and never repeats it in errors"
       return new Response("synthetic-key", { status });
     };
     await checkKey(id, "mock/model", "synthetic-key", answer(200));
-    for (const status of [401, 429, 500])
+    for (const status of [302, 400, 401, 402, 403, 404, 422, 429, 500])
       await assert.rejects(
         checkKey(id, "mock/model", "synthetic-key", answer(status)),
         (error) => !error.message.includes("synthetic-key") && !!error.text,

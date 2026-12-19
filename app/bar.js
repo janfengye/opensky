@@ -129,12 +129,21 @@ function show(next, text = "") {
   announce(next === "listening" ? tr("Listening") : text);
   refresh();
 }
+let updateRequest;
+function answerUpdate(action = "dismiss") {
+  if (updateRequest === undefined) return;
+  sky.send("next", action, updateRequest);
+  updateRequest = undefined;
+}
 function closeSheet() {
+  answerUpdate();
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
 }
 function openSheet(kind, ...nodes) {
+  // A replacement can arrive without first closing the old sheet.
+  answerUpdate();
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
   $("sheet").dataset.kind = kind;
@@ -205,13 +214,25 @@ function showReply(text) {
 }
 // A problem or a decision. The main process sends the words and names the
 // action behind each button. Nothing here can approve anything.
-function notice({ title, text, left, right, progress }) {
+function notice({
+  title,
+  text,
+  left,
+  right,
+  progress,
+  updateRequest: request,
+}) {
   mode = "idle";
   said = "";
   const button = (kind, b) =>
     btn(kind, b.label, () => {
+      if (request !== undefined) {
+        if (request !== updateRequest) return;
+        answerUpdate(b.act);
+      }
       closeSheet();
       refresh();
+      if (request !== undefined) return;
       if (b.act === "settings") openSettings(b.page);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
@@ -225,6 +246,7 @@ function notice({ title, text, left, right, progress }) {
       h(".prog", null, h("i", { style: `width:${progress}%` })),
     (left || right) && two(...buttons.filter(Boolean)),
   );
+  updateRequest = request;
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
@@ -450,7 +472,8 @@ document.onkeydown = (e) => {
   if (!$("settings").hidden) settingsBack();
   else if (!$("sheet").hidden) {
     const { kind } = $("sheet").dataset;
-    if (kind === "notice") sky.send("next", "dismiss");
+    if (kind === "notice" && updateRequest === undefined)
+      sky.send("next", "dismiss");
     if (kind === "offer" && closing) sky.send("next", closing);
     closeSheet();
     refresh();

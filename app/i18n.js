@@ -192,6 +192,8 @@ const korean = {
     "이미지를 볼 수 있는 모델이 없습니다. 볼 수 있는 모델을 불러오거나 이름을 입력하세요.",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "{service}에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.",
+  "{service} didn’t accept the request. Check your access or try again.":
+    "{service}에서 요청을 거부했습니다. 접근 권한을 확인하거나 다시 시도하세요.",
   "This key can’t use that model. Choose another one.":
     "이 키로는 해당 모델을 사용할 수 없습니다. 다른 모델을 선택하세요.",
   "This server needs a key, or didn’t accept the one you entered.":
@@ -940,6 +942,8 @@ const simplifiedChinese = {
     "它的模型都看不了图片。请加载一个能看图片的，或输入模型名称。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "无法连接到 {service}。请检查网络连接，然后重试。",
+  "{service} didn’t accept the request. Check your access or try again.":
+    "{service} 未接受请求。请检查访问权限或重试。",
   "This key can’t use that model. Choose another one.":
     "此密钥无法使用该模型。请选择其他模型。",
   "This server needs a key, or didn’t accept the one you entered.":
@@ -1720,6 +1724,8 @@ const traditionalChinese = {
     "它的模型都看不了圖片。請載入一個能看圖片的，或輸入模型名稱。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "無法連接到 {service}。請檢查網路連線，然後重試。",
+  "{service} didn’t accept the request. Check your access or try again.":
+    "{service} 未接受要求。請檢查存取權限或重試。",
   "This key can’t use that model. Choose another one.":
     "此金鑰無法使用該模型。請選擇其他模型。",
   "This server needs a key, or didn’t accept the one you entered.":

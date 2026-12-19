@@ -584,6 +584,21 @@ app
       updates.ready = null;
       updates.propose(null);
       await check('$("sheet").hidden');
+      // Leaving a manual check through Settings has to settle the main
+      // process promise too. A second check can then finish normally.
+      updates.latest = async () => null;
+      const first = updates.check();
+      await notice("Opensky is up to date");
+      await run("openSettings()");
+      await until(() => !updates.checking, "closing the update notice");
+      await first;
+      await run("closeSettings()");
+      const second = updates.check();
+      await notice("Opensky is up to date");
+      await run('$("sheet").querySelector(".pri").click()');
+      await until(() => !updates.checking, "answering the update notice");
+      await second;
+      delete updates.latest;
       delete updates.restart;
       Object.assign(Updates.prototype, { shouldTell, schedule });
       console.log("Updates are explained first and wait for Restart");

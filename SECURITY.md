@@ -127,7 +127,7 @@ On Mac and Windows, opening the bar turns on the microphone when speech is turne
 
 Both downloads start only when you choose that AI in setup. Opensky checks the size and a digest built into the app before using a file, resumes after a lost connection and deletes anything that doesn’t match.
 
-- **ChatGPT.** If Codex isn’t installed, Opensky downloads one pinned version of OpenAI’s program from the npm registry. It takes only that program out of the package, runs no install scripts and keeps it in its own data folder. If you already have Codex, Opensky uses yours.
+- **ChatGPT.** If Codex isn’t installed, Opensky downloads one pinned version from the npm registry. It checks the archive’s SHA-512 digest and extracts only Codex and its desktop tool host (`codex-code-mode-host`) to its data folder. It runs no install scripts. Choosing ChatGPT in setup can repair a missing helper. An existing complete CLI installation needs no download.
 - **Private on this computer.** The Qwen3-VL 2B model, 1.9 GB, from a Hugging Face repository owned by Qwen.
 
 **An API key is checked before it’s saved.** Opensky makes one request to the service the key belongs to. For most services it reads the model or account information. TrustedRouter shows its models to anyone, so Opensky sends it the word “Hi” instead, which can cost a fraction of a cent. If you pick the service yourself because the key could belong to several, only that one receives it.

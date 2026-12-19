@@ -106,7 +106,12 @@ class Server {
           });
           return;
         }
-        this.onEvent?.(msg);
+        // readline can deliver several lines before an await resumes. Let
+        // the preceding turn/start response bind its ID before dispatching
+        // the next line. receive still checks the live turn and thread.
+        queueMicrotask(() => {
+          if (!this.closed) this.onEvent?.(msg);
+        });
       } else this.pending.get(msg.id)?.(msg);
     });
   }

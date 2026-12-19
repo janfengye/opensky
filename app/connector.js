@@ -1,6 +1,6 @@
 // ChatGPT sign-in goes through Codex, a program from OpenAI. People without it
 // shouldn't need a terminal, so Opensky can fetch the pinned release itself.
-// Only the signed program is taken out of OpenAI's package.
+// Codex uses a second executable from the same package to call desktop tools.
 const fs = require("node:fs");
 const path = require("node:path");
 const { pipeline } = require("node:stream/promises");
@@ -31,12 +31,23 @@ const builds = {
     "Jjm78BUZa0emHO1MzFsmj/8M+rsmyUWcBvBJwILosu0CIqCZ894YyxEAI7Z/8a7Eebd1RgUgLJ8yNPoKOhfxCA==",
   ],
 };
-const program = process.platform === "win32" ? "codex.exe" : "codex";
+const extension = process.platform === "win32" ? ".exe" : "";
+const program = "codex" + extension;
+const host = "codex-code-mode-host" + extension;
 let folder = "";
 function useConnectorFolder(dir) {
   folder = dir;
 }
-const connectorPath = () => folder && path.join(folder, version, program);
+const installed = (file) => {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  return stat?.isFile() && stat.size > 0;
+};
+function connectorPath() {
+  if (!folder) return "";
+  const bin = path.join(folder, version);
+  const cli = path.join(bin, program);
+  return installed(cli) && installed(path.join(bin, host)) ? cli : "";
+}
 
 // Reads one file out of a tar stream. Names in the archive never become
 // paths: anything but the expected program is skipped.
@@ -88,8 +99,10 @@ class Extract extends Writable {
       const name = (prefix ? prefix + "/" : "") + text(0, 100);
       this.left = size;
       this.padding = (512 - (size % 512)) % 512;
-      if (name === this.wanted && ["0", "\0", ""].includes(text(156, 157)))
-        this.file = fs.openSync(this.output, "w", 0o755);
+      if (name === this.wanted && ["0", "\0", ""].includes(text(156, 157))) {
+        if (!size || this.found) throw new DownloadError("changed");
+        this.file = fs.openSync(this.output, "wx", 0o755);
+      }
     }
     this.rest = data.length ? Buffer.from(data) : Buffer.alloc(0);
   }
@@ -100,17 +113,32 @@ class Extract extends Writable {
 }
 async function extract(archive, name, output) {
   const file = new Extract(name, output + ".new");
-  await pipeline(fs.createReadStream(archive), createGunzip(), file);
-  if (!file.found) throw new DownloadError("changed");
-  fs.renameSync(output + ".new", output);
+  fs.rmSync(file.output, { force: true });
+  try {
+    await pipeline(fs.createReadStream(archive), createGunzip(), file);
+    if (!file.found) throw new DownloadError("changed");
+    fs.renameSync(file.output, output);
+  } finally {
+    fs.rmSync(file.output, { force: true });
+  }
 }
-async function installConnector({ signal, progress, request } = {}) {
+// Back and then ChatGPT again must share a single writer for the archive.
+let installing;
+function installConnector(options) {
+  return (installing ??= install(options).finally(() => {
+    installing = undefined;
+  }));
+}
+async function install({ signal, progress, request } = {}) {
   const build = builds[process.platform + "-" + process.arch];
   if (!build || !folder) throw new DownloadError("failed");
   const [target, size, digest] = build;
   const output = connectorPath();
-  if (fs.existsSync(output)) return output;
+  if (output) return output;
   const archive = path.join(folder, version, "connector.tgz");
+  // A crash may leave a completed file. Only trust a freshly verified
+  // archive here. The downloader still resumes and checks a partial one.
+  fs.rmSync(archive, { force: true });
   await download(
     {
       url: `https://registry.npmjs.org/@openai/codex/-/codex-${version}-${process.platform}-${process.arch}.tgz`,
@@ -122,13 +150,22 @@ async function installConnector({ signal, progress, request } = {}) {
     archive,
     { signal, progress, request },
   );
-  await extract(archive, `package/vendor/${target}/bin/${program}`, output);
-  fs.rmSync(archive, { force: true });
+  try {
+    for (const name of [host, program]) {
+      signal?.throwIfAborted();
+      const file = path.join(folder, version, name);
+      // Repair older installs without replacing a running executable.
+      if (!installed(file))
+        await extract(archive, `package/vendor/${target}/bin/${name}`, file);
+    }
+  } finally {
+    fs.rmSync(archive, { force: true });
+  }
   // Earlier versions are no longer used.
   for (const name of fs.readdirSync(folder))
     if (name !== version)
       fs.rmSync(path.join(folder, name), { recursive: true, force: true });
-  return output;
+  return connectorPath();
 }
 module.exports = {
   useConnectorFolder,

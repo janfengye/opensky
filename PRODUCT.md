@@ -4,7 +4,7 @@ Everything Opensky does, in one place: what each feature is for, how it behaves,
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide describes **Opensky 0.9.2**.
+This guide describes **Opensky 0.9.3**.
 
 **On this page**
 
@@ -249,7 +249,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | Rule | What must stay true |
 | --- | --- |
 | **AI-1** | The AI you have stays connected until the new one works. |
-| **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. |
+| **AI-2** | A key is checked before it’s saved, with one small request that carries no voice, screen or request of yours. Only a successful response (HTTP 2xx) can replace the current connection. |
 | **AI-3** | A key is only ever sent to the company it belongs to. A server’s key belongs to one address and isn’t sent to another. |
 | **AI-4** | Keys are encrypted by your system. If it can’t do that, Opensky doesn’t save the key. |
 | **AI-5** | Opensky never switches to another AI by itself, and a failed ChatGPT request never turns into API charges. |
@@ -257,7 +257,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-7** | Only models that can see pictures are offered. Your own server’s models are tried with a tiny test picture, never with your screen. |
 | **AI-8** | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Opensky warns you about the home network. |
 | **AI-9** | Downloads are checked against a fingerprint built into the app. They continue where they stopped, and a file that doesn’t match is deleted. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
 
 ### Screens
 
@@ -318,6 +318,7 @@ Opensky can only see and click if your computer allows it. Each system does this
 | **PERM-4** | Dragging always has another way: the **+** button in the same list. |
 | **PERM-5** | On a Mac, Opensky can remove its own old entry from the list if that entry is broken. Only after you press the button, and it can never give itself access. |
 | **PERM-6** | **Settings → Access → Test everything** checks it all at once. The picture it takes stays on your computer. |
+| **PERM-7** | On GNOME either access row tests both permissions. After a successful test, setup shows both as on for this visit and lets you continue. Cancelling the dialog keeps the option to continue later. |
 
 ### Screens
 
@@ -467,6 +468,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
 | **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. |
+| **CMD-7** | “Press Command A” and “Press Command+A” mean the same local shortcut. A shortcut must end with exactly one key, which can have a name like “Page Down”. |
 
 ### Screens
 
@@ -627,6 +629,8 @@ You never have to fight Opensky for your computer.
 | **STOP-3** | A late answer from an AI can’t start anything again. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
 | **STOP-5** | **Carry on** looks at the screen first, because part of the work may be done already. |
+| **STOP-6** | On Windows, a Hangul/Kana or Play/Pause key already stuck down when you send a request or start listening doesn’t count as typing. Pressing it again still pauses the work. |
+| **STOP-7** | Opening the bar during work pauses it. On Windows, the next spoken request can give the keyboard back unless you typed in the bar. |
 
 On Linux, people can choose how much mouse movement pauses Opensky, under **Settings → More**. Opensky can’t always tell there that you’ve started typing, so use Stop or the mouse. Where the system keeps <kbd>Esc</kbd> for itself, such as Hyprland, people use [their own stop shortcut](docs/linux.md).
 
@@ -903,6 +907,7 @@ Opensky keeps itself up to date. Once a day it asks GitHub whether there’s a n
 | **UPD-4** | The check contains nothing about you, your settings or what you do. GitHub sees your IP address, as any website does. |
 | **UPD-5** | A copy that can’t replace itself, such as the Windows ZIP, shows a link instead. |
 | **UPD-6** | If the daily check fails, Opensky doesn’t bother you. It tries again later. |
+| **UPD-7** | Leaving an update notice for Settings or another request dismisses it. It never starts a download or restart, and the next manual or daily check can run. |
 
 ### Screens
 
@@ -967,7 +972,7 @@ Opensky keeps these in its own folder.
 | `preferences.json` | Your settings and instructions as plain text, and your keys, encrypted |
 | `workflows.json` | Your workflows, as plain text |
 | `models/` | The private AI, if you downloaded it |
-| `connector/` | OpenAI’s program for ChatGPT, if you needed it |
+| `connector/` | Codex and its desktop tool host for ChatGPT. If an older copy lacks the host, choose ChatGPT in setup to add it from the verified package. |
 | `gnome-session` | On GNOME, the screen you allowed, so it doesn’t ask each time |
 
 ### Rules

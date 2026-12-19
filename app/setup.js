@@ -11,7 +11,7 @@ let prefs,
   single = false,
   // What stopped the current screen, if something did.
   trouble = "",
-  asked = false,
+  portalChecked = false,
   token = 0,
   task = 0,
   taskDone = false,
@@ -131,7 +131,7 @@ function go(next, problem = "") {
   token++;
   trouble = problem;
   step = next;
-  if (next !== "voice") asked = false;
+  if (next !== "access" || problem) portalChecked = false;
   scene.climb(heights[next]);
   $("win").classList.toggle("bright", next === "ready");
   rail();
@@ -906,7 +906,7 @@ const screens = {
   access() {
     const { input, screen } = prefs.permissions;
     const fine = (state) =>
-      state === "ready" || (!mac() && state === "test" && asked);
+      state === "ready" || (state === "test" && portalChecked);
     const all = fine(input) && fine(screen);
     const row = (kind, title, text, state, off) => {
       if (fine(state)) return line("ok", title, text, tr("On"));
@@ -1190,16 +1190,23 @@ function heard({ text, scroll, failed, reason }) {
 
 /* Access */
 async function openAccess(kind) {
-  asked = true;
+  const visit = token;
   try {
-    prefs.permissions = await sky.invoke(
+    const permissions = await sky.invoke(
       "permissions",
       kind === "ctl" ? "input" : "screen",
     );
+    if (visit !== token) return;
+    prefs.permissions = permissions;
     if (mac()) await sky.invoke("setup", "helper", kind);
-    else go("access");
+    else {
+      // A successful portal test closes the stream, so permissionState
+      // still says "test". Keep the result only while this step is open.
+      portalChecked = prefs.gnome;
+      go("access");
+    }
   } catch {
-    go("access", "later");
+    if (visit === token) go("access", "later");
   }
 }
 

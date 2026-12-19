@@ -464,6 +464,7 @@ const updates = new Updates({
     return new Promise((resolve) => {
       confirmUpdate = resolve;
       end("notice", {
+        updateRequest: ++updateSequence,
         title,
         text,
         ...(action && { left: { label: tr("Later"), act: "dismiss" } }),
@@ -870,7 +871,9 @@ handle("permissions", async (action) => {
         "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
       );
   }
-  if (action === "input" && driver.gnome) await testSharing();
+  // GNOME grants input and screen access through the same portal.
+  if (driver.gnome && (action === "input" || action === "screen"))
+    await testSharing();
   if (action === "screen" && mac)
     shell.openExternal(
       "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
@@ -1012,7 +1015,9 @@ async function testSharing() {
   const token = epoch;
   try {
     await share();
+    if (token !== epoch) throw Error("Cancelled");
     await capture();
+    if (token !== epoch) throw Error("Cancelled");
   } finally {
     if (token === epoch) {
       if (!busy && !voice) driver.close();
@@ -1028,7 +1033,7 @@ let holding = false;
 let handedBack = -Infinity;
 const rested = () => delay(Math.max(0, handedBack + 250 - performance.now()));
 function handBack() {
-  if (!holding) return;
+  if (!holding || holding === "interrupted") return;
   holding = false;
   if (!bar || bar.isDestroyed() || !bar.isFocused()) return;
   handedBack = performance.now();
@@ -1040,9 +1045,16 @@ function handBack() {
 // not end up in another app, so the request pauses instead.
 function barFocused() {
   if (voice && !busy && !linux) holding = "clicked";
+  // Refocusing during work must pause it. Remember the click for the
+  // *next* spoken request only, if the person hasn't started typing.
+  if (voice && busy && process.platform === "win32") holding = "interrupted";
 }
 function barTyped({ type }) {
-  if (type === "keyDown" && holding === "clicked") holding = false;
+  if (
+    type === "keyDown" &&
+    (holding === "clicked" || holding === "interrupted")
+  )
+    holding = false;
 }
 async function release() {
   await share();
@@ -1159,6 +1171,7 @@ function finish(message, kind = "done") {
   presence?.setToolTip(voice ? listeningTip() : "Opensky");
   disarm();
   busy = false;
+  if (holding === "interrupted") holding = "clicked";
   end(kind, message);
   ui("busy", false);
   if (!voice) {
@@ -1955,6 +1968,7 @@ async function startListening(requested, automatic) {
     });
   if (requested !== epoch) return;
   request = "";
+  driver.beginInput?.();
   const client = connect();
   if (requested !== epoch) return;
   if (!client.speech?.recognize) numbers.clear();
@@ -2127,11 +2141,15 @@ ipcMain.on("command", (event, input) => {
 });
 // Buttons in the bar only name a step. They never carry a request or approve.
 let confirmUpdate;
-ipcMain.on("next", (event, act) => {
+let updateSequence = 0;
+ipcMain.on("next", (event, act, updateRequest) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
-  const answer = confirmUpdate;
-  confirmUpdate = null;
-  answer?.(act === "update");
+  if (act === "update" || act === "dismiss") {
+    if (updateRequest !== updateSequence) return;
+    const answer = confirmUpdate;
+    confirmUpdate = null;
+    return answer?.(act === "update");
+  }
   if (waylandOnly) return;
   if (act === "asks:seen") return write({ ...config, asksLess: true });
   if (act === "daily:on") {
@@ -2186,6 +2204,7 @@ async function run(input) {
   try {
     // Only grant a release window to Enter already held at submission.
     // A button submit or a later keypress must use the normal input guard.
+    driver.beginInput?.();
     const enterHeld = driver.enterHeld?.();
     const keys = enterHeld ? driver.heldKeys?.() : [];
     let window;

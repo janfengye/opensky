@@ -2,6 +2,7 @@
 const ffi = require("koffi");
 const {
   windowsKeys,
+  windowsKeyboard,
   windowsTyping,
   windowsClick,
   countPresses,
@@ -131,7 +132,8 @@ function windows() {
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const classOf = lib.func("int GetClassNameW(void *, void *, int)");
-  const held = countPresses(lib.func("int16_t GetAsyncKeyState(int)"));
+  const keyboard = windowsKeyboard(lib.func("int16_t GetAsyncKeyState(int)"));
+  const held = countPresses(keyboard);
   const strokes = countStrokes(held);
   const metric = lib.func("int GetSystemMetrics(int)");
   const clip = lib.func("int ClipCursor(const void *)");
@@ -166,6 +168,7 @@ function windows() {
       );
     },
     typing: () => windowsTyping(held),
+    beginInput: keyboard.begin,
     pressing: () => [1, 2, 4].some((button) => held(button) < 0),
     clicks: () => held.clicks(),
     strokes,

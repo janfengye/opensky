@@ -123,7 +123,9 @@ function loadBar(options = {}) {
     },
     tr: (text, values) => translate("en", text, values),
     closeSettings() {},
-    openSettings() {},
+    openSettings() {
+      sandbox.closeSheet();
+    },
   };
   const source = fs.readFileSync(path.join(__dirname, "../app/bar.js"), "utf8");
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
@@ -143,6 +145,42 @@ function loadBar(options = {}) {
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
 }
+
+test("leaving an update notice settles just that check, once", async () => {
+  const { ui, sent, key, buttons, submit, get } = loadBar();
+  const notice = (id) =>
+    ui("end", {
+      kind: "notice",
+      notice: {
+        title: "New version",
+        text: "Download?",
+        updateRequest: id,
+        left: { label: "Later", act: "dismiss" },
+        right: { label: "Download", act: "update" },
+      },
+    });
+  await notice(1);
+  await ui("open", "main");
+  await ui("open", "main");
+  assert.deepEqual(sent.splice(0), [["next", "dismiss", 1]]);
+  await notice(2);
+  await notice(3);
+  buttons()[1].onclick();
+  assert.deepEqual(sent.splice(0), [
+    ["next", "dismiss", 2],
+    ["next", "update", 3],
+  ]);
+  await notice(4);
+  key({ key: "Escape", preventDefault() {} });
+  await notice(5);
+  get("prompt").value = "sample";
+  await submit();
+  assert.deepEqual(sent, [
+    ["next", "dismiss", 4],
+    ["next", "dismiss", 5],
+    ["command", "sample"],
+  ]);
+});
 
 test("spoken words show in the bar and never land in the typed draft", async () => {
   const { get, sent, ui, submit } = loadBar();

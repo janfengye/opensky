@@ -184,7 +184,20 @@ function local(input, language, platform = process.platform) {
   for (const candidate of [input.trim(), withoutCommandPrefix(spaced), text]) {
     const chord = key.exec(candidate);
     if (!chord) continue;
-    const press = normalizeShortcut(chord[1]);
+    // Speech often omits the plus signs. Only split leading modifiers,
+    // leaving names like "page down" and the model's grammar intact.
+    let press = normalizeShortcut(chord[1]);
+    if (!press.includes("+") && press.includes(" ")) {
+      const words = press.split(" ");
+      const modifiers = [];
+      while (modifiers.length < 4 && words.length > 1) {
+        const key = normalizeShortcut(words[0]);
+        if (!/^(primary|ctrl|alt|shift|meta)$/.test(key)) break;
+        modifiers.push(key);
+        words.shift();
+      }
+      press = [...modifiers, normalizeShortcut(words.join(" "))].join("+");
+    }
     if (chordOnly.test(press)) return { action: "press", text: press };
   }
   if (text === "click") return { action: "click" };

@@ -62,7 +62,7 @@ async function checkKey(id, model, key, request = fetch) {
   });
   response.body?.cancel().catch(() => {});
   const { status } = response;
-  if (status === 401 || (header && [400, 403].includes(status)))
+  if (status === 401 || status === 403 || (header && status === 400))
     throw new Refused(
       "{service} didn’t accept this key. Copy the whole key and try again.",
       values,
@@ -79,6 +79,11 @@ async function checkKey(id, model, key, request = fetch) {
     );
   if (status >= 500)
     throw new Refused("{service} isn’t answering. Try again soon.", values);
+  if (!(status >= 200 && status < 300))
+    throw new Refused(
+      "{service} didn’t accept the request. Check your access or try again.",
+      values,
+    );
 }
 
 // Red on the left, blue on the right. Only a model that sees can say so.

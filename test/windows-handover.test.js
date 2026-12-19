@@ -59,7 +59,9 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
     });
     return 1;
   };
-  const held = (key) => (state.down.has(key) ? -32768 : 0);
+  const held = guard.windowsKeyboard((key) =>
+    state.down.has(key) ? -32768 : 0,
+  );
   const time = { delay: pass, now: () => state.now };
   const driver = {
     active: () => state.front,
@@ -73,6 +75,7 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
     strokes: () => state.strokes,
     focus: (window) => state.switchTo(state.lands ?? window),
     typing: () => guard.windowsTyping(held),
+    beginInput: held.begin,
     pressing: () => [1, 2, 4].some((button) => held(button) < 0),
     enterHeld: () => held(ENTER) < 0,
     heldKeys: () => [...guard.windowsKeys(held)],
@@ -181,7 +184,8 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
         webContents: { send: (_, mark) => mark && state.marks.push(mark.text) } };
       guard.read = async () => String(state.frame);
       guard.delay = delay;
-      live = { rate: 16000, interrupt: cancel, close() {} };
+      live = { rate: 16000, interrupt: cancel, close() {},
+        async ask(text) { state.question = text; arm(); } };
       return {
         run, act, stop, arm, finish, rested, choose,
         // The AI gets a picture first.
@@ -232,6 +236,44 @@ function submit(desk, text, { hold = 90, keys = [ENTER] } = {}) {
   return desk.api.run(text);
 }
 const ends = (desk) => desk.ended.map(({ kind }) => kind);
+
+for (const [name, key] of [
+  ["Hangul", 0x15],
+  ["Play/Pause", 0xb3],
+]) {
+  test(`a latched ${name} key allows a typed request, a fresh press pauses it`, async (t) => {
+    const desk = desktop(t);
+    desk.down.add(key);
+    const question = "Describe this window. Do not click or type.";
+    await submit(desk, question);
+    assert.deepEqual(desk.ended, []);
+    assert.equal(desk.question, question);
+    await desk.tick();
+    desk.down.delete(key);
+    await desk.tick();
+    assert.deepEqual(desk.ended, []);
+    desk.down.add(key);
+    await desk.tick();
+    assert.deepEqual(ends(desk), ["paused"]);
+    assert.deepEqual(desk.sent, []);
+  });
+
+  test(`a latched ${name} key does not hide typing during voice requests`, async (t) => {
+    for (const pressed of [A, SHIFT, 27]) {
+      const desk = desktop(t);
+      desk.down.add(key);
+      await desk.api.listen();
+      await desk.pass(50);
+      desk.api.arm();
+      await desk.tick();
+      assert.deepEqual(desk.ended, []);
+      desk.down.add(pressed);
+      await desk.tick();
+      assert.deepEqual(ends(desk), ["paused"]);
+      assert.deepEqual(desk.sent, []);
+    }
+  });
+}
 
 for (const gap of [0, 8, 60, 250])
   test(`a typed command survives ${gap} ms without a foreground window`, async (t) => {
@@ -616,6 +658,30 @@ test("clicking the bar between two spoken requests isn’t a takeover", async (t
   desk.api.arm();
   await desk.tick();
   assert.deepEqual(ends(desk), ["paused"]);
+});
+
+test("refocusing the bar pauses this request only, unless the person types there", async (t) => {
+  for (const editing of [false, true]) {
+    const desk = desktop(t);
+    await desk.api.listen();
+    await desk.pass(50);
+    desk.api.busy = true;
+    desk.api.arm();
+    desk.front = "bar";
+    desk.barFocused = true;
+    desk.api.barFocused();
+    if (editing) desk.api.barTyped({ type: "keyDown" });
+    await desk.tick();
+    assert.deepEqual(ends(desk), ["paused"]);
+    assert.equal(desk.front, "bar");
+    desk.ended.length = 0;
+    desk.api.arm();
+    await desk.pass(50);
+    await desk.tick();
+    assert.deepEqual(ends(desk), editing ? ["paused"] : []);
+    assert.equal(desk.front, editing ? "bar" : "editor");
+    assert.deepEqual(desk.sent, []);
+  }
 });
 
 test("a pause reads the same in every language", async (t) => {
