@@ -57,6 +57,7 @@ class Setup {
   constructor(deps) {
     Object.assign(this, deps);
     this.step = "welcome";
+    this.trialId = 0;
     const on = (name, fn) =>
       ipcMain.on("setup:" + name, (event, ...args) => {
         if (this.owns(event)) fn(...args, event);
@@ -177,18 +178,29 @@ class Setup {
 
   /* Trying the voice. The same speech server and microphone as later, but
      nothing reaches an AI and no words are acted on outside this window. */
-  startTrial() {
-    this.stopTrial();
-    const turn = { controller: new AbortController() };
+  async startTrial(prepare, listen) {
+    if (!this.active || this.step !== "voice" || this.trialController) return;
+    // Closing or leaving must also cancel the wait for the speech server.
+    this.trialController = new AbortController();
+    const { signal } = this.trialController;
+    try {
+      await prepare(signal);
+      if (signal.aborted) return;
+      if (!this.active || this.step !== "voice") return this.stopTrial();
+      this.trial = this.trialSpeech(signal);
+      listen(++this.trialId);
+    } catch (error) {
+      if (signal.aborted) return;
+      this.stopTrial();
+      throw error;
+    }
+  }
+  trialSpeech(signal) {
     const speech = new Speech(
       () => {},
       async (audio, pending) => {
         try {
-          const text = await speech.transcript(
-            audio,
-            turn.controller.signal,
-            pending,
-          );
+          const text = await speech.transcript(audio, signal, pending);
           if (this.trial === speech) this.heard(text);
         } catch {
           if (this.trial === speech) this.send("heard", { failed: true });
@@ -202,8 +214,7 @@ class Setup {
       undefined,
       (text) => this.isScroll(text),
     );
-    speech.turn = turn;
-    this.trial = speech;
+    return speech;
   }
   heard(text) {
     this.send("heard", { text, scroll: !!text && this.isScroll(text) });
@@ -217,10 +228,11 @@ class Setup {
     this.trial?.push(bytes);
   }
   stopTrial() {
+    this.trialController?.abort();
+    this.trialController = null;
     const { trial } = this;
     if (!trial) return;
     this.trial = null;
-    trial.turn.controller.abort();
     trial.reset();
     this.stopListening();
   }

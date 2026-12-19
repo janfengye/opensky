@@ -121,7 +121,17 @@ let displayRequests = 0;
 let displayWrapped = false;
 // When set, collects what the app would share and still refuses the request.
 let displayAnswers = null;
+let dockImage;
 app.whenReady().then(() => {
+  if (process.platform === "darwin") {
+    // Simulate a launch with no Dock entry. Leave the real native APIs in use.
+    app.setActivationPolicy("accessory");
+    const setIcon = app.dock.setIcon.bind(app.dock);
+    app.dock.setIcon = (image) => {
+      dockImage = image;
+      setIcon(image);
+    };
+  }
   const target = session.defaultSession;
   const register = target.setDisplayMediaRequestHandler.bind(target);
   target.setDisplayMediaRequestHandler = (handler) => {
@@ -198,17 +208,33 @@ app
         ),
       );
 
-    // Opening a window once removed the Dock icon until the next start.
+    // Test the app's own startup and preference changes. Calling dock.show()
+    // here used to mask an invisible app.
     if (process.platform === "darwin") {
-      await run('sky.invoke("set", "show", "both")');
-      await app.dock.show();
+      await until(() => app.dock.isVisible(), "the Dock icon at launch");
+      const art = nativeImage.createFromPath(
+        require.resolve("../assets/icon.png"),
+      );
+      assert.equal(art.getSize().width, 1024);
+      assert(
+        dockImage?.toBitmap().equals(art.toBitmap()),
+        "Expected Opensky's app artwork in the Dock",
+      );
+      await run('sky.invoke("set", "show", "bar")');
+      await until(() => !app.dock.isVisible(), "menu bar only");
+      await run('sky.invoke("set", "show", "dock")');
+      await until(() => app.dock.isVisible(), "Dock only");
       const { everywhere } = require("../app/visibility");
       const extra = new BrowserWindow({ show: false, type: "panel" });
       everywhere(extra);
       await wait(800);
       assert(app.dock.isVisible(), "The Dock icon disappeared");
       extra.destroy();
-      console.log("The Dock icon survives a new window");
+      await run('sky.invoke("set", "show", "both")');
+      await until(() => app.dock.isVisible(), "the menu bar and Dock");
+      console.log(
+        "The Mac Dock icon survives startup, switching and a new window",
+      );
     }
     // Settings, one page at a time. The whole row is the control.
     const open = async (page) => {
@@ -332,6 +358,36 @@ app
     await open("more");
     const pause = row("Pause when I move the mouse");
     assert.equal(await run(`!!${pause}`), process.platform === "linux");
+    if (process.platform !== "linux") {
+      const all = screen.getAllDisplays;
+      const main = screen.getPrimaryDisplay();
+      const second = {
+        ...main,
+        id: main.id === 42 ? 43 : 42,
+        label: "Video editor",
+      };
+      try {
+        screen.getAllDisplays = () => [main, second];
+        await run('sky.invoke("settings").then(applyPrefs)');
+        const editor = row("Screen 2");
+        await check(`${editor}?.textContent.includes("Video editor")`);
+        await run(`${editor}.click()`);
+        await check('prefs.screens[1]?.selected && page === "more"');
+        assert.equal((await prefs()).screens[1].selected, true);
+        assert.equal(saved().workScreen, undefined);
+        screen.getAllDisplays = () => [main];
+        await run('sky.invoke("settings").then(applyPrefs)');
+        await check("prefs.screens.length === 1 && !prefs.screens[0].selected");
+        await run(`${row("Main screen")}.click()`);
+        await check("!prefs.screens.length");
+      } finally {
+        screen.getAllDisplays = all;
+        await run('sky.invoke("settings").then(applyPrefs)');
+      }
+      console.log(
+        "The screen selection is explicit and lasts only for this run",
+      );
+    }
     await run('sky.invoke("set", "pointerMode", "controller")');
     await check('prefs.pointerMode === "controller"');
     assert.equal(saved().pointerMode, "controller");
@@ -1011,9 +1067,9 @@ app
     const crop=await media('crop',{x:0,y:0,w:500,h:500})
     const previousTrack=display.getVideoTracks()[0], voiceVersion=version
     const data=await media('record',1,true)
-    const isolated = previousTrack.readyState==='ended' && !display && !opening && version===voiceVersion
-    release()
-    return [frame.slice(0,15),crop.slice(0,14),data.byteLength, isolated]
+    const isolated = previousTrack.readyState==='ended' && !display && !opening
+    releaseDisplay()
+    return [frame.slice(0,15),crop.slice(0,14),data.byteLength, isolated && version===voiceVersion]
   })()`);
     bar.showInactive();
     assert.equal(proof[0], "data:image/jpeg");

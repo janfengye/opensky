@@ -47,6 +47,7 @@ function createAdapter(lib) {
   const bind = (prototype) => lib.func(prototype);
   const trusted = bind("bool AXIsProcessTrusted(void)");
   const system = bind("void *AXUIElementCreateSystemWide(void)");
+  const application = bind("void *AXUIElementCreateApplication(int)");
   const getPid = bind("int AXUIElementGetPid(void *, _Out_ int *)");
   const timeout = bind("int AXUIElementSetMessagingTimeout(void *, float)");
   const attribute = bind(
@@ -152,7 +153,7 @@ function createAdapter(lib) {
     saved = undefined;
   }
 
-  function run(target, press, signal) {
+  function run(target, press, signal, anchor) {
     const asking = target === "focus";
     const reading = target === null;
     const fail = reading || asking ? null : false;
@@ -198,20 +199,31 @@ function createAdapter(lib) {
       if (!trusted()) return fail;
       const desktop = own(system());
       function focus() {
-        const app = copy(attribute, desktop, key("AXFocusedApplication"));
+        // The user is in a different app. Resolve the visible window at the
+        // chosen point without raising it or sending a mouse event.
+        let app, background;
+        if (anchor) {
+          const point = copy(hit, desktop, anchor.x, anchor.y);
+          if (!point || timeout(point, 0.04)) return null;
+          background = copy(attribute, point, key("AXWindow")) || point;
+          const id = pid(background);
+          if (id <= 0 || id === process.pid) return null;
+          app = own(application(id));
+        } else app = copy(attribute, desktop, key("AXFocusedApplication"));
         const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
         // process. Limit individual application/element calls instead.
         if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
           return null;
-        const [front, hidden, win] = read(
+        const [front, hidden, focused] = read(
           app,
           "AXFrontmost",
           "AXHidden",
           "AXFocusedWindow",
         );
+        const win = background || focused;
         if (
-          flag(front) !== true ||
+          flag(front) !== !anchor ||
           flag(hidden) !== false ||
           pid(win) !== owner ||
           timeout(win, 0.04)
@@ -409,9 +421,9 @@ function createAdapter(lib) {
     }
   }
   return {
-    snapshot: ({ signal } = {}) => run(null, false, signal),
-    matches: (target) => run(target ?? {}, false, target?.signal),
-    press: (target) => run(target ?? {}, true, target?.signal),
+    snapshot: ({ signal, at } = {}) => run(null, false, signal, at),
+    matches: (target) => run(target ?? {}, false, target?.signal, target?.at),
+    press: (target) => run(target ?? {}, true, target?.signal, target?.at),
     focus: ({ signal } = {}) => run("focus", false, signal),
     dispose,
   };

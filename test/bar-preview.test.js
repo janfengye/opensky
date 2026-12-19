@@ -47,6 +47,7 @@ function loadBar(options = {}) {
       },
       getContext: () => ({ measureText: (t) => ({ width: t.length * 7 }) }),
       focus() {},
+      async play() {},
     };
   }
   const get = (id) => {
@@ -82,7 +83,7 @@ function loadBar(options = {}) {
     navigator: {
       mediaDevices: {
         getUserMedia: options.getUserMedia || (async () => stream),
-        getDisplayMedia: async () => stream,
+        getDisplayMedia: options.getDisplayMedia || (async () => stream),
       },
     },
     AudioContext: class {
@@ -397,6 +398,54 @@ test("only the current voice startup error reaches the bar after reset", async (
     await ui("reset");
   }
 });
+
+test("the bar keeps setup's trial number with the microphone request", async () => {
+  const requests = [];
+  const { ui } = loadBar({
+    invoke: async (name, ...args) => {
+      if (name === "voice") requests.push(args);
+    },
+  });
+  await ui("listen", 42);
+  assert.deepEqual(requests, [[false, 42]]);
+});
+
+for (const phase of ["connecting", "listening"])
+  test("releasing the display keeps voice " + phase, async (t) => {
+    const connecting = Promise.withResolvers();
+    const track = { stop: t.mock.fn() };
+    const screen = { stop: t.mock.fn() };
+    const { sent, ui, submit, processors } = loadBar({
+      invoke: (name) =>
+        name === "voice" ? connecting.promise : Promise.resolve({}),
+      getUserMedia: async () => ({
+        getAudioTracks: () => [track],
+        getTracks: () => [track],
+      }),
+      getDisplayMedia: async () => ({
+        getVideoTracks: () => [screen],
+        getTracks: () => [screen],
+      }),
+    });
+    t.after(() => ui("reset"));
+    const start = submit();
+    if (phase === "connecting") await ui("release");
+    connecting.resolve({ rate: 24000, capture: true });
+    await start;
+    if (phase === "listening") await ui("release");
+    assert.equal(processors.length, 1);
+    assert.equal(track.stop.mock.callCount(), 0);
+    assert.equal(screen.stop.mock.callCount(), phase === "listening" ? 1 : 0);
+    const data = new ArrayBuffer(960);
+    processors[0].port.onmessage({ data });
+    track.onended();
+    assert.deepEqual(sent, [
+      ["audio", data],
+      ["stop", "microphone"],
+    ]);
+    assert.equal(track.stop.mock.callCount(), 1);
+    assert.equal(screen.stop.mock.callCount(), 1);
+  });
 
 test("a second press while voice connects opens no extra microphone", async () => {
   const connecting = Promise.withResolvers();

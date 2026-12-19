@@ -73,6 +73,50 @@ test("no account means no screen capture or API fallback", async () => {
   assert(!events.includes("frame"));
   assert(bot.closed);
 });
+function catalog(data) {
+  return class extends Mock {
+    async request(method, p) {
+      if (method === "model/list") return { data };
+      return super.request(method, p);
+    }
+  };
+}
+test("a malformed ChatGPT entry cannot hide a usable vision model", async () => {
+  const vision = { model: "vision", inputModalities: ["image"] };
+  for (const [serviceTiers, expected] of [
+    [undefined, undefined],
+    [{ id: "priority" }, undefined],
+    [[null, { id: "priority", name: "Fast" }], "priority"],
+  ]) {
+    const { bot } = client(catalog([null, { ...vision, serviceTiers }]), {
+      model: "vision",
+      speed: "priority",
+    });
+    await bot.ready;
+    assert.equal(bot.server.messages[0].method, "thread/start");
+    assert.equal(bot.server.messages[0].p.model, "vision");
+    assert.equal(bot.tier, expected);
+    bot.close();
+  }
+});
+test("a ChatGPT catalog without a usable vision model never starts a thread", async () => {
+  for (const data of [
+    null,
+    [
+      null,
+      { inputModalities: ["image"] },
+      { model: "bad id", inputModalities: ["image"] },
+      { model: "hidden", inputModalities: ["image"], hidden: true },
+      { model: "wrong", inputModalities: "image" },
+      { model: "text-only", inputModalities: ["text"] },
+    ],
+  ]) {
+    const { bot, events } = client(catalog(data));
+    await assert.rejects(bot.ready, /available ChatGPT vision model/);
+    assert.deepEqual(bot.server.messages, []);
+    assert(!events.includes("frame"));
+  }
+});
 test("one ephemeral ChatGPT thread handles screen, tools, feedback and audio", async () => {
   const { bot, events } = client();
   await bot.ask("hello");

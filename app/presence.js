@@ -86,18 +86,43 @@ class Presence {
         : { label: item.label, click: () => this.pick(item.id) },
     );
   }
-  apply(where) {
-    const bar = !mac && !win ? true : where !== "dock";
+  async apply(where) {
+    this.choice = where;
+    let bar = !mac && !win ? true : where !== "dock";
     const dock = where !== "bar";
+    if (mac && dock) {
+      // A login start or an earlier menu-only choice can leave a panel app
+      // running as an accessory. Promote it without activating its windows.
+      try {
+        app.setActivationPolicy("regular");
+      } catch {}
+      try {
+        if (!app.dock.isVisible()) await app.dock.show();
+      } catch {}
+      if (this.quitting) return;
+      if (this.choice !== where) {
+        if (this.choice === "bar") app.dock.hide();
+        return;
+      }
+      // In particular, a source launch inherits Electron's icon. Use the
+      // same full resolution artwork Finder gets from the packaged bundle.
+      try {
+        const icon = nativeImage.createFromPath(
+          path.join(__dirname, "../assets/icon.png"),
+        );
+        if (!icon.isEmpty()) app.dock.setIcon(icon);
+      } catch {
+        // Leave Finder's bundled icon and a working menu if setting it failed.
+        bar = true;
+      }
+      if (!app.dock.isVisible()) bar = true;
+    }
     if (bar && !this.tray) this.createTray();
     if (!bar && this.tray) {
       this.tray.destroy();
       this.tray = null;
     }
-    if (mac) {
-      if (dock) app.dock.show()?.catch(() => {});
-      else app.dock.hide();
-    }
+    if (mac && !dock) app.dock.hide();
     if (win) {
       this.taskbar(dock);
       this.tasks();

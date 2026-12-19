@@ -109,6 +109,23 @@ test("Windows compares the entire control before acknowledging a press", async (
   }
 });
 
+test("a background Windows button is looked up on the same display for each operation", async () => {
+  const at = { x: -800, y: 400 };
+  for (const method of ["snapshot", "matches", "press"]) {
+    const child = bridge();
+    const result = child.adapter[method]({ ...target, at });
+    assert.deepEqual(JSON.parse(child.lines[0]).at, at);
+    child.send(
+      method === "snapshot"
+        ? snapshot
+        : { ...snapshot, window: "f".repeat(64) },
+    );
+    child.close();
+    assert.deepEqual(await result, method === "snapshot" ? snapshot : false);
+    assert.equal(child.lines.length, 1);
+  }
+});
+
 test("Windows rejects stale, missing and ambiguous hits before invoking", async () => {
   for (const response of [
     { ...snapshot, window: "f".repeat(64) },

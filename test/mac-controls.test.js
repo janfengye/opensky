@@ -17,7 +17,15 @@ function fixture(t) {
   };
   const app = { pid, AXFrontmost: true, AXHidden: false, AXFocusedWindow: win };
   const desktop = { AXFocusedApplication: app };
-  const state = { trusted: true, app, win, performed: [], reads: [], hits: [] };
+  const state = {
+    trusted: true,
+    app,
+    win,
+    desktop,
+    performed: [],
+    reads: [],
+    hits: [],
+  };
   function add(overrides = {}) {
     const el = {
       pid,
@@ -45,6 +53,8 @@ function fixture(t) {
     return 0;
   }
   const api = {
+    AXUIElementCreateApplication: (owner) =>
+      owner === pid ? retain(app) : null,
     CFGetTypeID: (ref) =>
       Array.isArray(ref) ? "array" : ref.kind ? "value" : typeof ref,
     AXUIElementGetTypeID: () => "object",
@@ -95,6 +105,7 @@ function fixture(t) {
     },
     AXUIElementCopyElementAtPosition(_, x, y, out) {
       state.hits.push([x, y]);
+      if (x === -400 && y === 300) return put(out, state.middle);
       return put(
         out,
         state.overlay ||
@@ -149,6 +160,37 @@ test("macOS returns stable opaque IDs and absolute logical coordinates", (t) => 
   assert.deepEqual(target(ax), first);
   ax.dispose();
   assert.equal(ax.press(first), false);
+});
+
+test("a visible Mac button on another screen stays bound to its window without focus", (t) => {
+  const ax = fixture(t);
+  const at = { x: -400, y: 300 };
+  ax.app.AXFrontmost = false;
+  ax.desktop.AXFocusedApplication = { pid: process.pid + 2 };
+  ax.middle = { pid: ax.app.pid, AXWindow: ax.win };
+  assert.equal(ax.snapshot(), null);
+  const found = ax.snapshot({ at });
+  assert.ok(found);
+  const request = { window: found.window, control: found.controls[0], at };
+  assert.equal(ax.matches(request), true);
+  assert.equal(ax.press({ ...request, at: undefined }), false);
+  for (const [object, key, changed] of [
+    [ax, "middle", { ...ax.middle, AXWindow: { ...ax.win } }],
+    [ax.win, "AXMinimized", true],
+    [ax.app, "AXHidden", true],
+    [ax.app, "AXFrontmost", true],
+    [ax, "overlay", { ...ax.button }],
+    [ax.button, "AXTitle", "Send"],
+  ]) {
+    const old = object[key];
+    object[key] = changed;
+    assert.equal(ax.press(request), false);
+    object[key] = old;
+  }
+  assert.equal(ax.press({ ...request, signal: { aborted: true } }), false);
+  assert.equal(ax.press(request), true);
+  assert.equal(ax.press(request), false);
+  assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
 });
 
 test("macOS names the window buttons, which have no title of their own", (t) => {

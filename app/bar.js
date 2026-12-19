@@ -316,10 +316,6 @@ $("gear").onblur = () => {
   over = panel.matches(":hover");
   refresh();
 };
-function release() {
-  version++;
-  releaseDisplay();
-}
 function releaseDisplay() {
   displayVersion++;
   if (recorder?.state === "recording") recorder.stop();
@@ -330,7 +326,8 @@ function releaseDisplay() {
   opening = null;
 }
 function reset() {
-  release();
+  version++;
+  releaseDisplay();
   clearTimeout(audioTimer);
   context?.close();
   context = null;
@@ -340,9 +337,9 @@ function reset() {
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
 }
-async function startVoice(automatic) {
+async function startVoice(automatic, trialId) {
   const v = version;
-  const session = await sky.invoke("voice", automatic);
+  const session = await sky.invoke("voice", automatic, trialId);
   if (v !== version || !session) return;
   voice = true;
   show("listening");
@@ -415,13 +412,13 @@ let starting;
 // Stop clears the bar before a startup error shows. Only a new message or
 // request may replace that error.
 let startErrorTimer;
-async function beginVoice(automatic = false) {
+async function beginVoice(automatic = false, trialId) {
   if (starting === version) return;
   clearTimeout(startErrorTimer);
   if ($("sheet").dataset.kind === "offer") closeSheet();
   const requested = (starting = version);
   try {
-    await startVoice(automatic);
+    await startVoice(automatic, trialId);
   } catch (e) {
     // Stop can close the AudioContext while addModule is still loading.
     // A cancelled start must never shut down the next recording.
@@ -596,7 +593,7 @@ sky.on("ui", async (name, data) => {
       refresh();
       break;
     case "listen":
-      if (!voice) beginVoice();
+      if (!voice) beginVoice(false, data);
       break;
     case "review":
       // The question has its own window, right on top of the bar.
@@ -657,7 +654,8 @@ sky.on("ui", async (name, data) => {
       reset();
       break;
     case "release":
-      release();
+      // A previous task can finish while the microphone is opening.
+      releaseDisplay();
       break;
     case "cancel":
       if (recorder?.state === "recording") recorder.stop();

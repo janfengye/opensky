@@ -147,7 +147,7 @@ stateDiagram-v2
   Working --> Asking: the next action could cost something
   Asking --> Working: Allow
   Asking --> Idle: no, or 24 seconds
-  Working --> Paused: you start typing
+  Working --> Paused: open the bar or use an input the task needs
   Paused --> Working: Carry on
   Working --> Reply
   Working --> Done
@@ -166,7 +166,7 @@ Stop works from every state and goes straight to Idle.
 | Listening | The bar opens, or the microphone is pressed. Never in the tray or at login | They stop talking for a moment, or start typing | `bar-listening` |
 | Didn’t catch that | Nothing useful was heard | They press the microphone or type | `bar-missed` |
 | Working | There’s something to do | It finishes, asks or is stopped | `bar-working`, `bar-pointer` |
-| Paused | The person types, or opens the bar. Moving the mouse doesn’t pause, except on Linux | **Carry on** or Stop, or they type or open the bar again | `bar-paused` |
+| Paused | The person opens the bar or uses an input the task needs. On Mac and Windows a voice request can keep reading, pointing or pressing a verified button while they type elsewhere | **Carry on** or Stop, or they type or open the bar again | `bar-paused` |
 | Recording | They asked to record | Time’s up or Stop | `bar-recording` |
 | Done | It worked and there’s nothing to say | After 2 seconds | `bar-done` |
 | Reply | There’s an answer | They ask again or hide it | `bar-reply`, `bar-long` |
@@ -241,7 +241,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Each permission, and one test for all of them | `settings-access` |
 | Shortcut | The keys. Press new ones to change them | `settings-shortcut`, `settings-shortcut-record`, `settings-shortcut-taken` |
-| More | Phrases, instructions, slower mouse, updates, setup. On Linux, also mouse sensitivity | `settings-more` |
+| More | Phrases, instructions, slower mouse, updates, setup. Mac and Windows offer a screen choice when multiple displays are connected. Switching screens ends the session. Linux also offers mouse sensitivity | `settings-more` |
 | What you can say | Commands that skip the AI | `settings-commands` |
 | Instructions | Text sent with every request | `settings-instructions` |
 | Updates | Version and last check | `settings-updates` |

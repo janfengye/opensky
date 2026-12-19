@@ -465,6 +465,7 @@ const screens = {
       foot(next),
     );
     const mine = token;
+    let connecting = false;
     const gb = (bytes) => (bytes / 1e9).toFixed(1);
     const update = (state) => {
       if (mine !== token) return;
@@ -484,7 +485,7 @@ const screens = {
         tr("{size} GB free", { size: Math.floor(free) }),
       );
       bar.style.width = (100 * state.done) / (state.total || 1) + "%";
-      next.disabled = false;
+      next.disabled = connecting;
       const amount = tr("{done} of {total} GB", {
         done: gb(state.done),
         total: gb(state.total),
@@ -493,21 +494,11 @@ const screens = {
         model.state("ok", tr("Ready"));
         bar.style.width = "100%";
         next.textContent = tr("Continue");
-        next.onclick = async () => {
-          next.disabled = true;
-          await use();
-          after();
-        };
-      } else if (state.state === "getting") {
-        model.state("go", amount);
+        next.onclick = use;
+      } else if (state.state === "getting" || state.state === "checking") {
+        model.state("go", state.state === "checking" ? tr("Checking") : amount);
         next.textContent = tr("Continue while it downloads");
-        next.onclick = async () => {
-          await use();
-          after();
-        };
-      } else if (state.state === "checking") {
-        model.state("go", tr("Checking"));
-        next.textContent = tr("Continue while it downloads");
+        next.onclick = use;
       } else {
         const stopped = ["stopped", "failed", "changed"].includes(state.state);
         model.state(
@@ -540,10 +531,22 @@ const screens = {
       }
     };
     const use = async () => {
-      prefs = await sky.invoke("connect", {
-        connection: "here",
-        model: "qwen3-vl-2b",
-      });
+      if (connecting || mine !== token) return;
+      connecting = next.disabled = true;
+      try {
+        const saved = await sky.invoke("connect", {
+          connection: "here",
+          model: "qwen3-vl-2b",
+        });
+        if (mine !== token) return;
+        prefs = saved;
+      } catch (error) {
+        if (mine !== token) return;
+        $("sub").textContent = tr(reason(error));
+        connecting = next.disabled = false;
+        return;
+      }
+      after();
     };
     download = update;
     update(await sky.invoke("onDevice", "check"));
@@ -551,6 +554,7 @@ const screens = {
   key() {
     let service,
       choice,
+      attempt = 0,
       mine = token;
     const field = h("input.field", {
       type: "text",
@@ -565,18 +569,22 @@ const screens = {
     const next = primary(
       tr("Continue"),
       async () => {
+        const request = ++attempt;
         next.disabled = true;
         next.textContent = tr("Checking…");
         try {
-          prefs = await sky.invoke("connect", {
+          const saved = await sky.invoke("connect", {
             connection: choice.connection,
             model: choice.id,
             key: field.value.trim(),
           });
+          if (mine !== token || request !== attempt) return;
+          if (!saved) return read();
+          prefs = saved;
           field.value = "";
-          if (mine === token) after();
+          after();
         } catch (error) {
-          if (mine !== token) return;
+          if (mine !== token || request !== attempt) return;
           tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
           note.replaceChildren(
             h("p.tip.warn", { role: "alert" }, tr(reason(error))),

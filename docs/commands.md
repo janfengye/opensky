@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.3](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.4](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -106,7 +106,9 @@ On Mac and Windows, Opensky has its own blue pointer. It shows where Opensky is 
 - **Buttons it can press directly** don’t involve your mouse at all.
 - **Other clicks and scrolling** borrow your mouse for a few hundredths of a second, then put it back. If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, then pauses.
 - **A request to hover** moves your real pointer and leaves it there, because a menu closes when the pointer leaves.
-- **Typing pauses Opensky.** So does opening the bar. If you click another window before Opensky types, it stops instead of typing there.
+- **Typing in another app** can continue during a voice request. Opensky can read, point or press a visible button directly. If it needs the keyboard or would have to move your mouse, it pauses. Opening the bar during work also pauses it.
+
+**Using two screens.** Place the editor in the middle of the display you want Opensky to work on. In **Settings → More → Screen to share until you quit**, choose that display. Leave the editor visible, click into your notes on the other screen and ask “Click the Play button”. Opensky checks the button and its window again before pressing it. If it needs focus, click the editor and choose **Carry on**. The setting also controls screenshots, live sharing and recordings. Changing it stops the current session. The next launch starts on the main screen.
 
 To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
 
@@ -125,7 +127,7 @@ On Linux, Opensky drives your real pointer, so moving the mouse pauses it. If it
 | Type | Result |
 | --- | --- |
 | `label Look here` | Show a temporary overlay. The text after `label` is literal. |
-| `screenshot` · `take a screenshot` | Copy a primary-screen image to the clipboard, replacing the previous contents. |
+| `screenshot` · `take a screenshot` | Copy an image of the shared screen to the clipboard, replacing the previous contents. |
 | `record 3` | Save a silent WebM to Movies or Videos. Choose 1–15 seconds. |
 
 If input goes to the wrong window, use **Stop**, refocus the app and try a single shortcut. Open **Settings → Access** and press **Test everything**. On Windows, keep the target at normal privileges. On Linux, check [desktop tools and Hyprland bindings](linux.md).
@@ -134,7 +136,7 @@ If input goes to the wrong window, use **Stop**, refocus the app and try a singl
 
 ## Choose a control by number
 
-Try this in a window with several buttons on your primary display. Type the commands or say them. Stop a live conversation first. Typed commands work without a model.
+Try this in a window with several buttons on your shared display. Type the commands or say them. Stop a live conversation first. Typed commands work without a model.
 
 1. Enter `show numbers`. Opensky numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
 2. Enter `click 2` or say “click number two”. Check the number, name and picture in the question. Press or say **Allow**, or use the keys shown there. **Cancel** dismisses it.
@@ -154,7 +156,7 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 - **Windows** uses the built-in Windows PowerShell and UI Automation. Restricted systems, elevated windows and slow applications can prevent a match.
 - **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
 
-When the model targets the center of a supported button in the active window, Opensky can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Opensky drive an unrelated app in the background.
+When the model targets the center of a supported button, Opensky can press it directly without moving your pointer. Your usual approval rules apply. A covered button, a different window or a changed label can cancel the action. An app may open another window when its button is pressed.
 
 ### Reviewing an action
 

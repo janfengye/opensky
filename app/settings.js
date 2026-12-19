@@ -137,8 +137,11 @@ function hearing() {
     )
   );
 }
-const connect = (connection, model) =>
-  sky.invoke("connect", { connection, model }).then(applyPrefs);
+const connect = async (connection, model) => {
+  const saved = await sky.invoke("connect", { connection, model });
+  if (saved) applyPrefs(saved);
+  return saved;
+};
 
 // Identify the destination even when a model or permission changes the rows.
 const section = (name, title, detail, props) =>
@@ -301,8 +304,7 @@ const pages = {
                   })),
                   prefs.model,
                   attempt(async (id) => {
-                    await connect(prefs.provider, id);
-                    go("ai");
+                    if (await connect(prefs.provider, id)) go("ai");
                   }),
                 )
               : tip(tr("Nothing found. Only models that can see are listed.")),
@@ -491,7 +493,22 @@ const pages = {
         tr("Instructions"),
         tr("How Opensky should work with you"),
       ),
-      // Elsewhere Opensky has its own pointer, so there is nothing to pause.
+      prefs.screens?.length > 0 &&
+        h(".lab", null, tr("Screen to share until you quit")),
+      prefs.screens?.length > 0 &&
+        choices(
+          tr("Screen to share until you quit"),
+          prefs.screens.map(({ id, main, label, width, height }, i) => ({
+            value: id,
+            title: main
+              ? tr("Main screen")
+              : tr("Screen {number}", { number: i + 1 }),
+            detail: [label, width + " × " + height].filter(Boolean).join(" · "),
+          })),
+          prefs.screens.find((s) => s.selected)?.id,
+          attempt((id) => set("workScreen", id)),
+        ),
+      // Linux shares the pointer, so movement there can pause a task.
       prefs.platform === "linux" &&
         row(
           tr("Pause when I move the mouse"),
@@ -614,11 +631,13 @@ const titles = {
   updates: ["Updates", "more"],
 };
 
-let recording = false;
-function stopRecording() {
+let recording;
+function stopRecording(action = "cancel") {
   if (!recording) return;
-  recording = false;
+  recording = null;
   window.removeEventListener("keydown", onShortcutKey, true);
+  // Leaving the page resumes the old shortcut. A change registers its own.
+  if (action === "cancel") sky.invoke("shortcut", "cancel").catch(fail);
 }
 // Electron's names for the keys. The physical key counts, so the shortcut
 // stays the same on every keyboard layout.
@@ -639,7 +658,7 @@ function keyOf({ code }) {
 async function onShortcutKey(event) {
   event.preventDefault();
   event.stopPropagation();
-  if (event.code === "Escape") return cancelRecording();
+  if (event.code === "Escape") return go("shortcut");
   const key = keyOf(event);
   if (!key || event.repeat) return;
   const held = [
@@ -648,7 +667,7 @@ async function onShortcutKey(event) {
     event.altKey && "Alt",
     event.shiftKey && "Shift",
   ].filter(Boolean);
-  stopRecording();
+  stopRecording("change");
   const result = await sky
     .invoke("shortcut", "change", [...held, key].join("+"))
     .catch(() => ({ error: "unsuitable" }));
@@ -681,14 +700,18 @@ async function onShortcutKey(event) {
     ),
   );
 }
-function cancelRecording() {
-  stopRecording();
-  sky.invoke("shortcut", "cancel");
-  go("shortcut");
-}
 async function recordShortcut() {
-  await sky.invoke("shortcut", "record");
-  recording = true;
+  if (recording) return;
+  const request = (recording = sky.invoke("shortcut", "record"));
+  try {
+    await request;
+  } catch (error) {
+    if (recording !== request) return;
+    recording = null;
+    return fail(error);
+  }
+  // Back or Close may already have cancelled this particular recording.
+  if (recording !== request) return;
   const box = caps([], "rec");
   box.append(tr("Press the keys you want"));
   draw1(
@@ -702,7 +725,7 @@ async function recordShortcut() {
           : "Use Ctrl or Alt with another key.",
       ),
     ),
-    two(btn("sec", tr("Cancel"), cancelRecording)),
+    two(btn("sec", tr("Cancel"), () => go("shortcut"))),
   );
   window.addEventListener("keydown", onShortcutKey, true);
 }
@@ -756,7 +779,6 @@ function openSettings(next = "main") {
   go(Object.hasOwn(pages, next) ? next : "main");
 }
 function closeSettings() {
-  if (recording) sky.invoke("shortcut", "cancel");
   stopRecording();
   $("settings").hidden = true;
   $("settings").replaceChildren();

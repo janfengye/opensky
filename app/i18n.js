@@ -113,6 +113,13 @@ const korean = {
   "Continue for now": "일단 계속",
   "Open System Settings": "시스템 설정 열기",
   "Choose a screen": "화면 선택",
+  "Screen to share until you quit": "앱을 종료할 때까지 공유할 화면",
+  "Main screen": "기본 화면",
+  "Screen {number}": "화면 {number}",
+  "Choose a screen in Settings → More.":
+    "설정 → 더 보기에서 화면을 선택하세요.",
+  "Paused · Click the window on the shared screen, then carry on.":
+    "일시 정지 · 공유 화면에서 작업할 창을 클릭한 후 계속하세요.",
   "Open it from the tray": "트레이에서 열기",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "일반적인 단축키는 다른 앱에서 이미 사용 중입니다. 설정에서 원하는 키를 선택할 수 있습니다.",
@@ -868,6 +875,12 @@ const simplifiedChinese = {
   "Continue for now": "暂时继续",
   "Open System Settings": "打开系统设置",
   "Choose a screen": "选择屏幕",
+  "Screen to share until you quit": "退出前要共享的屏幕",
+  "Main screen": "主屏幕",
+  "Screen {number}": "屏幕 {number}",
+  "Choose a screen in Settings → More.": "在设置 → 更多中选择屏幕。",
+  "Paused · Click the window on the shared screen, then carry on.":
+    "已暂停 · 点击共享屏幕上的窗口，然后继续。",
   "Open it from the tray": "从托盘打开",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快捷键已被其他应用占用。你可以在设置中自选按键。",
@@ -1650,6 +1663,12 @@ const traditionalChinese = {
   "Continue for now": "暫時繼續",
   "Open System Settings": "開啟系統設定",
   "Choose a screen": "選擇螢幕",
+  "Screen to share until you quit": "結束程式前要分享的螢幕",
+  "Main screen": "主螢幕",
+  "Screen {number}": "螢幕 {number}",
+  "Choose a screen in Settings → More.": "在設定 → 更多中選擇螢幕。",
+  "Paused · Click the window on the shared screen, then carry on.":
+    "已暫停 · 按一下分享螢幕上的視窗，然後繼續。",
   "Open it from the tray": "從系統匣開啟",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快速鍵已被其他應用程式佔用。你可以在設定中自選按鍵。",
