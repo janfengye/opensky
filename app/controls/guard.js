@@ -179,6 +179,7 @@ class Guard {
   reset(keepAccess = false) {
     this.controller?.abort();
     this.controller = new AbortController();
+    this.capture = null;
     // A numbered selection spans two commands and needs the original AX references.
     if (!keepAccess) this.access.close();
     this.observation = this.retry = this.cached = this.attempt = null;
@@ -382,6 +383,7 @@ class Guard {
   // Bind the review to the exact control shown, even when several have
   // the same name. Never replace it with a new snapshot at this position.
   async select(item) {
+    this.capture = null;
     const { signal } = this;
     if ((await this.access.run("matches", item.target)) !== true) stale();
     signal.throwIfAborted();
@@ -413,6 +415,7 @@ class Guard {
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
   async observe(frame, share = false, { named = false } = {}) {
+    this.capture = null;
     if (!frame) {
       this.observation = null;
       this.access.close();
@@ -434,9 +437,34 @@ class Guard {
       map: this.map({ named }),
       focus: this.sights.get(frame) ?? null,
     });
+    this.capture = { observation: current, used: false };
     if (!share) return "";
     const controls = await current.map;
     return this.observation === current ? hints(controls) : "";
+  }
+  // The connector keeps this closure locally alongside the pending model
+  // response. Two identical images are still two separate observations.
+  bind(frame, dispatch) {
+    const { capture, signal } = this;
+    if (!frame || capture?.observation.frame !== frame) stale();
+    const check = () => {
+      signal.throwIfAborted();
+      if (this.capture !== capture) stale();
+    };
+    return async (steps, region) => {
+      check();
+      if (capture.used || capture.observation !== this.observation) stale();
+      capture.used = true;
+      // The result of a click, scroll or app change cannot be the picture
+      // used to choose a subsequent point. Reject the entire plan up front.
+      let changed = false;
+      for (const step of steps) {
+        if (changed && step.action.includes("click"))
+          throw Error("Paused · Waiting for a new screen.");
+        changed ||= mutates(step);
+      }
+      return dispatch(steps, check, region);
+    };
   }
   takeFrame() {
     const cached = this.cached;
@@ -493,7 +521,13 @@ class Guard {
         hover: this.patchMatches(observation.frame, now, asClick(step)),
       };
     }
-    if (!click && !review) return {};
+    const recheck = requireReview && observation?.recheckConditions;
+    if (!click && !review) {
+      // Even a scroll can follow a condition that changed during resolution.
+      if (recheck) await recheck();
+      signal.throwIfAborted();
+      return {};
+    }
     await check();
     const frame =
       (click && this.hoverFrame(step)) ||
@@ -579,11 +613,21 @@ class Guard {
       signal.throwIfAborted();
       await check();
     }
+    if (recheck) {
+      await recheck();
+      signal.throwIfAborted();
+    }
     // An activation can itself change focus. Watch the original window up to
     // the helper's last check before sending, not while waiting for the reply.
     const verify = before.verify ?? check;
     await verify();
-    if (!item) return { frame };
+    if (!item) {
+      // A matching patch is insufficient when a different window has
+      // identical pixels. Keep the original window for the final hit check.
+      const focus = click && (await observation?.focus);
+      signal.throwIfAborted();
+      return focus ? { frame, focus } : { frame };
+    }
     if (centerButton(step, item)) {
       // Native activation can await a slow app. Preserve takeover while it runs.
       let paused;
@@ -694,6 +738,17 @@ class Guard {
     if (!this.patchMatches(frame, now, step)) {
       if (same !== true) stale();
       await this.waitForPaint(before, step);
+    }
+    if (before.focus) {
+      const current = await this.focused();
+      signal.throwIfAborted();
+      if (
+        !current?.window ||
+        current.window !== before.focus.window ||
+        ((current.frame || before.focus.frame) &&
+          !still(current.frame, before.focus.frame))
+      )
+        stale();
     }
     if (before.verify) await before.verify();
   }

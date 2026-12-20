@@ -682,3 +682,61 @@ test("Windows stops starting a helper that never answers", async () => {
   assert.equal(children.length, 3);
   adapter.dispose();
 });
+
+test("Windows reuses its named search helper but reads a fresh window for every workflow check", async () => {
+  const { adapter: names, children } = keys();
+  const child = bridge({ names });
+  const many = Array.from({ length: 110 }, (_, i) => ({
+    ...control,
+    id: i.toString(16).padStart(64, "0"),
+    name: "Control " + i,
+  }));
+  const result = child.adapter.snapshot({ named: true });
+  await turn();
+  assert.equal(children.length, 1);
+  const reader = children[0];
+  assert.deepEqual(reader.asked, [
+    { self: process.pid, named: true, follow: true, id: 1 },
+  ]);
+  const line =
+    JSON.stringify({ id: 1, view: { window, controls: many } }) + "\n";
+  reader.stdout.write(line.slice(0, 5000));
+  reader.stdout.write(line.slice(5000));
+  assert.equal((await result).controls.length, 110);
+  const again = child.adapter.snapshot({ named: true });
+  await turn();
+  assert.equal(children.length, 1);
+  assert.equal(reader.asked.length, 2);
+  assert.equal(reader.asked[1].id, 2);
+  assert.equal(child.lines.length, 0);
+  reader.stdout.write(
+    JSON.stringify({
+      id: 2,
+      view: { window, controls: [control], truncated: true },
+    }) + "\n",
+  );
+  assert.equal((await again).truncated, true);
+  child.adapter.close();
+  assert(reader.killed);
+});
+
+test("Windows cancels a named walk without replaying it or accepting a late result", async () => {
+  const { adapter: names, children } = keys();
+  const child = bridge({ names });
+  const stop = new AbortController();
+  const pending = child.adapter.snapshot({ named: true, signal: stop.signal });
+  await turn();
+  stop.abort();
+  assert.equal(await pending, null);
+  assert.equal(children.length, 1);
+  assert(children[0].killed);
+  const next = child.adapter.snapshot({ named: true });
+  await turn();
+  children[0].stdout.write(JSON.stringify({ id: 1, view: snapshot }) + "\n");
+  children[1].stdout.write(
+    JSON.stringify({ id: 2, view: { window, controls: [] } }) + "\n",
+  );
+  assert.deepEqual(await next, { window, controls: [] });
+  assert.equal(child.lines.length, 0);
+  child.adapter.close();
+});

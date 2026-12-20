@@ -224,9 +224,9 @@ public sealed class ActiveWindow {
   }
 
   bool Done(bool named) {
-    // A local name lookup needs the rest of the window. Keep the same
-    // overall helper deadline, including its startup and reply.
-    if (remaining <= 0 || timer.ElapsedMilliseconds >= (named ? 1400 : 600) ||
+    // A local name lookup must finish the walk to establish uniqueness.
+    // Keep the ordinary model map small even on a busy desktop.
+    if (remaining <= 0 || timer.ElapsedMilliseconds >= (named ? 3000 : 600) ||
         (!named && controls.Count >= 96))
       truncated = true;
     return truncated;
@@ -291,7 +291,14 @@ if ($request.follow) {
   while ($null -ne $line) {
     $request = ConvertFrom-Json -InputObject $line
     $reply = @{ id = $request.id; focus = $null }
-    if ($request.window) {
+    if ($request.named -and $request.self) {
+      # Never cache a previous walk. Only the helper process is reused.
+      try {
+        $view = [ActiveWindow]::new($request.self)
+        $view.Walk($true)
+        if ($view.Active()) { $reply.view = $view }
+      } catch {}
+    } elseif ($request.window) {
       # Read only. Start with the current foreground window every time.
       try {
         $view = [ActiveWindow]::new($request.self)
@@ -433,7 +440,7 @@ function openHelper(start) {
 
 function createAdapter(
   start = process.platform === "win32" && spawn,
-  { timeout = 1850, reader } = {},
+  { timeout = 1850, reader, names } = {},
 ) {
   function run(method, options) {
     const { window, control, signal, check } = options ?? {};
@@ -442,7 +449,12 @@ function createAdapter(
     const failure = reading ? null : false;
     if (!start || signal?.aborted) return Promise.resolve(failure);
     const request = { self: process.pid };
-    if (reading && options?.named === true) request.named = true;
+    if (reading && options?.named === true) {
+      // Keep long local walks off the keyboard helper. A separate display
+      // still requires its own point-bound one-shot lookup.
+      if (names && !options.at) return names.snapshot(signal);
+      request.named = true;
+    }
     if (options?.at) {
       const { x, y } = options.at;
       if (
@@ -561,6 +573,7 @@ function createAdapter(
     });
   }
   return {
+    close: () => names?.dispose(),
     snapshot: (options) => run("snapshot", options),
     matches: (options) => run("matches", options),
     press: (options) => run("press", options),
@@ -607,7 +620,12 @@ function createKeys(
       current.buffer += chunk;
       const lines = current.buffer.split("\n");
       current.buffer = lines.pop();
-      if (current.buffer.length > 4096) return gone();
+      const limit = current.named ? 512 * 1024 : 4096;
+      if (
+        current.buffer.length > limit ||
+        lines.some((line) => line.length > limit)
+      )
+        return gone();
       for (const line of lines)
         try {
           const reply = JSON.parse(line);
@@ -631,6 +649,7 @@ function createKeys(
         helper = undefined;
         return resolve(null);
       }
+      current.named = request.named === true;
       const id = ++count;
       // A helper that never answers is stuck, so it goes. The first answer can
       // take several seconds on a slow computer.
@@ -639,7 +658,9 @@ function createKeys(
         current.ready ? 5000 : 30_000,
       );
       stuck.unref();
-      const abort = () => resolve(null);
+      // A partially read map is never usable. Stop the slow walk as soon
+      // as its owner cancels so it cannot delay a subsequent request.
+      const abort = () => (request.named ? close(current) : resolve(null));
       current.waiting.set(id, (value) => {
         clearTimeout(stuck);
         current.waiting.delete(id);
@@ -666,6 +687,10 @@ function createKeys(
       }
       if (!helper && !signal?.aborted) warm();
       return null;
+    },
+    async snapshot(signal) {
+      const reply = await ask({ self: process.pid, named: true }, signal);
+      return signal?.aborted ? null : snapshotData(reply?.view, true);
     },
     // Only use an already running helper. A failed probe is final.
     probe(request, signal) {

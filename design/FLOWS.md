@@ -186,6 +186,7 @@ Stop works from every state and goes straight to Idle.
 | Pay, order or book | Yes, and not by voice | The amount first, then who and from what | `ask-pay` |
 | Record the screen | Yes | How long, and that there’s no sound | `ask-record` |
 | Type words for someone else to read | Yes, or always with “Every click and keystroke” | The exact words and where | `ask-type` |
+| Replace a named field or click a control in the separate browser | Always, by hand | Site and field with the replacement text, or site and control with a local preview. Cancel keeps the page unchanged. A changed target returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
 
 | Answer | Then | Screen |
 | --- | --- | --- |

@@ -184,6 +184,25 @@ app
     // has to be tested like a first launch, without any connection.
     await require("./smoke-setup")({ bar, access, until, keys, store });
     logTiming("Setup finished after", Math.round(performance.now() - start));
+    // Two encodings from the same native sample. Never ask for a share.
+    const sample = await run(`(() => {
+      const canvas=document.createElement("canvas");
+      canvas.width=3200; canvas.height=1800;
+      const paint=canvas.getContext("2d");
+      paint.fillStyle="red";paint.fillRect(1600,900,800,450);
+      const shot=detailSample(document.createElement("canvas"),canvas,
+        {x:500,y:500,w:250,h:250});
+      return [shot.frame,shot.image];
+    })()`);
+    const [overview, closeup] = sample.map((url) =>
+      nativeImage.createFromDataURL(url),
+    );
+    assert.deepEqual(overview.getSize(), { width: 1440, height: 810 });
+    assert.deepEqual(closeup.getSize(), { width: 800, height: 450 });
+    assert(overview.toBitmap()[2] < 10 && closeup.toBitmap()[2] > 240);
+    console.log(
+      "A native close-up preserves the selected pixels and a separate overview",
+    );
 
     // A login launch or a request for a different mode must leave this
     // session hidden. An explicit second launch in the same mode reveals it.
@@ -659,6 +678,13 @@ app
       Object.assign(Updates.prototype, { shouldTell, schedule });
       console.log("Updates are explained first and wait for Restart");
     }
+    await require("./smoke-browser-commands")({
+      send,
+      check,
+      run,
+      driver,
+      until,
+    });
     const t = performance.now();
     await send("label Hello");
     await check('mode === "done" && said === "Done"');

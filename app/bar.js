@@ -553,13 +553,13 @@ async function media(kind, arg, fresh = false) {
     return blob.arrayBuffer();
   }
   const { videoWidth: w, videoHeight: h } = video;
-  const c = kind === "crop" ? document.createElement("canvas") : frameCanvas;
-  const r = kind === "crop" ? arg : { x: 0, y: 0, w: 1000, h: 1000 };
-  const scale = kind === "crop" ? 1 : Math.min(1, 1440 / Math.max(w, h));
-  const width = Math.max(1, Math.round(((w * r.w) / 1000) * scale));
-  const height = Math.max(1, Math.round(((h * r.h) / 1000) * scale));
-  if (c.width !== width) c.width = width;
-  if (c.height !== height) c.height = height;
+  if (kind === "zoom") return detailSample(frameCanvas, video, arg);
+  if (kind !== "crop")
+    return drawScreen(frameCanvas, video, { x: 0, y: 0, width: w, height: h });
+  const c = document.createElement("canvas");
+  const r = arg;
+  c.width = Math.max(1, Math.round((w * r.w) / 1000));
+  c.height = Math.max(1, Math.round((h * r.h) / 1000));
   c.getContext("2d").drawImage(
     video,
     (w * r.x) / 1000,
@@ -571,7 +571,7 @@ async function media(kind, arg, fresh = false) {
     c.width,
     c.height,
   );
-  return kind === "crop" ? c.toDataURL() : c.toDataURL("image/jpeg", 0.78);
+  return c.toDataURL();
 }
 function record(seconds) {
   const started = performance.now();

@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.6](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.7](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -22,6 +22,10 @@ open downloads
 - **Live conversation.** Google or OpenAI hears you directly and can see your screen until you stop. [Privacy details](../SECURITY.md)
 
 Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
+
+## Use a separate browser window
+
+Type `open browser https://example.org/` to open a site in a temporary window. On a page with those controls, `browser type Search = ferry tickets` replaces the contents of **Search**, and `browser click Find` activates **Find**. Each action needs its own approval. Type `close browser` to end the session. The shorter `open browser` still opens your usual browser. [Supported controls and privacy](browser.md)
 
 ## Save and replay a workflow
 
@@ -42,6 +46,25 @@ The definition is a JSON array of up to eight local commands. For typing, use a 
 save workflow select-view ["wait for {{section}}","click {{section}}","expect {{heading}}"]
 run workflow select-view {"section":"Reports","heading":"Overview"}
 ```
+
+If the tabs **Page 1**, **Page 2** and **Page 3** stay visible, `expect Page 1` can succeed on any of them. To advance only from the first page, check which tab is selected.
+
+```text
+save workflow advance ["expect selected Page 1","click Next","wait for selected Page 2"]
+run workflow advance
+```
+
+Running this again on Page 2 stops before clicking **Next**. Use the same checks after `expect` or `wait for`.
+
+| Control | Checks |
+| --- | --- |
+| Tab or radio button | `selected` · `unselected` |
+| Checkbox or switch | `checked` · `unchecked` |
+| Menu item with a submenu | `expanded` · `collapsed` |
+
+For example, `expect unchecked Preview` needs a unique **Preview** control that the app explicitly reports as off. Missing state, mixed values and duplicate names cannot satisfy a check. Opensky checks the state again before the next action, including after an approval. You can use an input such as `wait for selected {{section}}`.
+
+To look for a label that starts with a check word or “named”, use `expect named Selected photos` or `wait for named Selected photos`. Existing saved names, values supplied when you run a workflow, and names after `click` keep their literal meaning.
 
 - `wait` pauses for 400 ms. `wait for` looks for a uniquely named accessible control for about four seconds. `expect` checks once.
 - `click Reports` looks up the control again before the click. Consecutive conditions and the next action must match the same active window. A search that times out or stops early can’t establish a unique match. If the search can’t finish, try narrowing the view in the app before running the workflow again.

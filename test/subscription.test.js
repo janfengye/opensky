@@ -204,6 +204,46 @@ function desktopCall(id, ...steps) {
   return { ...tool, id, params: { ...tool.params, arguments: { steps } } };
 }
 
+test("ChatGPT can inspect a region without input and acts on the new full frame", async () => {
+  const full = screenshot("blue");
+  const detail = screenshot("red");
+  const mapped = [];
+  const region = { x: 300, y: 200, w: 150, h: 100 };
+  const { bot, events } = client(Mock, {
+    frame: async () => full,
+    observe: async () => "Whole screen",
+    bind: (frame) => (steps) => void mapped.push({ frame, steps }),
+    zoom: async (box, source) => {
+      assert.deepEqual(box, region);
+      assert.equal(source, full);
+      return { frame: full, image: detail, region };
+    },
+  });
+  await bot.ask("Find and mark the icon");
+  const { messages } = bot.server;
+  const schema = messages.find((m) => m.method === "thread/start").p
+    .dynamicTools;
+  assert.match(JSON.stringify(schema), /"zoom"/);
+  await bot.receive(
+    desktopCall(101, { action: "zoom", ...region, effect: "none" }),
+  );
+  const [read, crop] = messages.at(-1).result.contentItems;
+  assert.match(read.text, /close-up/i);
+  assert.doesNotMatch(read.text, /Whole screen/);
+  assert.equal(crop.imageUrl, detail);
+  assert.deepEqual(mapped, []);
+  const label = { action: "label", x: 400, y: 250, text: "Here" };
+  await bot.receive(desktopCall(102, label));
+  assert.deepEqual(mapped, [
+    { frame: full, steps: [{ ...label, x: 360, y: 225 }] },
+  ]);
+  const [returned, image] = messages.at(-1).result.contentItems;
+  assert.match(returned.text, /full screen/i);
+  assert.equal(image.imageUrl, full);
+  assert.deepEqual(events, []);
+  bot.close();
+});
+
 test("ChatGPT shows a changed screen again on the first unchanged wait only", async () => {
   const blue = screenshot("blue");
   const red = screenshot("red");

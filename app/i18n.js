@@ -1,4 +1,20 @@
 const korean = {
+  "Replace text in “{name}”?": "“{name}”의 텍스트를 바꿀까요?",
+  "Open a site first. Type “open browser” followed by its https:// address.":
+    "먼저 사이트를 여세요. “open browser” 뒤에 https:// 주소를 입력하세요.",
+  "Keep one matching control in view and check its name.":
+    "이름을 확인하고 일치하는 항목 하나만 화면에 보이게 하세요.",
+  "The page changed. Check the control and try again.":
+    "페이지가 바뀌었습니다. 항목을 확인하고 다시 시도하세요.",
+  "Check the browser command. Use one site and one visible control.":
+    "브라우저 명령을 확인하세요. 한 사이트에서 화면에 보이는 항목 하나만 지정하세요.",
+  "Couldn’t open this page. Check the site’s final https:// address.":
+    "페이지를 열 수 없습니다. 사이트의 최종 https:// 주소를 확인하세요.",
+  "Type browser commands in the bar.":
+    "브라우저 명령은 입력창에 직접 입력하세요.",
+  Cancelled: "취소했습니다",
+  "Paused · Waiting for a new screen.":
+    "일시 정지 · 새 화면을 기다리고 있습니다.",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Opensky가 첫 부분을 했지만 끝났는지 알 수 없습니다. 화면을 확인한 뒤 다음 단계를 요청하세요.",
   "Your voice and screen go to {service} until you stop. This can cost money.":
@@ -785,6 +801,20 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "Replace text in “{name}”?": "替换“{name}”中的文字？",
+  "Open a site first. Type “open browser” followed by its https:// address.":
+    "请先打开网站。在“open browser”后输入 https:// 地址。",
+  "Keep one matching control in view and check its name.":
+    "请检查名称，并确保画面中只有一个匹配的控件。",
+  "The page changed. Check the control and try again.":
+    "页面已更改。请检查控件后重试。",
+  "Check the browser command. Use one site and one visible control.":
+    "请检查浏览器命令。每次只指定一个网站和一个可见的控件。",
+  "Couldn’t open this page. Check the site’s final https:// address.":
+    "无法打开此页面。请检查网站的最终 https:// 地址。",
+  "Type browser commands in the bar.": "请在输入栏中键入浏览器命令。",
+  Cancelled: "已取消",
+  "Paused · Waiting for a new screen.": "已暂停 · 正在等待新画面。",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Opensky 已完成第一部分，但无法确定是否已全部完成。请查看屏幕，然后提出下一步。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
@@ -1574,6 +1604,20 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "Replace text in “{name}”?": "取代「{name}」中的文字？",
+  "Open a site first. Type “open browser” followed by its https:// address.":
+    "請先開啟網站。在「open browser」後輸入 https:// 網址。",
+  "Keep one matching control in view and check its name.":
+    "請檢查名稱，並確保畫面中只有一個符合的控制項。",
+  "The page changed. Check the control and try again.":
+    "頁面已變更。請檢查控制項後再試一次。",
+  "Check the browser command. Use one site and one visible control.":
+    "請檢查瀏覽器指令。每次只指定一個網站和一個可見的控制項。",
+  "Couldn’t open this page. Check the site’s final https:// address.":
+    "無法開啟此頁面。請檢查網站的最終 https:// 網址。",
+  "Type browser commands in the bar.": "請在輸入列中鍵入瀏覽器指令。",
+  Cancelled: "已取消",
+  "Paused · Waiting for a new screen.": "已暫停 · 正在等候新畫面。",
   "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
     "Opensky 已完成第一部分，但無法確定是否已全部完成。請查看螢幕，然後提出下一步。",
   "Your voice and screen go to {service} until you stop. This can cost money.":
