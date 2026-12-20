@@ -26,6 +26,7 @@ IDLE = "org.gnome.Mutter.IdleMonitor"
 KEYBOARD, POINTER = 1, 2
 MONITOR = 1
 CURSOR_METADATA = 4
+POINTER_TIMEOUT = 0.35
 KEEP_UNTIL_REVOKED = 2
 BUTTONS = {"left": 0x110, "right": 0x111}
 CONTROL = {"\n": 0xFF0D, "\t": 0xFF09}
@@ -182,7 +183,7 @@ class Desktop:
         self.activity = Activity()
         self.keyboard = Keyboard()
         self.session = self.pipeline = self.sample = None
-        self.cursor = self.target = None
+        self.cursor = self.target = self.pending_move = None
         self.observed = self.requested = 0
         self.count = 0
         self.waiting = None
@@ -386,26 +387,33 @@ class Desktop:
         return Gst.FlowReturn.OK
 
     def update(self, sample, received):
+        if received < self.observed:
+            return False
         data = sample.get_buffer()
         # Cursor-only updates must not replace the last screen image.
         if data.get_size():
             self.sample = sample
+        caps = sample.get_caps().get_structure(0)
+        width, height = caps.get_value("width"), caps.get_value("height")
+        self.scaled = (width, height) != tuple(self.size)
+        self.observed = received
         meta = GstVideo.buffer_get_video_region_of_interest_meta_id(data, 0)
-        if meta:
-            self.observed = received
-            caps = sample.get_caps().get_structure(0)
-            # Frames use physical pixels. Input uses logical coordinates.
-            point = (
-                self.origin[0] + meta.x * self.size[0] / caps.get_value("width"),
-                self.origin[1] + meta.y * self.size[1] / caps.get_value("height"),
+        # GNOME can drop the metadata when the pointer leaves this monitor.
+        if not meta or not (0 <= meta.x < width and 0 <= meta.y < height):
+            self.cursor = None
+            return False
+        # Frames use physical pixels. Input uses logical coordinates.
+        point = (
+            self.origin[0] + meta.x * self.size[0] / width,
+            self.origin[1] + meta.y * self.size[1] / height,
+        )
+        if point != self.cursor:
+            ours = self.target and all(
+                abs(a - b) <= 2 for a, b in zip(point, self.target)
             )
-            if point != self.cursor:
-                ours = self.target and all(
-                    abs(a - b) <= 2 for a, b in zip(point, self.target)
-                )
-                if not ours:
-                    self.activity.pointer(time.monotonic())
-                self.cursor = point
+            if not ours:
+                self.activity.pointer(time.monotonic())
+            self.cursor = point
         return False
 
     def first_frame(self, deadline, done, fail):
@@ -479,40 +487,77 @@ class Desktop:
     def settle(self, message):
         # After a review, only discard input up to the approval itself.
         self.activity.settle(time.monotonic(), 0 if message.get("reviewed") else 0.3)
+        self.pending_move = None
 
-    def move(self, message):
-        x, y = message["x"], message["y"]
-        self.target = (x, y)
-        self.notify(
-            "NotifyPointerMotionAbsolute",
-            "(oa{sv}udd)",
-            self.node,
-            float(x - self.origin[0]),
-            float(y - self.origin[1]),
+    def fresh_cursor(self):
+        return (
+            self.cursor is not None
+            and self.observed > self.requested
+            and 0 <= time.monotonic() - self.observed <= POINTER_TIMEOUT
         )
+
+    def inside(self, target):
+        return all(
+            start <= value < start + size
+            for value, start, size in zip(target, self.origin, self.size)
+        )
+
+    def move(self, target):
+        x, y = target
+        if self.scaled:
+            # GNOME 46 divides absolute positions by the monitor scale again.
+            # Relative motion stays in logical units, including fractional pixels.
+            self.notify(
+                "NotifyPointerMotion",
+                "(oa{sv}dd)",
+                x - self.cursor[0],
+                y - self.cursor[1],
+            )
+        else:
+            self.notify(
+                "NotifyPointerMotionAbsolute",
+                "(oa{sv}udd)",
+                self.node,
+                float(x - self.origin[0]),
+                float(y - self.origin[1]),
+            )
+        self.target = target
         self.requested = time.monotonic()
 
     def confirmed(self, target):
         return (
             not self.stopping
-            and self.cursor is not None
-            and self.observed > self.requested
+            and self.inside(target)
+            and self.fresh_cursor()
             and tuple(round(value) for value in self.cursor) == target
         )
 
     def after_move(self, message, done, fail):
-        self.move(message)
-        target = self.target
-        deadline = self.requested + 0.35
+        if self.stopping:
+            return
+        # Only a successful check can unlock this move for a click. A late
+        # frame after failure or a superseded timer cannot do so.
+        move = self.pending_move = object()
+        target = (message["x"], message["y"])
+        problem = "Paused. GNOME could not confirm the pointer position."
+        if not self.inside(target) or (self.scaled and not self.fresh_cursor()):
+            fail(problem)
+            return
+        self.move(target)
+        deadline = self.requested + POINTER_TIMEOUT
 
         def check():
             if self.stopping:
                 return False
-            if self.confirmed(target):
+            if self.pending_move is not move:
+                fail(problem)
+                return False
+            if self.observed <= deadline and self.confirmed(target):
+                self.pending_move = None
                 done()
                 return False
             if time.monotonic() >= deadline:
-                fail("Paused. GNOME could not confirm the pointer position.")
+                fail(problem)
                 return False
             return True
 
@@ -520,7 +565,8 @@ class Desktop:
         GLib.timeout_add(8, check)
 
     def click(self, message):
-        if not self.confirmed((message["x"], message["y"])):
+        target = (message["x"], message["y"])
+        if self.pending_move is not None or not self.confirmed(target):
             raise RuntimeError("Paused. The pointer moved off target.")
         button = BUTTONS[message["button"]]
         for _ in range(message["count"]):

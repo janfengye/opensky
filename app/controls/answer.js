@@ -1,6 +1,7 @@
 // Hears “Allow” or the other button while a question is open. Speech becomes
 // text on this computer, even when a live model was listening before.
 const { Speech } = require("../speech");
+const { measureAudio } = require("../wave");
 
 const bare = (text) =>
   String(text)
@@ -42,12 +43,20 @@ class Answer {
   }
   audio(bytes) {
     if (this.controller.signal.aborted) return;
-    const data = Buffer.from(bytes);
+    // Only the same complete 20 ms blocks that Speech accepts can count
+    // toward the quiet period or update the meter.
+    if (bytes?.byteLength !== this.speech.rate / 25) return;
+    if (!(bytes instanceof ArrayBuffer) && !ArrayBuffer.isView(bytes)) return;
+    const data = Buffer.from(
+      bytes.buffer ?? bytes,
+      bytes.byteOffset,
+      bytes.byteLength,
+    );
+    const { mean, level } = measureAudio(data);
+    this.level?.(level);
+    if (this.controller.signal.aborted) return;
     if (this.quiet < 8) {
-      let peak = 0;
-      for (let i = 0; i + 1 < data.length; i += 2)
-        peak += data.readInt16LE(i) ** 2;
-      this.quiet = peak / (data.length / 2) < 380 ** 2 ? this.quiet + 1 : 0;
+      this.quiet = mean < 380 ** 2 ? this.quiet + 1 : 0;
       return;
     }
     this.speech.push(data);

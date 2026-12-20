@@ -81,12 +81,22 @@ class Wave {
     this.level = this.target = 0;
   }
 }
-// Speech sits between about -50 and -15 dB. Map that range to the ridge.
-function loudness(bytes) {
-  const samples = new Int16Array(bytes.buffer ?? bytes);
+// A view can start between samples of a larger buffer. Only its own complete
+// PCM16 samples belong to the microphone block.
+function measureAudio(bytes) {
+  const view = ArrayBuffer.isView(bytes)
+    ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : new DataView(bytes);
+  const count = Math.floor(view.byteLength / 2);
   let power = 0;
-  for (const sample of samples) power += sample * sample;
-  const db = 10 * Math.log10(power / samples.length / 2 ** 30 + 1e-9);
-  return Math.max(0, Math.min(1, (db + 52) / 36));
+  for (let i = 0; i < count; i++) power += view.getInt16(2 * i, true) ** 2;
+  const mean = count ? power / count : 0;
+  // Speech sits between about -50 and -15 dB. Map that range to the ridge.
+  const db = 10 * Math.log10(mean / 2 ** 30 + 1e-9);
+  return { mean, level: Math.max(0, Math.min(1, (db + 52) / 36)) };
 }
-if (typeof module !== "undefined") module.exports = { loudness, ridge };
+function loudness(bytes) {
+  return measureAudio(bytes).level;
+}
+if (typeof module !== "undefined")
+  module.exports = { loudness, measureAudio, ridge };

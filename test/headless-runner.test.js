@@ -440,6 +440,32 @@ function fakeSpawn(calls) {
   };
 }
 
+test("open videos uses Movies only on a Mac", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const calls = [];
+  const open = (platform) =>
+    createOpen({
+      platform,
+      home,
+      exec: async (file, args) => calls.push([file, ...args]),
+      run: fakeSpawn(calls),
+    })("videos");
+  const movies = path.join(home, "Movies");
+  const videos = path.join(home, "Videos");
+  fs.mkdirSync(videos);
+  await assert.rejects(open("darwin"), /Could not open the videos folder/);
+  fs.mkdirSync(movies);
+  await open("darwin");
+  await open("win32");
+  await open("linux");
+  assert.deepEqual(calls, [
+    ["/usr/bin/open", movies],
+    ["explorer.exe", videos],
+    ["xdg-open", videos],
+  ]);
+});
+
 test("open uses fixed tables per platform without a shell", async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
   fs.mkdirSync(path.join(home, "Downloads"));

@@ -2,7 +2,13 @@ const { conversation } = require("./conversation");
 const { Speech, noTranscript } = require("./speech");
 const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { instructions } = require("./realtime");
-const { tool, validate, LocalCommands } = require("./commands");
+const {
+  tool,
+  validate,
+  maxSteps,
+  InvalidStepCount,
+  LocalCommands,
+} = require("./commands");
 const { View, desktopTool } = require("./zoom");
 
 // This check only adds a hint to the displayed answer. Some gateways leave
@@ -136,10 +142,11 @@ class ChatCompletions {
         : { type: "text", text };
       const seen = new Set();
       const view = new View(this);
-      let box;
+      let box, correctionRound;
       for (let i = 0; i < 20; i++) {
-        this.arm();
-        if (!dialogue) {
+        // A correction keeps the original screen binding and input baseline.
+        if (i !== correctionRound) this.arm();
+        if (!dialogue && i !== correctionRound) {
           this.status("Looking…");
           const shot = await view.read(() => !turn.signal.aborted, box);
           if (turn.signal.aborted) return;
@@ -227,7 +234,26 @@ class ChatCompletions {
         } catch {
           throw Error("Invalid tool arguments from " + label + ".");
         }
-        const next = view.resolve(parsed?.steps);
+        let next;
+        try {
+          next = view.resolve(parsed?.steps);
+        } catch (error) {
+          if (
+            !this.constructor.correctBatchSize ||
+            correctionRound !== undefined ||
+            !(error instanceof InvalidStepCount)
+          )
+            throw error;
+          // Discard even a string that looks like steps. Only a fresh
+          // tool call can supply actions, within the same round limit.
+          correctionRound = i + 1;
+          const size = box ? "one step" : `1 to ${maxSteps} steps`;
+          messages.at(-1).content.push({
+            type: "text",
+            text: `Nothing ran in your last call. Do not repeat earlier actions. Send a steps array with ${size} in the next desktop call, or answer in text if no action is needed.`,
+          });
+          continue;
+        }
         box = next.box;
         const result = box
           ? "Read only. No input sent."

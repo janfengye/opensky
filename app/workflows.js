@@ -3,11 +3,13 @@ const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
+  cleanTranscript,
   local,
   maxSteps,
   validate,
   withoutCommandPrefix,
 } = require("./commands");
+const { withoutTrailingPunctuation } = require("./languages");
 const { findLabel, hit } = require("./controls/map");
 
 // Reserve these prefixes even on a typo in the arguments. Never forward a
@@ -274,23 +276,25 @@ async function replay(steps, { guard, run }) {
 
 async function workflow(text, options) {
   const { directory, voice } = options;
-  const line = voice
-    ? request(text)
-        .replace(/[.?!。]+$/u, "")
-        .trimEnd()
-    : request(text);
+  const raw = request(text);
+  const line = voice ? cleanTranscript(raw) : raw;
+  const command = withoutTrailingPunctuation(line).trimEnd();
   const file = path.join(directory, "workflows.json");
   const workflows = fs.existsSync(file)
     ? json(fs.readFileSync(file, "utf8"))
     : {};
   if (!workflows || typeof workflows !== "object" || Array.isArray(workflows))
     throw Error("Check the saved workflows.");
-  if (/^list\s+workflows(?:,?\s+please)?$/i.test(line))
+  if (/^list\s+workflows(?:,?\s+please)?$/i.test(command))
     return Object.keys(workflows).sort().join(", ") || "No saved workflows";
+  // Parse literal values first. Only retry a bare name, and never turn
+  // an incomplete "with..." argument into part of the workflow name.
   const match =
     /^(save|delete|run)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i.exec(
       line,
-    );
+    ) ||
+    (!/\swith(?:\s|$)/i.test(command) &&
+      /^(run|delete)\s+workflow\s+([a-z][a-z0-9 -]*)$/i.exec(command));
   if (!match) throw Error("Check the workflow name and arguments.");
   const [, operation, words, single, argument] = match;
   const verb = operation.toLowerCase();

@@ -45,7 +45,8 @@ function createOpen({
   const launcher = launchers[platform] || "xdg-open";
   return async function open(name) {
     if (folders.includes(name)) {
-      const dir = path.join(home, folderNames[name]);
+      const folder = mac && name === "videos" ? "Movies" : folderNames[name];
+      const dir = path.join(home, folder);
       if (!fs.existsSync(dir))
         throw Error("Could not open the " + name + " folder.");
       // explorer.exe exits with 1 even on success, so don't wait on it.

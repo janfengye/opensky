@@ -36,6 +36,8 @@ This applies to your own server, Vercel AI Gateway, OpenRouter and TrustedRouter
 
 ## Add voice with Whisper
 
+Once you’re listening with Whisper, you can say “Stop” or “Stop listening” on its own to end the session. “停止” and “중지” also work. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
+
 **The Mac and Windows apps include Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 
 The rest of this section is for Linux, or for running your own speech server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.

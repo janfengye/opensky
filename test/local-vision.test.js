@@ -367,18 +367,43 @@ test("the private model finishes when it says so", async () => {
   assert.deepEqual(done, ["Done"]);
 });
 
-test("stopping the private model while it sorts prevents everything after it", async () => {
-  let client;
-  const setupResult = onDevice([{ kind: "task" }], {
-    server: async () => {
-      if (client.stopNow) client.close();
-      client.stopNow = true;
-      return "http://127.0.0.1:1/secret";
+test("Stop during private model startup skips sorting and leaves the next turn alone", async () => {
+  const startup = Promise.withResolvers();
+  let starts = 0;
+  const { client, requests, actions, done, errors } = onDevice(
+    [{ kind: "question" }, "A blank editor."],
+    {
+      server: () => {
+        starts++;
+        return startup.promise;
+      },
     },
-  });
-  ({ client } = setupResult);
+  );
+  const first = client.ask("Open the Share menu");
+  client.interrupt();
+  startup.resolve("http://127.0.0.1:1/secret");
+  await first;
+  assert.equal(starts, 1);
+  assert.deepEqual(requests, []);
+  await client.ask("Describe this window");
+  assert.deepEqual(done, ["A blank editor."]);
+  assert.deepEqual(actions, []);
+  assert.deepEqual(errors, []);
+});
+
+test("stopping the private model while it sorts prevents everything after it", async () => {
+  const { client, requests, actions, done, errors } = onDevice([
+    { kind: "task" },
+  ]);
+  const request = client.request;
+  client.request = (...args) => {
+    const reply = request(...args);
+    client.close();
+    return reply;
+  };
   await client.ask("Open the Share menu");
-  assert.deepEqual(setupResult.actions, []);
-  assert.deepEqual(setupResult.done, []);
-  assert.deepEqual(setupResult.errors, []);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(actions, []);
+  assert.deepEqual(done, []);
+  assert.deepEqual(errors, []);
 });

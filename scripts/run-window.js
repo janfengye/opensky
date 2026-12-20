@@ -2,7 +2,7 @@
 // Own the temporary profile in Node so cleanup happens after Electron exits.
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
-const { join } = require("node:path");
+const { join, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { isGnomeWayland } = require("../app/gnome");
 const name = process.argv[2];
@@ -16,16 +16,16 @@ try {
     process.platform === "linux" && isGnomeWayland(env)
       ? ["--ozone-platform=x11"]
       : [];
-  const result = spawnSync(
-    require("electron"),
-    [...flags, join(__dirname, name + ".js"), profile],
-    {
-      env,
-      stdio: "inherit",
-      timeout: 75000,
-      killSignal: "SIGKILL",
-    },
-  );
+  const args = [...flags, join(__dirname, name + ".js"), profile];
+  if (name === "desktop-bench-window" && process.argv[3])
+    args.push(resolve(process.argv[3]));
+  const result = spawnSync(require("electron"), args, {
+    env,
+    stdio: "inherit",
+    timeout:
+      name === "desktop-bench-window" && process.argv[3] ? 120000 : 75000,
+    killSignal: "SIGKILL",
+  });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;
 } finally {

@@ -1,13 +1,17 @@
 // Run the real speech server from a build or an unpacked app. It transcribes a
-// public recording and never opens the microphone.
+// public recording and synthetic commands and never opens the microphone.
 //   npm run test:whisper -- [path to the whisper folder]
 const assert = require("node:assert/strict");
 const { fork } = require("node:child_process");
 const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { WhisperServer, programs } = require("../app/whisper");
 const { transcribe, usePackagedWhisper } = require("../app/local-services");
+const { spokenStop } = require("../app/languages");
+const { wave } = require("../app/speech");
+const spokenWorkflow = require("./spoken-workflow");
 
 const sample = {
   // President Kennedy's inaugural address, from the pinned whisper.cpp source.
@@ -28,6 +32,10 @@ async function main() {
   const data = Buffer.from(await res.arrayBuffer());
   assert.equal(createHash("sha256").update(data).digest("hex"), sample.sha256);
   const clip = "data:audio/wav;base64," + data.toString("base64");
+  const stop = wave(
+    readFileSync(path.join(__dirname, "../test/fixtures/stop-listening.pcm")),
+    16000,
+  );
   for (const program of programs(process.platform)) {
     const server = new WhisperServer(folder, { list: [program] });
     assert(server.available(), "Incomplete speech files in " + folder);
@@ -53,6 +61,11 @@ async function main() {
       while (server.url) await delay(20);
       assert.match(await transcribe(clip, fetch, signal, "en"), /ask not/i);
       assert.notEqual(server.child.pid, child.pid);
+      const words = await transcribe(stop, fetch, signal, "en");
+      assert.ok(spokenStop(words), "Missed the spoken Stop command");
+      console.log(`${program} recognized “${words}” as Stop`);
+      const command = await spokenWorkflow(server, (text) => text);
+      console.log(`${program} recognized “${command}” as a local workflow`);
     } finally {
       server.close();
     }

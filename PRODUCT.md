@@ -133,11 +133,13 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 | `press` | Presses keys, such as Command + C | Only keys on a fixed list |
 | `type` | Types text | 5,000 characters |
 | `label`, `box`, `line` | Points something out to you | They never click |
-| `copy_region` | Copies part of the screen to the clipboard | |
+| `copy_region` | Copies an image of part of the screen to the clipboard | Requires a position, width and height. Missing coordinates never mean the whole screen. |
 | `record` | Records the screen without sound | 1 to 15 seconds |
 | `wait` | Waits 400 milliseconds | |
 
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Opensky ask more often, never less.
+
+If DeepSeek omits the action list, sends it as text or gives too few or too many steps, Opensky can ask once for a fresh list. ChatGPT gets one chance per request to correct an oversized list, invalid screen coordinates or missing image bounds. On the first call only, it can also use that chance for an unsupported app name or shortcut. Opensky discards the entire rejected call before any action runs. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply.
 
 ### Rules
 
@@ -176,7 +178,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. |
 | **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again returns to the same step. |
-| **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts. |
+| **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. |
 | **SETUP-6** | Someone who updates keeps their AI, keys and settings. They can open setup again under **Settings → More → Set up again**. |
 
@@ -257,8 +259,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-6** | Switching AI turns off **Share button names**, changes **Never** ask back to **Only when it matters**, and doesn’t carry over permission to listen when the bar opens. |
 | **AI-7** | Only models that can see pictures are offered. A broken entry in ChatGPT’s list doesn’t hide the other models. Opensky tests up to four distinct models on your server with a tiny picture, never with your screen. |
 | **AI-8** | Servers on the internet need encryption (`https`). Servers on this computer and your home network don’t, but Opensky warns you about the home network. |
-| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
+| **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. On a Mac, an npm installation of Codex can use Node from Homebrew when Opensky starts from Finder. If Node is missing, Opensky looks for another installation or offers setup. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
 
 ### Screens
 
@@ -369,11 +371,11 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | --- | --- |
 | **BAR-1** | **Stop** is in the same place whenever Opensky is listening, working, recording or waiting. |
 | **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. |
-| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. Windows needs a moment for that, which isn’t you taking over. Opensky waits for it briefly, and stops if another window gets the keyboard. |
-| **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. If you hid it, it stays hidden. |
+| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. On Windows, the bar can take a moment to notice it lost focus. Opensky waits briefly for the bar and Windows to agree. If you return to the bar or another window gets the keyboard, it pauses. |
+| **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. While a local vision model studies a picture, the bar returns without taking the keyboard. It hides again before a close-up or an action. Opensky still checks the target against the original picture. If you hid the bar, it stays hidden. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. |
-| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. |
+| **BAR-7** | Everything in it works with the keyboard and has a name for screen readers. Holding Enter to send a typed request submits it once. Only a fresh press can start or stop listening. |
 | **BAR-8** | The bar, the pointer and questions stay above other windows, also above a full-screen one and the taskbar. |
 
 ### Screens
@@ -411,6 +413,8 @@ On a Mac and on Windows, voice works as soon as you install Opensky. A speech pr
 
 **When it thinks you’re done.** A whole local shortcut such as “Scroll down” can run after 0.26 seconds of quiet. For longer requests Opensky gives you 1.2 seconds to find the next word. If the AI gets a voice clip directly, Opensky waits 1.2 seconds, or 0.9 seconds with ChatGPT’s **Fast** mode.
 
+**Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
+
 ### Rules
 
 | Rule | What must stay true |
@@ -425,7 +429,8 @@ On a Mac and on Windows, voice works as soon as you install Opensky. A speech pr
 | **VOICE-8** | If the microphone delivers nothing for 5 seconds, for example because it was unplugged, listening ends. A quiet room is fine. |
 | **VOICE-9** | Voice is never the only way. Anything you can say, you can type. |
 | **VOICE-10** | While you pause in the middle of a request, the bar keeps listening and Stop stays in reach. Nothing goes to an AI until the pause is over. A live voice connection hears you the whole time, and decides by itself when you’re done. |
-| **VOICE-11** | Releasing the screen after a request leaves the microphone alone, even if it’s still starting. Stop releases both. |
+| **VOICE-11** | Releasing the screen after a request leaves the microphone alone, even if it’s still starting. If the cancelled request was still opening the screen, the next request can start immediately. A late screen belongs only to the cancelled request and is released. Stop releases both the screen and the microphone. |
+| **VOICE-12** | A final, standalone local voice command to stop ends the current session without a new picture, model request or desktop action. A partial transcript, typed message or late result from an older turn cannot trigger it. |
 
 ### Screens
 
@@ -470,8 +475,9 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
-| **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. On Windows it checks Chrome’s standard system folders first, then the current user’s installation. |
+| **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. |
 | **CMD-7** | “Press Command A” and “Press Command+A” mean the same local shortcut. A shortcut must end with exactly one key, which can have a name like “Page Down”. |
+| **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. |
 
 ### Screens
 
@@ -526,11 +532,19 @@ On a Mac and on Windows, Opensky has its own blue pointer, so you can see where 
 
 On Linux there’s only one pointer, so Opensky moves yours.
 
+On a scaled GNOME screen, Opensky works out how far to move from a recent pointer position reported by GNOME. It waits for GNOME to confirm where the pointer landed before clicking. If it can’t confirm the position, it pauses.
+
+On a Mac, Opensky briefly hides its own markings while it checks a button. It skips points covered by its own windows.
+
 On X11, Opensky temporarily clears held modifiers when sending clicks, scrolling, typing or pressing a shortcut. That way, holding Ctrl and Shift for a moment after approving doesn’t turn a click into a Ctrl-click or typed text into another shortcut.
 
 **Before every click**, Opensky checks that you haven’t taken over, that the window is still the same and that the spot still looks the way it did. **After every click**, it looks again. If nothing changed near the click, it skips the remaining steps that depended on it.
 
 On Windows, a button or link can briefly redraw during a typed or spoken request. Before a foreground click that didn’t need a question, Opensky can look once more after 100 ms. The original appearance must return, the system must confirm the same control in the same window, and no click or key press can intervene. It never repeats the input.
+
+Some Windows buttons can only be clicked with a mouse. When Windows identifies one of these buttons and no direct press was sent, Opensky can click once after checking the foreground window, button and picture again.
+
+When checking whether a maximized window fits on the shared screen, Opensky can leave out an invisible resize border that Windows identifies. The whole visible window and the box receiving the keys must still fit.
 
 If the app can say whether a checkbox is ticked, Opensky checks that too. A ring around the box can mean it has the keyboard even if the tick didn’t change. In that case Opensky stops and offers **Look again**. On Windows, Opensky can use the helper that’s already running to check the control again without waiting for another copy to start.
 
@@ -545,10 +559,10 @@ If the app can say whether a checkbox is ticked, Opensky checks that too. A ring
 | **ACT-1** | A click or key press is sent at most once. Opensky never repeats one by itself, even if it can’t tell whether it worked. |
 | **ACT-2** | The target is checked again right before the click, and before Opensky’s own pointer gets there. If it moved or changed, Opensky stops. |
 | **ACT-3** | Typing and keys only go to the window they were meant for, and to the box in it that had the keyboard. If another window is in front, or none for longer than a moment, or another box has the keyboard, or the words in the box were changed by someone else, Opensky stops. It can check this on a Mac, on Windows and on X11. On Wayland, the whole screen has to look the same. If an app doesn’t say which box has the keyboard, the check gets stricter, never weaker. If you click something or press a key right after Opensky’s own click or keys, or click while it types, the rest of the text doesn’t follow you there. On Linux, Opensky can’t count your clicks, so the whole window has to look the same. |
-| **ACT-4** | If nothing visibly changed, Opensky says that it isn’t sure. It never claims that something worked just because it clicked. |
+| **ACT-4** | If nothing visibly changed, Opensky says that it isn’t sure. It never claims that something worked just because it clicked. After a final click, a window that appears on the next look counts as a result. A blinking caret alone doesn’t. |
 | **ACT-5** | If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, and then pauses. It never clicks in the middle of your drag. |
 | **ACT-6** | If it needs the clipboard to type something, it puts back what you had there. |
-| **ACT-7** | If the display changes while it’s working, it stops. The Dock or taskbar making room doesn’t count, because nothing on the display moves. |
+| **ACT-7** | If the display changes while it’s working, it stops. The Dock or taskbar making room doesn’t count. A Mac can also signal a brightness change without naming a display setting. Opensky continues only if the same displays, main screen, positions, sizes, rotation and scale are confirmed. |
 | **ACT-8** | It can’t click in windows that run as administrator on Windows. It says so, and you do that step. |
 | **ACT-9** | While you type elsewhere, a voice task on Mac or Windows can still read, point and press a visible button directly. It rechecks the window and button before pressing. If it needs to borrow your pointer or use the keyboard, it pauses. |
 | **ACT-10** | If a shortcut fails, Opensky tries to release every key it pressed, in reverse order. One failed release can’t skip the rest. |
@@ -604,6 +618,7 @@ This is how Opensky earns trust. It doesn’t ask about every click, because peo
 | **ASK-3** | “Allow” covers one action. The next one asks again. |
 | **ASK-4** | The question shows what will really happen: the button, the app and the exact words, with hidden characters made visible. It never shows the AI’s own description of its plan. |
 | **ASK-5** | Saying “Allow” counts only if it’s the whole sentence and was said after the question appeared. It’s always recognized on your computer, and never sent to an AI. |
+| **ASK-5a** | The question’s voice indicator measures only the current microphone block. Only complete 20 ms blocks count toward the quiet period before a spoken answer. Closing the question discards late answers. |
 | **ASK-6** | Paying, deleting, running a command and clicking something Opensky can’t read need a click or the keys. A video playing on your computer could say “Allow” too. |
 | **ASK-7** | Saying no is easier than saying yes. “No”, “Stop”, “Cancel” and the words on the other button all work. |
 | **ASK-8** | What the AI says about a step can add a question. It can’t take away one that Opensky has its own reason for. |
@@ -662,7 +677,7 @@ You never have to fight Opensky for your computer.
 | **STOP-2** | Stop also ends the microphone, screen sharing and the connection to the AI. |
 | **STOP-3** | A late answer from an AI can’t start anything again. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
-| **STOP-5** | **Carry on** looks at the screen first, because part of the work may be done already. |
+| **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. |
 | **STOP-6** | On Windows, a Hangul/Kana or Play/Pause key already stuck down when you send a request or start listening doesn’t count as typing. Pressing it again counts as keyboard use. |
 | **STOP-7** | Opening the bar during work pauses it. A pending local search can’t go on to ask the AI, and a delayed app launch is cancelled. On Windows, the next spoken request can give the keyboard back unless you typed in the bar. |
 
@@ -714,7 +729,7 @@ A way to click by voice without describing anything. Say “Show numbers” and 
 | **NUM-1** | Up to 48 numbers, for 20 seconds. |
 | **NUM-2** | A number is used once. After that, or if the window changes, ask for new ones. |
 | **NUM-3** | Clicking a number always asks first and shows which button it is. Speech can mishear a number. |
-| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI. |
+| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI. **Try again** and **Carry on** keep a numbered selection local even after the numbers disappear. |
 | **NUM-5** | Buttons with an unclear position are left out instead of getting a wrong number. |
 
 ### Screens
@@ -736,7 +751,9 @@ save workflow find-text ["find on page","type {{query}}"]
 run workflow find-text with ferry tickets
 ```
 
-Besides the built-in commands, a workflow can `wait`, `wait for` a button to appear, `expect` that it’s there, and `click` it by name.
+Besides the built-in commands, a workflow can `wait`, `wait for` a button to appear, `expect` that it’s there, and `click` it by name. Control names can have up to 96 characters. Opensky checks fixed names when you save and values you fill in when you run the workflow.
+
+Each run starts at the first step. If you’ve already advanced a page by hand, a check such as `expect Current page 1` can prevent a second click on **Next**. Choose a control unique to that page or check which tab is selected.
 
 When all the page tabs stay visible, save `["expect selected Page 1","click Next","wait for selected Page 2"]`. Running this again from Page 2 stops before the click. Use `checked` or `unchecked` for a checkbox or switch, `selected` or `unselected` for a tab or radio button, and `expanded` or `collapsed` for a submenu. A missing state never means “off”. `expect named Selected photos` looks for the literal label.
 
@@ -751,6 +768,7 @@ When all the page tabs stay visible, save `["expect selected Page 1","click Next
 | **FLOW-5** | Saving and deleting only work by typing. Running and listing also work by voice. |
 | **FLOW-6** | The steps are saved as plain text. What you fill in isn’t saved. |
 | **FLOW-7** | Before input, including after approval, confirm that each required state still belongs to one matching control in the same window. On Windows a separate read-only helper repeats the named search during replay. A partial list cannot pass it. Preserve older saved labels literally. |
+| **FLOW-8** | A sentence ending after a workflow name can be ignored. Preserve punctuation in typed values, and never turn a punctuation-only voice input after `with` into a different workflow name. |
 
 **Code and tests.** [workflows.js](app/workflows.js). Tests: [workflows](test/workflows.test.js), and a [smoke test](scripts/smoke-workflows.js) in a real window. [How to write one](docs/commands.md#save-and-replay-a-workflow)
 
@@ -789,10 +807,13 @@ npm run cli -- "open the downloads folder"
 
 | Rule | What must stay true |
 | --- | --- |
-| **CLI-1** | It uses the same commands and the same checks as the app. |
-| **CLI-2** | It asks in your terminal, with a new four-digit code each time. A script can’t answer, so piping `yes` into it approves nothing. |
+| **CLI-1** | It uses the same commands and the same checks as the app. Built-in commands still run when the CLI detects a custom gateway without a model. Explicit provider and model options are checked before any command runs. The CLI rejects workflows, numbered controls and commands for the app’s browser locally. You can still open your default browser. |
+| **CLI-2** | It asks in your terminal, with a new four-digit code each time. The question makes hidden characters visible, including line separators and Hangul fillers. A script can’t answer, so piping `yes` into it approves nothing. |
 | **CLI-3** | Where it can’t ask or can’t tell which window is in front, it does nothing. |
 | **CLI-4** | Keys come from the environment. It never reads the ones saved in the app. |
+| **CLI-5** | The built-in `type` command keeps spaces and tabs in the supplied text, including at the end. The videos folder is Movies on a Mac and Videos on Windows and Linux. |
+| **CLI-6** | With `--json`, a provider selection error produces one error event on stdout before any action. In plain text mode the same error goes to stderr. |
+| **CLI-7** | If PowerShell explicitly reports a security block while capturing the screen, the CLI explains the block without printing helper output or retrying capture. |
 
 On X11 it sends a picture of all your displays, not only the main one. There’s no voice, recording, numbers or workflows yet. Typing by an AI doesn’t work on a Mac or on Windows, and nothing that needs your approval works on Windows. [The full guide](docs/cli.md)
 
@@ -1122,7 +1143,7 @@ flowchart LR
 | `npm run audit:deps` | Checks the packages we depend on | Changes to packages |
 | `npm run pack` | Builds the app on your computer, as **Opensky Dev** | Changes to packaging |
 
-Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs.
+Every pull request runs these on Mac, Windows and Linux. The same job builds the app and, on Mac and Windows, tries the packaged speech and AI programs. A build command that exits unsuccessfully or is killed must fail the build. The [daily report test](docs/desktop-benchmarks.md#daily-report) sends synthetic speech through Whisper and checks the resulting draft in a hidden editor. Linux builds the same pinned speech server for this test only. Linux downloads still require a separate local speech server for transcription.
 
 What automated tests can’t tell us is how Opensky feels on a real computer: your microphone, your display, your apps. That’s why a report such as “I tried this on Windows 11 and it worked” is so useful.
 

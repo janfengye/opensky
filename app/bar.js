@@ -321,11 +321,12 @@ $("gear").onblur = () => {
 function releaseDisplay() {
   displayVersion++;
   if (recorder?.state === "recording") recorder.stop();
-  display?.getTracks().forEach((t) => t.stop());
+  const current = display;
   display = null;
+  opening = null;
   video.srcObject = null;
   frameCanvas.width = 0;
-  opening = null;
+  current?.getTracks().forEach((t) => t.stop());
 }
 function reset() {
   version++;
@@ -394,7 +395,14 @@ async function startVoice(automatic, trialId) {
     .connect(processor)
     .connect(context.destination);
   await context.resume();
-  if (v === version && session.capture) await capture();
+  if (v === version && session.capture) {
+    try {
+      await capture();
+    } catch (error) {
+      // Cancelling one screen request leaves the microphone running.
+      if (error !== screenCancelled) throw error;
+    }
+  }
 }
 $("command").onsubmit = async (e) => {
   e.preventDefault();
@@ -467,6 +475,14 @@ $("stop").onclick = () => sky.send("stop");
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
+  // Sending clears the prompt and turns Send into the microphone button.
+  // A held Enter on either control must not toggle voice.
+  if (
+    e.key === "Enter" &&
+    e.repeat &&
+    (e.target === input || e.target === $("go"))
+  )
+    return e.preventDefault();
   // The practice buttons are in a separate window. Cross over only at
   // the ends of the idle bar, leaving the usual Tab order intact inside it.
   if (
@@ -496,19 +512,20 @@ document.onkeydown = (e) => {
     refresh();
   } else sky.send("hide");
 };
+const screenCancelled = Error("Cancelled");
 function capture() {
   if (opening) return opening;
+  if (display) return Promise.resolve();
   const v = displayVersion;
   opening = (async () => {
     const s = await navigator.mediaDevices
       .getDisplayMedia({ video: { frameRate: 24 }, audio: false })
       .catch((cause) => {
-        if (v !== displayVersion) throw Error("Cancelled");
         throw Error("Opensky couldn’t see the screen.", { cause });
       });
     if (v !== displayVersion) {
       s.getTracks().forEach((t) => t.stop());
-      throw Error("Cancelled");
+      throw screenCancelled;
     }
     display = s;
     s.getVideoTracks()[0].onended = () => {
@@ -516,10 +533,12 @@ function capture() {
     };
     video.srcObject = s;
     await video.play();
-  })();
-  // The next request starts over instead of repeating an old failure.
-  opening.catch(() => {
-    if (v === displayVersion) releaseDisplay();
+    if (v !== displayVersion) throw screenCancelled;
+    opening = null;
+  })().catch((error) => {
+    if (v !== displayVersion) throw screenCancelled;
+    releaseDisplay();
+    throw error;
   });
   return opening;
 }
@@ -536,7 +555,9 @@ async function media(kind, arg, fresh = false) {
       if (current === displayVersion) releaseDisplay();
     }
   }
+  const current = displayVersion;
   await capture();
+  if (current !== displayVersion) throw Error("Cancelled");
   if (kind === "record") {
     const parts = [];
     const blob = await new Promise((resolve, reject) => {
@@ -630,6 +651,8 @@ sky.on("ui", async (name, data) => {
       break;
     case "listen":
       if (!voice) beginVoice(false, data);
+      // Carry on can arrive before the first transcript, with the mic still on.
+      else if (mode === "paused") show("listening");
       break;
     case "review":
       // The question has its own window, right on top of the bar.
@@ -694,7 +717,10 @@ sky.on("ui", async (name, data) => {
       releaseDisplay();
       break;
     case "cancel":
-      if (recorder?.state === "recording") recorder.stop();
+      // Keep a ready stream for this voice session. A pending open belongs
+      // to the cancelled command and must not hold up its replacement.
+      if (opening) releaseDisplay();
+      else if (recorder?.state === "recording") recorder.stop();
       break;
     case "media":
       try {

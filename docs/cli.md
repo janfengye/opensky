@@ -21,7 +21,7 @@ printf 'scroll down\nwhat changed?\n' | node bin/opensky-cli.js
 | `--slow`          | Move the pointer slowly.                                  |
 | `-h`, `--help`    | Show usage.                                               |
 
-Text requests only. Voice is a follow-up.
+Text requests only. For the built-in `type` command, spaces and tabs after the first separating space are part of the text, including any at the end. Quote the whole request in your shell to keep them. The videos folder is Movies on a Mac and Videos on Windows and Linux.
 
 ## Choose a provider
 
@@ -37,7 +37,7 @@ The CLI reads keys from the environment only. It never reads the keys saved in t
 
 Without `--provider`, the CLI uses the first provider in the table whose variable is set. Ollama and ChatGPT run only when you choose them.
 
-Built-in commands such as `scroll down` or `open the downloads folder` run on this computer and need no provider. Without one, only requests that need a model fail, with exit code 2.
+Built-in commands such as `scroll down` or `open the downloads folder` run on this computer and need no provider. If the CLI finds no provider, or detects a custom gateway from `OPENSKY_CUSTOM_BASE_URL` without a model, only requests that need a model fail with exit code 2. If you explicitly choose `--provider custom`, supply `--model` too. A missing model in that case or an empty `--model` for a custom gateway stops the CLI before any command runs.
 
 ## What leaves your computer
 
@@ -55,11 +55,15 @@ On X11, the CLI captures the whole root window. With several monitors, that is e
 
 Provider keys stay in the CLI process. They're removed from the environment before any screen helper, input helper or app starts.
 
+On Windows, the CLI reports “Windows security software blocked screen capture.” when PowerShell returns that specific error. The request stops without retrying or printing the helper’s diagnostic output.
+
 ## Approve clicks and typing
 
 The app asks before a model-proposed click, typing, or a key that can change something, as described in [How Opensky checks a target](commands.md#how-opensky-checks-a-target). The CLI applies the same rule to each batch before any step runs. Built-in commands such as `scroll down` and marks such as labels don't ask.
 
-The CLI asks on its controlling terminal, `/dev/tty`, and never reads the answer from stdin. It lists every step in the batch, including any text to type, and shows a four-digit code. Type that code and press Enter to allow the batch. Any other answer cancels it and nothing is sent. A new code each time means keys typed earlier, by you or by the model, can't approve a later batch.
+The CLI asks on its controlling terminal, `/dev/tty`, and never reads the answer from stdin. It lists every step in the batch, including any text to type, and shows a four-digit code. Quoted text shows hidden characters as escapes. For example, a line separator appears as `\u2028` and a literal backslash before those letters appears as `\\u2028`. This changes only the preview.
+
+Type that code and press Enter to allow the batch. Any other answer cancels it and nothing is sent. A new code each time means keys typed earlier, by you or by the model, can't approve a later batch.
 
 Without a terminal, for example in CI, under a service manager or on Windows, a batch that needs approval is rejected and nothing is sent. Piping `yes` into the CLI doesn't approve anything. Screen questions, labels and other steps that need no approval still work, except that model typing and key presses always need a focused window that can be read, as described below.
 
@@ -97,7 +101,7 @@ With `--json`, every event is one JSON object per line on stdout:
 
 Action events contain the steps exactly as the model proposed them, including any text it types. If the model fills in a password or a message, that text appears on stdout. Treat `--json` output, and logs made from it, as sensitive.
 
-Each request ends with exactly one `done` or `error` event (`{"type":"error","message":"…"}`). Startup errors, such as a missing key, are printed on stderr before any event.
+Each request ends with exactly one `done` or `error` event (`{"type":"error","message":"…"}`). With `--json`, provider selection errors such as a missing key also produce one `error` event on stdout. Option parsing errors and failures starting the desktop driver go to stderr.
 
 ## Stop a request
 
@@ -117,5 +121,6 @@ Moving the pointer or typing while the model is working also pauses the request,
 - Voice input.
 - `copy_region` and `record`. A batch that contains them is rejected before any input.
 - Workflows and numbered controls. Requests such as `run workflow …`, `show numbers` or `click 2`, including malformed ones, are answered with an error and never sent to the provider.
+- Commands for [Opensky’s browser](browser.md). Type them in the bar. The CLI rejects even incomplete browser commands locally. The plain `open browser` shortcut still opens your default browser.
 - Labels, boxes and lines aren’t drawn. They’re reported as `mark` events instead.
 - Gemini Live, OpenAI Realtime, MonstarX Studio and MiniCPM.

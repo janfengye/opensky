@@ -241,3 +241,35 @@ test("Windows keeps Opensky above a full-screen app, not behind the taskbar", ()
     assert.deepEqual(calls, [[true, level]]);
   }
 });
+
+test("Mac control scans can see behind the pointer without reviving dismissed marks", async () => {
+  const { MarkVisibility } = require("../app/visibility");
+  const win = fakeWindow();
+  const marks = new MarkVisibility(() => win);
+  const pause = Promise.withResolvers();
+  const first = marks.behind(async () => {
+    assert.equal(win.isVisible(), false);
+    await pause.promise;
+    return 8;
+  });
+  await marks.behind(async () => {
+    marks.show();
+    assert.equal(win.isVisible(), false);
+  });
+  assert.equal(win.isVisible(), false);
+  marks.hide();
+  pause.resolve();
+  assert.equal(await first, 8);
+  assert.equal(win.isVisible(), false);
+  await marks.behind(() => marks.show());
+  assert.equal(win.isVisible(), true);
+  assert.equal(win.isFocused(), false);
+  await assert.rejects(
+    marks.behind(async () => {
+      throw Error("cancelled");
+    }),
+    /cancelled/,
+  );
+  assert.equal(win.isVisible(), true);
+  await marks.behind(() => win.destroy());
+});

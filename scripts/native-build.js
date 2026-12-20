@@ -13,7 +13,7 @@ const { platform, arch } = process;
 const os = { darwin: "mac", win32: "win" }[platform];
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 function run(program, args, cwd) {
-  const { status, error } = spawnSync(program, args, {
+  const { status, signal, error } = spawnSync(program, args, {
     cwd,
     stdio: "inherit",
   });
@@ -22,7 +22,8 @@ function run(program, args, cwd) {
       `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
     );
   if (error) throw error;
-  if (status) throw Error(`${program} exited with ${status}.`);
+  if (signal) throw Error(`${program} stopped by ${signal}.`);
+  if (status !== 0) throw Error(`${program} exited with ${status}.`);
 }
 const shared = [
   "-DCMAKE_BUILD_TYPE=Release",
@@ -50,7 +51,7 @@ const windows = [
 function compile({ name, source, target, flags, builds, output }) {
   const options = [
     ...shared,
-    ...(platform === "win32" ? windows : mac),
+    ...(platform === "win32" ? windows : platform === "darwin" ? mac : []),
     "-DOPENSKY_TARGET=" + target,
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
@@ -116,7 +117,7 @@ function compile({ name, source, target, flags, builds, output }) {
   console.log(name + " built in " + output);
 }
 function folder(name) {
-  const output = join(project, "vendor", name, os + "-" + arch);
+  const output = join(project, "vendor", name, (os || platform) + "-" + arch);
   fs.mkdirSync(output, { recursive: true });
   return output;
 }

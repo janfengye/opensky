@@ -1,6 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { compact, BarBounds, onlyRoom } = require("../app/bar-bounds");
+const {
+  compact,
+  BarBounds,
+  onlyRoom,
+  watchDisplays,
+} = require("../app/bar-bounds");
 
 const area = { x: -1440, y: 30, width: 1440, height: 850 };
 
@@ -124,4 +129,63 @@ test("a Dock or taskbar that makes room isn't a changed display", () => {
     undefined,
   ])
     assert.equal(onlyRoom(metrics), false);
+});
+
+function monitors() {
+  const displays = [primary, secondary].map(({ bounds }, i) => ({
+    id: i + 1,
+    bounds: { ...bounds },
+    scaleFactor: i ? 1 : 2,
+    rotation: 0,
+  }));
+  const screen = {
+    getPrimaryDisplay: () => displays[0],
+    getAllDisplays: () => displays,
+  };
+  return { displays, screen };
+}
+
+test("empty Mac notifications leave work running only for the same displays", () => {
+  const { screen, displays } = monitors();
+  const unchanged = watchDisplays(screen, true);
+  const main = displays[0];
+  assert.equal(unchanged(main, []), true);
+  assert.equal(unchanged(main, []), true);
+  assert.equal(unchanged({ ...main, id: 8 }, []), false);
+  assert.equal(unchanged({ ...main, scaleFactor: 1 }, []), false);
+  for (const metrics of [
+    ["bounds"],
+    ["scaleFactor"],
+    ["rotation"],
+    ["new"],
+    undefined,
+  ])
+    assert.equal(unchanged(main, metrics), false);
+  assert.equal(watchDisplays(screen, false)(main, []), false);
+  assert.equal(unchanged(main, ["workArea"]), true);
+});
+
+test("an empty display notification cannot hide new, missing or uncertain geometry", () => {
+  for (const change of [
+    (a, b) => b.bounds.x++,
+    (a, b) => b.bounds.width++,
+    (a) => (a.scaleFactor = 1),
+    (a) => (a.rotation = 180),
+    (a, b) => (b.id = a.id),
+    (a, b) => (b.id = 5),
+    (a, b) => (b.bounds.height = NaN),
+    (a, b, s) => (s.getPrimaryDisplay = () => b),
+    (a, b, s) => (s.getAllDisplays = () => [a]),
+    (a, b, s) =>
+      (s.getAllDisplays = () => {
+        throw Error("disconnected");
+      }),
+  ]) {
+    const { screen, displays } = monitors();
+    const unchanged = watchDisplays(screen, true);
+    const room = watchDisplays(screen, true);
+    change(displays[0], displays[1], screen);
+    assert.equal(unchanged(displays[0], []), false);
+    assert.equal(room(displays[0], ["workArea"]), false);
+  }
 });

@@ -3,8 +3,21 @@ const { createHash } = require("node:crypto");
 const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
-const { existsSync, realpathSync } = require("node:fs");
-const { validate, maxSteps, navigation, LocalCommands } = require("./commands");
+const {
+  existsSync,
+  realpathSync,
+  statSync,
+  accessSync,
+  constants,
+} = require("node:fs");
+const {
+  validate,
+  maxSteps,
+  navigation,
+  LocalCommands,
+  InvalidPosition,
+  UnsupportedCommand,
+} = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
 const { ready, transcribe } = require("./local-services");
@@ -13,28 +26,46 @@ const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { connectorPath } = require("./connector");
 
+const homebrew = ["/opt/homebrew/bin", "/usr/local/bin"];
+// Finder's PATH may omit Homebrew even when npm installed the launcher.
+function macNode(dir, search) {
+  for (const bin of [dir, ...search, ...homebrew]) {
+    if (!bin.startsWith("/")) continue;
+    const node = join(bin, "node");
+    try {
+      if (!statSync(node).isFile()) continue;
+      accessSync(node, constants.X_OK);
+      return node;
+    } catch {
+      // Try the next installation.
+    }
+  }
+}
+
 function command() {
   const own = connectorPath();
   if (own && existsSync(own)) return [own, []];
   const win = process.platform === "win32";
   const home = homedir();
+  const search = (process.env.PATH || "").split(delimiter);
   const folders = [
     join(home, ".local", "bin"),
     join(home, ".codex", "packages", "standalone", "current", "bin"),
     ...(win
       ? [join(process.env.APPDATA || home, "npm")]
-      : [
-          "/opt/homebrew/bin",
-          "/usr/local/bin",
-          "/Applications/Codex.app/Contents/Resources",
-        ]),
-    ...(process.env.PATH || "").split(delimiter),
+      : [...homebrew, "/Applications/Codex.app/Contents/Resources"]),
+    ...search,
   ];
   for (const dir of folders.filter(Boolean)) {
     const file = join(dir, win ? "codex.exe" : "codex");
     if (existsSync(file)) {
       const real = realpathSync(file);
       if (!real.endsWith(".js")) return [file, []];
+      if (process.platform === "darwin") {
+        const node = macNode(dir, search);
+        if (node) return [node, [real]];
+        continue;
+      }
       const node = join(dirname(file), "node");
       return [existsSync(node) ? node : "node", [real]];
     }
@@ -170,6 +201,17 @@ function frameHash(url) {
   )
     return;
   return createHash("sha256").update(url).digest("hex");
+}
+
+// Ask for one new plan before dispatch. Never infer a full screenshot
+// from a missing rectangle, or run even the valid prefix of a bad batch.
+function correction(steps, error, { view, rounds }) {
+  if (Array.isArray(steps) && steps.length > maxSteps)
+    return `Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`;
+  if (!view.region && error instanceof InvalidPosition)
+    return "Give x and y from 0 to 1000 on the latest image. For copy_region give x, y, w and h of the requested image. To copy text, use the app's Copy command. If the target is unclear, ask the user.";
+  if (rounds === 1 && error instanceof UnsupportedCommand)
+    return error.message + ". " + error.hint;
 }
 
 class Subscription {
@@ -373,14 +415,17 @@ class Subscription {
       if (p.tool !== "desktop" || ++active.rounds > 20)
         throw Error("Paused. Ask to continue.");
       const steps = p.arguments?.steps;
-      // Codex can exceed the schema limit by appending a wait. Let it
-      // replan once, before any input is sent. Never replay a partial batch.
-      if (
-        Array.isArray(steps) &&
-        steps.length > maxSteps &&
-        !active.replanned
-      ) {
-        active.replanned = true;
+      // Keep the turn blocked if validation fails. Another event can
+      // arrive before the transport handles the rejected promise.
+      active.pending = true;
+      let next;
+      try {
+        next = active.view.resolve(steps);
+      } catch (error) {
+        const fix = !active.replanned && correction(steps, error, active);
+        if (!fix) throw error;
+        active.replanned = { round: active.rounds, error };
+        active.reply = "";
         this.server.send({
           id,
           result: {
@@ -388,17 +433,18 @@ class Subscription {
             contentItems: [
               {
                 type: "inputText",
-                text: `No actions ran. Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`,
+                text:
+                  "Nothing ran in this call. Do not repeat earlier actions. " +
+                  fix,
               },
             ],
           },
         });
+        active.pending = false;
         return;
       }
-      active.pending = true;
       let result, box;
       try {
-        const next = active.view.resolve(steps);
         box = next.box;
         result = box
           ? "Read only. No input sent."
@@ -462,6 +508,8 @@ class Subscription {
       this.current = null;
       if (p.turn?.status !== "completed")
         throw Error(p.turn?.error?.message || "ChatGPT request interrupted.");
+      if (active.replanned?.round === active.rounds && !active.reply.trim())
+        throw active.replanned.error;
       this.done(active.reply || "Done");
     }
   }

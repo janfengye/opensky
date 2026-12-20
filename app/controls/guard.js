@@ -430,6 +430,15 @@ class Guard {
         this.lost = false;
         this.unverified = this.unseen;
         this.unverifiedClick &&= this.unseen;
+      } else if (
+        this.unverifiedClick &&
+        !this.unverified &&
+        this.observation &&
+        frame !== this.observation.frame &&
+        !this.patchMatches(this.observation.frame, frame, { action: "wait" })
+      ) {
+        // A result can appear after the click settled, on the next look.
+        this.unverifiedClick = false;
       }
     }
     const current = (this.observation = {
@@ -654,7 +663,16 @@ class Guard {
       signal.throwIfAborted();
       // Only a foreground button can fall back to the real pointer, and
       // only if the helper confirms it didn't send anything.
-      if (ok === "unsent" && background) throw Error(needsFocus);
+      if (background && (ok === "unsent" || ok === "pointer"))
+        throw Error(needsFocus);
+      // A Windows button without InvokePattern was positively identified.
+      // Require the same control again at the final pointer check. A slow
+      // helper and a matching picture alone cannot substitute for that answer.
+      if (ok === "pointer") {
+        const watch = before.watch ?? this.watchClick(check);
+        if (!watch) stale();
+        return { ...before, verify: watch };
+      }
       if (ok === "unsent" && before.verify) stale();
       if (ok === "unsent")
         return { frame, target: item.target, unanswered: true };
@@ -931,7 +949,11 @@ class Guard {
     this.lost = lost;
     this.unseen = (same && !sent) || unconfirmed;
     this.unverified = this.unseen || lost;
-    this.unverifiedClick = this.unverified && local;
+    // Reaching a point lets typing follow. By itself it doesn't confirm
+    // a final click when even the rest of the screen stayed the same.
+    this.unverifiedClick =
+      (this.unverified && local) ||
+      (sent && !more && (frame === earlier || !turned()));
     this.retry = same || unconfirmed ? this.attempt : null;
     this.retryPoint = unconfirmed ? signature(step) : null;
     this.cached = { frame, hands, at: captured };

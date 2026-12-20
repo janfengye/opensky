@@ -79,8 +79,22 @@ class Speech {
       });
   }
   async transcript(audio, signal, pending) {
+    if (signal.aborted) {
+      pending?.controller.abort(signal.reason);
+      signal.throwIfAborted();
+    }
     if (pending) {
-      const text = await pending.result;
+      // A voice trial owns its own signal. Once end() hands off the clip,
+      // reset() can no longer stop that local request.
+      const caller = signal === pending.controller.signal ? null : signal;
+      const cancel = () => pending.controller.abort(signal.reason);
+      caller?.addEventListener("abort", cancel, { once: true });
+      let text;
+      try {
+        text = await pending.result;
+      } finally {
+        caller?.removeEventListener("abort", cancel);
+      }
       signal.throwIfAborted();
       const { error, last } = pending;
       // A timed-out clip already used the full Whisper budget. Other failures

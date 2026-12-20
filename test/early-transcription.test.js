@@ -216,6 +216,20 @@ for (const Client of [LocalVision, Vercel, CustomGateway]) {
   });
 }
 
+test("a stopped caller never starts or keeps a local transcription", async () => {
+  const { Speech } = require("../app/speech");
+  const speech = new Speech();
+  speech.useLocalTranscription(() => assert.fail("Unexpected transcription"));
+  const signal = AbortSignal.abort();
+  const controller = new AbortController();
+  const result = Promise.resolve("Scroll down");
+  for (const pending of [undefined, { controller, result }])
+    await assert.rejects(speech.transcript("audio", signal, pending), {
+      name: "AbortError",
+    });
+  assert.equal(controller.signal.aborted, true);
+});
+
 test("a command runs as soon as a slow transcript arrives", async () => {
   const late = Promise.withResolvers();
   const { input, signals, actions } = setup(LocalVision, () => late.promise);

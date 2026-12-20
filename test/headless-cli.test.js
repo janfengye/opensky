@@ -120,6 +120,39 @@ test("without a key the error lists every variable and exits 2", async () => {
     assert.match(run.stderr(), new RegExp(name.replace("|", "\\|")));
 });
 
+for (const [provider, env, reason] of [
+  ["unknown", {}, /Unknown provider unknown/],
+  ["openrouter", {}, /Set OPENROUTER_API_KEY/],
+  [
+    "custom",
+    { OPENSKY_CUSTOM_BASE_URL: "http://localhost:1/v1" },
+    /Pass --model/,
+  ],
+]) {
+  test("provider errors honor CLI JSON mode for " + provider, async () => {
+    const run = (...flags) =>
+      harness({
+        argv: [...flags, "--provider", provider, "label Hello"],
+        env: { ...env },
+        table: providers,
+      });
+    const plain = run();
+    assert.equal(await plain.code, 2);
+    assert.equal(plain.stdout(), "");
+    assert.match(plain.stderr(), reason);
+    assert.deepEqual(plain.acts, []);
+
+    const json = run("--json");
+    assert.equal(await json.code, 2);
+    assert.equal(json.stderr(), "");
+    assert.equal(
+      json.stdout(),
+      JSON.stringify({ type: "error", message: plain.stderr().trim() }) + "\n",
+    );
+    assert.deepEqual(json.acts, []);
+  });
+}
+
 test("built-in commands run without any provider configured", async () => {
   const oneShot = harness({
     argv: ["open", "the", "downloads", "folder"],
@@ -140,6 +173,85 @@ test("built-in commands run without any provider configured", async () => {
   });
   assert.equal(await unknown.code, 2);
   assert.deepEqual(unknown.acts, []);
+});
+
+for (const mode of ["argument", "stdin"]) {
+  test("CLI type preserves literal spacing from " + mode, async () => {
+    const d = desk();
+    const text = "  sample\t  ";
+    const request = "  type " + text;
+    const run = harness({
+      ...d,
+      ...(mode === "argument"
+        ? { argv: [request] }
+        : { stdin: " \t\n" + request + "\r\n" }),
+      env: {},
+      table: providers,
+    });
+    assert.equal(await run.code, 0);
+    assert.deepEqual(d.log, [["type", text]]);
+    assert.deepEqual(run.clients, []);
+  });
+}
+
+test("only the local type command keeps trailing spaces", async () => {
+  const run = harness({
+    stdin: "  ask a question  \n  type sample  \n  label Here   \n",
+    async ask(client, text) {
+      client.done(text);
+    },
+  });
+  assert.equal(await run.code, 0);
+  assert.deepEqual(run.clients[0].asked, ["ask a question"]);
+  assert.deepEqual(run.acts, [
+    [{ action: "type", text: "sample  " }],
+    [{ action: "label", text: "Here", x: 500, y: 400 }],
+  ]);
+});
+
+function detectedGateway(options) {
+  return harness({
+    table: providers,
+    env: { OPENSKY_CUSTOM_BASE_URL: "http://localhost:1/v1" },
+    ...options,
+  });
+}
+
+test("a detected gateway without a model leaves local CLI commands available", async () => {
+  const local = detectedGateway({ argv: ["--json", "open downloads"] });
+  assert.equal(await local.code, 0);
+  assert.deepEqual(local.acts, [[{ action: "open", text: "downloads" }]]);
+  assert.equal(local.stderr(), "");
+
+  const mixed = detectedGateway({
+    argv: ["--json"],
+    stdin: "scroll down\nwhat changed?\nscroll up\n",
+    screen: { frame: assert.fail },
+  });
+  assert.equal(await mixed.code, 2);
+  assert.equal(mixed.stderr(), "");
+  assert.deepEqual(mixed.acts, [
+    [{ action: "scroll", dy: 600 }],
+    [{ action: "scroll", dy: -600 }],
+  ]);
+  const events = mixed.stdout().trim().split("\n").map(JSON.parse);
+  assert.deepEqual(
+    events.map((event) => event.type),
+    ["action", "done", "error", "action", "done"],
+  );
+  assert.match(events[2].message, /Pass --model/);
+});
+
+test("explicit custom gateway options still fail before any CLI action", async () => {
+  for (const args of [
+    ["--provider", "custom"],
+    ["--model", ""],
+  ]) {
+    const run = detectedGateway({ argv: [...args, "scroll down"] });
+    assert.equal(await run.code, 2);
+    assert.match(run.stderr(), /Pass --model/);
+    assert.deepEqual(run.acts, []);
+  }
 });
 
 test("help goes to stdout and exits 0", async () => {
@@ -301,8 +413,8 @@ test("a built-in command runs without the model", async () => {
   assert.equal(run.stdout(), "Executed\n");
 });
 
-test("workflow and number requests never reach the model", async () => {
-  const reserved = [
+test("workflow, number and browser requests never reach the model", async () => {
+  const desktop = [
     "run workflow find-text with sample",
     "save workflow {not json",
     "list workflows",
@@ -312,6 +424,20 @@ test("workflow and number requests never reach the model", async () => {
     "click number banana",
     "click 99",
   ];
+  const browser = [
+    "browser type Search = private sample",
+    "open browser https://example.org/private",
+    "browser click Save",
+    "close browser",
+    "browser type Password = private sample",
+    "OpenSky, please open browser http://example.org/private",
+    "browser click",
+  ];
+  const reserved = [...desktop, ...browser];
+  const message = (text) =>
+    browser.includes(text)
+      ? "Type browser commands in the bar.\n"
+      : "Workflows and numbered controls need the desktop app.\n";
   const captures = [];
   const screen = {
     frame: async () => captures.push("frame"),
@@ -322,7 +448,7 @@ test("workflow and number requests never reach the model", async () => {
     assert.equal(await run.code, 1, text);
     assert.equal(run.clients.length, 0, text);
     assert.deepEqual(run.acts, [], text);
-    assert.match(run.stderr(), /need the desktop app/, text);
+    assert.equal(run.stderr(), message(text), text);
   }
   const run = harness({
     stdin: reserved.join("\n") + "\n",
@@ -332,8 +458,55 @@ test("workflow and number requests never reach the model", async () => {
   assert.equal(await run.code, 1);
   assert.equal(run.clients.length, 0);
   assert.deepEqual(run.acts, []);
-  assert.equal(run.stderr().split("\n").length, reserved.length + 1);
+  assert.equal(run.stderr(), reserved.map(message).join(""));
   assert.deepEqual(captures, []);
+});
+
+test("a reserved browser command stays out of an existing CLI conversation", async () => {
+  let frames = 0;
+  const run = harness({
+    argv: ["--json"],
+    stdin:
+      "first question\n  Hey, Open Sky, could you please browser type Search = private sample\nsecond question\n",
+    screen: {
+      frame: async () => {
+        frames++;
+        return "data:image/jpeg;base64,AA==";
+      },
+    },
+    async ask(client, text) {
+      await client.frame();
+      client.done(text);
+    },
+  });
+  assert.equal(await run.code, 1);
+  assert.equal(run.clients.length, 1);
+  assert.deepEqual(run.clients[0].asked, ["first question", "second question"]);
+  assert.equal(frames, 2);
+  assert.deepEqual(run.acts, []);
+  assert.doesNotMatch(run.stdout() + run.stderr(), /private sample/);
+  assert.deepEqual(
+    run
+      .stdout()
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line).type),
+    ["done", "error", "done"],
+  );
+});
+
+test("ordinary default browser launch shortcuts still run locally", async () => {
+  for (const text of [
+    "open browser",
+    "Browser öffnen",
+    "open browser .",
+    "Open browser！",
+  ]) {
+    const run = harness({ argv: [text], ask: assert.fail });
+    assert.equal(await run.code, 0, text);
+    assert.equal(run.clients.length, 0);
+    assert.deepEqual(run.acts, [[{ action: "open", text: "browser" }]]);
+  }
 });
 
 test("a reserved request clears the scroll that came before it", async () => {

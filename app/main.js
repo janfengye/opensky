@@ -35,6 +35,7 @@ const {
   languageCatalog,
   languageCode,
   languageInstructions,
+  spokenStop,
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
@@ -85,9 +86,10 @@ const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
 const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
-const { compact, BarBounds, onlyRoom } = require("./bar-bounds");
+const { compact, BarBounds, watchDisplays } = require("./bar-bounds");
 const {
   Visibility,
+  MarkVisibility,
   everywhere,
   letGo,
   mail,
@@ -266,9 +268,17 @@ const trace = (text, values) => {
   originals.set(out, text);
   return out;
 };
-// The request as it was typed or heard, so nobody has to repeat it.
-let request = "",
+// Remember what the words meant when submitted. With numbers on screen,
+// even a bare "click" is a numbered selection. Once the badges disappear
+// a retry must never turn it into a plain click or a request to the AI.
+let request,
   acted = false;
+function rememberRequest(text) {
+  request = {
+    text,
+    number: numberCommand(text, numbers.active, config.language),
+  };
+}
 const paused = (message) => ({
   title: tr("Paused"),
   text: message.replace(/^[^·]+· /, ""),
@@ -317,8 +327,9 @@ const shared = () => {
   return display;
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
+const marks = new MarkVisibility(() => overlay);
 const guard = new Guard({
-  access: platformAccess(),
+  access: platformAccess((read) => marks.behind(read)),
   multiple,
   bounds: () => {
     if (
@@ -568,7 +579,7 @@ function change(name, value) {
     workScreen.choose(value);
     // Discard the old stream, pending shares, context and any Carry on.
     stop();
-    request = "";
+    request = undefined;
     refreshSettings();
     return settings();
   }
@@ -1071,18 +1082,52 @@ let holding = false;
 // again. The first picture waits for that, or the next one looks different.
 let handedBack = -Infinity;
 const rested = () => delay(Math.max(0, handedBack + 250 - performance.now()));
+let barFocusVersion = 0;
+let voiceHandoff;
+// Windows can report the destination before Electron reports the blur. Wait
+// within the usual foreground deadline and only for this handoff.
+async function voiceReleased(target, version, token) {
+  if (!target) return false;
+  const current = () =>
+    token === epoch && version === barFocusVersion && !bar.isDestroyed();
+  const active = () => {
+    const window = driver.active();
+    return window === target && bar.isFocused() ? null : window;
+  };
+  try {
+    const window = await foreground(
+      active,
+      () => {
+        if (!current()) throw Error("Cancelled");
+      },
+      delay,
+      { expected: target, passing: driver.passing },
+    );
+    return (
+      current() &&
+      window === target &&
+      !bar.isFocused() &&
+      driver.active() === target
+    );
+  } catch {
+    return false;
+  }
+}
 function handBack() {
   if (!holding || holding === "interrupted") return;
   holding = false;
   if (!bar || bar.isDestroyed() || !bar.isFocused()) return;
   handedBack = performance.now();
-  letGo(bar, previous, driver.focus);
+  const version = barFocusVersion;
+  if (letGo(bar, previous, driver.focus) && bar.isFocused())
+    voiceHandoff = voiceReleased(previous, version, epoch);
 }
 // People can click the bar between two spoken requests. Nothing is running then,
 // so it isn't a takeover. The bar keeps the keyboard until they speak again. If
 // they typed in it, such as in Settings, it stays there. Their next letters must
 // not end up in another app, so the request pauses instead.
 function barFocused() {
+  barFocusVersion++;
   if (voice && !busy && !linux) holding = "clicked";
   // Refocusing during work must pause it. Remember the click for the
   // *next* spoken request only, if the person hasn't started typing.
@@ -1144,7 +1189,7 @@ function clearOverlay() {
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);
   if (overlay && !overlay.isDestroyed()) {
-    overlay.hide();
+    marks.hide();
     if (pointing) overlay.setContentProtection(false);
     pointing = false;
     overlay.webContents.send("clear");
@@ -1167,6 +1212,7 @@ function cancel() {
   // Whisper interrupts at speech onset, before we know the next command.
   guard.reset(numbers.active);
   disarm();
+  voiceHandoff = undefined;
   epoch++;
   ui("cancel");
   if (!numbers.active) clearOverlay();
@@ -1210,6 +1256,7 @@ function finish(message, kind = "done") {
   visibility?.restore();
   presence?.setToolTip(voice ? listeningTip() : "Opensky");
   disarm();
+  voiceHandoff = undefined;
   busy = false;
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
@@ -1261,8 +1308,10 @@ function arm() {
     async () => {
       if (reading) return;
       reading = true;
-      let current, typing;
+      let current, typing, failed;
       try {
+        if (voiceHandoff) failed = !(await voiceHandoff);
+        if (id !== monitor) return;
         current = await cursor();
         if (id !== monitor) return;
         if (bar.isDestroyed()) return disarm();
@@ -1289,7 +1338,12 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      if ((!ownPointer && moved(current)) || typing || bar.isFocused()) {
+      if (
+        failed ||
+        (!ownPointer && moved(current)) ||
+        typing ||
+        bar.isFocused()
+      ) {
         // A local lookup can still be waiting before a client exists.
         if (live) live.interrupt();
         else cancel();
@@ -1359,7 +1413,7 @@ async function takeMedia(kind, arg) {
 function mark(s) {
   if (!overlay || overlay.isDestroyed()) return;
   if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
-  overlay.showInactive();
+  marks.show();
   overlay.webContents.send("mark", s);
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);
@@ -1377,7 +1431,7 @@ async function showPointer({ x, y }) {
   if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
   pointing = true;
   overlay.setContentProtection(true);
-  overlay.showInactive();
+  marks.show();
   const slow = !!config.slow;
   overlay.webContents.send("mark", { action: "pointer", x, y, slow });
   await delay(slow ? 720 : 220);
@@ -1534,6 +1588,11 @@ async function execute(steps, localOnly, resolveStep, checkCapture) {
   if (!localOnly) shortcuts.reset();
   const token = epoch;
   const { signal } = guard;
+  if (voiceHandoff) {
+    const ready = await voiceHandoff;
+    signal.throwIfAborted();
+    if (!ready) throw Error("Paused · You took control");
+  }
   const bounds = compositor ? await driver.monitor() : shared().bounds;
   const split = multiple();
   let background = false,
@@ -1957,12 +2016,18 @@ function connect() {
       .join("\n"),
     cancel,
     shortcuts,
+    // Only current, final local transcripts reach this hook. Consume Stop
+    // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
+      if (spokenStop(text)) {
+        stop();
+        return tr("Stopped");
+      }
       if (browserCommand(text)) {
-        request = "";
+        request = undefined;
         return tr("Type browser commands in the bar.");
       }
-      request = text;
+      rememberRequest(text);
       acted = false;
       return isWorkflow(text) ? runWorkflow(text, true) : undefined;
     },
@@ -2009,6 +2074,27 @@ function connect() {
           ),
     missed: () => finish(tr("Didn’t catch that. Try again?"), "missed"),
     preview: () => visibility?.restore(),
+    // A local model can take up to two minutes per picture. Bring back only
+    // the bar we hid, without taking focus. Before acting or getting a close-up,
+    // move it aside again without replacing the picture the model saw.
+    showStop: () => {
+      if (!visibility?.parked || reviewing()) return;
+      const token = epoch;
+      const version = barFocusVersion;
+      visibility.restore();
+      return async () => {
+        const check = () => {
+          if (token !== epoch || bar.isDestroyed() || reviewing())
+            throw Error("Cancelled");
+          if (bar.isFocused() || version !== barFocusVersion)
+            throw Error("Paused · You took control");
+        };
+        check();
+        prepare();
+        await settled;
+        check();
+      };
+    },
     error: stop,
     status: (text) => {
       if (text === "Listening…") {
@@ -2135,7 +2221,7 @@ async function startListening(requested, automatic) {
       throw error;
     });
   if (requested !== epoch) return;
-  request = "";
+  request = undefined;
   driver.beginInput?.();
   const client = connect();
   if (requested !== epoch) return;
@@ -2170,13 +2256,11 @@ async function startListening(requested, automatic) {
   if (requested !== epoch) return;
   const target = previous;
   holding = automatic && !linux && !hearsDirectly() && bar.isFocused();
-  let forced = false;
+  const version = barFocusVersion;
+  let released = true;
   try {
-    if (!holding) forced = (await release())?.forced;
-    if (forced)
-      await inFront(() => {
-        if (requested !== epoch) throw Error("Cancelled");
-      }, target);
+    if (!holding && (await release())?.forced)
+      released = await voiceReleased(target, version, requested);
   } catch (e) {
     // Stop closes the GNOME session that release() was waiting for.
     if (requested === epoch) throw e;
@@ -2184,7 +2268,7 @@ async function startListening(requested, automatic) {
   if (requested !== epoch) return;
   // Windows wouldn't let go of the bar at first. Make sure that the window
   // people came from has the keyboard. A later refocus still interrupts.
-  if (forced && (!target || bar.isFocused() || driver.active() !== target)) {
+  if (!released) {
     stop("Paused · Click the window you want to use, then try again.");
     return;
   }
@@ -2280,20 +2364,32 @@ async function waylandCommand(event, input) {
 // Windows can name none for a moment, or the taskbar, but another one, or
 // anything else the person presses, is a takeover. `window` is the one that was
 // given the keyboard. Without it, the first one that shows up has to stay.
-async function waitKeys(lifted, { signal, window, ...options }) {
+async function waitKeys(lifted, { signal, window, releasing, ...options }) {
   const origin = screen.getCursorScreenPoint();
+  // A forced Windows handoff may be acknowledged by the OS before Electron
+  // reports the blur. Nothing can run until both agree. A new focus event
+  // always wins, even if it comes between samples.
+  let waitingForBlur = releasing !== undefined;
   const interrupted = () => {
+    if (bar?.isDestroyed()) return true;
+    const focused = bar?.isFocused();
+    if (!focused) waitingForBlur = false;
     let now = driver.active();
     if (now && now !== window && driver.passing?.(now)) now = null;
     window ||= now;
     return (
-      bar?.isDestroyed() ||
-      bar?.isFocused() ||
+      (focused && !waitingForBlur) ||
+      (releasing !== undefined && releasing !== barFocusVersion) ||
       (!!now && now !== window) ||
       tookMouse(origin, screen.getCursorScreenPoint())
     );
   };
-  await lifted({ ...options, signal, interrupted });
+  await lifted({
+    ...options,
+    signal,
+    interrupted,
+    ready: () => !waitingForBlur,
+  });
   const now = await inFront(() => {
     signal.throwIfAborted();
     if (interrupted() || driver.typing() || driver.pressing())
@@ -2306,7 +2402,7 @@ async function waitKeys(lifted, { signal, window, ...options }) {
 // model conversation, workflow files, or the bar's retry path.
 async function runBrowser(command) {
   if (reviewing()) return;
-  request = "";
+  request = undefined;
   stop();
   const { signal } = guard;
   const token = epoch;
@@ -2367,8 +2463,8 @@ ipcMain.on("command", (event, input) => {
   if (waylandOnly) return waylandCommand(event, input);
   const command = browserCommand(input);
   if (command) return runBrowser(command);
-  request = input;
-  return run(input);
+  rememberRequest(input);
+  return run(input, request.number);
 });
 // Buttons in the bar only name a step. They never carry a request or approve.
 let confirmUpdate;
@@ -2410,20 +2506,23 @@ ipcMain.on("next", (event, act, updateRequest) => {
   if (act !== "retry" && act !== "carry") return;
   // A live conversation has no words to repeat.
   if (!request) return ui("listen");
+  const { text, number } = request;
   const local =
-    shortcuts.match(request, config.language) || isWorkflow(request);
-  run(
+    number !== undefined ||
+    shortcuts.match(text, config.language) ||
+    isWorkflow(text);
+  return run(
     act === "retry" || local
-      ? request
+      ? text
       : "Carry on with this request. Part of it may already be done, so look at the screen first: " +
-          request,
+          text,
+    number,
   );
 });
-async function run(input) {
+async function run(input, command) {
   if (browserCommand(input))
     return end("note", tr("Type browser commands in the bar."));
   acted = false;
-  const command = numberCommand(input, numbers.active, config.language);
   if (command === undefined) numbers.clear();
   const step =
     command === undefined
@@ -2451,17 +2550,22 @@ async function run(input) {
     driver.beginInput?.();
     const enterHeld = driver.enterHeld?.();
     const keys = enterHeld ? driver.heldKeys?.() : [];
-    let window;
+    let window, forced;
+    const focusVersion = barFocusVersion;
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
     if (!localWorkflow && (command === undefined || !compositor))
-      window = (await release())?.window;
+      ({ window, forced } = (await release()) ?? {});
     if (token !== epoch) return;
     // Keys must reach the window people came from, however they sent this.
-    if (enterHeld || (window && ["press", "type"].includes(step?.action))) {
+    if (
+      enterHeld ||
+      (window && (forced || ["press", "type"].includes(step?.action)))
+    ) {
       await waitKeys(driver.waitForEnterRelease, {
         signal: guard.signal,
         window,
+        releasing: forced && window ? focusVersion : undefined,
         keys,
       });
       if (token !== epoch) return;
@@ -2720,9 +2824,10 @@ else
       )
         open();
     });
+    const unchanged = watchDisplays(screen, mac);
     function displayChanged(_, display, metrics) {
       if (bar.isDestroyed()) return;
-      if (onlyRoom(metrics)) return position();
+      if (unchanged(display, metrics)) return position();
       if (
         busy ||
         voice ||

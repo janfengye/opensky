@@ -1,6 +1,6 @@
 const { Worker } = require("node:worker_threads");
 
-function macAdapter() {
+function macAdapter(behindMarks = (read) => read()) {
   let worker;
   function close() {
     const old = worker;
@@ -44,11 +44,33 @@ function macAdapter() {
       current.postMessage({ method, target, aborted });
     });
   }
+  async function hit(method, options) {
+    try {
+      return await behindMarks(() => {
+        const ownWindows = require("electron")
+          .BrowserWindow.getAllWindows()
+          .filter((win) => win.isVisible())
+          .map((win) => win.getBounds());
+        for (const { x, y, width, height } of ownWindows)
+          if (
+            ![x, y, width, height].every(Number.isFinite) ||
+            width <= 0 ||
+            height <= 0
+          )
+            throw Error("Unknown window bounds");
+        return invoke(method, { ...options, ownWindows });
+      });
+    } catch {
+      // A partial list could leave an unsafe point in the old snapshot.
+      close();
+      return null;
+    }
+  }
   return {
     close,
-    snapshot: (options) => invoke("snapshot", options),
-    matches: (options) => invoke("matches", options),
-    press: (options) => invoke("press", options),
+    snapshot: (options) => hit("snapshot", options),
+    matches: (options) => hit("matches", options),
+    press: (options) => hit("press", options),
     focus: (options) => invoke("focus", options),
   };
 }
@@ -105,10 +127,14 @@ class Access {
   }
 }
 
-function platformAccess() {
+function platformAccess(behindMarks) {
   switch (process.platform) {
     case "darwin":
-      return new Access(macAdapter(), undefined, new Access(macAdapter(), 600));
+      return new Access(
+        macAdapter(behindMarks),
+        undefined,
+        new Access(macAdapter(), 600),
+      );
     case "win32": {
       const { createAdapter, createKeys } = require("./windows");
       const reader = createKeys();

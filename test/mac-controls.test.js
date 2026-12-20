@@ -488,3 +488,93 @@ test("macOS never guesses which control gets the keys", (t) => {
   ax.trusted = false;
   assert.equal(ax.focus(), null);
 });
+
+test("Mac hit tests skip Opensky windows for both a button and a background anchor", (t) => {
+  const ax = fixture(t);
+  const request = target(ax);
+  const ownWindows = [{ x: -730, y: 75, width: 40, height: 30 }];
+  ax.hits.length = 0;
+  assert.equal(ax.matches({ ...request, ownWindows }), false);
+  assert.equal(ax.press({ ...request, ownWindows }), false);
+  assert.deepEqual(ax.snapshot({ ownWindows }).controls, []);
+  assert.deepEqual(ax.hits, []);
+  const at = { x: -400, y: 300 };
+  ax.app.AXFrontmost = false;
+  ax.middle = { pid: ax.app.pid, AXWindow: ax.win };
+  const blocked = [{ x: -400, y: 300, width: 10, height: 10 }];
+  assert.equal(ax.snapshot({ at, ownWindows: blocked }), null);
+  assert.deepEqual(ax.hits, []);
+  const snapshot = ax.snapshot({ at, ownWindows: [{ ...blocked, x: -410 }] });
+  assert.equal(snapshot.controls.length, 1);
+  const background = {
+    at,
+    window: snapshot.window,
+    control: snapshot.controls[0],
+  };
+  ax.hits.length = 0;
+  assert.equal(ax.matches({ ...background, ownWindows: blocked }), false);
+  assert.equal(ax.press({ ...background, ownWindows: blocked }), false);
+  assert.deepEqual(ax.hits, []);
+  assert.deepEqual(ax.performed, []);
+  assert.equal(ax.press(background), true);
+  assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
+});
+
+test("a Mac worker gets fresh, complete window bounds or forgets the old target", async (t) => {
+  const { EventEmitter } = require("node:events");
+  const { readFileSync } = require("node:fs");
+  const { compileFunction } = require("node:vm");
+  const jobs = [];
+  class Worker extends EventEmitter {
+    postMessage({ method, target }) {
+      if (method === "close") return queueMicrotask(() => this.emit("exit", 0));
+      jobs.push([method, target.ownWindows]);
+      this.emit("message", true);
+    }
+  }
+  let bounds;
+  const other = { x: 40, y: 0, width: 100, height: 50 };
+  const list = [
+    { isVisible: () => false },
+    { isVisible: () => true, getBounds: () => other },
+    { isVisible: () => true, getBounds: () => bounds() },
+  ];
+  const load = (name) => {
+    if (name === "node:worker_threads") return { Worker };
+    assert.equal(name, "electron");
+    return { BrowserWindow: { getAllWindows: () => list } };
+  };
+  load.resolve = () => "synthetic";
+  const filename = require.resolve("../app/controls/platform");
+  const boot = compileFunction(
+    readFileSync(filename, "utf8") +
+      "\nreturn module.exports.platformAccess();",
+    ["require", "process", "module"],
+    { filename },
+  );
+  const access = boot(load, { platform: "darwin" }, {});
+  t.after(() => access.close());
+  const start = { ...other, x: -810 },
+    moved = { ...other, x: -105 };
+  for (const invalid of [
+    () => {
+      throw Error("closed");
+    },
+    () => ({ ...other, width: Infinity }),
+    () => ({ ...other, height: 0 }),
+  ]) {
+    jobs.length = 0;
+    bounds = () => start;
+    assert.equal(await access.run("snapshot"), true);
+    bounds = () => moved;
+    assert.equal(await access.run("matches"), true);
+    bounds = invalid;
+    assert.equal(await access.run("press"), null);
+    bounds = () => start;
+    assert.equal(await access.run("press"), null);
+    assert.deepEqual(jobs, [
+      ["snapshot", [other, start]],
+      ["matches", [other, moved]],
+    ]);
+  }
+});

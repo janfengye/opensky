@@ -172,7 +172,11 @@ function createAdapter(lib) {
     saved = undefined;
   }
 
-  function run(target, press, signal, anchor, named = false) {
+  function run(
+    target,
+    press,
+    { signal, at: anchor, named = false, ownWindows = [] } = {},
+  ) {
     const asking = target === "focus";
     const reading = target === null;
     const fail = reading || asking ? null : false;
@@ -224,12 +228,25 @@ function createAdapter(lib) {
       check();
       if (!trusted()) return fail;
       const desktop = own(system());
+      // A system-wide AX hit on one of our own windows can call AppKit
+      // synchronously on this worker. Checking the returned pid is too late.
+      function hitAt(x, y) {
+        for (const box of ownWindows)
+          if (
+            x >= box.x &&
+            x < box.x + box.width &&
+            y >= box.y &&
+            y < box.y + box.height
+          )
+            return null;
+        return copy(hit, desktop, x, y);
+      }
       function focus() {
         // The user is in a different app. Resolve the visible window at the
         // chosen point without raising it or sending a mouse event.
         let app, background;
         if (anchor) {
-          const point = copy(hit, desktop, anchor.x, anchor.y);
+          const point = hitAt(anchor.x, anchor.y);
           if (!point || timeout(point, 0.04)) return null;
           background = copy(attribute, point, key("AXWindow")) || point;
           const id = pid(background);
@@ -305,7 +322,7 @@ function createAdapter(lib) {
       function hitControl(el, x, y) {
         // Some AX providers hit the caption/icon inside a control. Do not
         // follow an interactive child, a different process or an overlay.
-        const top = copy(hit, desktop, x, y);
+        const top = hitAt(x, y);
         if (!top) return false;
         if (equal(el, top)) return true;
         if (pid(top) !== owner || timeout(top, 0.04)) return false;
@@ -479,11 +496,10 @@ function createAdapter(lib) {
     }
   }
   return {
-    snapshot: ({ signal, at, named } = {}) =>
-      run(null, false, signal, at, named),
-    matches: (target) => run(target ?? {}, false, target?.signal, target?.at),
-    press: (target) => run(target ?? {}, true, target?.signal, target?.at),
-    focus: ({ signal } = {}) => run("focus", false, signal),
+    snapshot: (options) => run(null, false, options),
+    matches: (target) => run(target ?? {}, false, target ?? {}),
+    press: (target) => run(target ?? {}, true, target ?? {}),
+    focus: (options) => run("focus", false, options),
     dispose,
   };
 }

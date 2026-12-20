@@ -72,6 +72,24 @@ test("a step can't hide escape sequences in the prompt", () => {
   assert.equal(text, 'type "\\u001b[2Kok\\u202e\\u009b"');
 });
 
+test("terminal approval reveals line separators and Hangul fillers without changing text", async () => {
+  const text = "first\u2028\u2029\u115f\u1160\u3164\uffa0second";
+  const step = { action: "type", text };
+  const prompt = terminal("no\n");
+  await assert.rejects(
+    terminalApprover({ open: prompt.open })([step]),
+    /cancelled/,
+  );
+  const display = '"first\\u2028\\u2029\\u115f\\u1160\\u3164\\uffa0second"';
+  assert.ok(prompt.shown.join("").includes("type " + display));
+  assert.equal(JSON.parse(display), step.text);
+  assert.equal(printable(text), text);
+  assert.equal(
+    describe({ action: "type", text: "\\u2028" }),
+    'type "\\\\u2028"',
+  );
+});
+
 test("supplementary-plane control characters escape as valid JSON surrogate pairs", () => {
   const tag = "\u{E0067}";
   const encoded = printable(JSON.stringify({ text: tag }));

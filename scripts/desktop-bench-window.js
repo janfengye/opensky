@@ -3,6 +3,7 @@
 const { app, BrowserWindow } = require("electron");
 const fixture = require("./desktop-bench-fixture");
 const { report } = require("./desktop-bench");
+const { reportTask } = require("./report-task");
 
 app.setPath("userData", process.argv[2]);
 app.dock?.hide();
@@ -44,6 +45,7 @@ async function main() {
         click: (x, y) => run("sample.click(..." + JSON.stringify([x, y]) + ")"),
       };
     });
+    await reportTask(win.webContents, process.argv[2], process.argv[3]);
   } finally {
     win.destroy();
   }

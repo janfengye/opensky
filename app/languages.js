@@ -70,16 +70,28 @@ function phraseId(id) {
 function shortcutLanguage(id) {
   return id === "zh-Hant" ? "zh" : phraseId(id);
 }
+function withoutTrailingPunctuation(text) {
+  return text.replace(/[。.!！?？؟۔।።]+$/u, "");
+}
+function sentence(text) {
+  return withoutTrailingPunctuation(
+    text.replace(/\s+/gu, " ").trimEnd(),
+  ).trim();
+}
 function normalize(text) {
-  return text
-    .normalize("NFC")
-    .toLowerCase()
-    .replaceAll("’", "'")
-    .replace(/[\u064B-\u0652\u0640]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trimEnd()
-    .replace(/[。.!！?？؟۔।።]+$/u, "")
-    .trim();
+  return sentence(
+    text
+      .normalize("NFC")
+      .toLowerCase()
+      .replaceAll("’", "'")
+      .replace(/[\u064B-\u0652\u0640]/gu, ""),
+  );
+}
+// Match only the whole command. Keep every character inside the words.
+function spokenStop(text) {
+  return /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지)$/u.test(
+    sentence(text.normalize("NFC").toLowerCase()),
+  );
 }
 // Never fuzzy-match a transcript or treat a fragment of a request as an action.
 // Keep the phrasebook limited to scroll and opening two known applications.
@@ -147,5 +159,7 @@ module.exports = {
   languageInstructions,
   languageCode,
   whisperLanguage,
+  withoutTrailingPunctuation,
+  spokenStop,
   quickCommand,
 };

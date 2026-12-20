@@ -1,6 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createRequire } = require("node:module");
+const { compileFunction } = require("node:vm");
 const { createScreen, fit, region } = require("../app/headless/capture");
 
 const image = Buffer.from("not really an image");
@@ -267,6 +269,81 @@ test("Windows captures through one PowerShell call in physical pixels", async ()
     exec: async () => Buffer.from("Exception: access denied"),
   });
   await assert.rejects(broken.frame(), /No screen image/);
+});
+
+// Exercise the actual error mapping without launching any system helpers.
+function captureWith(execFile) {
+  const file = require.resolve("../app/headless/capture");
+  const load = createRequire(file);
+  const mod = {};
+  compileFunction(fs.readFileSync(file, "utf8"), ["module", "require"])(
+    mod,
+    (name) => (name === "node:child_process" ? { execFile } : load(name)),
+  );
+  return mod.exports;
+}
+
+const securityBlock =
+  "sample private context\r\n    + FullyQualifiedErrorId : ScriptContainedMaliciousContent\r\n";
+
+test("Windows capture reports an explicit security block once per frame or crop", async () => {
+  let calls = 0;
+  const capture = captureWith((file, args, options, done) => {
+    calls++;
+    assert.equal(file, "powershell.exe");
+    done(Error("sample private details"), image, Buffer.from(securityBlock));
+  });
+  const screen = capture.createScreen({ platform: "win32", native: {} });
+  const error = {
+    message: "Windows security software blocked screen capture.",
+  };
+  await assert.rejects(screen.frame(), error);
+  await assert.rejects(screen.crop({ x: 10, y: 10, w: 200, h: 200 }), error);
+  assert.equal(calls, 2);
+});
+
+test("only an exact PowerShell error ID identifies a capture block", async () => {
+  for (const [file, stderr] of [
+    [
+      "powershell.exe",
+      "sample private mention of ScriptContainedMaliciousContent",
+    ],
+    ["powershell.exe", securityBlock.trimEnd() + "Other"],
+    ["powershell.exe", ""],
+    ["grim", securityBlock],
+  ]) {
+    const capture = captureWith((_, args, options, done) =>
+      done(Error("sample private details"), image, Buffer.from(stderr)),
+    );
+    await assert.rejects(capture.run(file, []), {
+      message: file + " failed. Check your desktop session and permissions.",
+    });
+  }
+  const missing = captureWith((_, args, options, done) =>
+    done({ code: "ENOENT" }, image, Buffer.from(securityBlock)),
+  );
+  await assert.rejects(missing.run("powershell.exe", []), {
+    message: "Install powershell.exe to use screen capture.",
+  });
+});
+
+test("Windows capture cancellation takes priority over a helper error", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  const capture = captureWith((file, args, options, done) => {
+    calls++;
+    controller.abort();
+    done(Error("sample private details"), image, Buffer.from(securityBlock));
+  });
+  const screen = capture.createScreen({ platform: "win32", native: {} });
+  await assert.rejects(screen.frame(controller.signal), {
+    message: "Cancelled",
+  });
+  await assert.rejects(
+    screen.crop({ x: 0, y: 0, w: 100, h: 100 }, controller.signal),
+    { message: "Cancelled" },
+  );
+  assert.equal(calls, 1);
 });
 
 test("a capture cancelled during setup starts no capture helper", async () => {

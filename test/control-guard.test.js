@@ -234,6 +234,39 @@ test("centered navigation buttons require approval before native activation", as
     assert.deepEqual(events, ["ask"]);
   }
 });
+test("a different window during approval blocks native input even if the pointer stays still", async () => {
+  for (const detected of [true, false]) {
+    let window = "editor";
+    let reads = 0;
+    const { guard, events } = setup({
+      snapshot: () => ({
+        window,
+        controls: window === "editor" ? [button] : [],
+      }),
+      allow() {
+        window = "dialog";
+        return true;
+      },
+    });
+    guard.read = async () => {
+      reads++;
+      return window;
+    };
+    await guard.observe("editor");
+    await assert.rejects(
+      guard.before(click, async (reviewed) => {
+        if (reviewed && detected && window !== "editor")
+          throw Error("Paused · You took control");
+      }),
+      detected ? /You took control/ : /target changed/,
+    );
+    assert.deepEqual(events, ["ask"]);
+    // A takeover stops immediately. Otherwise the four allowed reads give
+    // a closing approval panel time to disappear, without retrying input.
+    assert.equal(reads, detected ? 0 : 4);
+  }
+});
+
 test("an approval applies once to the original target and cannot come from model text", async () => {
   const { guard, events } = setup({
     snapshot: () => view({ ...button, name: "Send" }),
@@ -425,6 +458,58 @@ test("if an approved target changes, or a native press fails, never retry with t
     assert.deepEqual(events, options.screen ? ["ask"] : ["ask", "press"]);
   }
 });
+test("a pointer-only button requires a fresh foreground match and unchanged pixels", async () => {
+  for (const [same, next, allowed] of [
+    [true, "before", true],
+    [true, "moved", false],
+    [false, "before", false],
+    ["late", "before", false],
+    [null, "before", false],
+  ]) {
+    const { guard, events } = await painted({
+      reviewMode: () => "all",
+      screen: ["before", next],
+      press: () => "pointer",
+      matches: () => same,
+    });
+    guard.access.focus = () => ({ window: "private-window" });
+    await guard.observe("before");
+    const result = await guard.before(click, noop);
+    assert.equal(result.pressed, undefined);
+    if (allowed) await guard.recheck(result, click);
+    else await assert.rejects(guard.recheck(result, click), /changed/);
+    assert.deepEqual(events, ["ask", "press", "matches"]);
+  }
+});
+
+test("a background button cannot borrow the pointer when it lacks InvokePattern", async () => {
+  const { guard, events } = setup({ press: () => "pointer" });
+  guard.access.focus = () => ({
+    window: "another-window",
+    frame: { ...bounds, x: bounds.width },
+  });
+  await guard.observe("before");
+  await assert.rejects(
+    guard.before(click, noop, { background: true }),
+    /Paused/,
+  );
+  assert.deepEqual(events, ["ask", "press"]);
+});
+
+test("a reviewed pointer-only button stays bound to the foreground through dispatch", async () => {
+  const { guard } = await painted({
+    reviewMode: () => "all",
+    screen: ["before"],
+    press: () => "pointer",
+  });
+  const before = await guard.before(click, noop);
+  await guard.recheck(before, click);
+  guard.inFront = () => "another window";
+  await assert.rejects(before.verify(), /target changed/);
+  guard.inFront = () => null;
+  await assert.rejects(guard.before(click, noop), /target changed/);
+});
+
 test("a button check that the helper was too slow for leaves it to the picture", async () => {
   // Nothing was pressed. The window must be the one the button was seen in.
   const focus = (window) => async () =>
@@ -802,6 +887,18 @@ test("unrelated motion cannot confirm a click or unlock dependent input", async 
   );
   guard.reset();
   assert.equal(guard.unverifiedClick, false);
+});
+test("a blinking caret cannot confirm a final click", async () => {
+  const { guard } = setup({ screen: ["caret on", "caret on"] });
+  guard.patchMatches = (a, b) => a.startsWith("caret") && b.startsWith("caret");
+  await guard.observe("caret off");
+  await guard.after(click, false, { arrived: true });
+  assert.equal(guard.unverifiedClick, true);
+  for (const frame of ["caret off", "new window"]) {
+    guard.saw(frame);
+    await guard.observe(frame);
+    assert.equal(guard.unverifiedClick, frame === "caret off");
+  }
 });
 test("a click that arrived lets typing follow, but is never sent twice", async () => {
   // Clicking into a text box often changes nothing that shows in a picture.

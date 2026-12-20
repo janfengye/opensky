@@ -51,7 +51,9 @@ function loadBar(options = {}) {
       focus() {
         sandbox.document.activeElement = this;
       },
-      async play() {},
+      async play() {
+        await options.play?.(this.srcObject);
+      },
     };
   }
   const get = (id) => {
@@ -112,6 +114,7 @@ function loadBar(options = {}) {
     },
     loudness: () => 0,
     draw: (name) => element(name),
+    drawScreen: (_, video) => video.srcObject.name,
     h,
     btn: (kind, label, onclick) => h("button." + kind, { onclick }, label),
     two: (...buttons) => h(".two", null, ...buttons),
@@ -151,6 +154,55 @@ function loadBar(options = {}) {
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
 }
+
+for (const [id, name] of [
+  ["prompt", "the prompt"],
+  ["go", "the Send button"],
+])
+  test(`holding Enter on ${name} submits once and leaves voice alone`, async (t) => {
+    const { get, key, submit, sent, processors, ui } = loadBar();
+    t.after(() => ui("reset"));
+    const target = get(id);
+    const enter = async (repeat) => {
+      let prevented = false;
+      key({
+        target,
+        key: "Enter",
+        repeat,
+        preventDefault: () => (prevented = true),
+      });
+      if (!prevented) await submit();
+    };
+    get("prompt").value = "scroll down";
+    get("prompt").oninput();
+    assert.equal(get("go").title, "Send");
+    await enter(false);
+    assert.equal(get("go").title, "Start listening");
+    await enter(true);
+    assert.deepEqual(sent, [["command", "scroll down"]]);
+    assert.equal(processors.length, 0);
+
+    // A fresh Enter on the empty prompt starts listening. Holding it
+    // should not immediately stop listening again.
+    await enter(false);
+    await enter(true);
+    assert.equal(processors.length, 1);
+    assert.deepEqual(sent, [["command", "scroll down"]]);
+    await enter(false);
+    assert.deepEqual(sent.at(-1), ["stop"]);
+  });
+
+test("Enter repeat handling leaves composition, editing and Stop alone", () => {
+  const { key, get } = loadBar();
+  for (const event of [
+    { target: get("prompt"), key: "Enter", isComposing: true },
+    { target: get("prompt"), key: "ArrowDown" },
+    { target: get("stop"), key: "Enter" },
+    { target: get("carry"), key: "Enter" },
+    { target: get("gear"), key: "Enter" },
+  ])
+    key({ ...event, repeat: true, preventDefault: assert.fail });
+});
 
 test("practice is announced and reachable by Tab without submitting a command", async () => {
   const { ui, get, sent, key, text, active } = loadBar();
@@ -524,6 +576,183 @@ for (const phase of ["connecting", "listening"])
     assert.equal(screen.stop.mock.callCount(), 1);
   });
 
+function screenStream(name) {
+  const track = {
+    stops: 0,
+    stop() {
+      this.stops++;
+    },
+  };
+  return {
+    name,
+    track,
+    getTracks: () => [track],
+    getVideoTracks: () => [track],
+  };
+}
+
+test("a new frame never waits for a cancelled screen open", async () => {
+  for (const reject of [true, false]) {
+    const pending = Promise.withResolvers();
+    const late = screenStream("late");
+    const next = screenStream("next");
+    let calls = 0;
+    const { ui, sent } = loadBar({
+      getDisplayMedia: async () => (++calls === 1 ? pending.promise : next),
+    });
+    const first = ui("media", { id: 1, kind: "frame" });
+    await ui("cancel");
+    const second = ui("media", { id: 2, kind: "frame" });
+    assert.equal(calls, 2);
+    await second;
+    if (reject) pending.reject(Error("Failed to open"));
+    else pending.resolve(late);
+    await first;
+    assert.equal(late.track.stops, reject ? 0 : 1);
+    await ui("cancel");
+    await ui("media", { id: 3, kind: "frame" });
+    assert.equal(calls, 2);
+    assert.deepEqual(sent, [
+      ["result", 2, "next"],
+      ["result", 1, null, "Cancelled"],
+      ["result", 3, "next"],
+    ]);
+    assert.equal(next.track.stops, 0);
+    await ui("reset");
+    assert.equal(next.track.stops, 1);
+  }
+});
+
+test("Stop releases a late screen stream shared by two pending frames", async () => {
+  const pending = Promise.withResolvers();
+  const late = screenStream("late");
+  let calls = 0;
+  const { ui, sent } = loadBar({
+    getDisplayMedia() {
+      calls++;
+      return pending.promise;
+    },
+  });
+  const first = ui("media", { id: 1, kind: "frame" });
+  const second = ui("media", { id: 2, kind: "frame" });
+  await ui("reset");
+  pending.resolve(late);
+  await Promise.all([first, second]);
+  assert.equal(calls, 1);
+  assert.equal(late.track.stops, 1);
+  assert.deepEqual(sent, [
+    ["result", 1, null, "Cancelled"],
+    ["result", 2, null, "Cancelled"],
+  ]);
+});
+
+test("late playback cannot use or close a replacement screen", async () => {
+  for (const event of ["cancel", "release", "reset"]) {
+    const playing = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    const old = screenStream("old");
+    const next = screenStream("next");
+    let calls = 0;
+    const { ui, sent } = loadBar({
+      getDisplayMedia: async () => (++calls === 1 ? old : next),
+      play(screen) {
+        if (screen === old) {
+          started.resolve();
+          return playing.promise;
+        }
+      },
+    });
+    const first = ui("media", { id: 1, kind: "frame" });
+    await started.promise;
+    await ui(event);
+    assert.equal(old.track.stops, 1);
+    await ui("media", { id: 2, kind: "frame" });
+    if (event === "release") playing.reject(Error("Playback failed"));
+    else playing.resolve();
+    await first;
+    old.track.onended();
+    await ui("media", { id: 3, kind: "frame" });
+    assert.equal(calls, 2);
+    assert.deepEqual(sent[0], ["result", 2, "next"]);
+    assert.equal(sent[1][2], null);
+    assert.deepEqual(sent[2], ["result", 3, "next"]);
+    assert.equal(next.track.stops, 0);
+    await ui("reset");
+    assert.equal(next.track.stops, 1);
+  }
+});
+
+test("failed opens and playback release their own tracks before a retry", async () => {
+  const failed = screenStream("failed");
+  const next = screenStream("next");
+  let calls = 0;
+  const { ui, sent } = loadBar({
+    async getDisplayMedia() {
+      if (++calls === 1) throw Error("Could not start video source");
+      return calls === 2 ? failed : next;
+    },
+    play(screen) {
+      if (screen === failed) throw Error("Playback failed");
+    },
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  await ui("media", { id: 2, kind: "frame" });
+  assert.equal(failed.track.stops, 1);
+  await ui("media", { id: 3, kind: "frame" });
+  assert.deepEqual(sent, [
+    ["result", 1, null, "Opensky couldn’t see the screen."],
+    ["result", 2, null, "Playback failed"],
+    ["result", 3, "next"],
+  ]);
+  await ui("reset");
+  assert.equal(next.track.stops, 1);
+  assert.equal(failed.track.stops, 1);
+});
+
+test("a cancelled screen open during voice startup leaves the microphone on", async (t) => {
+  const opening = Promise.withResolvers();
+  const pending = Promise.withResolvers();
+  const next = screenStream("next");
+  let calls = 0;
+  const { ui, submit, processors, sent } = loadBar({
+    invoke: async () => ({ rate: 24000, capture: true }),
+    async getDisplayMedia() {
+      opening.resolve();
+      return ++calls === 1 ? pending.promise : next;
+    },
+  });
+  t.after(() => ui("reset"));
+  const start = submit();
+  await opening.promise;
+  await ui("cancel");
+  const second = ui("media", { id: 2, kind: "frame" });
+  pending.reject(Error("Cancelled"));
+  await Promise.all([start, second]);
+  const data = new ArrayBuffer(960);
+  processors[0].port.onmessage({ data });
+  assert.deepEqual(sent, [
+    ["result", 2, "next"],
+    ["audio", data],
+  ]);
+});
+
+test("voice startup still stops when its current screen fails to play", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const failed = screenStream("failed");
+  const { submit, sent, ui } = loadBar({
+    invoke: async () => ({ rate: 24000, capture: true }),
+    getDisplayMedia: async () => failed,
+    play() {
+      throw Error("Playback failed");
+    },
+  });
+  await submit();
+  assert.deepEqual(sent, [["stop"]]);
+  assert.equal(failed.track.stops, 1);
+  await ui("reset");
+  assert.equal(failed.track.stops, 1);
+});
+
 test("a second press while voice connects opens no extra microphone", async () => {
   const connecting = Promise.withResolvers();
   let opened = 0;
@@ -545,6 +774,43 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.deepEqual(sent, []);
   await ui("reset");
   assert.equal(stopped, 1);
+});
+
+test("Carry on with no transcript resumes the same live microphone", async (t) => {
+  const track = { stop: t.mock.fn() };
+  const start = t.mock.fn(async () => ({ rate: 24000, capture: false }));
+  const { submit, ui, get, sent, processors } = loadBar({
+    invoke: start,
+    getUserMedia: async () => ({
+      getAudioTracks: () => [track],
+      getTracks: () => [track],
+    }),
+  });
+  t.after(() => ui("reset"));
+  await submit();
+  await ui("end", { kind: "paused", text: "Paused. You took over." });
+  assert.equal(get("carry").hidden, false);
+  get("carry").onclick();
+  assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+  // With no words to replay the main process asks the bar to listen.
+  await ui("listen");
+  assert.equal(get("carry").hidden, true);
+  assert.equal(get("wave").hidden, false);
+  assert.equal(get("stop").hidden, false);
+  assert.equal(get("live").textContent, "Listening");
+  await ui("partial", "scroll");
+  await ui("listen");
+  assert.equal(get("words").textContent, "scroll");
+  assert.equal(start.mock.callCount(), 1);
+  assert.equal(processors.length, 1);
+  assert.equal(track.stop.mock.callCount(), 0);
+  const data = new ArrayBuffer(960);
+  processors[0].port.onmessage({ data });
+  get("stop").onclick();
+  await ui("reset");
+  processors[0].port.onmessage({ data });
+  assert.deepEqual(sent, [["audio", data], ["stop"]]);
+  assert.equal(track.stop.mock.callCount(), 1);
 });
 
 test("the bar takes a new request after someone took over", async () => {

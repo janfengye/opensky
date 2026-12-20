@@ -53,7 +53,7 @@ public sealed class Place {
 
 public sealed class FocusInfo {
   public string window;
-  public Place frame, field;
+  public Place frame, field, outer, visible;
 }
 
 public sealed class ActiveWindow {
@@ -62,6 +62,16 @@ public sealed class ActiveWindow {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+  [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr window);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out WindowRect rect);
+  [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(
+    IntPtr window, int attribute, out WindowRect rect, int size);
+  struct WindowRect {
+    public int left, top, right, bottom;
+    public Place Box() {
+      return new Place { x = left, y = top, width = right - left, height = bottom - top };
+    }
+  }
   [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, int flags);
   [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Pixel point);
@@ -70,6 +80,7 @@ public sealed class ActiveWindow {
   public string window;
   public List<ControlInfo> controls = new List<ControlInfo>();
   public bool truncated;
+  public bool pointerOnly;
   readonly IntPtr handle;
   readonly Pixel? anchor;
   readonly int owner, self;
@@ -146,6 +157,15 @@ public sealed class ActiveWindow {
       }
     } catch (Exception) {
       info.field = null;
+    }
+    // GetWindowRect includes invisible resize borders on maximized windows.
+    // DWM reports the visible frame in the same physical screen coordinates.
+    WindowRect outer, visible;
+    if (IsZoomed(view.handle) && GetWindowRect(view.handle, out outer) &&
+        DwmGetWindowAttribute(view.handle, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */,
+          out visible, Marshal.SizeOf(typeof(WindowRect))) == 0) {
+      info.outer = outer.Box();
+      info.visible = visible.Box();
     }
     return view.Active() ? info : null;
   }
@@ -260,12 +280,14 @@ public sealed class ActiveWindow {
       ancestor = walker.GetParent(ancestor, cache);
       if (ancestor != null && Automation.Compare(ancestor, root)) {
         var row = Read(node);
+        if (row == null) return;
+        // A visible button may have no InvokePattern. Keep its identity for
+        // read-only checks, but never arm an invocation for that button.
         object pattern;
-        if (row != null && (row.role != "button" ||
-            node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern))) {
-          target = node;
-          controls.Add(row);
-        }
+        pointerOnly = row.role == "button" &&
+          !node.TryGetCurrentPattern(InvokePattern.Pattern, out pattern);
+        if (!pointerOnly) target = node;
+        controls.Add(row);
         return;
       }
     }
@@ -547,6 +569,11 @@ function createAdapter(
             if (signal?.aborted || !sameTarget(reply, window, expected))
               return cancel();
             if (!press) return (result = true);
+            if (
+              reply.pointerOnly !== undefined &&
+              typeof reply.pointerOnly !== "boolean"
+            )
+              return cancel();
 
             // A user may take over while PowerShell or a provider starts.
             if (check) {
@@ -555,6 +582,7 @@ function createAdapter(
               checking = false;
             }
             if (done || signal?.aborted) return cancel();
+            if (reply.pointerOnly) return finish("pointer");
             // Too little time left to hear how the press went. Nothing was
             // pressed yet, so say that instead.
             if (performance.now() >= deadline - 400) return finish(unknown);
@@ -578,6 +606,32 @@ function createAdapter(
     matches: (options) => run("matches", options),
     press: (options) => run("press", options),
   };
+}
+
+function windowsFocus(value) {
+  const focus = focusData(value, token);
+  if (!focus?.frame || !value.outer || !value.visible) return focus;
+  // Discard only a border Windows can account for on this exact window.
+  // Never trim a field, guess an allowance or clip to the chosen display.
+  const { frame, field } = focus;
+  if (!Object.keys(frame).every((key) => frame[key] === value.outer[key]))
+    return focus;
+  const visible = focusData(
+    { window: focus.window, frame: value.visible },
+    token,
+  ).frame;
+  const inside = (a, b) =>
+    a.x >= b.x &&
+    a.y >= b.y &&
+    a.x + a.width <= b.x + b.width &&
+    a.y + a.height <= b.y + b.height;
+  if (
+    visible &&
+    inside(visible, frame) &&
+    (!value.field || (field && inside(field, visible)))
+  )
+    focus.frame = visible;
+  return focus;
 }
 
 // One helper that stays ready between requests, because starting it takes about
@@ -683,7 +737,7 @@ function createKeys(
     async focus({ signal } = {}) {
       if (helper?.ready) {
         const reply = await ask({ self: process.pid }, signal);
-        return focusData(reply?.focus, token);
+        return windowsFocus(reply?.focus);
       }
       if (!helper && !signal?.aborted) warm();
       return null;

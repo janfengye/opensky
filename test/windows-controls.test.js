@@ -4,6 +4,7 @@ const { EventEmitter } = require("node:events");
 const { PassThrough } = require("node:stream");
 const { spawnSync } = require("node:child_process");
 const { createAdapter, createKeys } = require("../app/controls/windows");
+const { Guard } = require("../app/controls/guard");
 
 const window = "a".repeat(64);
 const control = {
@@ -223,6 +224,43 @@ test("Windows never presses non-buttons or retries an uncertain invocation", asy
     child.close(code);
     assert.equal(await result, false);
     assert.deepEqual(child.lines.slice(1), ["invoke"]);
+  }
+});
+
+test("a matching Windows button without InvokePattern needs a pointer, never an invoke", async () => {
+  const reply = { ...snapshot, pointerOnly: true };
+  for (const [view, expected] of [
+    [reply, "pointer"],
+    [{ ...reply, window: "f".repeat(64) }, false],
+    [{ ...reply, controls: [{ ...control, x: control.x + 1 }] }, false],
+    [{ ...reply, controls: [] }, false],
+    [{ ...reply, pointerOnly: "true" }, false],
+  ]) {
+    const child = bridge();
+    const pressed = child.adapter.press(target);
+    child.send(view);
+    child.close();
+    assert.equal(await pressed, expected);
+    assert.equal(child.lines.length, 1);
+  }
+  // Both the cold and the already running reader can verify this button.
+  const one = bridge();
+  const checked = one.adapter.matches(target);
+  one.send(reply);
+  one.close();
+  assert.equal(await checked, true);
+  const { adapter: reader, children } = await ready(keys());
+  try {
+    const fresh = bridge({ reader });
+    const result = fresh.adapter.matches(target);
+    const [child] = children;
+    child.stdout.write(
+      JSON.stringify({ id: child.asked.at(-1).id, view: reply }) + "\n",
+    );
+    assert.equal(await result, true);
+    assert.equal(fresh.command, undefined);
+  } finally {
+    reader.dispose();
   }
 });
 
@@ -483,6 +521,43 @@ async function ready(desk) {
   await turn();
   return desk;
 }
+
+test("a maximized Windows window can have invisible borders outside the shared display", async () => {
+  const { adapter, children } = await ready(keys());
+  // The 3840-pixel primary is 1707 DIPs at 225%. UIA and GetWindowRect
+  // include a resize border, but DWM says the visible window fits.
+  const display = { x: 0, y: 0, width: 3840, height: 2160 };
+  const outer = { x: -18, y: -18, width: 3876, height: 2096 };
+  const visible = { ...display, height: 2060 };
+  const maximized = { ...focus, frame: outer, outer, visible };
+  const guard = new Guard({
+    access: { focus: () => adapter.focus(), close() {} },
+    bounds: () => display,
+  });
+  try {
+    for (const [answer, expected] of [
+      [maximized, false],
+      [{ ...focus, frame: display }, false],
+      // Missing evidence, different outer bounds, an outlying field or a
+      // visible window straddling displays still mean an ambiguous target.
+      [{ ...focus, frame: outer }, null],
+      [{ ...maximized, visible: null }, null],
+      [{ ...maximized, outer: { ...outer, x: -19 } }, null],
+      [{ ...maximized, field: { ...focus.field, x: -1 } }, null],
+      [{ ...maximized, visible: { ...visible, x: -1 } }, null],
+      [{ ...maximized, visible: { ...visible, width: 0 } }, null],
+      [{ ...maximized, frame: null }, null],
+      [null, null],
+      [{ ...focus, frame: { ...display, x: 3840 }, field: null }, true],
+    ]) {
+      const pending = guard.otherScreen();
+      children[0].answer(answer);
+      assert.equal(await pending, expected);
+    }
+  } finally {
+    adapter.dispose();
+  }
+});
 
 test("a Windows state check uses the ready helper without starting PowerShell again", async () => {
   const { adapter: reader, children } = await ready(keys());

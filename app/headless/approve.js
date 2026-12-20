@@ -34,7 +34,13 @@ const printable = (text) =>
       ? escapeCodeUnit(c)
       : escapeCodeUnit(c[0]) + escapeCodeUnit(c[1]),
   );
-const quote = (text) => printable(JSON.stringify(text));
+// Match the desktop approval's hidden characters. Keep the quoted text
+// reversible, including a literal backslash followed by an escape.
+const quote = (text) =>
+  printable(JSON.stringify(text)).replace(
+    /[\p{Zl}\p{Zp}\u115f\u1160\u3164\uffa0]/gu,
+    escapeCodeUnit,
+  );
 const pointer = (a) => a === "move" || a.includes("click") || a === "scroll";
 
 // Only the fields the runner uses for this action, already validated.

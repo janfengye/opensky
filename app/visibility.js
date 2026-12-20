@@ -41,6 +41,42 @@ class Visibility {
   }
 }
 
+// The pointer lives in a display-sized window. Keep it out of Mac AX hit
+// tests until the last scan finishes, respecting any intervening clear.
+class MarkVisibility {
+  constructor(window) {
+    this.window = window;
+    this.reading = 0;
+    this.deferred = false;
+  }
+  show() {
+    if (this.reading) this.deferred = true;
+    else this.window().showInactive();
+  }
+  hide() {
+    this.deferred = false;
+    this.window().hide();
+  }
+  async behind(read) {
+    this.reading++;
+    try {
+      const win = this.window();
+      if (win && !win.isDestroyed() && win.isVisible()) {
+        this.deferred = true;
+        win.hide();
+      }
+      return await read();
+    } finally {
+      this.reading--;
+      if (!this.reading && this.deferred) {
+        this.deferred = false;
+        const win = this.window();
+        if (win && !win.isDestroyed()) win.showInactive();
+      }
+    }
+  }
+}
+
 // On every desktop and over full-screen apps. By default this also turns a Mac
 // app into one without a Dock icon, each time. Opensky's windows are panels,
 // which macOS shows over full-screen apps either way.
@@ -96,6 +132,7 @@ function mail(page) {
 }
 module.exports = {
   Visibility,
+  MarkVisibility,
   everywhere,
   letGo,
   mail,
