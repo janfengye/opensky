@@ -56,6 +56,48 @@ test("Stop while the mouse is borrowed sends no click and gives it back", async 
   assert.deepEqual(d.at, { x: 10, y: 20 });
 });
 
+test("Stop or a changed target during a corrective move prevents input", async () => {
+  for (const reason of ["Cancelled", "target changed"]) {
+    const d = desk({ hand: (state) => state.at.x++ });
+    const { driver } = d.pointer;
+    const move = driver.move;
+    let stopped = false;
+    driver.move = async (p) => {
+      move(p);
+      if (d.log.length === 2) {
+        await Promise.resolve();
+        stopped = true;
+      }
+    };
+    const check = async () => {
+      if (stopped) throw Error(reason);
+    };
+    await assert.rejects(
+      d.pointer.borrow(target, check, () => assert.fail("sent input")),
+      { message: reason },
+    );
+    assert.deepEqual(d.at, { x: 10, y: 20 });
+  }
+});
+
+test("a drag starting while the pointer is borrowed releases it without clicking", async () => {
+  const d = desk({ pressing: (state) => state.waits > 0 });
+  const { driver } = d.pointer;
+  driver.pin = () => d.log.push(["pin"]);
+  driver.unpin = () => d.log.push(["unpin"]);
+  await assert.rejects(
+    d.pointer.borrow(target, fine, () => assert.fail("clicked")),
+    /You took control/,
+  );
+  assert.equal(d.waits, 1);
+  assert.deepEqual(d.log, [
+    ["move", 500, 300],
+    ["pin"],
+    ["unpin"],
+    ["move", 10, 20],
+  ]);
+});
+
 test("a failed click isn't repeated, and the mouse still goes back", async () => {
   const d = desk();
   let clicks = 0;

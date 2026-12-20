@@ -46,6 +46,14 @@ async function connected() {
   return { client, ws, done, errors };
 }
 
+test("a late typed request cannot replace the reply after MiniCPM closes", async () => {
+  const { client, done, errors } = await connected();
+  client.close();
+  await client.ask("late request");
+  assert.deepEqual(done, []);
+  assert.deepEqual(errors, []);
+});
+
 test("MiniCPM handles non-object JSON frames cleanly instead of throwing uncaught TypeError", async () => {
   for (const payload of ["null", "42"]) {
     const { client, ws, errors } = await connected();

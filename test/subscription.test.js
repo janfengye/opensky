@@ -54,7 +54,9 @@ const tool = {
     threadId: "test",
     turnId: "turn",
     tool: "desktop",
-    arguments: { steps: [{ action: "label", x: 123, y: 456, text: "Hi" }] },
+    arguments: {
+      steps: [{ action: "label", effect: "none", x: 123, y: 456, text: "Hi" }],
+    },
   },
 };
 const screenshot = (name) =>
@@ -232,7 +234,13 @@ test("ChatGPT can inspect a region without input and acts on the new full frame"
   assert.doesNotMatch(read.text, /Whole screen/);
   assert.equal(crop.imageUrl, detail);
   assert.deepEqual(mapped, []);
-  const label = { action: "label", x: 400, y: 250, text: "Here" };
+  const label = {
+    action: "label",
+    effect: "none",
+    x: 400,
+    y: 250,
+    text: "Here",
+  };
   await bot.receive(desktopCall(102, label));
   assert.deepEqual(mapped, [
     { frame: full, steps: [{ ...label, x: 360, y: 225 }] },
@@ -247,8 +255,8 @@ test("ChatGPT can inspect a region without input and acts on the new full frame"
 test("ChatGPT shows a changed screen again on the first unchanged wait only", async () => {
   const blue = screenshot("blue");
   const red = screenshot("red");
-  const wait = { action: "wait" };
-  const click = { action: "click", x: 800, y: 200 };
+  const wait = { action: "wait", effect: "none" };
+  const click = { action: "click", effect: "none", x: 800, y: 200 };
   const frames = [blue, blue, red, red, red, blue, blue, blue];
   const { bot, events } = client(Mock, {
     frame: async () => frames.shift(),
@@ -286,9 +294,11 @@ test("ChatGPT drops a pending wait image on Stop and starts the next turn fresh"
   const red = screenshot("red");
   const frames = [screenshot("blue"), red, late.promise, red, red];
   const { bot } = client(Mock, { frame: async () => frames.shift() });
-  const wait = { action: "wait" };
+  const wait = { action: "wait", effect: "none" };
   await bot.ask("open the next view");
-  await bot.receive(desktopCall(1, { action: "click", x: 800, y: 200 }));
+  await bot.receive(
+    desktopCall(1, { action: "click", effect: "none", x: 800, y: 200 }),
+  );
   const pending = bot.receive(desktopCall(2, wait));
   await tick();
   bot.interrupt();
@@ -621,15 +631,19 @@ test("ChatGPT gets the launch and shortcut limits before the first call", async 
 });
 
 for (const [bad, hint] of [
-  [{ action: "open", text: "Firefox" }, /listed app/i],
-  [{ action: "press", text: "Win" }, /modifiers/i],
+  [{ action: "open", effect: "none", text: "Firefox" }, /listed app/i],
+  [{ action: "press", effect: "none", text: "Win" }, /modifiers/i],
 ]) {
   test(`ChatGPT can replace a rejected first ${bad.action} batch before input`, async () => {
     const { bot, events } = client();
     await bot.ask("Use the visible Firefox icon");
-    const click = { action: "click", x: 140, y: 400 };
+    const click = { action: "click", effect: "none", x: 140, y: 400 };
     await bot.receive(
-      desktopCall(1, { action: "press", text: "tab" }, { ...bad }),
+      desktopCall(
+        1,
+        { action: "press", effect: "none", text: "tab" },
+        { ...bad },
+      ),
     );
     assert.deepEqual(events, ["frame"]);
     const { result } = bot.server.messages.at(-1);
@@ -641,9 +655,9 @@ for (const [bad, hint] of [
 }
 
 test("a rejected app and shortcut share one correction, only on the first call", async () => {
-  const app = { action: "open", text: "Firefox" };
-  const key = { action: "press", text: "meta" };
-  const click = { action: "click", x: 110, y: 450 };
+  const app = { action: "open", effect: "none", text: "Firefox" };
+  const key = { action: "press", effect: "none", text: "meta" };
+  const click = { action: "click", effect: "none", x: 110, y: 450 };
   for (const first of [app, click]) {
     const { bot, events } = client();
     await bot.ask("Find Firefox");
@@ -661,7 +675,7 @@ test("a rejected app and shortcut share one correction, only on the first call",
   await bot.ask("Find Firefox");
   await bot.receive(desktopCall(1, key));
   await assert.rejects(
-    bot.receive(desktopCall(2, { action: "copy_region" })),
+    bot.receive(desktopCall(2, { action: "copy_region", effect: "none" })),
     /Invalid position/,
   );
   assert.deepEqual(events, ["frame"]);
@@ -670,9 +684,13 @@ test("a rejected app and shortcut share one correction, only on the first call",
 test("a corrected launch cannot survive Stop or repeat a failed action", async () => {
   const { bot, events } = client();
   await bot.ask("Open the visible app");
-  await bot.receive(desktopCall(1, { action: "open", text: "Firefox" }));
+  await bot.receive(
+    desktopCall(1, { action: "open", effect: "none", text: "Firefox" }),
+  );
   bot.interrupt();
-  await bot.receive(desktopCall(2, { action: "click", x: 110, y: 450 }));
+  await bot.receive(
+    desktopCall(2, { action: "click", effect: "none", x: 110, y: 450 }),
+  );
   assert.deepEqual(events, ["frame"]);
 
   let calls = 0;
@@ -684,7 +702,9 @@ test("a corrected launch cannot survive Stop or repeat a failed action", async (
   }).bot;
   await failing.ask("Go down");
   await assert.rejects(
-    failing.receive(desktopCall(1, { action: "press", text: "down" })),
+    failing.receive(
+      desktopCall(1, { action: "press", effect: "none", text: "down" }),
+    ),
     /Unsupported shortcut/,
   );
   assert.equal(calls, 1);
@@ -693,18 +713,28 @@ test("a corrected launch cannot survive Stop or repeat a failed action", async (
 
 test("a later oversized call preserves the first successful shortcut", async () => {
   const { bot, events } = client();
-  const down = { action: "press", text: "down" };
+  const down = { action: "press", effect: "none", text: "down" };
   await bot.ask("Go down and mark the icon");
   await bot.receive(desktopCall(1, down));
   await bot.receive(
-    desktopCall(2, ...Array(8).fill(down), { action: "press", text: "win" }),
+    desktopCall(2, ...Array(8).fill(down), {
+      action: "press",
+      effect: "none",
+      text: "win",
+    }),
   );
   const { result } = bot.server.messages.at(-1);
   assert.match(
     result.contentItems[0].text,
     /this call.*Do not repeat earlier actions/,
   );
-  const label = { action: "label", x: 110, y: 450, text: "Here" };
+  const label = {
+    action: "label",
+    effect: "none",
+    x: 110,
+    y: 450,
+    text: "Here",
+  };
   await bot.receive(desktopCall(3, label));
   assert.deepEqual(events, ["frame", [down], "frame", [label], "frame"]);
 });
@@ -717,9 +747,13 @@ test("a correction needs a new call ID and a current target", async () => {
       },
     });
     await bot.ask("Open the visible app");
-    await bot.receive(desktopCall(1, { action: "open", text: "Firefox" }));
+    await bot.receive(
+      desktopCall(1, { action: "open", effect: "none", text: "Firefox" }),
+    );
     await assert.rejects(
-      bot.receive(desktopCall(id, { action: "click", x: 110, y: 450 })),
+      bot.receive(
+        desktopCall(id, { action: "click", effect: "none", x: 110, y: 450 }),
+      ),
       id === 1 ? /Duplicate/ : /target changed/,
     );
     assert.deepEqual(events, ["frame"]);
@@ -727,20 +761,35 @@ test("a correction needs a new call ID and a current target", async () => {
 });
 
 test("ChatGPT must specify the image region before anything can be copied", async () => {
-  const region = { action: "copy_region", x: 30, y: 40, w: 200, h: 150 };
+  const region = {
+    action: "copy_region",
+    effect: "none",
+    x: 30,
+    y: 40,
+    w: 200,
+    h: 150,
+  };
   for (const fields of [{}, { w: 200 }, { x: 30, y: 40, h: 150 }]) {
     const { bot, events } = client();
     await bot.ask("Copy just the diagram");
-    const incomplete = { action: "copy_region", ...fields };
+    const incomplete = { action: "copy_region", effect: "none", ...fields };
     await bot.receive(
-      desktopCall(1, { action: "press", text: "tab" }, incomplete),
+      desktopCall(
+        1,
+        { action: "press", effect: "none", text: "tab" },
+        incomplete,
+      ),
     );
     assert.deepEqual(events, ["frame"]);
     const { id, result } = bot.server.messages.at(-1);
     assert.equal(id, 1);
     assert.equal(result.success, false);
     assert.match(result.contentItems[0].text, /copy_region.*x, y, w.*h/);
-    assert.deepEqual(incomplete, { action: "copy_region", ...fields });
+    assert.deepEqual(incomplete, {
+      action: "copy_region",
+      effect: "none",
+      ...fields,
+    });
     await bot.receive(desktopCall(2, region));
     assert.deepEqual(events, ["frame", [region], "frame"]);
     await assert.rejects(
@@ -752,8 +801,8 @@ test("ChatGPT must specify the image region before anything can be copied", asyn
 });
 test("an out-of-range ChatGPT click can be corrected before dispatch only", async () => {
   const { bot, events } = client();
-  const bad = { action: "click", x: 1250, y: 615 };
-  const fixed = { action: "click", x: 475, y: 380 };
+  const bad = { action: "click", effect: "none", x: 1250, y: 615 };
+  const fixed = { action: "click", effect: "none", x: 475, y: 380 };
   await bot.ask("Use the Copy button");
   await bot.receive(desktopCall(1, bad));
   const { result } = bot.server.messages.at(-1);
@@ -782,13 +831,13 @@ test("an out-of-range ChatGPT click can be corrected before dispatch only", asyn
 });
 test("a failed correction keeps overlapping ChatGPT actions blocked", async () => {
   const { bot, events } = client();
-  const incomplete = { action: "copy_region" };
+  const incomplete = { action: "copy_region", effect: "none" };
   await bot.ask("Copy the image");
   await bot.receive(desktopCall(1, incomplete));
   // More than one event can arrive before the caller handles the failure.
   const failed = bot.receive(desktopCall(2, incomplete));
   const overlap = bot.receive(
-    desktopCall(3, { action: "click", x: 10, y: 10 }),
+    desktopCall(3, { action: "click", effect: "none", x: 10, y: 10 }),
   );
   await assert.rejects(failed, /Invalid position/);
   await assert.rejects(overlap, /overlapping/);
@@ -796,11 +845,11 @@ test("a failed correction keeps overlapping ChatGPT actions blocked", async () =
 });
 test("a corrected text copy leaves earlier steps alone", async () => {
   const { bot, events } = client();
-  const select = { action: "press", text: "primary+a" };
-  const copy = { action: "press", text: "primary+c" };
+  const select = { action: "press", effect: "none", text: "primary+a" };
+  const copy = { action: "press", effect: "none", text: "primary+c" };
   await bot.ask("Select the sample text and copy it");
   await bot.receive(desktopCall(1, select));
-  await bot.receive(desktopCall(2, { action: "copy_region" }));
+  await bot.receive(desktopCall(2, { action: "copy_region", effect: "none" }));
   const { result } = bot.server.messages.at(-1);
   assert.equal(result.success, false);
   assert.match(
@@ -813,14 +862,21 @@ test("a corrected text copy leaves earlier steps alone", async () => {
 test("a rejected ChatGPT copy cannot survive Stop or finish silently as Done", async () => {
   const { bot, events } = client();
   await bot.ask("Copy the image");
-  await bot.receive(desktopCall(1, { action: "copy_region" }));
+  await bot.receive(desktopCall(1, { action: "copy_region", effect: "none" }));
   bot.interrupt();
   await bot.receive(
-    desktopCall(2, { action: "copy_region", x: 1, y: 1, w: 30, h: 30 }),
+    desktopCall(2, {
+      action: "copy_region",
+      effect: "none",
+      x: 1,
+      y: 1,
+      w: 30,
+      h: 30,
+    }),
   );
   assert.deepEqual(events, ["frame"]);
   await bot.ask("Copy the image");
-  await bot.receive(desktopCall(3, { action: "copy_region" }));
+  await bot.receive(desktopCall(3, { action: "copy_region", effect: "none" }));
   await assert.rejects(
     bot.receive({
       method: "turn/completed",
@@ -836,12 +892,15 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
   const moves = Array.from({ length: 8 }, () => ({
     action: "press",
     text: "down",
+    effect: "none",
   }));
   const oversized = {
     ...tool,
     params: {
       ...tool.params,
-      arguments: { steps: [...moves, { action: "wait", seconds: 0.3 }] },
+      arguments: {
+        steps: [...moves, { action: "wait", effect: "none", seconds: 0.3 }],
+      },
     },
   };
   await bot.receive(oversized);

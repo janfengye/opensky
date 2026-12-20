@@ -107,6 +107,8 @@ Start listening and ask “What color is the button now?” as you switch window
 | Whisper | `127.0.0.1:8178` | `OPENSKY_WHISPER_PORT` |
 | MiniCPM | `127.0.0.1:9060` | `OPENSKY_MINICPM_PORT` |
 
+If Ollama listens on port 11435, enter `http://localhost:11435/v1` under **Connect your own server**. For an existing Ollama connection from Opensky 0.8, set `$env:OPENSKY_OLLAMA_PORT = '11435'` in PowerShell, then start Opensky from that same session.
+
 Overrides change the client port only. Use trusted local services. Loopback keeps traffic on this computer, but other programs on it could impersonate a service. Opensky rejects redirects and requires Studio’s restricted MiniCPM build. That server uses temporary media files. An interrupted process can leave files behind. [Read the privacy notes](../SECURITY.md) before sharing a sensitive window.
 
 If the model list is empty, start the server and refresh the connection. If you see **Text only**, check Whisper. For MiniCPM, unload other large models and give the first connection time to load the weights. No local route automatically falls back to a cloud provider.

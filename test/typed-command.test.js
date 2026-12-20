@@ -286,6 +286,8 @@ test("retrying a numbered command stays local after its badges disappear", async
   }
   const driver = {
     active: () => "editor",
+    monitorPixels: (bounds) => bounds,
+    cursorPixels: () => ({ x: 0, y: 0 }),
     typing: () => false,
     enterHeld: () => pause,
     async waitForEnterRelease() {

@@ -5,7 +5,7 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const path = require("node:path");
 const { compileFunction } = require("node:vm");
-const { Presence, entries, beside } = require("../app/presence");
+const { Presence, entries, beside } = loadMenu({}, process.platform);
 
 const tr = (text) => text;
 const ids = (state) =>
@@ -80,7 +80,7 @@ test("the menu opens next to its icon and stays on that screen", () => {
   );
   assert(above.y + size.height <= 852 - 10);
 });
-function loadPresence(electron, platform) {
+function loadMenu(electron, platform) {
   const file = require.resolve("../app/presence");
   const load = createRequire(file);
   const module = { exports: {} };
@@ -94,7 +94,10 @@ function loadPresence(electron, platform) {
     { platform, execPath: "Opensky.exe" },
     path.dirname(file),
   );
-  return module.exports.Presence;
+  return module.exports;
+}
+function loadPresence(electron, platform) {
+  return loadMenu(electron, platform).Presence;
 }
 
 test("the tray replaces a destroyed popup and ignores its late load", () => {
@@ -133,6 +136,108 @@ test("the tray replaces a destroyed popup and ignores its late load", () => {
   presence.popup();
   assert.equal(menus[1].visible, false);
   assert.equal(menus.length, 2);
+});
+
+function trayMenu() {
+  const sent = [];
+  const fallback = [];
+  const WindowsPresence = loadPresence(
+    {
+      app: new EventEmitter(),
+      ipcMain: new EventEmitter(),
+      Menu: { buildFromTemplate: (items) => items },
+      BrowserWindow: class extends EventEmitter {
+        webContents = Object.assign(new EventEmitter(), {
+          setWindowOpenHandler() {},
+          isLoading: () => !this.loaded,
+          send: (_, data) => sent.push([this, data.items[0].id]),
+        });
+        setAlwaysOnTop() {}
+        setVisibleOnAllWorkspaces() {}
+        load = Promise.withResolvers();
+        loadFile() {
+          return this.load.promise;
+        }
+        finish() {
+          this.loaded = true;
+          this.load.resolve();
+          this.webContents.emit("did-finish-load");
+        }
+        fail() {
+          this.webContents.emit("did-fail-load");
+          this.load.reject(Error("Missing menu"));
+        }
+        isDestroyed = () => !!this.destroyed;
+        isVisible = () => !!this.visible;
+        hide() {
+          this.visible = false;
+          this.emit("hide");
+        }
+        destroy() {
+          if (this.destroyed) return;
+          this.destroyed = true;
+          this.emit("closed");
+        }
+      },
+    },
+    "win32",
+  );
+  const presence = new WindowsPresence({
+    state: () => ({ tr, keys: [], busy: presence.busy }),
+  });
+  presence.tray = { popUpContextMenu: (items) => fallback.push(items) };
+  presence.popup();
+  return { presence, first: presence.menu, sent, fallback };
+}
+
+test("a tray menu whose renderer exited is replaced on the next click", () => {
+  const { presence, first, sent } = trayMenu();
+  first.finish();
+  // The window can outlive its renderer, even while still visible.
+  first.visible = true;
+  first.webContents.emit("render-process-gone", {}, { reason: "crashed" });
+  presence.busy = true;
+  presence.popup();
+  assert.equal(first.isDestroyed(), true);
+  assert.notEqual(presence.menu, first);
+  presence.menu.finish();
+  assert.deepEqual(sent, [
+    [first, "show"],
+    [presence.menu, "stop"],
+  ]);
+});
+
+test("a closed tray menu cannot suppress a fresh click", (t) => {
+  t.mock.method(Date, "now", () => 1000);
+  const { presence, first, sent } = trayMenu();
+  first.finish();
+  first.visible = true;
+  presence.popup();
+  presence.popup();
+  assert.equal(sent.length, 1);
+  first.destroy();
+  presence.popup();
+  assert.ok(presence.menu);
+  assert.notEqual(presence.menu, first);
+});
+
+test("a failed tray menu load falls back only for the current window", async () => {
+  const { presence, first, fallback } = trayMenu();
+  first.destroy();
+  presence.popup();
+  const second = presence.menu;
+  assert.ok(second);
+  first.fail();
+  await assert.rejects(first.load.promise, /Missing menu/);
+  assert.equal(presence.menu, second);
+  assert.deepEqual(fallback, []);
+  second.fail();
+  await assert.rejects(second.load.promise, /Missing menu/);
+  assert.equal(second.isDestroyed(), true);
+  assert.equal(fallback.length, 1);
+  presence.popup();
+  assert.ok(presence.menu);
+  assert.notEqual(presence.menu, second);
 });
 
 test("a Mac started as an accessory gets the full app icon and a working Dock menu", async () => {

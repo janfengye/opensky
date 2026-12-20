@@ -8,14 +8,15 @@ function parse(value, platform = process.platform) {
   if (typeof value !== "string") return null;
   const keys = value.split("+");
   const key = keys.pop();
+  const functionKey = /^F(?:[1-9]|1\d|2[0-4])$/.test(key);
   if (
     !keys.length ||
     keys.some((k, i) => !modifiers.includes(k) || keys.indexOf(k) !== i) ||
-    !(named.includes(key) || /^(?:[A-Z0-9]|F(?:[1-9]|1\d|2[0-4]))$/.test(key))
+    !(named.includes(key) || /^[A-Z0-9]$/.test(key) || functionKey)
   )
     return null;
   // Shift alone would catch ordinary typing. Windows keeps its own key.
-  if (keys.every((k) => k === "Shift") && !key.startsWith("F")) return null;
+  if (keys.every((k) => k === "Shift") && !functionKey) return null;
   if (keys.includes(platform === "darwin" ? "Super" : "Command")) return null;
   if (platform === "win32" && keys.includes("Super")) return null;
   return { keys, key };
@@ -123,20 +124,32 @@ class Hotkey {
     if (this.current) this.globalShortcut.unregister(this.current);
   }
   resume() {
-    if (this.current && !this.globalShortcut.isRegistered(this.current))
-      this.register(this.current);
+    if (!this.current || this.globalShortcut.isRegistered(this.current)) return;
+    if (!this.register(this.current)) {
+      // Another app may have claimed these keys while we were recording.
+      this.current = null;
+      this.lost = true;
+    }
   }
-  async change(value) {
+  async change(value, save) {
     if (!parse(value, this.platform)) {
       this.resume();
       return { error: "unsuitable" };
     }
     const owner = await conflict(value, this.platform, this.run);
-    this.pause();
-    if (owner || !this.register(value)) {
-      this.resume();
+    // Restore the old keys first. Keep them until both registration and the
+    // synchronous settings write have succeeded.
+    const same = value === this.current;
+    this.resume();
+    if (owner || (same ? !this.current : !this.register(value)))
       return { error: "taken", owner };
+    try {
+      save?.(value);
+    } catch {
+      if (!same) this.globalShortcut.unregister(value);
+      return { error: "unsaved" };
     }
+    if (!same) this.pause();
     this.current = value;
     this.lost = false;
     return { value };

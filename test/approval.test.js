@@ -156,6 +156,25 @@ test("the question names the action and shows the exact words", () => {
   );
 });
 
+test("Page Up and Page Down keep their two-word names in a question", () => {
+  const ask = (text, platform) =>
+    question({ step: press(text), kind: "unknown" }, tr, { platform }).title;
+  assert.equal(ask("pagedown", "darwin"), "Press Page Down?");
+  assert.equal(ask("shift+pageup", "darwin"), "Press ⇧ Page Up?");
+  assert.equal(ask("pageup", "win32"), "Press Page Up?");
+  assert.equal(ask("ctrl+pagedown", "linux"), "Press Ctrl + Page Down?");
+  const step = press("ctrl+pagedown", "send");
+  const review = question({ step, kind: "send", app: browser }, tr, {
+    platform: "win32",
+  });
+  assert.equal(review.title, "Send this?");
+  assert.equal(
+    review.details,
+    "Opensky will press Ctrl + Page Down in Google Chrome.",
+  );
+  assert.equal(step.text, "ctrl+pagedown");
+});
+
 test("hidden characters and line breaks in text are visible", () => {
   assert.equal(visible("a\nb"), "a↵\nb");
   assert.equal(visible("pay‮tam"), "pay[U+202E]tam");
@@ -310,6 +329,55 @@ function setup({ name = "Search", mode = "matters", front, allow = true }) {
   return { guard, asked };
 }
 const middle = { action: "click", x: 500, y: 500 };
+
+test("modifier order and repetition cannot skip review or change the key shown", async () => {
+  const { validate } = require("../app/commands");
+  const mail = { id: "com.apple.mail", name: "Mail" };
+  for (const [app, text, kind] of [
+    [mail, "shift+command+d", "send"],
+    [browser, "alt+primary+v", "move"],
+    [terminal, "shift+primary+v", "run"],
+    [terminal, "shift+ctrl+v", "run"],
+    [terminal, "ctrl+ctrl+v", "run"],
+    [terminal, "primary+primary+v", "run"],
+    [terminal, "primary+ctrl+v", "run"],
+    [null, "ctrl+primary+v", "unknown"],
+  ]) {
+    const [step] = validate([press(text, "none")]);
+    const chord = step.text;
+    const { guard, asked } = setup({ front: () => app, allow: false });
+    await guard.observe("frame");
+    await assert.rejects(
+      guard.before(step, async () => {}),
+      /cancelled/,
+      text,
+    );
+    assert.equal(asked.length, 1, text);
+    assert.equal(asked[0].kind, kind, text);
+    assert.equal(asked[0].step.text, chord);
+    assert.equal(asked[0].hand, kind === "run" || kind === "unknown");
+  }
+  for (const platform of ["win32", "linux"]) {
+    assert.equal(
+      cost(press("shift+ctrl+d", "none"), { app: mail, platform }),
+      "send",
+    );
+    assert.equal(
+      cost(press("ctrl+alt+v", "none"), { app: browser, platform }),
+      "move",
+    );
+  }
+  assert.equal(
+    cost(press("shift+ctrl+d", "none"), { app: mail, platform: "darwin" }),
+    null,
+  );
+  assert.equal(cost(press("shift+v", "none"), { app: terminal }), null);
+  assert.equal(cost(press("shift+ctrl+v", "none"), { app: browser }), null);
+  assert.equal(
+    cost(press("alt+primary+shift+v", "none"), { app: browser }),
+    "unknown",
+  );
+});
 
 test("the guard asks only for what could cost something", async () => {
   for (const [name, count] of [

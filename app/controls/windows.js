@@ -752,6 +752,11 @@ function createKeys(
         return ask(request, signal).then((reply) => reply?.view);
     },
     warm,
+    // Keep the read-only process between normal requests. Stop and quit
+    // also release a helper that is still compiling its first response.
+    close: ({ keepWarm } = {}) => {
+      if (!keepWarm) close();
+    },
     dispose: () => close(),
   };
 }

@@ -53,4 +53,16 @@ function verifySources(archive, project, external = []) {
   return entries;
 }
 
-module.exports = { verifySources };
+function verifyReleaseIdentity(archive, source, tag) {
+  if (tag !== "v" + source.version)
+    throw Error("Release tag differs from the checkout.");
+  const packaged = JSON.parse(
+    asar.extractFile(archive, "package.json", false).toString("utf8"),
+  );
+  for (const key of ["name", "main", "version"]) {
+    if (packaged[key] !== source[key])
+      throw Error("Packaged manifest differs from source: " + key);
+  }
+}
+
+module.exports = { verifySources, verifyReleaseIdentity };

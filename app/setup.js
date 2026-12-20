@@ -1006,7 +1006,7 @@ const screens = {
     if (!keys.length) {
       show(
         copy(
-          tr("Open it from the tray"),
+          tr(mac() ? "Open it from the menu bar" : "Open it from the tray"),
           tr(
             "Other apps already use the usual shortcuts. You can choose your own keys in Settings.",
           ),
@@ -1103,7 +1103,11 @@ const screens = {
                 : "Press {keys} whenever you need it. It’s also in your tray and taskbar.",
               { keys: spelled(keys) },
             )
-          : tr("Open it from the tray whenever you need it."),
+          : tr(
+              mac()
+                ? "Open it from the menu bar whenever you need it."
+                : "Open it from the tray whenever you need it.",
+            ),
       ),
       foot(
         prefs.startAtLoginAvailable && toggle,

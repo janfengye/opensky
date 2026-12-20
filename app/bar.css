@@ -1,5 +1,6 @@
 /* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
 #bar {
+  --command-height: 42px;
   border-radius: var(--radius-sheet);
   margin: 0 auto;
   overflow: hidden;
@@ -10,7 +11,7 @@
   align-items: center;
   display: flex;
   gap: 9px;
-  height: 42px;
+  height: var(--command-height);
   padding: 0 6px 0 7px;
 }
 #command img {
@@ -83,12 +84,19 @@
 
 #sheet,
 #settings {
+  max-height: calc(var(--room) - var(--command-height));
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px 16px 16px;
 }
 #settings {
+  /* Each page restores its own scroll position when its contents change. */
+  overflow-anchor: none;
   padding-bottom: 8px;
+}
+/* The same page change hides the command and frees its space for the list. */
+#bar.paged {
+  --command-height: 0px;
 }
 .paged #command {
   display: none;

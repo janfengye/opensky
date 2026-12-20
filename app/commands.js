@@ -324,7 +324,10 @@ const tool = {
             },
             dy: {
               type: "integer",
-              description: "Scroll amount. Positive down.",
+              minimum: -3000,
+              maximum: 3000,
+              description:
+                "Scroll by an integer from -3000 to 3000. Positive scrolls down.",
             },
             seconds: {
               type: "number",
@@ -402,6 +405,14 @@ function validate(steps) {
   }
   return steps;
 }
+// Only model tool calls must declare an effect. Opensky's own commands
+// are checked locally without a model supplying their consequences.
+function validateModel(steps) {
+  validate(steps);
+  if (steps.some((step) => !effects.includes(step.effect)))
+    throw Error("The model sent an invalid response.");
+  return steps;
+}
 module.exports = {
   chineseCommands,
   cleanTranscript,
@@ -419,6 +430,7 @@ module.exports = {
   openHint,
   shortcutHint,
   validate,
+  validateModel,
   tool,
   maxSteps,
 };

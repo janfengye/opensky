@@ -155,10 +155,12 @@ function createRunner({
           if (frames > 1) await pause(12);
         }
         if (a.includes("click")) await pause(15);
-        if (a.includes("click") || (a === "scroll" && windows))
-          observed = await check();
+        if (pointerInput) observed = await check();
       }
-      if (pointerInput && windows) await align(last, observed, { send, read });
+      // A wheel event always uses the real cursor. Correct a small landing
+      // error here, before send() verifies the exact point one last time.
+      if ((windows && pointerInput) || (a === "scroll" && s.x != null))
+        await align(last, observed, { send, read });
       if (a.includes("click")) {
         const current = await check();
         if (exactClick) await align(last, current, { send, read });

@@ -235,3 +235,77 @@ test("say so if the clipboard can't be put back", async () => {
   };
   await assert.rejects(run([clipboard]), /put your clipboard back/);
 });
+
+test("every clipboard ownership read honors the paste deadline before sending", async (t) => {
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  for (const slow of ["read", "getType", "text"]) {
+    const clipboard = place({ "text/plain": "original" });
+    const read = clipboard.read;
+    const reply = (stage, value) => {
+      if (slow === stage) now += 100;
+      return value;
+    };
+    await assert.rejects(
+      paste("planned", {
+        ClipboardItem,
+        places: [clipboard],
+        limit: 50,
+        beforeSend() {
+          clipboard.read = async () => {
+            clipboard.read = read;
+            const [item] = await read();
+            const mark = await item.getType(MARK);
+            return reply("read", [
+              {
+                types: [MARK],
+                getType: () =>
+                  reply("getType", { text: () => reply("text", mark.text()) }),
+              },
+            ]);
+          };
+        },
+        send: assert.fail,
+      }),
+      /Clipboard changed/,
+      slow,
+    );
+    assert.deepEqual(await clipboard.contents(), { "text/plain": "original" });
+  }
+});
+
+test(
+  "a stalled paste mark during recovery leaves that clipboard alone",
+  { timeout: 3000 },
+  async () => {
+    const stalled = () => new Promise(() => {});
+    for (const stage of ["getType", "text"]) {
+      const clipboard = place();
+      const selection = place({ "text/plain": "original" });
+      await assert.rejects(
+        run([clipboard, selection], async () => {
+          clipboard.read = async () => [
+            {
+              types: [MARK],
+              getType:
+                stage === "getType" ? stalled : async () => ({ text: stalled }),
+            },
+          ];
+        }),
+        /put your clipboard back/,
+      );
+      assert.deepEqual(clipboard.log, ["write"]);
+      assert.deepEqual(await selection.contents(), {
+        "text/plain": "original",
+      });
+    }
+  },
+);
+
+test("a failed asynchronous clipboard clear is reported to the caller", async () => {
+  const empty = place();
+  empty.clear = async () => {
+    throw Error("unavailable");
+  };
+  await assert.rejects(run([empty]), /put your clipboard back/);
+});

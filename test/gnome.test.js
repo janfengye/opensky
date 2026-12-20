@@ -73,6 +73,19 @@ test("use the portal on GNOME Wayland only", () => {
   assert(linux({ ...wayland, XDG_CURRENT_DESKTOP: "GNOME" }).gnome);
 });
 
+test("only GNOME uses a movable utility bar and a toolbar overlay", () => {
+  const env = { WAYLAND_DISPLAY: "wayland-0", XDG_CURRENT_DESKTOP: "GNOME" };
+  assert.deepEqual(linux(env).windowTypes, {
+    bar: "utility",
+    overlay: "toolbar",
+  });
+  assert.equal(linux({ XDG_CURRENT_DESKTOP: "GNOME" }).windowTypes, undefined);
+  assert.equal(
+    linux({ ...env, HYPRLAND_INSTANCE_SIGNATURE: "x" }).windowTypes,
+    undefined,
+  );
+});
+
 test("recording on the secondary display never guesses a source", () => {
   const screens = [0, 1920].map((x, i) => ({
     id: i + 1,
@@ -93,7 +106,7 @@ test("recording on the secondary display never guesses a source", () => {
   assert.equal(portalSource(sources, screens, null), null);
 });
 
-test("the portal confirms movement before allowing a click", (t) => {
+test("the portal checks pointer positions and keyboard layouts before input", (t) => {
   const result = spawnSync(
     process.platform === "win32" ? "python" : "python3",
     ["-I", "-B", path.join(__dirname, "gnome-pointer.py")],
@@ -101,6 +114,23 @@ test("the portal confirms movement before allowing a click", (t) => {
   );
   if (result.error?.code === "ENOENT") return t.skip("Python 3 is unavailable");
   assert.equal(result.status, 0, String(result.stderr));
+});
+
+test("an unknown GNOME layout pauses typing before a paste is offered", async (t) => {
+  const fake = helper({
+    typable: ({ id }, child) =>
+      child.say({ id, error: "Unknown keyboard layout" }),
+  });
+  const driver = gnome({ spawn: fake.spawn });
+  t.after(() => driver.close());
+  await driver.open();
+  await assert.rejects(driver.typable("a"), {
+    message: "Paused · GNOME couldn’t confirm your keyboard layout.",
+  });
+  assert.deepEqual(
+    fake.sent.map(({ op }) => op),
+    ["start", "typable"],
+  );
 });
 
 test("share once, remember the permission and reuse the session", async () => {
@@ -147,6 +177,69 @@ test("the GNOME helper only inherits desktop settings and a failed token save is
   assert.equal(env.HOME, process.env.HOME);
   assert.equal(env.LD_PRELOAD, undefined);
   assert(driver.ready());
+});
+
+test("a partial grant cannot force the next explicit share to reuse it", async () => {
+  for (const readOnly of [false, true]) {
+    let saved = "incomplete";
+    const fake = helper({
+      start: ({ id, token }, child) => {
+        if (token === "incomplete") {
+          child.say({ event: "incomplete" });
+          child.say({ id, error: "Missing devices" });
+        } else {
+          child.say({ event: "token", token: "complete" });
+          child.say({ id, monitor: { width: 800, height: 600 } });
+        }
+      },
+    });
+    const driver = gnome({ spawn: fake.spawn });
+    driver.portal.token = {
+      load: () => saved,
+      save: (next) => (saved = next),
+      clear: () => {
+        if (readOnly) throw Error("Read-only settings");
+        saved = null;
+      },
+    };
+    await assert.rejects(driver.open(), /Missing devices/);
+    assert.equal(fake.started.length, 1, "no automatic retry");
+    assert.equal(saved, readOnly ? "incomplete" : null);
+    assert(!driver.ready());
+    await driver.open();
+    driver.close();
+    await driver.open();
+    driver.close();
+    assert.deepEqual(
+      fake.sent.map((request) => request.token),
+      ["incomplete", null, "complete"],
+    );
+  }
+});
+
+test("a late incomplete grant cannot erase a different saved choice", async () => {
+  for (const original of [null, "old"]) {
+    let saved = original;
+    const fake = helper({
+      start: ({ id, token }, child) => {
+        if (token === "replacement")
+          return child.say({ id, monitor: { width: 800, height: 600 } });
+        saved = "replacement";
+        child.say({ event: "incomplete" });
+        child.say({ id, error: "Missing devices" });
+      },
+    });
+    const driver = gnome({ spawn: fake.spawn });
+    driver.portal.token = {
+      load: () => saved,
+      clear: () => (saved = null),
+    };
+    await assert.rejects(driver.open(), /Missing devices/);
+    assert.equal(saved, "replacement");
+    await driver.open();
+    driver.close();
+    assert.equal(fake.sent[1].token, "replacement");
+  }
 });
 
 test("approving an action clears the review click without pausing for new input", async () => {
@@ -400,6 +493,36 @@ test("keep the reason when GNOME declines and disconnects at once", async () => 
   assert.deepEqual(ended, ["Screen sharing was declined."]);
 });
 
+// Use a fresh Xvfb server without the keyboard test's windows or focus changes.
+if (process.env.OPENSKY_TEST_GTK === "1")
+  test("GNOME wheel packets scroll the GTK pane under the pointer via X11", async (t) => {
+    assert.equal(process.platform, "linux");
+    const fake = helper({});
+    const driver = gnome({ spawn: fake.spawn });
+    await driver.open();
+    await driver.move({ x: 710, y: 460 });
+    await driver.scroll(600);
+    await driver.scroll(0);
+    await driver.scroll(-600);
+    driver.close();
+    await assert.rejects(driver.scroll(600), /sharing ended/);
+    const messages = fake.sent.slice(1);
+    assert.deepEqual(
+      messages.map(({ op }) => op),
+      ["move", "scroll", "scroll"],
+    );
+    const result = spawnSync(
+      "/usr/bin/python3",
+      ["-I", "-B", path.join(__dirname, "gtk-delivery.py")],
+      { input: JSON.stringify(messages), timeout: 15000 },
+    );
+    assert.equal(result.status, 0, String(result.stderr));
+    const [before, down, up] = JSON.parse(result.stdout);
+    t.diagnostic(`GTK vertical adjustment ${before} → ${down} → ${up}`);
+    assert.equal(before, 0);
+    assert(down > before && up < down, "the document must move both ways");
+  });
+
 test("setup explains the GNOME permission", () => {
   const state = (has) => permissions("linux", {}, false, {}, () => has, true);
   assert.equal(state(true).input, "test");
@@ -454,7 +577,53 @@ assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
     "-c",
     'import gi; gi.require_version("Gst", "1.0"); gi.require_version("GstVideo", "1.0"); from gi.repository import GstVideo; import ctypes; ctypes.CDLL("libxkbcommon.so.0")',
   ]);
-  if (ready.status !== 0) return t.skip("needs PyGObject and GStreamer");
+  if (process.env.OPENSKY_TEST_XVFB === "1")
+    assert.equal(
+      ready.status,
+      0,
+      "The Linux VM must have the GNOME test libraries",
+    );
+  else if (ready.status !== 0) return t.skip("needs PyGObject and GStreamer");
   const result = spawnSync("/usr/bin/python3", ["-c", code, file]);
   assert.equal(result.status, 0, String(result.stderr));
 });
+
+// Real desktop schemas and XKB maps with a private, process-only input source.
+// No GNOME portal or host settings are touched.
+if (process.env.OPENSKY_TEST_XVFB === "1")
+  test("GNOME reads active and ambiguous layouts from an in-memory settings store", () => {
+    assert.equal(process.platform, "linux");
+    const code = `
+import runpy, sys
+portal = runpy.run_path(sys.argv[1])
+keyboard = portal["Keyboard"]()
+assert keyboard.settings is not None
+def set_sources(key, items):
+    value = portal["GLib"].Variant("a(ss)", [("xkb", name) for name in items])
+    assert keyboard.settings.set_value(key, value)
+set_sources("sources", ["us"])
+set_sources("mru-sources", [])
+assert keyboard.text("aA") == [97, 65]
+set_sources("sources", ["us", "de+nodeadkeys"])
+try:
+    keyboard.text("a")
+except RuntimeError as error:
+    assert str(error) == "Unknown keyboard layout"
+else:
+    raise AssertionError("typed despite ambiguous layouts")
+set_sources("mru-sources", ["de+nodeadkeys", "us"])
+assert keyboard.text("ß") == [0xDF]
+set_sources("mru-sources", ["us", "de+nodeadkeys"])
+assert keyboard.text("ß") is None
+`;
+    const file = path.join(__dirname, "../app/gnome-portal.py");
+    const result = spawnSync(
+      "/usr/bin/python3",
+      ["-I", "-B", "-c", code, file],
+      {
+        env: { GSETTINGS_BACKEND: "memory", LANG: "C.UTF-8" },
+        timeout: 10000,
+      },
+    );
+    assert.equal(result.status, 0, String(result.stderr));
+  });

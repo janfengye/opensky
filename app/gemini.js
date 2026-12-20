@@ -1,11 +1,12 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, local } = require("./commands");
+const { validate, validateModel, local } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
 const { liveModels } = require("./providers");
+const { googleLocationError } = require("./trouble");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
@@ -216,13 +217,18 @@ class Gemini {
             "Gemini Live refused the connection (" + res.statusCode + ").",
         );
       });
-      ws.on("close", (code) =>
+      ws.on("close", (code, reason) => {
+        if (!current()) return;
+        if (this.direct && code === 1007) {
+          const message = googleLocationError(reason?.toString());
+          if (message) return fail(this.tr?.(message) ?? message);
+        }
         fail(
           code === 1008 || code === 1007
             ? "Check your API key and access to " + this.model + "."
             : "Gemini Live disconnected. Start again to reconnect.",
-        ),
-      );
+        );
+      });
       ws.on("message", (data) => {
         if (!current()) return;
         let event;
@@ -347,14 +353,18 @@ class Gemini {
       .replace(/[.!?]+$/, "")
       .trim();
     const step = local(text, this.language);
+    const newTab = step?.action === "press" && step.text === "primary+t";
     turn.builtin =
-      step?.action === "scroll" || /^press space$/i.test(text) ? step : null;
+      step?.action === "scroll" || newTab || /^press space$/i.test(text)
+        ? step
+        : null;
     turn.target = /^(?:point (?:at|to)|highlight) (?:the )?(.{1,120})$/i.exec(
       text,
     )?.[1];
-    if (turn.target && this.screen?.previous) {
+    const frame = turn.requestFrame ?? this.screen?.previous;
+    if (turn.target && frame) {
       turn.reading = this.findLabel(
-        this.screen.previous,
+        frame,
         turn.target,
         turn.controller.signal,
         turn,
@@ -391,7 +401,12 @@ class Gemini {
     }
     if (e.spoken && this.streaming) {
       this.speaking = false;
-      if (!this.turn) this.begin();
+      if (!this.turn) {
+        // Video keeps arriving during recognition and planning. A newer
+        // layout cannot confirm the target of the first spoken action.
+        const turn = this.begin();
+        turn.requestFrame = this.screen?.previous;
+      }
     }
     const turn = this.turn;
     // Never let a frame, a greeting or a late response initiate desktop input.
@@ -452,7 +467,7 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return validate(c.args?.steps);
+      return validateModel(c.args?.steps);
     });
     if (this.bind && !single && batches.length > 1)
       throw Error("Paused · Waiting for a new screen.");
@@ -463,7 +478,10 @@ class Gemini {
       if (turn.builtin) {
         if (first.action !== turn.builtin.action)
           throw Error("Action did not match the spoken command.");
-        batches[0] = validate([turn.builtin]);
+        // Correct the command without dropping a reason to ask for review.
+        const step = { ...turn.builtin };
+        if (first.effect !== "none") step.effect = first.effect;
+        batches[0] = validate([step]);
       } else if (!["label", "box"].includes(first.action)) {
         throw Error("A pointing request can only draw a marker.");
       } else batches[0] = [first];
@@ -490,7 +508,8 @@ class Gemini {
     try {
       // Live audio has no initial text turn. Keep the first lookup local.
       if (!turn.observed && this.observe) {
-        const frame = this.screen.previous;
+        const frame = turn.requestFrame ?? this.screen.previous;
+        turn.requestFrame = null;
         await this.observe(frame, false);
         if (this.turn !== turn) return;
         turn.invoke = this.bind?.(frame);

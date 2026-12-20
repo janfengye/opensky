@@ -1,13 +1,55 @@
 // Keep all events inside this disposable document. This runner has no
 // desktop, screen-capture or provider integration.
 const { app, BrowserWindow } = require("electron");
+const assert = require("node:assert/strict");
+const { Guard } = require("../app/controls/guard");
+const { patchMatches } = require("../app/controls/review");
 const fixture = require("./desktop-bench-fixture");
 const { report } = require("./desktop-bench");
 const { reportTask } = require("./report-task");
+const { inventoryTask } = require("./inventory-task");
 
 app.setPath("userData", process.argv[2]);
 app.dock?.hide();
 app.commandLine.appendSwitch("force-device-scale-factor", "1");
+
+// Check pixels around a player control without clicking anything. The helper
+// sees the same button throughout, even when a video frame changes behind it.
+async function checkPlayer(contents) {
+  const paint = (code) =>
+    contents.executeJavaScript(
+      code +
+        "; new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))",
+    );
+  await paint(`
+    document.body.innerHTML = '<div id="movie" style="position:absolute;inset:0 0 70%;background:black"></div>' +
+      '<button style="position:absolute;left:45%;top:48%;width:10%;height:4%">Pause</button>';
+    globalThis.movie = document.getElementById("movie")
+  `);
+  const read = async () => (await contents.capturePage()).toDataURL();
+  const frame = await read();
+  const step = { action: "click", x: 500, y: 500 };
+  const guard = new Guard({
+    read,
+    patchMatches,
+    access: { close() {}, run: async (method) => method === "matches" },
+  });
+  const before = () => ({
+    frame,
+    target: { control: { id: "pause" } },
+    watch: () => guard.signal.throwIfAborted(),
+  });
+  await paint('movie.style.background = "gray"');
+  assert.notEqual(await read(), frame);
+  await guard.recheck(before(), step);
+  await paint('movie.style.bottom = "0"');
+  await assert.rejects(guard.recheck(before(), step), /The target changed/);
+  await paint('movie.style.bottom = "70%"');
+  await guard.recheck(before(), step);
+  console.log(
+    "Player motion outside the button passed. Motion behind it paused.",
+  );
+}
 
 async function main() {
   const win = new BrowserWindow({
@@ -46,6 +88,8 @@ async function main() {
       };
     });
     await reportTask(win.webContents, process.argv[2], process.argv[3]);
+    await inventoryTask(win.webContents);
+    await checkPlayer(win.webContents);
   } finally {
     win.destroy();
   }

@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.7 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.9.8 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -23,7 +23,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.7](https://github.com/saadkamal/opensky/releases/tag/v0.9.7). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,8 +36,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.9.7-linux-x64.AppImage
-./Opensky-0.9.7-linux-x64.AppImage
+chmod +x Opensky-0.9.8-linux-x64.AppImage
+./Opensky-0.9.8-linux-x64.AppImage
 ```
 
 The AppImage keeps itself up to date if it’s in a folder you can write to. Once a day, it gets new versions from GitHub and installs them when you quit. A message tells you before the first check. You can turn it off under **Settings → More → Updates**, or choose **Check for updates** there or in the tray. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -48,8 +48,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.9.7-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.9.7-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.8-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.8-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -108,11 +108,11 @@ Keyboard commands including `type` and `press` are disabled because a focus chan
 
 In a regular session, **Settings → Open at login** is optional. It writes `~/.config/autostart/opensky.desktop`, or uses `$XDG_CONFIG_HOME` if you set it. The entry runs the AppImage when Opensky is an AppImage, otherwise the installed executable, and adds `--login`. A login start waits in the tray without the bar, microphone or screen sharing. Press the shortcut or choose **Ask Opensky** to begin. Turning the setting off removes the file.
 
-Each entry Opensky writes carries `X-Opensky-Managed=true`. Opensky only changes or removes a regular file with that marker. A file you or another program created, and any symlink at that path, is left alone: Opensky reports the setting as off and asks you to move the file before it will write its own. An entry you disabled with `Hidden=true` or `X-GNOME-Autostart-enabled=false` counts as off, and turning the setting off removes it.
+Each entry Opensky writes carries `X-Opensky-Managed=true`. Opensky only changes or removes a regular file with that marker. Opensky leaves symlinks and files without that marker alone. If it finds one, it shows the setting as off and asks you to move the entry before it creates its own. An entry you disabled with `Hidden=true` or `X-GNOME-Autostart-enabled=false` counts as off, and turning the setting off removes it.
 
 If the entry cannot be read, for example because something that is not a folder sits at `~/.config/autostart`, Settings still opens. The toggle is disabled and shows the path to fix, and turning the setting on or off never replaces what is in the way.
 
-**Quit Opensky** from the tray ends the process, so the shortcut stops working until the next login. An `autostart` entry starts it again at login; the Omarchy binding below starts it at any time.
+Choosing **Quit Opensky** in the tray stops the app and its shortcut. If you enabled **Open at login**, Opensky starts again the next time you sign in. On Omarchy, the [shortcut from step 3](#3-set-up-shortcuts-on-omarchy) can start it at any time.
 
 For a desktop launcher that works while Opensky is closed, save `~/.local/share/applications/opensky.desktop` and point `Exec` at your AppImage or `opensky` binary:
 
@@ -121,7 +121,7 @@ For a desktop launcher that works while Opensky is closed, save `~/.local/share/
 Type=Application
 Name=Opensky
 Comment=Control your desktop by voice or text
-Exec=/home/you/Applications/Opensky-0.9.7-linux-x64.AppImage
+Exec=/home/you/Applications/Opensky-0.9.8-linux-x64.AppImage
 Icon=opensky
 Terminal=false
 ```
@@ -144,6 +144,8 @@ For niri or Sway, use the four commands [above](#niri-and-sway). On other suppor
 If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Opensky can detect pointer movement during a task but can’t reliably detect when you start typing.
 
 ## If something doesn’t work
+
+- **The AppImage prints `dlopen(): error loading libfuse.so.2`.** It couldn’t load the FUSE library. You can [verify the Linux archive](#2-install-opensky) and [run the tar.gz version](#targz-with-manual-updates) without mounting an AppImage.
 
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, Opensky reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.

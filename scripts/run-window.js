@@ -6,7 +6,9 @@ const { join, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { isGnomeWayland } = require("../app/gnome");
 const name = process.argv[2];
-if (!["desktop-bench-window", "browser-smoke"].includes(name))
+if (name === "windows-arrows" || name === "windows-readback")
+  require("./windows-arrow-fixture").checkRunner(process);
+else if (!["desktop-bench-window", "browser-smoke"].includes(name))
   throw Error("Unknown window test.");
 const profile = mkdtempSync(join(tmpdir(), "opensky-window-test-"));
 try {

@@ -152,6 +152,7 @@ class MiniCPM {
     );
   }
   async ask() {
+    if (this.controller.signal.aborted) return;
     this.done(
       "Ask MiniCPM by voice. You can still type built-in commands like “scroll down”.",
     );

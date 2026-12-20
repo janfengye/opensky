@@ -207,8 +207,8 @@ class Presence {
   popup() {
     if (this.menu?.isDestroyed()) this.menu = null;
     if (this.menu?.isVisible()) return this.menu.hide();
-    // A click on the icon also takes the focus away and hides the menu.
-    if (Date.now() - (this.hidden || 0) < 250) return;
+    // A click on the icon can also hide this menu. A replacement still opens.
+    if (this.menu && Date.now() - (this.hidden || 0) < 250) return;
     if (!this.menu) this.createMenu();
     const menu = this.menu;
     const show = () => {
@@ -253,12 +253,19 @@ class Presence {
     menu.on("closed", () => {
       if (this.menu === menu) this.menu = null;
     });
-    // If it can't load, the system's own menu still works.
-    menu.webContents.on("did-fail-load", () => {
+    // The window can survive its renderer. Retire it so the next click
+    // builds a fresh menu, even if the old load has yet to finish.
+    const discard = () => {
+      if (this.menu !== menu || menu.isDestroyed()) return false;
       menu.destroy();
-      this.tray?.popUpContextMenu(Menu.buildFromTemplate(this.template()));
+      return true;
+    };
+    menu.webContents.once("render-process-gone", discard);
+    menu.loadFile(path.join(__dirname, "menu.html")).catch(() => {
+      // Only the current window can fall back to the system menu.
+      if (discard())
+        this.tray?.popUpContextMenu(Menu.buildFromTemplate(this.template()));
     });
-    menu.loadFile(path.join(__dirname, "menu.html"));
   }
   place(height) {
     if (!this.menu || !this.tray) return;

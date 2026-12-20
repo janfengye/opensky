@@ -110,6 +110,15 @@ def invoke(owner, path, interface, method, signature, args, timeout):
     if method == 'GetChildren':
         if owner == 'org.a11y.atspi.Registry': return [(':1.2', '/other'), ref('/app')]
         assert path not in ('/password', '/inactive', '/hidden', '/editable')
+        if scene.startswith('focus-'):
+            if path == '/win': return [ref('/panel')]
+            if path == '/panel':
+                if scene == 'focus-cycle': return [ref('/panel')] * 405 + [ref('/editable')]
+                if scene == 'focus-foreign': return [(':1.2', '/other')] * 405 + [ref('/editable')]
+                if scene in ('focus-limit', 'focus-beyond'):
+                    count = 397 if scene == 'focus-limit' else 398
+                    return [ref('/cell' + str(i)) for i in range(count)] + [ref('/editable')]
+                return [ref('/old'), ref('/editable')]
         if path == '/panel' and scene in ('many', 'cut'):
             return [ref('/cell' + str(i)) for i in range(65 if scene == 'many' else 257)]
         return list(map(ref, {
@@ -124,6 +133,11 @@ def invoke(owner, path, interface, method, signature, args, timeout):
         if path == '/win' or path == '/inactive' and scene == 'ambiguous': flags |= 2
         if path == '/hidden': flags &= ~(1 << 25)
         if path == '/editable': flags |= 1 << 7
+        if scene.startswith('focus-') and path in ('/old', '/editable'):
+            flags |= 1 << 12
+            if path == '/old':
+                flags |= {'focus-defunct': 1 << 6, 'focus-iconified': 1 << 15,
+                          'focus-stale': 1 << 27}.get(scene, 0)
         if path == '/button' and scene == 'disabled': flags &= ~enabled
         if path == '/button' and scene == 'checked': flags |= 1 << 4
         if path == '/button' and scene == 'mixed': return [flags, 1]
@@ -242,9 +256,20 @@ test(
       field: { id: controls[1].id, x: 180, y: 50, width: 80, height: 24 },
     });
     scene = "/editable";
-    assert.notEqual((await driver.focus()).field.id, at.field.id);
-    for (scene of ["normal", "/win"])
-      assert.deepEqual(await driver.focus(), { ...at, field: null });
+    const editor = await driver.focus();
+    assert.notEqual(editor.field.id, at.field.id);
+    for (scene of [
+      "focus-cycle",
+      "focus-foreign",
+      "focus-defunct",
+      "focus-iconified",
+      "focus-stale",
+      "focus-limit",
+    ])
+      assert.deepEqual(await driver.focus(), editor, scene);
+    // Ambiguous or incomplete trees require the whole-window check.
+    for (scene of ["normal", "/win", "focus-both", "focus-beyond"])
+      assert.deepEqual(await driver.focus(), { ...at, field: null }, scene);
     for (scene of ["blur", "self"]) assert.equal(await driver.focus(), null);
     assert.deepEqual(errors, []);
     for (scene of [

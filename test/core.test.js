@@ -83,7 +83,9 @@ test("cold request queues behind configuration and batches feedback on same sock
     ["session.update", "conversation.item.create", "response.create"],
   );
   assert.equal(ws.sent[1].item.content[0].image_url, frame);
-  await client.receive(done(1, [local("open calendar")]));
+  await client.receive(
+    done(1, [{ ...local("open calendar"), effect: "none" }]),
+  );
   assert.equal(ws.sent[3].item.call_id, "call1");
   assert.equal(ws.sent[5].type, "response.create");
   await client.receive({
@@ -106,7 +108,7 @@ test("Realtime sends a fresh hint with the initial and post-action images", asyn
   });
   ws.open();
   await client.ask("look");
-  await client.receive(done(1, [local("scroll down")]));
+  await client.receive(done(1, [{ ...local("scroll down"), effect: "none" }]));
   assert.deepEqual(
     ws.sent
       .filter((e) => e.item?.type === "message")
@@ -190,7 +192,7 @@ test("voice interruption cancels pending actions and drops stale results", async
   assert.equal(ws.sent.at(-2).type, "response.cancel");
   assert.equal(ws.sent.at(-1).item.content[0].image_url, frame);
   await client.receive({ type: "input_audio_buffer.committed" });
-  await client.receive(done(1, [{ action: "click" }]));
+  await client.receive(done(1, [{ action: "click", effect: "none" }]));
   assert(!events.some(Array.isArray));
   assert.equal(ws.sent.at(-1).type, "response.create");
 });
@@ -201,7 +203,7 @@ test("interrupting a running batch does not end its replacement", async () => {
   });
   ws.open();
   await client.ask("first");
-  const old = client.receive(done(1, [{ action: "click" }]));
+  const old = client.receive(done(1, [{ action: "click", effect: "none" }]));
   await client.ask("second");
   reject(Error("Cancelled"));
   await old;
@@ -226,7 +228,7 @@ test("Realtime starts a completed call early and executes it only once", async (
     type: "response.created",
     response: { id: "r", metadata: { turn: "1" } },
   });
-  const end = done(1, [local("open calendar")]);
+  const end = done(1, [{ ...local("open calendar"), effect: "none" }]);
   const item = { ...end.response.output[0], status: "completed" };
   const event = { type: "response.output_item.done", response_id: "r", item };
   await client.receive({ ...event, response_id: "old" });
@@ -255,16 +257,27 @@ test("speech preview uploads only the first and latest distinct views", async ()
   );
   assert.equal(client.preview, null);
 });
+test("Realtime rejects a missing effect before the first action", async () => {
+  const { client, ws, events } = setup();
+  ws.open();
+  await client.ask("inspect");
+  const batch = done(1, [
+    { action: "scroll", dy: 100, effect: "none" },
+    { action: "click" },
+  ]);
+  await assert.rejects(client.receive(batch), /invalid response/);
+  assert.equal(events.filter(Array.isArray).length, 0);
+});
 test("Realtime validates a whole completed group and rejects replayed tool IDs", async () => {
   const { client, ws, events } = setup();
   ws.open();
   await client.ask("inspect");
-  const batch = done(1, [{ action: "scroll", dy: 100 }]);
+  const batch = done(1, [{ action: "scroll", dy: 100, effect: "none" }]);
   batch.response.output.push({ ...batch.response.output[0] });
   await assert.rejects(client.receive(batch), /Invalid Realtime/);
   assert.equal(events.filter(Array.isArray).length, 0);
   await client.ask("new request");
-  const single = done(2, [{ action: "scroll", dy: 100 }]);
+  const single = done(2, [{ action: "scroll", dy: 100, effect: "none" }]);
   await client.receive(single);
   await assert.rejects(client.receive(single), /Duplicate/);
   assert.equal(events.filter(Array.isArray).length, 1);
@@ -274,10 +287,10 @@ test("Realtime checks for replays from earlier rounds before running the rest of
     const { client, ws, events } = setup();
     ws.open();
     await client.ask("inspect");
-    const first = done(1, [local("scroll down")]);
+    const first = done(1, [{ ...local("scroll down"), effect: "none" }]);
     await client.receive(first);
 
-    const next = done(1, [local("scroll up")]);
+    const next = done(1, [{ ...local("scroll up"), effect: "none" }]);
     next.response.id = "r2";
     await client.receive({
       type: "response.created",

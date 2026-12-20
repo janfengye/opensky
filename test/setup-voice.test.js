@@ -37,6 +37,8 @@ function voiceSetup(platform = "win32") {
       },
     },
     "./native": {},
+    "./presence": {},
+    "./controls/review": { reviewing: () => false },
     "./permissions": { requestMicrophone: () => permission.promise },
     "./updates": { Updates: class {} },
     "./controls/platform": {

@@ -8,16 +8,25 @@ function bubble(text) {
 // The logo's peak points at the exact coordinate. Its label stays off it.
 function pointer() {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "14.500 22 108 84");
+  // Center the outer edge of the stroked peak on the Windows target.
+  svg.setAttribute(
+    "viewBox",
+    navigator.platform.startsWith("Win")
+      ? "14.43 22.727 108 84"
+      : "14.500 22 108 84",
+  );
   svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = '<path d="M18 87 65 29q4-5 7 1l37 57-38-24z"/>';
   return svg;
 }
-function placeLabel(el, step) {
+function placeLabel(
+  el,
+  step,
+  x = (step.x * innerWidth) / 1000,
+  y = (step.y * innerHeight) / 1000,
+) {
   const label = bubble(step.text);
   el.replaceChildren(label, pointer());
-  const x = (step.x * innerWidth) / 1000;
-  const y = (step.y * innerHeight) / 1000;
   const w = label.offsetWidth;
   const h = label.offsetHeight;
   const offset = 38;

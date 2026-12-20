@@ -2,6 +2,7 @@
 // pinned: Git verifies the source commit and the model must match its SHA-256.
 const fs = require("node:fs");
 const { join } = require("node:path");
+const { setTimeout: delay } = require("node:timers/promises");
 const { model, modelDigest } = require("../app/whisper");
 const { compile, folder, digest, os, platform } = require("./native-build");
 
@@ -32,13 +33,37 @@ const builds =
       }
     : { "whisper-server": [] };
 
+async function requestModel() {
+  // Shared build runners can hit the model host's rate limit. Never shorten
+  // a requested wait to fit the build budget or switch to another source.
+  const backoff = [15_000, 45_000];
+  let remaining = 120_000;
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(weights.url);
+    if (res.ok) return res;
+    await res.body?.cancel().catch(() => {});
+    const error = Error("Model download returned " + res.status + ".");
+    if (res.status !== 429 || attempt === backoff.length) throw error;
+    const after = res.headers.get("retry-after");
+    const requested = /^\d+$/.test(after)
+      ? Number(after) * 1000
+      : Date.parse(after) - Date.now();
+    const wait = requested > 0 ? requested : backoff[attempt];
+    if (wait > remaining) throw error;
+    remaining -= wait;
+    console.log(
+      "Model download rate limited. Retrying in " + wait / 1000 + "s.",
+    );
+    await delay(wait);
+  }
+}
+
 async function download(output) {
   const file = join(output, model);
   if (fs.existsSync(file) && digest(fs.readFileSync(file)) === weights.sha256)
     return;
   console.log("Downloading " + model);
-  const res = await fetch(weights.url);
-  if (!res.ok) throw Error("Model download returned " + res.status + ".");
+  const res = await requestModel();
   const data = Buffer.from(await res.arrayBuffer());
   if (digest(data) !== weights.sha256)
     throw Error("The downloaded model does not match its checksum.");

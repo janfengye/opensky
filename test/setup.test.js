@@ -55,6 +55,22 @@ test("a shortcut needs a key that ordinary typing doesn't use", () => {
   assert.deepEqual(labels("Control+Space", "win32"), ["Ctrl", "Space"]);
 });
 
+test("typing a capital F never opens Opensky, but Shift with a function key can", async () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    assert.equal(parse("Shift+F", platform), null);
+    assert.ok(parse("Control+Shift+F", platform));
+    for (let i = 1; i <= 24; i++) assert.ok(parse("Shift+F" + i, platform));
+    for (const key of ["F0", "F25", "FF", "A", "1", "Space"])
+      assert.equal(parse("Shift+" + key, platform), null);
+    const keys = keyboard();
+    const hotkey = new Hotkey(keys, () => {}, { platform, run: apple({}) });
+    assert.equal(await hotkey.start("Shift+F"), "Control+Space");
+    hotkey.pause();
+    assert.equal((await hotkey.change("Shift+F")).error, "unsuitable");
+    assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+  }
+});
+
 test("keys that macOS keeps for itself are never offered", async () => {
   const used = (id, mask) => ({
     [id]: { enabled: true, value: { parameters: [32, 49, mask] } },
@@ -96,19 +112,79 @@ test("changing the shortcut keeps the old one until the new one works", async ()
   assert.equal(other.lost, true);
 });
 
-// Exercise the real Settings buttons and key listener with a fake keyboard.
-async function shortcutPage() {
-  const keys = keyboard();
+test("a replacement shortcut must register and save before it takes over", async () => {
+  const keys = keyboard(["Control+K"]);
   const hotkey = new Hotkey(keys, () => {}, { platform: "win32" });
+  let saved = await hotkey.start("Control+Space");
+  const writes = [];
+  const save = (value) => {
+    writes.push([value, ...keys.held.keys()]);
+    if (value === "Alt+J") throw Error("Cannot write sample settings");
+    saved = value;
+  };
+  hotkey.pause();
+  assert.equal((await hotkey.change("Control+K", save)).error, "taken");
+  assert.deepEqual(writes, []);
+  assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+  hotkey.pause();
+  assert.equal((await hotkey.change("Alt+J", save)).error, "unsaved");
+  assert.deepEqual(writes, [["Alt+J", "Control+Space", "Alt+J"]]);
+  assert.equal(saved, "Control+Space");
+  assert.equal(hotkey.current, saved);
+  assert.deepEqual([...keys.held.keys()], [saved]);
+  hotkey.pause();
+  assert.deepEqual(await hotkey.change("Alt+K", save), { value: "Alt+K" });
+  assert.equal(saved, "Alt+K");
+  assert.deepEqual([...keys.held.keys()], [saved]);
+});
+
+test("a failed save keeps the same shortcut but never claims an unavailable one", async () => {
+  const taken = [];
+  const keys = keyboard(taken);
+  const hotkey = new Hotkey(keys, () => {}, { platform: "win32" });
+  const fail = () => {
+    throw Error("Cannot write sample settings");
+  };
+  await hotkey.start("Control+Space");
+  hotkey.pause();
+  assert.equal((await hotkey.change("Control+Space", fail)).error, "unsaved");
+  assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+  hotkey.pause();
+  taken.push("Control+Space");
+  assert.equal((await hotkey.change("Alt+J", fail)).error, "unsaved");
+  assert.equal(keys.held.size, 0);
+  assert.equal(hotkey.current, null);
+  assert.equal(hotkey.lost, true);
+});
+
+test("cancelling a recording forgets a registration another app took", async () => {
+  const taken = [];
+  const keys = keyboard(taken);
+  const hotkey = new Hotkey(keys, () => {}, { platform: "win32" });
+  await hotkey.start("Control+Space");
+  hotkey.pause();
+  taken.push("Control+Space");
+  hotkey.resume();
+  assert.equal(hotkey.current, null);
+  assert.equal(keys.held.size, 0);
+});
+
+// Exercise the real Settings buttons and key listener with a fake keyboard.
+async function shortcutPage(platform = "win32", save) {
+  const keys = keyboard();
+  const hotkey = new Hotkey(keys, () => {}, { platform, run: apple({}) });
   await hotkey.start("Control+Space");
   const actions = [];
   const buttons = {};
+  const tips = [];
   const listeners = new Map();
   const node = {
     append() {},
     addEventListener() {},
     replaceChildren() {},
     focus() {},
+    scrollTop: 0,
+    getBoundingClientRect: () => ({ top: 0, bottom: 42 }),
     querySelector: () => node,
     classList: { toggle() {}, remove() {} },
   };
@@ -117,12 +193,15 @@ async function shortcutPage() {
       addEventListener: (name, fn) => listeners.set(name, fn),
       removeEventListener: (name) => listeners.delete(name),
     },
-    prefs: { platform: "win32", shortcutKeys: ["Ctrl", "Space"] },
+    prefs: { platform, shortcutKeys: labels(hotkey.current, platform) },
     panel: node,
     input: node,
     $: () => node,
     h: () => node,
-    tip: () => node,
+    tip: (text) => {
+      tips.push(text);
+      return node;
+    },
     caps: () => node,
     two: () => node,
     btn: (_, label, fn) => (buttons[label] = fn),
@@ -138,7 +217,7 @@ async function shortcutPage() {
         actions.push(action);
         if (action === "record") return hotkey.pause();
         if (action === "cancel") return hotkey.resume();
-        if (action === "change") return hotkey.change(value);
+        if (action === "change") return hotkey.change(value, save);
         assert.fail(action);
       },
     },
@@ -148,15 +227,48 @@ async function shortcutPage() {
     page,
   );
   page.openSettings("shortcut");
-  const press = (code) =>
+  const press = (code, modifiers = { altKey: true }) =>
     listeners.get("keydown")({
       code,
-      altKey: true,
+      ...modifiers,
       preventDefault() {},
       stopPropagation() {},
     });
-  return { buttons, press, keys, actions, listeners };
+  return { buttons, press, keys, actions, listeners, tips };
 }
+test("a rejected shortcut names keys on the same keyboard as the recorder", async () => {
+  for (const platform of ["win32", "linux", "darwin"]) {
+    const { buttons, press, keys, tips } = await shortcutPage(platform);
+    await buttons.Change();
+    const hint = tips.at(-1);
+    await press("KeyA", { shiftKey: true });
+    if (platform === "darwin") {
+      assert.equal(
+        tips.at(-1),
+        "Hold Control, Option or Command and press another key with it.",
+      );
+    } else {
+      assert.equal(hint, "Use Ctrl or Alt with another key.");
+      assert.equal(tips.at(-1), hint);
+    }
+    if (platform === "win32") {
+      await buttons["Try again"]();
+      await press("KeyK", { metaKey: true });
+      assert.equal(tips.at(-1), hint);
+    }
+    assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+  }
+});
+test("a failed shortcut save offers the old keys without blaming the keyboard", async () => {
+  const { buttons, press, keys, tips } = await shortcutPage("win32", () => {
+    throw Error("Cannot write sample settings");
+  });
+  await buttons.Change();
+  await press("KeyJ");
+  assert.equal(tips.at(-1), "That didn’t work");
+  buttons["Keep Ctrl Space"]();
+  assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
+});
 test("leaving shortcut recording resumes the old keys without saving", async () => {
   for (const exit of ["Back", "Cancel", "Escape", "Close"]) {
     const { buttons, press, keys, actions, listeners } = await shortcutPage();
@@ -441,6 +553,39 @@ test("a cancelled resume keeps its partial file if the server ignores the range"
   assert.deepEqual(fs.readFileSync(file + ".part"), first);
 });
 
+test("an oversized response discards the partial model before a clean retry", async (t) => {
+  for (const resumed of [false, true]) {
+    const file = path.join(folder(t), "model");
+    const part = file + ".part";
+    if (resumed) fs.writeFileSync(part, body.subarray(0, 100));
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(body.subarray(resumed ? 100 : 0));
+        controller.enqueue(Buffer.from("extra"));
+        controller.close();
+      },
+    });
+    await assert.rejects(
+      download(item, file, {
+        request: async () => reply(stream, resumed ? 206 : 200),
+      }),
+      { kind: "changed" },
+    );
+    assert.ok(!fs.existsSync(file));
+    assert.ok(!fs.existsSync(part));
+    let requests = 0;
+    await download(item, file, {
+      request: async (_, { headers }) => {
+        requests++;
+        assert.equal(headers.Range, undefined);
+        return reply(body);
+      },
+    });
+    assert.equal(requests, 1);
+    assert.deepEqual(fs.readFileSync(file), body);
+  }
+});
+
 test("cancelling verification preserves unverified bytes only as a part file", async (t) => {
   const file = path.join(folder(t), "model");
   const controller = new AbortController();
@@ -483,6 +628,10 @@ test("every problem names a way forward", () => {
     ["Check your OpenAI API key.", "openai", "key", "setup:key"],
     ["fetch failed", "openai", "offline", "retry"],
     ["fetch failed", "custom", "server", "retry"],
+    ["fetch failed", "here", "onDevice", "retry"],
+    ["Local server timed out", "here", "onDevice", "retry"],
+    ["Connection refused", "here", "onDevice", "retry"],
+    ["Download timed out", "here", "missing", "setup:local"],
     ["The local model is still downloading.", "here", "missing", "setup:local"],
     ["Something else", "openai", "other", "retry"],
   ]) {

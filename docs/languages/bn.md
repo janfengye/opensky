@@ -8,39 +8,39 @@
 
 **Opensky হলো macOS, Windows ও Linux-এর জন্য বিনামূল্যের AI ডেস্কটপ এজেন্ট।** মুখে বলে বা লিখে এটিকে দিয়ে অ্যাপ খুলুন, বিভিন্ন উইন্ডোতে ক্লিক করুন বা লেখা টাইপ করান। Codex দিয়ে [ChatGPT](#connections) অথবা সরাসরি [Gemini Live](#connections) ব্যবহার করুন। অফলাইনে কাজ করতে বেছে নিন [Ollama](#local) ও [Whisper](#local)।
 
-**[ডাউনলোড](#download)** · [মুখে বলে কেনাকাটা · ৩৩ সেকেন্ড](https://saadkamal.github.io/opensky/#demo) · [দ্রুত শুরু](#quick-start) · [Opensky ও OpenAI Skydive-এর তুলনা](#compare)
+**[ডাউনলোড](#download)** · [কথা বলে কেনাকাটা · ৩৩ সেকেন্ড](https://saadkamal.github.io/opensky/#demo) · [দ্রুত শুরু](#quick-start) · [Opensky ও OpenAI Skydive-এর তুলনা](#compare)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="মুখে বলে কেনাকাটা · ৩৩ সেকেন্ড"></a>
+  <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="কথা বলে কেনাকাটা · ৩৩ সেকেন্ড"></a>
 </p>
 
 **“রিভিউগুলো দেখাতে পারবে?”** গোলাপি ক্যামেরার পাতায় একটিই রিভিউ। Opensky খেয়াল করে সেটি সাদা মডেলের।
 
-[সংযোগ ও মডেল বাছাই](#connections) · [নিজের কম্পিউটারে চালান](#local) · [সাড়া পেতে কতক্ষণ](#latency) · [খরচ](#costs) · [সোর্স কোড থেকে তৈরি](#build-from-source)
+[সংযোগ ও মডেল বাছাই](#connections) · [নিজের কম্পিউটারে চালান](#local) · [কত দ্রুত সাড়া দেয়](#latency) · [খরচ](#costs) · [সোর্স কোড থেকে তৈরি](#build-from-source)
 
 <a id="download"></a>
 
 ## ডাউনলোড
 
-[Opensky 0.9.7](https://github.com/saadkamal/opensky/releases/tag/v0.9.7) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.7/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.8/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ট্রে থেকে অথবা **Settings → More → Updates**-এ আপডেট খুঁজুন। Opensky দিনে একবার GitHub থেকে নতুন সংস্করণ নামায় এবং আপনি এটি বন্ধ করলে ইনস্টল করে। `tar.gz` নিজে আপডেট করুন।
 
 | OS | ডাউনলোড | ইনস্টল |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.7 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-mac-arm64.zip) | DMG খুলে Opensky-কে **Applications** ফোল্ডারে টেনে আনুন। |
-| Windows · x64 · 0.9.7 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-win-x64.zip) | ইনস্টলার চালান। ZIP নিলে পুরো ফোল্ডারটি বের করে `Opensky.exe` চালান। |
-| Linux · x64 · 0.9.7 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-linux-x64.tar.gz) | AppImage চালাতে `chmod +x Opensky-0.9.7-linux-x64.AppImage && ./Opensky-0.9.7-linux-x64.AppImage`. **tar.gz** · [ডেস্কটপ টুল](../linux.md) ইনস্টল করে আর্কাইভ খুলুন, তারপর `./opensky` চালান। |
+| macOS · Apple Silicon · 0.9.8 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-mac-arm64.zip) | DMG খুলে Opensky-কে **Applications** ফোল্ডারে টেনে আনুন। |
+| Windows · x64 · 0.9.8 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-win-x64.zip) | ইনস্টলার চালান। ZIP নিলে পুরো ফোল্ডারটি বের করে `Opensky.exe` চালান। |
+| Linux · x64 · 0.9.8 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-linux-x64.tar.gz) | AppImage চালাতে `chmod +x Opensky-0.9.8-linux-x64.AppImage && ./Opensky-0.9.8-linux-x64.AppImage`. **tar.gz** · [ডেস্কটপ টুল](../linux.md) ইনস্টল করে আর্কাইভ খুলুন, তারপর `./opensky` চালান। |
 
 Mac ও Windows-এর ডাউনলোডে ডিজিটাল স্বাক্ষর আছে। Apple Mac অ্যাপ এবং ডিস্ক ইমেজ নোটারাইজ করেছে। Omarchy / Hyprland-এ শুধু একটি ডিসপ্লে চালু রাখুন। X11-এ `xdotool` লাগে।
 
 [GNOME / Wayland](../linux.md#gnome-on-wayland)
 
-## মুখে বলে কেনাকাটা
+## কথা বলে কেনাকাটা
 
 আমি JB Hi-Fi-তে গোলাপি Instax Mini 13 খুঁজতে, রিভিউ খুলতে ও ক্যামেরা কার্টে রাখতে বলেছিলাম। কেনার আগেই কাজটি থামানো হয়। সাবটাইটেলসহ ভিডিও 33 সেকেন্ড। Linux-এ ChatGPT ও GPT-6.3 Astra **Fast** দিয়ে কাজটি করতে 73 সেকেন্ড লেগেছিল। ভিডিওতে অপেক্ষার অংশ ছোট করে কৃত্রিম কণ্ঠ ও সংগীত যোগ করেছি। [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
-[![মুখে বলে কেনাকাটা](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[![কথা বলে কেনাকাটা](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
 [![ডেস্কটপ ডেমো · ৩ মিনিট ৪০ সেকেন্ড · 2048 → LibreOffice → Excalidraw → ওয়ালপেপার](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -59,7 +59,7 @@ Mac ও Windows-এর ডাউনলোডে ডিজিটাল স্ব�
 Mac ও Windows-এ ভয়েস সঙ্গেই থাকে। সেখানে আপনার কথা ডিফল্টভাবে আপনার কম্পিউটারেই লেখায় রূপান্তরিত হয়। লাইভ কথোপকথনে আপনার কণ্ঠ সেই AI-এর কাছে যায়। **Turn speech into text on this computer** বন্ধ থাকলে ChatGPT-ও সরাসরি আপনার কথা শোনে, Linux-এ শুরুতে এটি বন্ধই থাকে। কথা বলার আগে **Settings → Voice** দেখে নিন। মাইক্রোফোন বন্ধ থাকলে **Settings → Access** খুলুন।
 
 > [!IMPORTANT]
-> বার বা ট্রের **Stop** সেশন শেষ করে। গ্লোবাল শর্টকাট থাকলে কাজ থামাতে <kbd>Esc</kbd> চাপুন এবং এক সেকেন্ডের মধ্যে আবার চাপলে বার লুকাবে। Hyprland-এ `opensky --stop`-এর জন্য <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> বাঁধতে পারেন। **Gemini Live ও MiniCPM Live নীরব থাকলেও মাইক ও প্রধান পর্দা শেয়ার করে।** MiniCPM এই কম্পিউটারেই প্রক্রিয়া করে। **Start listening when Opensky opens** চালু থাকলে অ্যাপ খোলার সঙ্গে শেয়ার শুরু হয়। ব্যক্তিগত উইন্ডো বন্ধ রাখুন, কাজ দেখুন। **Stop** হয়ে যাওয়া ক্লিক বা টাইপ ফিরিয়ে দিতে পারে না।
+> বার বা ট্রের **Stop** চাপলেই সেশন শেষ। গ্লোবাল শর্টকাট থাকলে কাজ থামাতে <kbd>Esc</kbd> চাপুন এবং এক সেকেন্ডের মধ্যে আবার চাপলে বার লুকাবে। Hyprland-এ `opensky --stop`-এর জন্য <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> বাঁধতে পারেন। **আপনি চুপ থাকলেও Gemini Live ও MiniCPM Live মাইক আর নির্বাচিত স্ক্রিন শেয়ার করতে থাকে।** MiniCPM এই কম্পিউটারেই প্রক্রিয়া করে। **Start listening when Opensky opens** চালু থাকলে বার খোলার সঙ্গে শেয়ার শুরু হয়। ব্যক্তিগত উইন্ডো বন্ধ রাখুন, কাজ দেখুন। **Stop** হয়ে যাওয়া ক্লিক বা টাইপ ফিরিয়ে দিতে পারে না।
 
 [Opensky · Security](../../SECURITY.md)
 
@@ -139,7 +139,7 @@ npm run opensky -- whisper
 
 <a id="latency"></a>
 
-## সাড়া পেতে কতক্ষণ
+## কত দ্রুত সাড়া দেয়
 
 কখন পর্দার ছবি নেওয়া হয়, কয়েকটি মডেল একই চেকবক্স কেন মিস করেছিল এবং লাইভ অডিও ও ভিডিওতে কী দেখেছি, তা লিখেছি। [প্রকৌশল নিবন্ধ](https://saadkamal.github.io/opensky/inside-opensky/)
 
@@ -178,9 +178,9 @@ Opensky বিনামূল্যে। স্থানীয় মডেল 
 
 [USD](../costs.md)
 
-## অন্তর্নির্মিত নির্দেশ
+## বিল্ট-ইন কমান্ড
 
-মাইক বা পর্দা শেয়ার চললে আগে **Stop** চাপুন। `open calculator`, `open files`, `open browser` থাকলে সংশ্লিষ্ট অ্যাপ খোলে। `scroll down`, `scroll up 400`, `scroll down a little` পয়েন্টারের নিচে স্ক্রল করে।
+মাইক বা স্ক্রিন শেয়ার চললে আগে **Stop** চাপুন। `open calculator`, `open files`, `open browser` থাকলে সংশ্লিষ্ট অ্যাপ খোলে। `scroll down`, `scroll up 400`, `scroll down a little` পয়েন্টারের নিচে স্ক্রল করে।
 
 `next tab`, `zoom in`, `open downloads`, `select all`, `bold the selection` চেষ্টা করুন। `click` লিখে <kbd>Enter</kbd> দিলে পয়েন্টারে ক্লিক হবে। `type Hello` সক্রিয় অ্যাপে টাইপ করে। `press primary+a` Mac-এ Command+A, Windows ও Linux-এ Ctrl+A পাঠায়। `label Look here` সাময়িক লেবেল দেয়।
 

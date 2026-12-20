@@ -151,7 +151,7 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
                 function: {
                   name: "desktop",
                   arguments: JSON.stringify({
-                    steps: [{ action: "scroll", dy: 90 }],
+                    steps: [{ action: "scroll", effect: "none", dy: 90 }],
                   }),
                 },
               },
@@ -194,7 +194,10 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
       },
     );
   await client(origin + "/v1/").ask(null, "data:audio/wav;base64,YXVkaW8=");
-  assert.deepEqual(events, [[{ action: "scroll", dy: 90 }], "Done"]);
+  assert.deepEqual(events, [
+    [{ action: "scroll", effect: "none", dy: 90 }],
+    "Done",
+  ]);
   assert.equal(requests.length, 2);
   for (const [i, { path, auth, body }] of requests.entries()) {
     assert.equal(path, "/v1/chat/completions");

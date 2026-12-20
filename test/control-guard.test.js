@@ -950,6 +950,46 @@ test("waiting for a click to finish drawing ends on a screen that always moves",
     /target changed/,
   );
 });
+test("the cached result of a tab click waits for its document to paint", async () => {
+  const tab = { ...button, role: "tab", state: false };
+  const { guard } = setup({ snapshot: () => view(tab) });
+  await guard.observe("before");
+  const before = await guard.before(click, noop);
+  await guard.recheck(before, click);
+  let elapsed = 0;
+  guard.delay = async (ms) => {
+    elapsed += ms;
+  };
+  guard.read = async () =>
+    elapsed < 400 ? "second tab with first document" : "second document";
+  await guard.after(click, false, {
+    arrived: true,
+    settle: true,
+    target: before.target,
+  });
+  assert.equal(guard.takeFrame().frame, "second document");
+  assert.equal(guard.unverified, false);
+  assert.ok(elapsed <= 600);
+});
+test("an ordinary click or an already selected tab can still settle early", async () => {
+  for (const control of [button, { ...button, role: "tab", state: true }]) {
+    const { guard } = setup({ snapshot: () => view(control) });
+    await guard.observe("before");
+    let elapsed = 0;
+    guard.delay = async (ms) => {
+      elapsed += ms;
+    };
+    guard.read = async () => "changed";
+    await guard.after(click, false, {
+      arrived: true,
+      settle: true,
+      target: { control },
+    });
+    assert.equal(guard.takeFrame().frame, "changed");
+    assert.equal(elapsed, 200);
+  }
+});
+
 test("delayed local feedback counts and unrelated actions keep whole-frame checks", async () => {
   const { guard } = setup({ screen: ["clock", "local", "scrolled"] });
   guard.patchMatches = (baseline, current, step) => {
@@ -985,6 +1025,103 @@ test("cancellation discards pending approval and verification", async () => {
   await assert.rejects(guard.after(click, false), { name: "AbortError" });
   assert.equal(guard.takeFrame(), null);
 });
+
+test("a focus request cannot outlive its turn or start after closing", async () => {
+  let reads = 0;
+  const keys = new Access(
+    {
+      focus({ signal }) {
+        if (++reads > 1) return { window: "new" };
+        return new Promise((resolve) =>
+          signal.addEventListener("abort", () => resolve({ window: "old" })),
+        );
+      },
+    },
+    500,
+  );
+  const access = new Access(null, 500, keys);
+  const first = access.focus();
+  const queued = access.focus();
+  await new Promise(setImmediate);
+  assert.equal(reads, 1);
+  access.close();
+  assert.deepEqual(await Promise.all([first, queued]), [null, null]);
+  assert.equal(reads, 1);
+  const notStarted = access.focus();
+  access.close();
+  assert.equal(await notStarted, null);
+  assert.equal(reads, 1);
+  assert.deepEqual(await access.focus(), { window: "new" });
+  assert.equal(reads, 2);
+});
+
+test("ending the session during a focus retry never starts another read", async () => {
+  const { guard } = setup();
+  let reads = 0;
+  guard.access.focus = () => {
+    reads++;
+    return { window: "old" };
+  };
+  guard.delay = async () => guard.reset();
+  const result = await guard.focusedIn();
+  assert.equal(reads, 1);
+  assert.equal(result, null);
+});
+
+test("Stop while waiting for a focused field cancels the next check", async () => {
+  const { guard } = setup();
+  guard.observation = { frame: "before", focus: { window: "old" } };
+  let reads = 0;
+  guard.access.focus = () => {
+    reads++;
+    return null;
+  };
+  guard.delay = async (ms) => {
+    if (ms === 50) guard.reset();
+  };
+  await assert.rejects(guard.before({ action: "type", text: "sample" }, noop), {
+    name: "AbortError",
+  });
+  assert.equal(reads, 1);
+});
+
+test("ending the session while a window settles stops keyboard checks", async () => {
+  const { guard } = setup();
+  guard.observation = { frame: "before" };
+  let reads = 0;
+  guard.access.focus = () => {
+    reads++;
+    return { window: "old" };
+  };
+  guard.read = async () => "after";
+  guard.delay = async () => guard.reset();
+  await assert.rejects(
+    guard.after({ action: "press", text: "up" }, false, { settle: true }),
+    { name: "AbortError" },
+  );
+  assert.equal(reads, 1);
+});
+
+test("Stop during an app launch discards its pending focus check", async () => {
+  const { guard } = setup();
+  const focus = Promise.withResolvers();
+  guard.observation = { frame: "before", focus: focus.promise };
+  let reads = 0;
+  guard.access.focus = () => {
+    reads++;
+    return null;
+  };
+  guard.read = async () => "after";
+  const pending = guard.after({ action: "open", text: "chrome" }, false, {
+    settle: true,
+  });
+  await new Promise(setImmediate);
+  guard.reset();
+  focus.resolve({ window: "old" });
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.equal(reads, 0);
+});
+
 test("timeouts cancel a slow native request and discard its late result", async () => {
   const access = new Access(
     {

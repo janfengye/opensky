@@ -7,10 +7,36 @@ if (Get-Process -Name Opensky -ErrorAction SilentlyContinue) {
   throw 'An existing Opensky instance would intercept this startup test.'
 }
 
+function Check-LaunchEvents([datetime]$Since) {
+  $log = 'Microsoft-Windows-CodeIntegrity/Operational'
+  if (!(Get-WinEvent -ListLog $log -ErrorAction Stop).IsEnabled) {
+    throw 'Cannot verify launch events. Code Integrity logging is unavailable.'
+  }
+  try {
+    $events = Get-WinEvent -FilterHashtable @{
+      LogName = $log
+      Id = @(3033, 3077)
+      StartTime = $Since
+    } -ErrorAction Stop
+  } catch {
+    if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound,*') { return }
+    throw
+  }
+  foreach ($event in $events) {
+    $text = @($event.Message) + @($event.Properties.Value) -join ' '
+    if ($text -match 'Opensky|koffi\.node|dxcompiler\.dll|vk_swiftshader\.dll') {
+      throw "Code Integrity recorded event $($event.Id) for an Opensky component during launch."
+    }
+  }
+}
+
 $profileDir = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString())
+$digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash
+Write-Host "Opensky.exe SHA-256 $digest"
+$proc = $null
 $started = Get-Date
-$proc = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=""$profileDir""" -PassThru
 try {
+  $proc = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=""$profileDir""" -PassThru
   # An Electron startup error can leave a process sitting in a modal dialog.
   # Require the native module from this package, not just a live process.
   $loaded = $false
@@ -18,22 +44,30 @@ try {
     Start-Sleep -Seconds 1
     $proc.Refresh()
     if ($proc.HasExited) { throw "Opensky exited on launch ($($proc.ExitCode))" }
-    if ($expected -in @($proc.Modules | ForEach-Object { $_.FileName })) {
+    if ($proc.MainWindowHandle -ne [IntPtr]::Zero -and $proc.MainWindowTitle -eq 'Opensky' -and
+        $expected -in @($proc.Modules | ForEach-Object { $_.FileName })) {
       $loaded = $true
       break
     }
   }
-  if (!$loaded) { throw "Opensky did not load $expected" }
+  if (!$loaded) { throw "Opensky did not show setup and load $expected" }
   Start-Sleep -Seconds 3
+  $proc.Refresh()
   if ($proc.HasExited) { throw "Opensky exited after loading Koffi" }
-  Write-Host "Opensky launched and loaded $expected"
-  $blocks = Get-WinEvent -FilterHashtable @{
-    LogName = 'Microsoft-Windows-CodeIntegrity/Operational'
-    Id = 3077
-    StartTime = $started
-  } -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'Opensky|koffi\.node|dxcompiler\.dll' }
-  if ($blocks) { throw 'Code Integrity blocked an Opensky component during launch.' }
+  if ($proc.MainWindowTitle -ne 'Opensky') { throw 'Opensky setup closed on launch.' }
+  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash -ne $digest) {
+    throw 'Opensky.exe changed on launch.'
+  }
+  Write-Host "Opensky showed setup and loaded $expected"
 } finally {
-  if (!$proc.HasExited) { $proc.Kill($true) }
-  $proc.WaitForExit(10000) | Out-Null
+  try {
+    if ($proc) {
+      if (!$proc.HasExited) { $proc.Kill($true) }
+      if (!$proc.WaitForExit(10000)) { throw 'Opensky did not exit after verification.' }
+    }
+    if (Test-Path -LiteralPath $profileDir) { Remove-Item -LiteralPath $profileDir -Recurse -Force }
+  } finally {
+    # Preserve evidence of enforcement even if Start-Process itself failed.
+    Check-LaunchEvents $started
+  }
 }

@@ -17,7 +17,9 @@ const tool = (args, name = "desktop") => ({
 });
 const calls = (...parts) => ({ tool_calls: parts });
 const finish = delta({}, "tool_calls");
-const args = JSON.stringify({ steps: [{ action: "scroll", dy: 200 }] });
+const args = JSON.stringify({
+  steps: [{ action: "scroll", effect: "none", dy: 200 }],
+});
 
 function streaming() {
   let source;
@@ -41,6 +43,32 @@ test("non-streaming gateways keep complete JSON and headerless mocks", async () 
   assert.deepEqual(await readMessage(Response.json(payload)), message);
   assert.equal(await readMessage({ json: async () => payload }), message);
   assert.equal(await readMessage({ json: async () => ({}) }), undefined);
+});
+
+test("an empty reply cannot hide an error or invalid choice metadata", async () => {
+  for (const payload of [
+    { error: { message: "private" } },
+    { type: "error", choices: [] },
+    { choices: {} },
+    { choices: [null] },
+    { choices: [{}, {}] },
+    { choices: [{ error: "private" }] },
+    { choices: [{ index: 1 }] },
+    { choices: [{ finish_reason: "length" }] },
+    { choices: [{ message: "private" }] },
+    { choices: [{ message: [] }] },
+    [],
+  ]) {
+    await assert.rejects(readMessage(Response.json(payload)), {
+      message: "The model sent an invalid response.",
+    });
+  }
+  for (const empty of [
+    {},
+    { choices: [] },
+    { choices: [{ finish_reason: "stop" }] },
+  ])
+    assert.equal(await readMessage(Response.json(empty)), undefined);
 });
 
 test("JSON answers require a successful finish when the gateway reports one", async () => {

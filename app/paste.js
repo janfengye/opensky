@@ -52,13 +52,13 @@ async function save(place, limit = LIMIT) {
 }
 
 // A newer copy, even of the same text, doesn't carry our mark.
-async function owns(place, token) {
+async function owns(place, token, limit = LIMIT) {
   // Our own contents read back at once. A slow answer comes from another app.
-  const items = await prompt(() => place.read(), LIMIT);
-  for (const item of items)
-    if (item.types.includes(MARK))
-      return (await (await item.getType(MARK)).text()) === token;
-  return false;
+  const items = await prompt(() => place.read(), limit);
+  const marked = items.find((item) => item.types.includes(MARK));
+  if (!marked) return false;
+  const mark = await prompt(() => marked.getType(MARK), limit);
+  return token === (await prompt(() => mark.text(), limit));
 }
 
 async function paste(
@@ -98,7 +98,7 @@ async function paste(
     // proposed paste even when its text happens to match.
     // Before sending, an unreadable clipboard must also cancel the paste.
     const held = await Promise.all(
-      places.map((place) => owns(place, token).catch(() => false)),
+      places.map((place) => owns(place, token, limit).catch(() => false)),
     );
     signal?.throwIfAborted();
     if (!held.every(Boolean))
@@ -107,12 +107,12 @@ async function paste(
   } finally {
     for (const [i, place] of places.entries())
       try {
-        if (!(await owns(place, token))) continue;
+        if (!(await owns(place, token, limit))) continue;
         if (saved[i].length)
           await place.write(
             saved[i].map((record) => new ClipboardItem(record)),
           );
-        else place.clear();
+        else await place.clear();
       } catch {
         restored = false;
       }

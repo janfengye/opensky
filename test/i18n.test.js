@@ -30,6 +30,39 @@ test("Chinese UI honors the script before the region and survives a second looku
     assert.equal(language(locale), "en");
 });
 
+test("Traditional Chinese distinguishes live participation from a later follow-up", () => {
+  const live = translate(
+    language("zh-TW"),
+    "Follows along live. Your voice and screen go to Google.",
+  );
+  assert.match(live, /即時跟上.*聲音和螢幕.*Google/);
+  assert.match(
+    translate("zh-Hant", "Follows along as you talk. Costs more."),
+    /同步跟上.*費用較高/,
+  );
+  for (const folder of ["Saved to Movies", "Saved to Videos"])
+    assert.match(translate("zh-Hant", folder), /資料夾/);
+});
+
+test("the local model privacy label uses the selected Chinese script", () => {
+  const label = "Private on {computer}";
+  assert.equal(translate("zh-Hans", label), "在{computer}上保持私密");
+  assert.equal(translate("zh-Hant", label), "在{computer}上執行，保有隱私");
+});
+
+test("a missing GNOME keyboard layout explains the pause in each language", () => {
+  const message = "Paused · GNOME couldn’t confirm your keyboard layout.";
+  for (const [locale, label] of [
+    ["ko", "키보드"],
+    ["zh-Hans", "键盘布局"],
+    ["zh-Hant", "鍵盤配置"],
+  ]) {
+    const translated = translate(locale, message);
+    assert(translated.includes(label));
+    assert(translated.includes(" · GNOME"));
+  }
+});
+
 test("privacy notices name who receives what, and keep a diagnostic as it is", () => {
   const notice =
     "Your voice and screen go to {service} until you stop. This can cost money.";
@@ -72,10 +105,10 @@ test("static localization updates text and ARIA, but not option values or script
     },
     querySelectorAll: () => [element],
   };
-  for (const [locale, settings, voice] of [
-    ["ko", "설정", "듣기 시작"],
-    ["zh-Hans", "设置", "开始聆听"],
-    ["zh-Hant", "設定", "開始聆聽"],
+  for (const [locale, settings, voice, closeSetup] of [
+    ["ko", "설정", "듣기 시작", "설정 닫기"],
+    ["zh-Hans", "设置", "开始聆听", "关闭设置"],
+    ["zh-Hant", "設定", "開始聆聽", "關閉設定"],
   ]) {
     label.data = "  Settings\n";
     attrs.set("aria-label", "Start listening");
@@ -89,6 +122,12 @@ test("static localization updates text and ARIA, but not option values or script
     assert.equal(attrs.get("title"), settings);
     assert.equal(attrs.get("placeholder"), settings);
     assert.equal(attrs.get("value"), "Settings");
+
+    attrs.set("aria-label", "Close setup");
+    attrs.set("title", "Close setup");
+    translateDocument(doc, locale);
+    assert.equal(attrs.get("aria-label"), closeSetup);
+    assert.equal(attrs.get("title"), closeSetup);
   }
 });
 
@@ -122,7 +161,14 @@ test("data that is shown later is translated too", () => {
   const { services, chatModels } = require("../app/ai");
   const { trouble } = require("../app/trouble");
   const { examples } = require("../app/examples");
+  const { permissions } = require("../app/permissions");
+  const wayland = { WAYLAND_DISPLAY: "wayland-0" };
+  const gnome = permissions("linux", {}, false, wayland, () => true, true);
+  const other = permissions("linux", {}, false, wayland, () => true);
   const shown = [
+    gnome.detail,
+    gnome.screenDetail,
+    other.detail,
     ...[...services.flatMap((s) => s.models), ...chatModels].map(
       (m) => m.detail,
     ),

@@ -59,7 +59,12 @@ test("OpenAI gets the Responses format, with storage off and reasoning replayed"
     const body = JSON.parse(init.body);
     bodies.push(body);
     return bodies.length === 1
-      ? stream(completed(reasoning, call([{ action: "scroll", dy: 600 }])))
+      ? stream(
+          completed(
+            reasoning,
+            call([{ action: "scroll", effect: "none", dy: 600 }]),
+          ),
+        )
       : stream(
           { type: "response.output_text.delta", delta: "Fin" },
           { type: "response.output_text.delta", delta: "ished" },
@@ -68,7 +73,7 @@ test("OpenAI gets the Responses format, with storage off and reasoning replayed"
   });
   await bot.ask("Go down twice");
   assert.deepEqual(log.errors, []);
-  assert.deepEqual(log.acts, [[{ action: "scroll", dy: 600 }]]);
+  assert.deepEqual(log.acts, [[{ action: "scroll", effect: "none", dy: 600 }]]);
   assert.deepEqual(log.done, ["Finished"]);
   assert(log.statuses.includes("Fin"));
   const [first, second] = bodies;
@@ -82,7 +87,7 @@ test("OpenAI gets the Responses format, with storage off and reasoning replayed"
   ]);
   assert.deepEqual(second.input.slice(1, 4), [
     reasoning,
-    call([{ action: "scroll", dy: 600 }]),
+    call([{ action: "scroll", effect: "none", dy: 600 }]),
     { type: "function_call_output", call_id: "call-1", output: "Executed" },
   ]);
   // Only the newest screen is sent again.
@@ -91,14 +96,19 @@ test("OpenAI gets the Responses format, with storage off and reasoning replayed"
 });
 
 test("OpenAI replies that stop early, fail or ask for two actions never act", async () => {
-  const act = call([{ action: "scroll", dy: 600 }]);
+  const act = call([{ action: "scroll", effect: "none", dy: 600 }]);
   for (const events of [
     [{ type: "response.output_item.done", item: act }],
     [{ type: "response.failed", response: { error: { message: "secret" } } }],
     [{ type: "response.incomplete" }],
     [{ type: "error", message: "secret" }],
     [completed({ ...act, status: "incomplete" })],
-    [completed(act, call([{ action: "scroll", dy: 1 }], "call-2"))],
+    [
+      completed(
+        act,
+        call([{ action: "scroll", effect: "none", dy: 1 }], "call-2"),
+      ),
+    ],
     [completed({ ...act, name: "shell" })],
     [completed({ ...act, arguments: '{"steps":[{"action":"nope"}]}' })],
     [completed()],
@@ -118,7 +128,9 @@ test("Stop during an OpenAI reply drops the action", async () => {
   const { bot, log } = client(
     async () => {
       await new Promise((resolve) => (release = resolve));
-      return stream(completed(call([{ action: "scroll", dy: 600 }])));
+      return stream(
+        completed(call([{ action: "scroll", effect: "none", dy: 600 }])),
+      );
     },
     { act: assert.fail },
   );

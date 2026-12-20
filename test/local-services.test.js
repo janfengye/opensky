@@ -102,6 +102,35 @@ test("Whisper can time out while reading the response body", async () => {
   );
 });
 
+test("an expired Whisper request cannot return a command even when the body resolves", async (t) => {
+  const original = AbortSignal.timeout;
+  for (const phase of ["headers", "body"]) {
+    const deadline = new AbortController();
+    t.mock.method(AbortSignal, "timeout", (ms) =>
+      ms === 30000 ? deadline.signal : original(ms),
+    );
+    const expire = () =>
+      deadline.abort(new DOMException("deadline", "TimeoutError"));
+    let reads = 0;
+    const request = async () => {
+      if (phase === "headers") expire();
+      return {
+        ok: true,
+        async json() {
+          reads++;
+          if (phase === "body") expire();
+          return { text: "Scroll down." };
+        },
+      };
+    };
+    await assert.rejects(
+      transcribe(wav, request, new AbortController().signal, "en"),
+      /Local Whisper took more than 30 seconds/,
+    );
+    assert.equal(reads, phase === "headers" ? 0 : 1);
+  }
+});
+
 test("transcribe keeps the original error when the caller cancelled", async () => {
   const controller = new AbortController();
   controller.abort();

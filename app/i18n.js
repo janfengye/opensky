@@ -137,6 +137,7 @@ const korean = {
   "Paused · Click the window on the shared screen, then carry on.":
     "일시 정지 · 공유 화면에서 작업할 창을 클릭한 후 계속하세요.",
   "Open it from the tray": "트레이에서 열기",
+  "Open it from the menu bar": "메뉴 막대에서 열기",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "일반적인 단축키는 다른 앱에서 이미 사용 중입니다. 설정에서 원하는 키를 선택할 수 있습니다.",
   "Call it from anywhere": "어디서든 불러오세요",
@@ -157,6 +158,8 @@ const korean = {
   "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
     "필요할 때 {keys}를 누르세요. 트레이와 작업 표시줄에도 있습니다.",
   "Open it from the tray whenever you need it.": "필요할 때 트레이에서 여세요.",
+  "Open it from the menu bar whenever you need it.":
+    "필요할 때 메뉴 막대에서 여세요.",
   "Start using Opensky": "Opensky 시작하기",
   "Voice couldn’t start. You can skip this and type, then try again later.":
     "음성을 시작할 수 없습니다. 건너뛰고 입력한 뒤 나중에 다시 시도할 수 있습니다.",
@@ -209,6 +212,8 @@ const korean = {
   "Turn on Voice first.": "먼저 음성을 켜세요.",
   "That setting couldn’t be changed.": "이 설정을 변경할 수 없습니다.",
   "Opensky couldn’t see the screen.": "Opensky가 화면을 볼 수 없습니다.",
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
+    "Opensky가 화면을 볼 수 없습니다. Windows 설정에서 화면 캡처를 확인하세요.",
   "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
     "아직 이 컴퓨터에서 이 언어를 텍스트로 변환할 수 없습니다. 대신 입력하거나 다른 언어를 선택하세요.",
   "Your plan has no model that can see the screen yet.":
@@ -667,6 +672,8 @@ const korean = {
     "scroll, screenshot, open 또는 label을 사용하세요.",
   "Paused · The target changed. Ask again.":
     "일시 중지 · 대상이 변경되었습니다. 다시 요청하세요.",
+  "Paused · GNOME couldn’t confirm your keyboard layout.":
+    "일시 중지 · GNOME에서 키보드 배열을 확인할 수 없습니다.",
 
   "Focus a window before opening Opensky.":
     "Opensky를 열기 전에 대상 창을 선택하세요.",
@@ -716,6 +723,7 @@ const korean = {
   Command: "명령",
   Settings: "설정",
   Close: "닫기",
+  "Close setup": "설정 닫기",
   Stop: "중지",
 
   Model: "모델",
@@ -752,6 +760,8 @@ const korean = {
   "Screenshot copied": "화면 캡처를 복사했습니다",
   "Connecting to ChatGPT…": "ChatGPT 연결 중…",
 
+  "Gemini isn’t available in your location. Choose another AI.":
+    "현재 지역에서는 Gemini를 사용할 수 없습니다. 다른 AI를 선택하세요.",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "Gemini Live 연결이 거부되었습니다. 네트워크 또는 프록시 설정을 확인하세요.",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -798,6 +808,8 @@ const korean = {
     "로컬 Whisper가 {seconds}초 안에 응답하지 않았습니다. 더 짧은 명령이나 더 작은 Whisper 모델을 사용하세요.",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "로컬 모델이 {seconds}초 안에 응답하지 않았습니다. 더 작은 모델을 사용하거나 요청을 줄여 보세요.",
+  "Choose an installed Ollama model with vision support.":
+    "설치된 Ollama 모델 중 화면을 볼 수 있는 모델을 선택하세요.",
 };
 
 const simplifiedChinese = {
@@ -914,6 +926,7 @@ const simplifiedChinese = {
   "Paused · Click the window on the shared screen, then carry on.":
     "已暂停 · 点击共享屏幕上的窗口，然后继续。",
   "Open it from the tray": "从托盘打开",
+  "Open it from the menu bar": "从菜单栏打开",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快捷键已被其他应用占用。你可以在设置中自选按键。",
   "Call it from anywhere": "随时随地唤出",
@@ -933,6 +946,7 @@ const simplifiedChinese = {
   "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
     "需要时按 {keys}。它也在托盘和任务栏中。",
   "Open it from the tray whenever you need it.": "需要时从托盘打开。",
+  "Open it from the menu bar whenever you need it.": "需要时从菜单栏打开。",
   "Start using Opensky": "开始使用 Opensky",
   "Voice couldn’t start. You can skip this and type, then try again later.":
     "无法启动语音。你可以跳过并打字，稍后再试。",
@@ -980,6 +994,8 @@ const simplifiedChinese = {
   "Turn on Voice first.": "请先打开语音。",
   "That setting couldn’t be changed.": "无法更改此设置。",
   "Opensky couldn’t see the screen.": "Opensky 无法看到屏幕。",
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
+    "Opensky 无法看到屏幕。请在 Windows 设置中检查屏幕捕获设置。",
   "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
     "Opensky 目前无法在这台电脑上将此语言转成文字。请改用打字，或选择其他语言。",
   "Your plan has no model that can see the screen yet.":
@@ -1414,6 +1430,8 @@ const simplifiedChinese = {
     "请使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暂停 · 目标已改变，请重新发出指令。",
+  "Paused · GNOME couldn’t confirm your keyboard layout.":
+    "已暂停 · GNOME 无法确认当前的键盘布局。",
 
   "Focus a window before opening Opensky.":
     "打开 Opensky 前，请先选中目标窗口。",
@@ -1445,7 +1463,12 @@ const simplifiedChinese = {
     "请授予“辅助功能”权限，以便点击和输入。",
   "Standard apps only. Windows protects elevated windows.":
     "Windows 会保护管理员窗口，仅可控制普通应用。",
-
+  "Use GNOME, Hyprland or an X11 session.":
+    "请使用 GNOME、Hyprland 或 X11 会话。",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "选择一台显示器，并开启“允许远程交互”。",
+  "Uses the same GNOME permission as desktop control.":
+    "与桌面控制使用相同的 GNOME 权限。",
   "Hyprland tools found. Use one display.":
     "已找到 Hyprland 工具。请仅使用一台显示器。",
   "X11 input via xdotool.": "通过 xdotool 在 X11 中输入。",
@@ -1455,6 +1478,7 @@ const simplifiedChinese = {
   Command: "指令",
   Settings: "设置",
   Close: "关闭",
+  "Close setup": "关闭设置",
   Stop: "停止",
 
   Model: "模型",
@@ -1491,6 +1515,8 @@ const simplifiedChinese = {
   "Screenshot copied": "已复制截图",
   "Connecting to ChatGPT…": "正在连接 ChatGPT…",
 
+  "Gemini isn’t available in your location. Choose another AI.":
+    "你所在的地区无法使用 Gemini。请选择其他 AI。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "连接 Gemini Live 的请求被拒绝。请检查网络或代理设置。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -1601,6 +1627,8 @@ const simplifiedChinese = {
     "本地 Whisper 超过 {seconds} 秒未完成识别。请缩短指令或换用更小的 Whisper 模型。",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "本地模型超过 {seconds} 秒未回复。请换用更小的模型或缩短请求。",
+  "Choose an installed Ollama model with vision support.":
+    "请从已安装的 Ollama 模型中选择能看懂屏幕内容的模型。",
 };
 
 const traditionalChinese = {
@@ -1649,7 +1677,7 @@ const traditionalChinese = {
   "Good at questions and simple steps. ChatGPT does better at longer tasks.":
     "擅長回答問題和簡單操作。較長的任務更適合 ChatGPT。",
   Download: "下載",
-  "Private on {computer}": "在{computer}上保持私密",
+  "Private on {computer}": "在{computer}上執行，保有隱私",
   "Your screen and voice stay here. Works offline once downloaded.":
     "你的螢幕和聲音不會離開這裡。下載後可離線使用。",
   "Needs {size} GB": "需要 {size} GB",
@@ -1665,10 +1693,10 @@ const traditionalChinese = {
   "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
     "這需要 macOS 或 Windows 版 Opensky 應用程式。你可以改為連接 Ollama 或其他伺服器。",
   "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
-    "這個模型需要的記憶體超過了{computer}。使用 ChatGPT 或 API 金鑰效果會很好。",
+    "{computer}的記憶體不足以執行這個模型。改用 ChatGPT 或 API 金鑰會更合適。",
   "Paste a key": "貼上金鑰",
   "Checking…": "正在檢查…",
-  "Not accepted": "未被接受",
+  "Not accepted": "未獲接受",
   "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
     "在{computer}上加密儲存。只會傳送給 {service}，絕不會傳送給 Opensky。",
   "Encrypted on {computer}. Only ever sent to the service it belongs to.":
@@ -1692,7 +1720,7 @@ const traditionalChinese = {
   Testing: "正在測試",
   Connected: "已連接",
   "Can see your screen. Passed a quick test.":
-    "能看到你的螢幕。已通過快速測試。",
+    "能看到你的螢幕，已通過快速測試。",
   "Can’t see pictures, so it can’t help on screen.":
     "無法查看圖片，因此不能協助螢幕操作。",
   "Not tested yet.": "尚未測試。",
@@ -1704,7 +1732,7 @@ const traditionalChinese = {
   "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
     "任何支援 OpenAI API 的伺服器都可以，例如 Ollama、LM Studio 或 vLLM。",
   "Off. Opensky can explain and point, but can’t click.":
-    "已關閉。Opensky 可以說明和指示，但無法點按。",
+    "已關閉。Opensky 可以說明並指出位置，但無法點按。",
   "Off. Opensky can’t find things on your screen.":
     "已關閉。Opensky 無法在螢幕上尋找內容。",
   "Continue for now": "暫時繼續",
@@ -1717,6 +1745,7 @@ const traditionalChinese = {
   "Paused · Click the window on the shared screen, then carry on.":
     "已暫停 · 按一下分享螢幕上的視窗，然後繼續。",
   "Open it from the tray": "從系統匣開啟",
+  "Open it from the menu bar": "從選單列開啟",
   "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
     "常用的快速鍵已被其他應用程式佔用。你可以在設定中自選按鍵。",
   "Call it from anywhere": "隨時隨地叫出",
@@ -1736,6 +1765,7 @@ const traditionalChinese = {
   "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
     "需要時按 {keys}。它也在系統匣和工作列中。",
   "Open it from the tray whenever you need it.": "需要時從系統匣開啟。",
+  "Open it from the menu bar whenever you need it.": "需要時從選單列開啟。",
   "Start using Opensky": "開始使用 Opensky",
   "Voice couldn’t start. You can skip this and type, then try again later.":
     "無法啟動語音。你可以略過並打字，稍後再試。",
@@ -1743,15 +1773,15 @@ const traditionalChinese = {
   "It heard you": "它聽到了",
   "That happened on {computer}. The sound was never saved or sent.":
     "這一切都在{computer}上完成。聲音從未被儲存或傳送。",
-  "There it is": "就是它",
+  "There it is": "就在這裡",
   "Same keys to hide it. You can pick a different shortcut in Settings.":
     "按相同的鍵即可隱藏。你可以在設定中更換快速鍵。",
   "No answer, so Opensky stopped": "沒有回應，Opensky 已停止",
   Stopped: "已停止",
   "Opensky waits 24 seconds, then cancels to be safe.":
-    "Opensky 會等待 24 秒，然後為安全起見取消。",
+    "Opensky 會等待 24 秒，然後基於安全考量取消。",
   "Everything is still as it was, in case you cancelled by accident.":
-    "一切保持原樣，如果你是誤取消，可以重試。",
+    "一切保持原樣，以防你是不小心取消的。",
   Discard: "放棄",
   "Ask me again": "再問我一次",
   "Did that work?": "成功了嗎？",
@@ -1783,6 +1813,8 @@ const traditionalChinese = {
   "Turn on Voice first.": "請先開啟語音。",
   "That setting couldn’t be changed.": "無法更改此設定。",
   "Opensky couldn’t see the screen.": "Opensky 無法看到螢幕。",
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
+    "Opensky 無法看到螢幕。請在 Windows 設定中檢查螢幕擷取設定。",
   "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
     "Opensky 目前無法在這台電腦上將此語言轉成文字。請改用打字，或選擇其他語言。",
   "Your plan has no model that can see the screen yet.":
@@ -1806,26 +1838,26 @@ const traditionalChinese = {
     "「{name}」沒有給出可用的回答。請檢查名稱，或換一個模型。",
   "That model name can’t be used.": "這個模型名稱不能使用。",
   "It answers, but may not see pictures.": "它會回應，但可能看不了圖片。",
-  "Sees your screen well, and answers quickly.": "能很好地查看螢幕，回答迅速。",
+  "Sees your screen well, and answers quickly.": "能清楚地查看螢幕，回答迅速。",
   "Sees your screen well. Billed separately from ChatGPT.":
-    "能很好地查看螢幕。與 ChatGPT 分開計費。",
-  "Better at long tasks. Costs more.": "更擅長長任務。費用較高。",
+    "能清楚地查看螢幕，與 ChatGPT 分開計費。",
+  "Better at long tasks. Costs more.": "更擅長長任務，費用較高。",
   "Hears you directly, so your voice goes to OpenAI.":
     "直接聆聽，因此你的聲音會傳送給 OpenAI。",
   "Follows along live. Your voice and screen go to Google.":
-    "即時跟進。你的聲音和螢幕會傳送給 Google。",
+    "即時跟上。你的聲音和螢幕會傳送給 Google。",
   "The earlier version. Also hears you directly.":
-    "較早的版本。同樣會直接聆聽。",
+    "較早的版本，同樣會直接聆聽。",
   "Your voice stays on this computer.": "你的聲音保留在這台電腦上。",
   "Anthropic’s small, quick model.": "Anthropic 的小型快速模型。",
   "Google’s quick model.": "Google 的快速模型。",
   "Your voice and screen go to OpenRouter and Google.":
     "你的聲音和螢幕會傳送給 OpenRouter 和 Google。",
-  "Quick, and sees your screen well.": "速度快，能很好地查看螢幕。",
+  "Quick, and sees your screen well.": "速度快，能清楚地查看螢幕。",
   "Better at long tasks. Uses more of your plan.":
-    "更擅長長任務。會消耗更多方案用量。",
+    "更擅長長任務，會消耗更多方案用量。",
   "The most capable. Uses the most of your plan.":
-    "能力最強。消耗的方案用量最多。",
+    "能力最強，消耗的方案用量最多。",
   "Your server": "你的伺服器",
   "On-device AI": "裝置端 AI",
   "Use another AI": "使用其他 AI",
@@ -1843,12 +1875,12 @@ const traditionalChinese = {
     "登入後即可繼續。你的設定仍在。",
   "You’ve reached your {service} limit": "你已達到 {service} 的使用上限",
   "It comes back when your plan resets. Quick commands still work.":
-    "方案重置後即可恢復。快速指令仍然可用。",
+    "方案用量重置後即可恢復。快速指令仍然可用。",
   "Check your credit with {service}, or try again soon. Quick commands still work.":
     "請檢查你在 {service} 的餘額，或稍後重試。快速指令仍然可用。",
   "{service} didn’t accept your key": "{service} 未接受你的金鑰",
   "It may have been deleted or replaced. Paste a new one to carry on.":
-    "它可能已被刪除或替換。請貼上新金鑰以繼續。",
+    "它可能已被刪除或更換。請貼上新金鑰以繼續。",
   "Paste a new key": "貼上新金鑰",
   "Can’t reach {service}": "無法連接 {service}",
   "Check your internet connection. Quick commands like “Scroll down” still work.":
@@ -1858,7 +1890,7 @@ const traditionalChinese = {
     "請檢查 {service} 是否已在{computer}上開啟。",
   "Check that it’s on and on the same network as {computer}.":
     "請檢查它是否已開啟，並與{computer}在同一網路中。",
-  "The model isn’t here yet": "模型尚未就緒",
+  "The model isn’t here yet": "模型尚未下載完成",
   "The download needs to finish first. Quick commands already work.":
     "需要先完成下載。快速指令已可使用。",
   "Open the download": "查看下載",
@@ -1882,8 +1914,8 @@ const traditionalChinese = {
   "Groceries and eating out": "食品雜貨和外食",
   "Reads the sheet in front of you and explains it.":
     "讀取眼前的試算表並為你說明。",
-  "“Put my screenshots in a folder”": "「把我的截圖放進檔案夾」",
-  "Put my screenshots in a folder": "把我的截圖放進檔案夾",
+  "“Put my screenshots in a folder”": "「把我的截圖放進資料夾」",
+  "Put my screenshots in a folder": "把我的截圖放進資料夾",
   "Moved 9 screenshots": "已移動 9 張截圖",
   "Tidies up, and checks before it moves anything.":
     "幫你整理，移動前會先確認。",
@@ -1901,11 +1933,11 @@ const traditionalChinese = {
     "你可以現在開啟，也可以繼續，稍後再設定。",
   "Let Opensky help on screen": "讓 Opensky 在螢幕上協助你",
   "macOS asks you to allow two things. Drag Opensky into each list and you’re done.":
-    "macOS 需要你允許兩項權限。將 Opensky 拖入每個列表即可。",
+    "macOS 需要你允許兩項權限。將 Opensky 拖入每個清單即可。",
   "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
     "桌面只會詢問一次。選擇螢幕，開啟遠端互動，然後按「分享」。",
   "This one happens on your real computer, and it’s easy to undo.":
-    "這會在你的電腦上真實執行，也很容易還原。",
+    "這會實際在你的電腦上執行，也很容易復原。",
   "Ask to switch it back whenever you like.": "隨時可以讓它切換回來。",
   "How do I make text bigger?": "怎麼把文字放大？",
   "Ask how, and it shows you where to click.": "問它怎麼做，它會告訴你按哪裡。",
@@ -1926,7 +1958,7 @@ const traditionalChinese = {
   "Where you’re typing": "你正在輸入的位置",
   "Then “Click 6”": "然後說「Click 6」",
   "To the clipboard": "複製到剪貼簿",
-  "Seconds of video": "秒影片",
+  "Seconds of video": "錄影秒數",
   "The local model isn’t part of this version of Opensky.":
     "此版本的 Opensky 不包含本機模型。",
   "I couldn’t locate that control.": "找不到該控制項。",
@@ -1936,14 +1968,14 @@ const traditionalChinese = {
   "Recording, {now} of {total}": "正在錄製，{now} / {total}",
   Answering: "正在回答",
   "Press + below the list, then choose Opensky. Finder shows where it is.":
-    "按一下列表下方的 +，然後選擇 Opensky。Finder 會顯示它的位置。",
-  "Drag Opensky into the list": "將 Opensky 拖到列表中",
+    "按一下清單下方的 +，然後選擇 Opensky。Finder 會顯示它的位置。",
+  "Drag Opensky into the list": "將 Opensky 拖到清單中",
   "This turns on “Click and type”. Your Mac may ask for Touch ID.":
     "這會開啟「點按與輸入」。Mac 可能會要求使用 Touch ID。",
   "This turns on “See your screen”. If your Mac offers “Quit & Reopen”, choose it.":
     "這會開啟「查看螢幕」。如果 Mac 顯示「結束並重新打開」，請選擇它。",
   "Not now": "暫時不要",
-  "Add Opensky to the list": "將 Opensky 加入列表",
+  "Add Opensky to the list": "將 Opensky 加入清單",
   "Paused. You took over.": "已暫停。你接手了操作。",
   Paused: "已暫停",
   "Carry on": "繼續",
@@ -1961,7 +1993,7 @@ const traditionalChinese = {
   "Turn on access": "開啟權限",
   "Stopped. Press Esc again to hide.": "已停止。再按一次 Esc 可隱藏。",
   "Opening {name}": "正在開啟 {name}",
-  "Saved to Movies": "已儲存到「影片」檔案夾",
+  "Saved to Movies": "已儲存到「影片」資料夾",
   "Saved to Videos": "已儲存到「影片」資料夾",
   "Didn’t catch that. Try again?": "沒有聽清楚。再說一次？",
   "Connecting to {service}": "正在連接 {service}",
@@ -2005,7 +2037,7 @@ const traditionalChinese = {
   "Everything is on": "全部已開啟",
   Shortcut: "快速鍵",
   "Not set": "未設定",
-  "Show Opensky in": "Opensky 顯示在",
+  "Show Opensky in": "Opensky 顯示位置",
   Both: "兩者",
   "Open at login": "登入時開啟",
   More: "更多",
@@ -2022,12 +2054,12 @@ const traditionalChinese = {
   "Live conversation": "即時對話",
   "Your voice and screen go to {service} while you talk":
     "說話時，你的聲音和螢幕會傳送給 {service}",
-  "Follows along as you talk. Costs more.": "在你說話時即時跟進。費用較高。",
+  "Follows along as you talk. Costs more.": "在你說話時同步跟上，費用較高。",
   "Search models": "搜尋模型",
   "Nothing found. Only models that can see are listed.":
     "找不到。僅列出能看圖的模型。",
   "Uses the plan you already have": "使用你現有的方案",
-  "Private and free. One 1.9 GB download.": "私密且免費。只需下載一次 1.9 GB。",
+  "Private and free. One 1.9 GB download.": "私密且免費，只需下載一次 1.9 GB。",
   "API key": "API 金鑰",
   "OpenAI, Google, OpenRouter, Vercel and more":
     "OpenAI、Google、OpenRouter、Vercel 等",
@@ -2037,7 +2069,7 @@ const traditionalChinese = {
   "On your network or online": "在你的網路中或線上",
   "Your current AI stays connected until the new one works.":
     "新 AI 可用之前，目前的 AI 會保持連接。",
-  "Say it instead of typing": "用說話代替打字",
+  "Say it instead of typing": "以語音代替打字",
   "You can still type": "你仍可以打字",
   "Start listening when Opensky opens": "開啟 Opensky 時開始聆聽",
   "{service} hears you directly while you talk.":
@@ -2058,9 +2090,9 @@ const traditionalChinese = {
     "移動、傳送、購買、刪除或錄製時。",
   "Moving, sending, buying, deleting": "移動、傳送、購買、刪除",
   "Every click and keystroke": "每次點按和按鍵",
-  "Slower. You approve each step.": "較慢。每一步都由你核准。",
-  Never: "永不",
-  "Never asks": "永不詢問",
+  "Slower. You approve each step.": "較慢，每一步都由你核准。",
+  Never: "從不",
+  "Never asks": "從不詢問",
   "Opensky acts without checking with you.": "Opensky 會直接操作，不再詢問。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
@@ -2068,7 +2100,7 @@ const traditionalChinese = {
   "The test stays on {computer}.": "測試只在{computer}上進行。",
   "Test everything": "全部測試",
   "Testing…": "正在測試…",
-  "Tested just now. Everything works.": "剛剛測試過。一切正常。",
+  "Tested just now. Everything works.": "剛剛測試過，一切正常。",
   "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
     "你的桌面不允許應用程式設定快速鍵。請在鍵盤設定中加入開啟 Opensky 的快速鍵。",
   "Opens and hides Opensky from any app.":
@@ -2079,31 +2111,31 @@ const traditionalChinese = {
   "How Opensky should work with you": "Opensky 應如何配合你",
   "Pause when I move the mouse": "移動滑鼠時暫停",
   Easily: "靈敏",
-  Less: "遲緩",
+  Less: "較不靈敏",
   "Slower mouse": "放慢滑鼠",
   "So you can follow along": "方便你看清操作",
   "Share button names": "分享按鈕名稱",
   "Helps your AI find things. Names can include private text.":
-    "協助 AI 找到內容。名稱可能包含私人文字。",
+    "協助 AI 找到內容。名稱可能包含私人內容。",
   Updates: "更新",
   "Set up again": "重新設定",
   "These happen right away, without your AI.": "這些會立即執行，不需 AI。",
   "For example: use metric units, and keep emails short.":
     "例如：使用公制單位，電子郵件盡量簡短。",
   "Sent to {service} with your requests. Don’t put passwords here.":
-    "會隨你的請求傳送給 {service}。請勿填寫密碼。",
+    "會隨你的請求傳送給 {service}。請勿在此輸入密碼。",
   Save: "儲存",
   "Check every day": "每天檢查",
   "Opensky keeps itself up to date": "Opensky 會自動保持最新",
   "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
-    "每天從 GitHub 取得一次新版本，並在你結束時安裝。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
+    "每天從 GitHub 取得一次新版本，並在你結束 Opensky 時安裝。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
   "This copy can’t update itself. Download the new one.":
     "這個副本無法自行更新。請下載新版本。",
   "Update automatically": "自動更新",
   "Restart to update": "重新啟動以更新",
   "Opensky checks for updates": "Opensky 會檢查更新",
   "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
-    "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的網路位址，但看不到你說了什麼或做了什麼。",
+    "每天向 GitHub 詢問一次是否有新版本。GitHub 能看到你的 IP 位址，但看不到你說了什麼或做了什麼。",
   "Keep on": "保持開啟",
   "Turn off": "關閉",
   "Check now": "立即檢查",
@@ -2129,7 +2161,7 @@ const traditionalChinese = {
   "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
     "Linux 應用程式尚未內建語音。你可以依簡短指南加入，或先用打字。",
   "Open the guide": "開啟指南",
-  "Type for now": "先用打字",
+  "Type for now": "先改用打字",
   "The microphone is off": "麥克風已關閉",
   "Microphone is off": "麥克風已關閉",
   "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it.":
@@ -2186,10 +2218,10 @@ const traditionalChinese = {
   "Move or rename this?": "要移動或重新命名嗎？",
   "Record your screen for {seconds} seconds?": "要錄製螢幕 {seconds} 秒嗎？",
   "Video only, no sound. It saves to your Movies folder.":
-    "只錄製畫面，沒有聲音。影片會儲存到「影片」檔案夾。",
+    "只錄製畫面，沒有聲音。影片會儲存到「影片」資料夾。",
   "Video only, no sound. It saves to your Videos folder.":
     "只錄製畫面，沒有聲音。影片會儲存到「影片」資料夾。",
-  "Copy a picture of your screen?": "要拷貝螢幕截圖嗎？",
+  "Copy a picture of your screen?": "要複製螢幕截圖嗎？",
   "It replaces what’s on your clipboard.": "它會取代剪貼簿中的內容。",
   "Type this?": "要輸入嗎？",
   "Press {keys}?": "要按下 {keys} 嗎？",
@@ -2218,6 +2250,8 @@ const traditionalChinese = {
     "請使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暫停 · 目標已變更，請重新發出指令。",
+  "Paused · GNOME couldn’t confirm your keyboard layout.":
+    "已暫停 · GNOME 無法確認目前的鍵盤配置。",
 
   "Focus a window before opening Opensky.":
     "開啟 Opensky 前，請先選取目標視窗。",
@@ -2249,7 +2283,12 @@ const traditionalChinese = {
     "請授予「輔助使用」權限，以便點按和輸入。",
   "Standard apps only. Windows protects elevated windows.":
     "Windows 會保護系統管理員視窗，只能控制一般應用程式。",
-
+  "Use GNOME, Hyprland or an X11 session.":
+    "請使用 GNOME、Hyprland 或 X11 工作階段。",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "選擇一台顯示器，並開啟「允許遠端互動」。",
+  "Uses the same GNOME permission as desktop control.":
+    "與桌面控制使用相同的 GNOME 權限。",
   "Hyprland tools found. Use one display.":
     "已找到 Hyprland 工具。請只使用一台顯示器。",
   "X11 input via xdotool.": "透過 xdotool 在 X11 中輸入。",
@@ -2259,6 +2298,7 @@ const traditionalChinese = {
   Command: "指令",
   Settings: "設定",
   Close: "關閉",
+  "Close setup": "關閉設定",
   Stop: "停止",
 
   Model: "模型",
@@ -2295,6 +2335,8 @@ const traditionalChinese = {
   "Screenshot copied": "已複製螢幕截圖",
   "Connecting to ChatGPT…": "正在連線至 ChatGPT…",
 
+  "Gemini isn’t available in your location. Choose another AI.":
+    "你所在的地區無法使用 Gemini。請選擇其他 AI。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "連線至 Gemini Live 的要求遭拒。請檢查網路或 Proxy 設定。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -2336,15 +2378,15 @@ const traditionalChinese = {
   "OpenAI Realtime refused the connection.": "OpenAI Realtime 拒絕了連線。",
 
   "Enter a base URL like https://gateway.example.com/v1 without credentials, a query or a fragment.":
-    "請輸入類似 https://gateway.example.com/v1 的基底網址，請勿包含認證資訊、查詢參數或片段。",
+    "請輸入類似 https://gateway.example.com/v1 的基礎網址，請勿包含認證資訊、查詢參數或片段。",
 
   "Enter the base URL without repeated /chat/completions paths.":
-    "請輸入基底網址，避免重複加入 /chat/completions 路徑。",
+    "請輸入基礎網址，避免重複加入 /chat/completions 路徑。",
   "Install a local vision model in Ollama.": "請在 Ollama 安裝本機視覺模型。",
   "Start Ollama to list installed models.":
     "請啟動 Ollama 以查看已安裝的模型。",
   "This Studio model can’t see the screen. For Qwen4, choose 10 GB Memory Saver or turn it off.":
-    "此 Studio 模型無法檢視螢幕。使用 Qwen4 時，請將 Memory Saver 設為 10 GB 或將其關閉。",
+    "此 Studio 模型無法看到螢幕。使用 Qwen4 時，請將 Memory Saver 設為 10 GB 或將其關閉。",
   "Looking…": "正在尋找…",
 
   "Paused · You took control": "已暫停 · 你已接手操作",
@@ -2394,7 +2436,7 @@ const traditionalChinese = {
   "Sign-in was cancelled.": "已取消登入。",
   "Sign-in cancelled.": "已取消登入。",
   "Microphone access is restricted by this Mac’s policy.":
-    "這部 Mac 的政策限制了麥克風存取權限。",
+    "這台 Mac 的政策限制了麥克風存取權限。",
   "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.":
     "請在「系統設定 → 隱私權與安全性 → 麥克風」中開啟 Opensky，然後結束並重新開啟 Opensky。",
 
@@ -2405,6 +2447,8 @@ const traditionalChinese = {
     "本機 Whisper 超過 {seconds} 秒仍未完成辨識。請縮短指令或改用較小的 Whisper 模型。",
   "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
     "本機模型超過 {seconds} 秒仍未回覆。請改用較小的模型或縮短請求。",
+  "Choose an installed Ollama model with vision support.":
+    "請從已安裝的 Ollama 模型中選擇能看懂螢幕內容的模型。",
 };
 
 const translations = {

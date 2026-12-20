@@ -21,7 +21,11 @@ function loadBar(options = {}) {
       textContent: "",
       children,
       dataset: {},
-      style: {},
+      style: {
+        setProperty(name, value) {
+          this[name] = value;
+        },
+      },
       offsetHeight: 42,
       offsetWidth: 80,
       scrollTop: 0,
@@ -76,7 +80,7 @@ function loadBar(options = {}) {
       querySelector: () => null,
       createElement: (tag) => element(tag),
     },
-    screen: { availHeight: 900 },
+    screen: options.screen || { availHeight: 900 },
     getComputedStyle: () => ({ font: "14px sans-serif" }),
     setTimeout,
     clearTimeout,
@@ -137,6 +141,10 @@ function loadBar(options = {}) {
   };
   const source = fs.readFileSync(path.join(__dirname, "../app/bar.js"), "utf8");
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
+  if (options.platform) {
+    sandbox.platform = options.platform;
+    vm.runInContext("prefs = { platform }", sandbox);
+  }
   const text = (node) =>
     typeof node === "string"
       ? node
@@ -154,6 +162,71 @@ function loadBar(options = {}) {
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
 }
+
+test("one click dismisses a completed reply and leaves the next question usable", async () => {
+  const { ui, get, text, sent, submit } = loadBar();
+  await ui("end", { kind: "reply", text: "Over budget." });
+  const close = get("close-reply");
+  assert.equal(close.hidden, false);
+  assert.equal(close.getAttribute("aria-label"), "Close");
+  assert.equal(get("stop").hidden, true);
+  close.onclick();
+  assert.equal(get("sheet").hidden, true);
+  assert.equal(text("sheet"), "");
+  assert.equal(close.hidden, true);
+  assert.deepEqual(sent, [["hide"]]);
+  await ui("opened");
+  get("prompt").value = "What was the total?";
+  await submit();
+  assert.deepEqual(sent, [["hide"], ["command", "What was the total?"]]);
+});
+
+test("reply dismissal never replaces Stop or acts on a newer sheet", async () => {
+  const { ui, get, sent } = loadBar();
+  const close = get("close-reply");
+  await ui("busy", true);
+  await ui("answering", "Over");
+  assert.equal(close.hidden, true);
+  await ui("end", { kind: "reply", text: "Over budget." });
+  assert.equal(close.hidden, true);
+  assert.equal(get("stop").hidden, false);
+  await ui("busy", false);
+  assert.equal(close.hidden, false);
+  await ui("review", true);
+  assert.equal(close.hidden, true);
+  assert.equal(get("stop").hidden, false);
+  close.onclick();
+  assert.deepEqual(sent, []);
+});
+
+test("long pages follow the available height even while already open", async () => {
+  const screen = Object.assign(new EventTarget(), { availHeight: 1416 });
+  const { get, ui } = loadBar({ screen });
+  // The renderer smoke test checks how CSS divides this space between the
+  // command and each page, including Back before a resize callback.
+  const room = () => get("bar").style["--room"];
+  assert.equal(room(), "1392px");
+  // A window can move before its next page opens, without a change event.
+  screen.availHeight = 876;
+  await ui("reset");
+  assert.equal(room(), "852px");
+  get("settings").hidden = false;
+  screen.availHeight = 320;
+  screen.dispatchEvent(new Event("change"));
+  assert.equal(room(), "296px");
+  get("bar").classList.toggle("paged", true);
+  screen.availHeight = 260;
+  screen.dispatchEvent(new Event("change"));
+  assert.equal(room(), "236px");
+  get("bar").classList.toggle("paged", false);
+  screen.availHeight = 120;
+  screen.dispatchEvent(new Event("change"));
+  assert.equal(room(), "160px");
+  screen.availHeight = 1416;
+  get("bar").classList.toggle("paged", true);
+  screen.dispatchEvent(new Event("change"));
+  assert.equal(room(), "1392px");
+});
 
 for (const [id, name] of [
   ["prompt", "the prompt"],
@@ -680,6 +753,32 @@ test("late playback cannot use or close a replacement screen", async () => {
     await ui("reset");
     assert.equal(next.track.stops, 1);
   }
+});
+
+test("a Windows capture failure suggests a setting without retrying or showing driver details", async () => {
+  const guidance =
+    "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
+  const generic = "Opensky couldn’t see the screen.";
+  for (const [platform, name, message] of [
+    ["win32", "NotReadableError", guidance],
+    ["win32", "NotAllowedError", generic],
+    ["darwin", "NotReadableError", generic],
+    ["linux", "NotReadableError", generic],
+  ]) {
+    let opens = 0;
+    const { ui, sent } = loadBar({
+      platform,
+      async getDisplayMedia() {
+        opens++;
+        throw new DOMException("Private driver details", name);
+      },
+    });
+    await ui("media", { id: 1, kind: "frame" });
+    assert.equal(opens, 1);
+    assert.deepEqual(sent, [["result", 1, null, message]]);
+  }
+  for (const locale of ["ko", "zh-Hans", "zh-Hant"])
+    assert.notEqual(translate(locale, guidance), guidance);
 });
 
 test("failed opens and playback release their own tracks before a retry", async () => {

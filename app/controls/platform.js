@@ -85,18 +85,23 @@ class Access {
     this.adapter = adapter;
     this.limit = limit;
     this.keys = keys;
+    this.focusVersion = 0;
   }
-  close() {
+  close(options) {
+    this.focusVersion++;
     this.pending?.abort();
-    this.adapter?.close?.();
-    this.keys?.close();
+    this.adapter?.close?.(options);
+    this.keys?.close(options);
   }
   // The window and the control that would get a key now, and where they are.
   // Null when the system can't say. One question at a time, oldest first.
   focus() {
     if (!this.keys) return null;
+    // A queued request has no AbortController until it starts. Closing this
+    // turn must also invalidate reads still waiting behind another request.
+    const version = this.focusVersion;
     return (this.asked = Promise.resolve(this.asked).then(() =>
-      this.keys.run("focus"),
+      version === this.focusVersion ? this.keys.run("focus") : null,
     ));
   }
   // Windows needs a few seconds to get ready for that question.

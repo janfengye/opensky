@@ -309,21 +309,94 @@ app
       );
     }
     // On a short display the page scrolls and the window never grows past it.
+    const reduced = await run(
+      'matchMedia("(prefers-reduced-motion: reduce)").matches',
+    );
+    if (process.argv.includes("--force-prefers-reduced-motion"))
+      assert(reduced, "The renderer must have Reduce Motion enabled");
+    console.log("Settings with Reduce Motion", reduced ? "on" : "off");
     const matchDisplay = screen.getDisplayMatching;
     const display = screen.getDisplayMatching(bar.getBounds());
+    let workHeight = 320;
     try {
       screen.getDisplayMatching = () => ({
         ...display,
-        workArea: { ...display.workArea, height: 320 },
+        workArea: { ...display.workArea, height: workHeight },
       });
       await open("main");
-      await run('$("settings").style.maxHeight = "296px"; fit()');
-      await check("innerWidth === 352 && innerHeight <= 297");
+      // Keep one simulated screen for the whole trip between displays.
+      // The renderer and the native window receive the resize separately.
+      await run(`
+        Object.defineProperty(screen, "availHeight", {
+          configurable: true, writable: true, value: ${workHeight}
+        });
+        screen.dispatchEvent(new Event("change"));
+      `);
+      await check("innerWidth === 352 && Math.abs(innerHeight - 296) <= 1");
+      await check(
+        '$("settings").offsetHeight === 254 && getComputedStyle($("sheet")).maxHeight === "254px"',
+      );
+      assert.deepEqual(
+        await run(`[1416, 876, 320].map(height => {
+          screen.availHeight = height;
+          setRoom();
+          return ["settings", "sheet"].map(id => getComputedStyle($(id)).maxHeight);
+        })`),
+        [
+          ["1350px", "1350px"],
+          ["810px", "810px"],
+          ["254px", "254px"],
+        ],
+      );
+      // Restoring a page can read layout before the next resize callback.
+      // Read immediately after drawing, in both directions.
+      assert.deepEqual(
+        await run(`(() => {
+          const sizes = () => [
+            $("command").offsetHeight, $("settings").offsetHeight,
+            getComputedStyle($("sheet")).maxHeight,
+          ];
+          draw1("More", "main", pages.more());
+          const more = sizes();
+          fit();
+          draw1(null, null, pages.main());
+          return [more, sizes()];
+        })()`),
+        [
+          [0, 296, "296px"],
+          [42, 254, "254px"],
+        ],
+      );
+      const layout = () =>
+        run(`(() => {
+          const view = $("settings");
+          return {
+            top: view.scrollTop,
+            height: view.offsetHeight,
+            content: view.scrollHeight,
+            command: $("command").offsetHeight,
+            bottom: view.lastElementChild.getBoundingClientRect().bottom
+              - view.getBoundingClientRect().bottom,
+          };
+        })()`);
       await run('$("settings").scrollTop = $("settings").scrollHeight');
       assert(await run('$("settings").scrollTop > 0'));
+      assert(
+        await run(
+          '$("settings").getBoundingClientRect().bottom <= innerHeight + 1',
+        ),
+        "The bottom of Settings must stay inside the short window",
+      );
       // Each Back step returns to the row that opened that page.
-      const top = await run('$("settings").scrollTop');
+      const before = await layout();
+      assert.equal(before.command, 42);
+      assert.equal(Math.round(before.top), before.content - before.height);
+      assert(before.bottom <= 0);
       await run(row("More") + ".click()");
+      assert.equal(await run('positions.get("main")'), before.top);
+      await check(
+        'getComputedStyle($("settings")).maxHeight === "296px" && $("command").offsetHeight === 0',
+      );
       await run(row("Instructions") + ".click()");
       await run('$("settings").querySelector(".head button").click()');
       assert(await run("document.activeElement === " + row("Instructions")));
@@ -331,10 +404,54 @@ app
         'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))',
       );
       assert(await run("document.activeElement === " + row("More")));
-      assert.equal(await run('$("settings").scrollTop'), top);
+      assert.deepEqual(
+        await layout(),
+        before,
+        "Back restores the same row and offset",
+      );
+      await run(
+        "new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))",
+      );
+      assert.deepEqual(
+        await layout(),
+        before,
+        "The row stays in place after paint",
+      );
+
+      // On a shorter display the saved position can't hide the focused row.
+      await run(row("More") + ".click()");
+      workHeight = 260;
+      await run(`
+        screen.availHeight = ${workHeight};
+        screen.dispatchEvent(new Event("change"));
+      `);
+      await check(
+        'screen.availHeight === 260 && page === "more" && $("settings").offsetHeight === 236 && Math.abs(innerHeight - 236) <= 1',
+      );
+      await run('$("settings").querySelector(".head button").click()');
+      assert(await run("document.activeElement === " + row("More")));
+      const shorter = await layout();
+      assert.equal(shorter.height, 194);
+      assert.equal(shorter.command, 42);
+      assert(shorter.top > before.top && shorter.bottom <= 0);
+      // Back can grow the page before the native window has caught up.
+      await run(row("More") + ".click()");
+      workHeight = 320;
+      assert.deepEqual(
+        await run(`
+          screen.availHeight = ${workHeight};
+          $("settings").querySelector(".head button").click();
+          [$("command").getBoundingClientRect().top, $("settings").offsetHeight];
+        `),
+        [0, 254],
+      );
+      await check("Math.abs(innerHeight - 296) <= 1");
+      assert.deepEqual(await layout(), before);
     } finally {
       screen.getDisplayMatching = matchDisplay;
-      await run("setRoom(); fit()");
+      await run(
+        'delete screen.availHeight; screen.dispatchEvent(new Event("change"))',
+      );
     }
     console.log("Every settings page fits the bar and names its buttons");
 
@@ -773,6 +890,27 @@ app
         return inside && visible;
       })`),
     );
+    // Freeze Chromium's animations at their first frame. Check the actual
+    // position, even when the pointer is still transparent.
+    const starts = await overlay.webContents.executeJavaScript(`(() => {
+      return [false, true].map(slow => {
+        document.body.replaceChildren();
+        movePointer({ x: 700, y: 600, slow });
+        const pointer = document.querySelector(".pointer");
+        for (const animation of pointer.getAnimations()) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        const { e, f } = new DOMMatrix(getComputedStyle(pointer).transform);
+        pointer.remove();
+        return [e - innerWidth * 0.7, f - innerHeight * 0.6];
+      });
+    })()`);
+    for (const offset of starts)
+      assert(
+        Math.hypot(...offset) < 74,
+        "Pointer started too far from its target: " + offset,
+      );
     // Opensky's own pointer: one at a time, with its tip on the exact place.
     overlay.webContents.send("mark", { action: "pointer", x: 100, y: 100 });
     overlay.webContents.send("mark", { action: "pointer", x: 500, y: 400 });
@@ -788,6 +926,10 @@ app
     assert.equal(tip[0], 1);
     assert(Math.hypot(tip[1], tip[2]) < 4, "The tip is off by " + tip.slice(1));
     overlay.webContents.send("clear");
+    if (process.platform === "win32")
+      await require("./check-overlay-pixels").checkOverlayPixels(
+        overlay.webContents,
+      );
     // Level and upright lines are thinner than their stroke. Don't clip them.
     const line = { action: "line", x: 300, y: 300 };
     overlay.webContents.send("mark", { ...line, w: 400, h: 1 });
@@ -913,6 +1055,16 @@ app
       'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); document.onkeydown(new KeyboardEvent("keydown", { key: "Escape" }))',
     );
     await until(() => !bar.isVisible(), "Esc to close the reply, then hide");
+    secondLaunch([], false);
+    await check('$("sheet").hidden && innerHeight === 42');
+    await run('finish({ kind: "reply", text: "Over budget. ".repeat(200) })');
+    await check(`${reply}.scrollHeight > ${reply}.clientHeight`);
+    await run(`${reply}.scrollTop = ${reply}.scrollHeight`);
+    await check(
+      `${reply}.scrollTop > 0 && $("close-reply").offsetWidth >= 30 && $("stop").hidden`,
+    );
+    await run('$("close-reply").click()');
+    await until(() => !bar.isVisible(), "Close to hide the reply and bar");
     secondLaunch([], false);
     await check(
       '$("sheet").hidden && innerWidth === 240 && innerHeight === 42',
@@ -1455,6 +1607,12 @@ app
       await check(
         "panel.scrollWidth <= panel.clientWidth && !/Your AI|Ask before/.test(panel.innerText)",
       );
+      if (language === "zh-Hant") {
+        await run('openSettings("commands")');
+        await check(
+          'panel.innerText.includes("錄影秒數") && panel.scrollWidth <= panel.clientWidth',
+        );
+      }
       await run("closeSettings()");
     }
     console.log("Korean and Chinese bar and settings passed");

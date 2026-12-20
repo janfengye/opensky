@@ -149,7 +149,7 @@ test("Whisper gets the audio, the gateway gets text and one fresh image after ea
       assert.equal(messages.at(-1).content[1].image_url.url, "screen" + frames);
       if (frames === 1) {
         assert.equal(messages.at(-1).content[0].text, "Next page please");
-        return tool([{ action: "scroll", dy: 600 }]);
+        return tool([{ action: "scroll", effect: "none", dy: 600 }]);
       }
       assert.equal(messages.at(-2).tool_call_id, "test-call");
       assert(!options.body.includes("screen1"));
@@ -166,7 +166,10 @@ test("Whisper gets the audio, the gateway gets text and one fresh image after ea
   assert.equal(bot.rate, 16000);
   await bot.voiceReady();
   await bot.ask(null, clip);
-  assert.deepEqual(events, [[{ action: "scroll", dy: 600 }], "Done"]);
+  assert.deepEqual(events, [
+    [{ action: "scroll", effect: "none", dy: 600 }],
+    "Done",
+  ]);
   assert(!JSON.stringify(bot.history).includes("screen"));
 });
 
@@ -195,9 +198,38 @@ test("Stop cancels transcription and blocks tool calls that arrive after cancell
       assert(init.signal.aborted);
       return voice
         ? json({ text: "Scroll down" })
-        : tool([{ action: "scroll", dy: 600 }]);
+        : tool([{ action: "scroll", effect: "none", dy: 600 }]);
     });
     await bot.ask(voice ? null : "Go to the end", voice ? clip : null);
+  }
+});
+
+test("gateways see the scroll limits and an invalid amount blocks the entire batch", async () => {
+  for (const dy of [5000, -3001, 250.5, "600", null]) {
+    const errors = [],
+      sent = [];
+    let schema;
+    await client(
+      async (_, options) => {
+        const { tools } = JSON.parse(options.body);
+        schema =
+          tools[0].function.parameters.properties.steps.items.properties.dy;
+        return tool([
+          { action: "press", text: "up" },
+          { action: "scroll", dy },
+        ]);
+      },
+      {
+        act: (steps) => sent.push(steps),
+        error: (message) => errors.push(message),
+      },
+    ).ask("Show me more");
+    assert.deepEqual(sent, []);
+    assert.match(errors[0], /Invalid scroll/);
+    assert.equal(schema.type, "integer");
+    assert.equal(schema.minimum, -3000);
+    assert.equal(schema.maximum, 3000);
+    assert.match(schema.description, /-3000 to 3000/);
   }
 });
 
@@ -210,7 +242,7 @@ test("gateway failures surface actionable errors without falling back to another
     );
   }
   await client(
-    async () => tool([{ action: "scroll", dy: 9000 }]),
+    async () => tool([{ action: "scroll", effect: "none", dy: 9000 }]),
     callback,
   ).ask("Show me more");
   assert.match(errors[0], /Vercel AI Gateway API key/);

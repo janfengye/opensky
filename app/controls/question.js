@@ -28,8 +28,16 @@ const macKeys = {
   enter: "Return",
   backspace: "Delete",
   delete: "Forward Delete",
+  pageup: "Page Up",
+  pagedown: "Page Down",
 };
-const otherKeys = { primary: "Ctrl", meta: "Win", enter: "Enter" };
+const otherKeys = {
+  primary: "Ctrl",
+  meta: "Win",
+  enter: "Enter",
+  pageup: "Page Up",
+  pagedown: "Page Down",
+};
 function keyNames(chord, platform = process.platform) {
   const mac = platform === "darwin";
   const names = mac ? macKeys : otherKeys;

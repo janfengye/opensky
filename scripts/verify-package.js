@@ -1,7 +1,7 @@
 // Cross-packaging needs the destination's optional Koffi dependency too.
 const { existsSync } = require("node:fs");
 const { join } = require("node:path");
-const { verifySources } = require("./verify-sources");
+const { verifySources, verifyReleaseIdentity } = require("./verify-sources");
 const { verifyPrograms } = require("./verify-programs");
 module.exports = async ({
   appOutDir,
@@ -19,9 +19,27 @@ module.exports = async ({
           "Resources",
         )
       : join(appOutDir, "resources");
+  verifyResources(root, electronPlatformName, cpu, packager.projectDir);
+};
+
+// Recheck what was downloaded using the same checks as the build hook.
+if (require.main === module) {
+  const [root, tag] = process.argv.slice(2);
+  verifyReleaseIdentity(
+    join(root, "app.asar"),
+    require("../package.json"),
+    tag,
+  );
+  verifyResources(root, process.platform, process.arch, join(__dirname, ".."));
+  console.log(
+    "Packaged app code, assets and entry point match the release checkout.",
+  );
+}
+
+function verifyResources(root, electronPlatformName, cpu, projectDir) {
   const entries = verifySources(
     join(root, "app.asar"),
-    packager.projectDir,
+    projectDir,
     electronPlatformName === "linux"
       ? ["assets/icon.png", "packaging/omarchy/opensky.lua"]
       : [],
@@ -100,4 +118,4 @@ module.exports = async ({
         name +
         ". Install dependencies on the target platform before packaging.",
     );
-};
+}

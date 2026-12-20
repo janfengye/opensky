@@ -50,7 +50,10 @@ test("local vision rejects a blank answer when no steps ran", async () => {
       [{ answer: "", steps: [] }],
       [{ answer: "   ", steps: [] }],
       [
-        { answer: "", steps: [{ action: "open", text: "YouTube" }] },
+        {
+          answer: "",
+          steps: [{ action: "open", effect: "none", text: "YouTube" }],
+        },
         { answer: "", steps: [] },
       ],
     ]) {
@@ -62,7 +65,7 @@ test("local vision rejects a blank answer when no steps ran", async () => {
   }
 });
 test("local vision can finish without text after running steps", async () => {
-  const steps = [{ action: "scroll", dy: 200 }];
+  const steps = [{ action: "scroll", effect: "none", dy: 200 }];
   const { client, events } = setup([
     { answer: "", steps },
     { answer: "", steps: [] },
@@ -71,7 +74,7 @@ test("local vision can finish without text after running steps", async () => {
   assert.deepEqual(events, [steps, "Done"]);
 });
 test("local vision sends only the latest frame and validates action feedback", async () => {
-  const steps = [{ action: "scroll", dy: 300 }];
+  const steps = [{ action: "scroll", effect: "none", dy: 300 }];
   const { client, calls, events } = setup([
     { answer: "", steps },
     { answer: "At the next heading", steps: [] },
@@ -93,7 +96,7 @@ test("Ollama and Studio attach hints to the current image only", async () => {
     ];
     const { client, calls, events } = setup(
       [
-        { answer: "", steps: [{ action: "scroll", dy: 300 }] },
+        { answer: "", steps: [{ action: "scroll", effect: "none", dy: 300 }] },
         { answer: "Done", steps: [] },
       ],
       {
@@ -105,6 +108,10 @@ test("Ollama and Studio attach hints to the current image only", async () => {
     );
     await client.ask("read");
     assert.equal(calls.length, 2);
+    assert.match(
+      calls[0].messages[0].content,
+      /"action":"scroll","dy":600,"effect":"none"/,
+    );
     for (const [index, { messages }] of calls.entries()) {
       const user = messages.at(-1);
       const hint = index ? "updated controls" : "first controls";
@@ -160,7 +167,12 @@ test("Chinese pointing stays label-only on local vision fallback", async () => {
   for (const provider of ["ollama", "studio"]) {
     const options = { provider, language: "zh-Hant" };
     const click = setup(
-      [{ answer: "", steps: [{ action: "click", x: 502, y: 193 }] }],
+      [
+        {
+          answer: "",
+          steps: [{ action: "click", effect: "none", x: 502, y: 193 }],
+        },
+      ],
       options,
     );
     await click.client.ask("指出静音按钮");
@@ -192,8 +204,8 @@ test("local vision turns off thinking so the token budget goes to the answer", a
 });
 test("local vision rejects unsupported model actions without executing them", async () => {
   const { client, calls, events } = setup([
-    { answer: "", steps: [{ action: "shell" }] },
-    { answer: "", steps: [{ action: "shell" }] },
+    { answer: "", steps: [{ action: "shell", effect: "none" }] },
+    { answer: "", steps: [{ action: "shell", effect: "none" }] },
   ]);
   await client.ask("look");
   assert.deepEqual(events, ["Unsupported action"]);

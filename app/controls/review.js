@@ -7,6 +7,7 @@ const {
   nativeImage,
 } = require("electron");
 const { question } = require("./question");
+const { clickPatch } = require("./map");
 const { everywhere, onTop } = require("../visibility");
 
 // Compare the same patch of the proposed and current view. This catches a
@@ -31,8 +32,8 @@ function region(frame, step, marker, area) {
     });
   }
   if (!step.action.includes("click")) return image;
-  const w = Math.min(240, width),
-    h = Math.min(108, height);
+  const w = Math.min(clickPatch.width, width),
+    h = Math.min(clickPatch.height, height);
   const x = Math.min(
     width - w,
     Math.max(0, Math.round((step.x * width) / 1000 - w / 2)),

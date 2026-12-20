@@ -132,8 +132,8 @@ function linux(env = process.env, exec = run) {
     if (!hypr && env.WAYLAND_DISPLAY)
       throw Error("Input requires GNOME, Hyprland or an X11 session.");
   }
-  async function dispatch(expr) {
-    const output = await exec("hyprctl", ["dispatch", expr]);
+  async function dispatch(expr, ...options) {
+    const output = await exec("hyprctl", ["dispatch", expr], ...options);
     if (output.toString().trim() !== "ok")
       throw Error("Hyprland rejected the action. Check your Hyprland version.");
   }
@@ -160,8 +160,32 @@ function linux(env = process.env, exec = run) {
               ? id
               : null;
           },
-    async release() {
-      if (hypr) await dispatch("hl.dsp.focus({ last = true })");
+    async activeWindow(signal) {
+      if (!hypr) return null;
+      const data = await exec(
+        "hyprctl",
+        ["-j", "activewindow"],
+        undefined,
+        signal,
+      );
+      let window;
+      try {
+        window = JSON.parse(data);
+      } catch {
+        // A parse error may include the title of a private document.
+        return null;
+      }
+      const { pid, address } = window ?? {};
+      return Number.isSafeInteger(pid) &&
+        pid > 0 &&
+        typeof address === "string" &&
+        /^0x[1-9a-f][0-9a-f]{0,15}$/i.test(address)
+        ? { pid, address }
+        : null;
+    },
+    async release(signal) {
+      if (hypr)
+        await dispatch("hl.dsp.focus({ last = true })", undefined, signal);
     },
     async cursor() {
       const { x, y } = JSON.parse(await exec("hyprctl", ["-j", "cursorpos"]));
@@ -260,13 +284,16 @@ function linux(env = process.env, exec = run) {
     async type(text, signal) {
       supported();
       if (hypr) await exec("wtype", ["-"], text, signal);
-      else
+      else {
+        // xdotool temporarily maps characters outside the keyboard layout.
+        // Give the receiving app time to read the key before it is unmapped.
         await exec(
           "xdotool",
-          ["type", "--clearmodifiers", "--delay", "0", "--file", "-"],
+          ["type", "--clearmodifiers", "--delay", "12", "--file", "-"],
           text,
           signal,
         );
+      }
     },
   };
 }

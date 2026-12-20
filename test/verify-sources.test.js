@@ -4,7 +4,10 @@ const fs = require("node:fs");
 const { tmpdir } = require("node:os");
 const { dirname, join } = require("node:path");
 const asar = require("@electron/asar");
-const { verifySources } = require("../scripts/verify-sources");
+const {
+  verifySources,
+  verifyReleaseIdentity,
+} = require("../scripts/verify-sources");
 
 async function fixture(t, extra) {
   const dir = fs.mkdtempSync(join(tmpdir(), "opensky-package-"));
@@ -19,6 +22,10 @@ async function fixture(t, extra) {
   fs.writeFileSync(join(project, "app", "controls", "review.js"), "original");
   fs.writeFileSync(join(project, "app", "helper.py"), "original");
   fs.writeFileSync(join(project, "assets", "icon.png"), Buffer.from([0, 255]));
+  fs.writeFileSync(
+    join(project, "package.json"),
+    JSON.stringify({ name: "opensky", main: "app/main.js", version: "1.2.3" }),
+  );
   if (extra) fs.writeFileSync(join(project, extra), "fixture");
   await asar.createPackageWithOptions(project, archive, { unpack: "**/*.py" });
   return { project, archive, verify: () => verifySources(archive, project) };
@@ -64,4 +71,22 @@ test("packaging verifies external resources against the build inputs", async (t)
   check();
   fs.writeFileSync(output, "modified");
   assert.throws(check, /External resource differs/);
+});
+
+test("the downloaded app must match the release tag and reviewed entry point", async (t) => {
+  const { archive } = await fixture(t);
+  const manifest = { name: "opensky", main: "app/main.js", version: "1.2.3" };
+  const check = (tag, source = manifest) =>
+    verifyReleaseIdentity(archive, source, tag);
+  check("v1.2.3");
+  for (const tag of [undefined, "1.2.3", "v1.2.4", "v1.2.3-beta"])
+    assert.throws(() => check(tag), /tag/);
+  for (const patch of [
+    { name: "another" },
+    { main: "app/other.js" },
+    { version: "1.2.4" },
+  ]) {
+    const source = { ...manifest, ...patch };
+    assert.throws(() => check("v" + source.version, source), /manifest/);
+  }
 });

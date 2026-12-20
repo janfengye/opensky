@@ -546,7 +546,9 @@ button.ln:disabled {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Even a tiny duration starts a transition on every property, leaving
+       the previous layout in place when Settings restores its scroll. */
+    transition: none !important;
   }
   /* A still spinner would look broken. Let it step slowly instead. */
   .st.go {

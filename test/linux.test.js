@@ -19,6 +19,34 @@ test("X11 reads the actual keyboard focus and rejects ambiguous window IDs", asy
   for (output of ["", "0", "1", "11\n22", "-42", "4294967296", "unknown"])
     assert.equal(await driver.keyboardTarget(controller.signal), null);
 });
+test("Hyprland focus recovery only keeps a valid window address and process", async () => {
+  const { signal } = new AbortController();
+  let output = JSON.stringify({
+    address: "0xabc123",
+    pid: 123,
+    title: "private",
+  });
+  const driver = linux(hypr, async (file, args, input, token) => {
+    assert.equal(file, "hyprctl");
+    assert.deepEqual(args, ["-j", "activewindow"]);
+    assert.equal(token, signal);
+    return Buffer.from(output);
+  });
+  assert.deepEqual(await driver.activeWindow(signal), {
+    address: "0xabc123",
+    pid: 123,
+  });
+  for (output of [
+    "private",
+    "{}",
+    "null",
+    '{"address":"0x0","pid":1}',
+    '{"address":"0x12","pid":0}',
+    '{"address":"0x13 x","pid":11}',
+  ])
+    assert.equal(await driver.activeWindow(signal), null);
+});
+
 test("map a rotated, fractional-scale Hyprland monitor to logical coordinates", async () => {
   const output = {
     name: "DP-2",
@@ -82,7 +110,7 @@ test("X11 uses xdotool, other Wayland compositors never fall through to X11 inpu
     ["xdotool", ["key", "--clearmodifiers", "alt+Tab"], undefined, signal],
     [
       "xdotool",
-      ["type", "--clearmodifiers", "--delay", "0", "--file", "-"],
+      ["type", "--clearmodifiers", "--delay", "12", "--file", "-"],
       "hello",
       signal,
     ],

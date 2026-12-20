@@ -1,3 +1,7 @@
+// The area around a click used for both visual comparison and deciding
+// when to finish a slow approach without hovering over the target first.
+const clickPatch = { width: 240, height: 108 };
+
 // The public representation never includes native IDs, window titles, input
 // values or process handles. Keep the original record for local hit testing.
 const roles = new Set([
@@ -146,6 +150,7 @@ function findLabel(items, { label, button }) {
   return matches.length === 1 ? matches[0] : null;
 }
 module.exports = {
+  clickPatch,
   controlMap,
   focusData,
   hints,

@@ -186,7 +186,7 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
       threadId: "t",
       turnId,
       tool: "desktop",
-      arguments: { steps: [{ action: "wait" }] },
+      arguments: { steps: [{ action: "wait", effect: "none" }] },
     },
   });
   const done = (id) => ({
@@ -212,7 +212,7 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
   send(start(6), call(11, "5"), call(12, "6"));
   await asking;
   await tick();
-  assert.deepEqual(actions, [[{ action: "wait" }]]);
+  assert.deepEqual(actions, [[{ action: "wait", effect: "none" }]]);
   assert.deepEqual(
     responses.map((m) => [m.id, m.result.success]),
     [

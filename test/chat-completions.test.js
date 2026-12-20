@@ -87,7 +87,9 @@ test("a truncated JSON tool reply cannot dispatch actions or capture a follow-up
   const errors = [],
     actions = [];
   let frames = 0;
-  const args = JSON.stringify({ steps: [{ action: "scroll", dy: 90 }] });
+  const args = JSON.stringify({
+    steps: [{ action: "scroll", effect: "none", dy: 90 }],
+  });
   const client = makeClient(async () => toolResponse(args, "length"), errors);
   client.frame = async () => "screen-" + ++frames;
   client.act = async (steps) => actions.push(steps);

@@ -1,4 +1,5 @@
 const { serviceName } = require("./ai");
+const { googleLocationError } = require("./trouble");
 const { wholeMessage } = require("./chat-stream");
 const {
   normalizeBaseUrl,
@@ -29,6 +30,34 @@ class Refused extends Error {
   }
 }
 class Unusable extends Error {}
+// A Google 400 can mean the service is unavailable in this location.
+// Read only a small error envelope, within the existing key-check deadline.
+async function googleRejection(body, signal) {
+  if (!body?.getReader) return;
+  const reader = body.getReader();
+  const cancel = () => reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const bytes = Buffer.alloc(4096);
+    let size = 0;
+    while (!signal.aborted) {
+      const { done, value } = await reader.read();
+      if (signal.aborted) return;
+      if (done) {
+        const result = JSON.parse(bytes.toString("utf8", 0, size));
+        return googleLocationError(result?.error?.message);
+      }
+      if (size + value.byteLength > bytes.length) return;
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {
+    // A malformed or interrupted reply is still a refusal.
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    reader.releaseLock();
+  }
+}
 async function checkKey(id, model, key, request = fetch) {
   const service = serviceName(id);
   const values = { service };
@@ -46,6 +75,7 @@ async function checkKey(id, model, key, request = fetch) {
           messages: [{ role: "user", content: "Hi" }],
         }),
       };
+  const signal = AbortSignal.timeout(10000);
   const response = await request(url, {
     ...init,
     headers: {
@@ -53,15 +83,20 @@ async function checkKey(id, model, key, request = fetch) {
       ...(init.body ? { "Content-Type": "application/json" } : {}),
     },
     redirect: "error",
-    signal: AbortSignal.timeout(10000),
+    signal,
   }).catch(() => {
     throw new Refused(
       "Couldn’t reach {service}. Check your internet connection, then try again.",
       values,
     );
   });
-  response.body?.cancel().catch(() => {});
   const { status } = response;
+  const location =
+    header === "x-goog-api-key" &&
+    status === 400 &&
+    (await googleRejection(response.body, signal));
+  response.body?.cancel().catch(() => {});
+  if (location) throw new Refused(location);
   if (status === 401 || status === 403 || (header && status === 400))
     throw new Refused(
       "{service} didn’t accept this key. Copy the whole key and try again.",
@@ -215,7 +250,8 @@ async function inspectServer(address, key, request = fetch, name = "") {
   const list = await serverRequest(root, listPath, key, request).catch(
     (error) => {
       if (error instanceof Refused) throw error;
-      if ([404, 405, 501].includes(error.status)) return {};
+      // A server can reject the list request but still accept a named model.
+      if ([400, 404, 405, 422, 501].includes(error.status)) return {};
       throw new Refused("No answer from this address.");
     },
   );

@@ -108,11 +108,14 @@ function layout(items, { width, height }) {
 class Numbers {
   constructor({ guard, size, show, hide, click, expire }) {
     Object.assign(this, { guard, size, show, hide, click, expire });
+    this.revision = 0;
   }
   get active() {
     return !!this.targets;
   }
   clear(keepAccess = false) {
+    // A snapshot or a preview can still be loading with no badges visible.
+    this.revision++;
     if (!this.active) return;
     clearTimeout(this.timer);
     this.targets = null;
@@ -123,9 +126,10 @@ class Numbers {
     const { guard } = this;
     if (command === "show") {
       this.clear();
+      const { revision } = this;
       const { signal } = guard;
       const items = await guard.map();
-      if (signal.aborted) return;
+      if (signal.aborted || this.revision !== revision) return;
       const { points, targets } = layout(items, this.size());
       if (!targets.length)
         return "No supported controls found in the active window.";
@@ -151,9 +155,11 @@ class Numbers {
     // Consume the list before awaiting approval. The guard still needs the
     // original native references to check the exact control and window.
     this.clear(true);
+    const { revision } = this;
     const { signal } = guard;
     await guard.select({ ...item, number: command });
     signal.throwIfAborted();
+    if (this.revision !== revision) return;
     await this.click({ action: "click", x: item.x, y: item.y });
     return "Done";
   }

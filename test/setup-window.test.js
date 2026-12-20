@@ -304,3 +304,28 @@ test("a setup window closed before the fallback stays closed", (t) => {
   state.later();
   assert.equal(state.shown, 0);
 });
+
+test("with no free shortcut, setup names the menu bar on a Mac", () => {
+  for (const [platform, place] of [
+    ["darwin", "menu bar"],
+    ["win32", "tray"],
+    ["linux", "tray"],
+  ]) {
+    const prefs = { platform, shortcutKeys: [], permissions: {} };
+    const context = renderSetup(prefs, () => new Promise(() => {}));
+    Object.assign(context, require("../app/ai"));
+    const live = context.document.getElementById("live");
+    context.go("shortcut");
+    assert.equal(context.heading, "Open it from the " + place, platform);
+    context.go("ready");
+    assert.equal(context.heading, "Opensky is ready", platform);
+    assert(
+      live.textContent.startsWith(
+        "Opensky is ready. Open it from the " +
+          place +
+          " whenever you need it.",
+      ),
+      platform + ": " + live.textContent,
+    );
+  }
+});

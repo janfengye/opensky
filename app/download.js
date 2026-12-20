@@ -71,6 +71,9 @@ async function download(
     } finally {
       clearTimeout(timer);
       await handle.close();
+      // An overlong response is corrupt even if a previous chunk ended
+      // exactly at the expected length. Never resume from that prefix.
+      if (have > size) fs.rmSync(part, { force: true });
     }
     if (signal?.aborted) throw new DownloadError("cancelled");
     if (have < size) throw new DownloadError("stopped");

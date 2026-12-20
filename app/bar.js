@@ -1,9 +1,11 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const panel = $("bar");
+const closeReply = $("close-reply");
 let practice = "";
 const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
 const wave = new Wave($("wave"));
+closeReply.append(draw("close"));
 $("go").append(draw("mic"));
 $("stop").append(draw("stop"));
 
@@ -57,6 +59,7 @@ function resize(width, height) {
   sky.send("resize", width, height);
 }
 function fit() {
+  setRoom();
   const width = wantedWidth();
   panel.style.width = width + "px";
   const height = panel.offsetHeight;
@@ -66,13 +69,14 @@ function fit() {
   shrink = setTimeout(() => resize(width, panel.offsetHeight || height), 430);
 }
 new ResizeObserver(fit).observe(panel);
-// Long pages scroll inside the sheet, so the bar stays in reach.
+// Moving to a shorter display can leave the panel itself unchanged. Fit
+// open pages on a screen change and read the work area when opening one.
 function setRoom() {
   const room = Math.max(160, (screen.availHeight || 800) - 24);
-  $("settings").style.maxHeight = room + "px";
-  $("sheet").style.maxHeight = room - 42 + "px";
+  panel.style.setProperty("--room", room + "px");
 }
 setRoom();
+screen.addEventListener?.("change", fit);
 
 function announce(text) {
   if ($("live").textContent !== text) $("live").textContent = text;
@@ -80,7 +84,8 @@ function announce(text) {
 function refresh() {
   const typed = !!input.value.trim();
   const idle = mode === "idle";
-  const running = voice || busy || ["listening", "working"].includes(mode);
+  const running =
+    voice || busy || ["listening", "working", "waiting"].includes(mode);
   const recording = mode === "recording";
   panel.classList.toggle(
     "wide",
@@ -89,10 +94,13 @@ function refresh() {
   panel.classList.toggle("listening", mode === "listening");
   panel.classList.toggle("heard", mode === "listening" && !!said);
   input.hidden = !idle;
-  input.placeholder =
-    !$("sheet").hidden && $("sheet").dataset.kind === "reply"
-      ? tr("Ask a follow-up…")
-      : hint || tr("Ask Opensky…");
+  const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
+  input.placeholder = hasReply
+    ? tr("Ask a follow-up…")
+    : hint || tr("Ask Opensky…");
+  closeReply.hidden = !hasReply || !idle || running;
+  closeReply.title = tr("Close");
+  closeReply.setAttribute("aria-label", closeReply.title);
   $("words").hidden = idle || (mode === "listening" && !said);
   $("words").textContent = said;
   $("rec").hidden = !recording;
@@ -471,6 +479,12 @@ function typeInstead(e) {
   refresh();
   input.focus();
 }
+closeReply.onclick = () => {
+  if (closeReply.hidden || $("sheet").dataset.kind !== "reply") return;
+  closeSheet();
+  refresh();
+  sky.send("hide");
+};
 $("stop").onclick = () => sky.send("stop");
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
@@ -521,7 +535,13 @@ function capture() {
     const s = await navigator.mediaDevices
       .getDisplayMedia({ video: { frameRate: 24 }, audio: false })
       .catch((cause) => {
-        throw Error("Opensky couldn’t see the screen.", { cause });
+        // The source can fail even when Windows already allows sharing.
+        throw Error(
+          prefs?.platform === "win32" && cause?.name === "NotReadableError"
+            ? "Opensky couldn’t see the screen. Check screen capture in Windows Settings."
+            : "Opensky couldn’t see the screen.",
+          { cause },
+        );
       });
     if (v !== displayVersion) {
       s.getTracks().forEach((t) => t.stop());

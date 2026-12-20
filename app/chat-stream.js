@@ -103,20 +103,28 @@ function appendTool(call, part) {
 
 // The message in a reply that arrived in one piece, if the model finished it.
 function wholeMessage(result) {
-  const choice = result?.choices?.[0];
-  const message = choice?.message;
-  if (!message) return message;
+  if (result == null) return;
+  if (!object(result) || result.error != null || result.type === "error")
+    invalid();
+  const { choices } = result;
+  if (choices === undefined) return;
+  if (!Array.isArray(choices) || choices.length > 1) invalid();
+  if (!choices.length) return;
+  const [choice] = choices;
+  if (!object(choice)) invalid();
+  const { message } = choice;
+  if (message != null && !object(message)) invalid();
   // Some gateways omit finish_reason. When present, it must match the
   // reply before we save an answer in history or dispatch a tool.
-  const expected = message.tool_calls?.length ? "tool_calls" : "stop";
+  const expected = message?.tool_calls?.length ? "tool_calls" : "stop";
   if (
-    !Array.isArray(result.choices) ||
-    result.choices.length !== 1 ||
-    result.error != null ||
-    result.type === "error" ||
     choice.error != null ||
     (choice.index !== undefined && choice.index !== 0) ||
-    (choice.finish_reason !== undefined && choice.finish_reason !== expected) ||
+    (choice.finish_reason !== undefined && choice.finish_reason !== expected)
+  )
+    invalid();
+  if (message == null) return message;
+  if (
     message.error != null ||
     message.refusal ||
     (message.role != null && message.role !== "assistant") ||

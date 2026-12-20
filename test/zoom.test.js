@@ -72,6 +72,21 @@ function chat(steps, id) {
   return Response.json({ choices: [{ message }] });
 }
 
+test("model tools need a known effect on every step before the first action", async () => {
+  for (const effect of [undefined, null, "unknown", 0]) {
+    const { callbacks, log } = setup();
+    const client = new CustomGateway("", callbacks, async () =>
+      chat([click, { action: "press", text: "Enter", effect }], "bad"),
+    );
+    await client.ask("Select the item and continue");
+    assert.deepEqual(log.actions, []);
+    assert.deepEqual(log.errors, ["The model sent an invalid response."]);
+    client.close();
+  }
+  // A built-in command does not come from the model's tool protocol.
+  assert.doesNotThrow(() => validate([{ action: "scroll", dy: 300 }]));
+});
+
 test("only a close-up is sent while the desktop stays bound to the matching full frame", async () => {
   const { callbacks, log } = setup();
   const requests = [];
@@ -186,18 +201,18 @@ test("only one point on the close-up can be acted upon and bindings are single u
   for (const steps of [
     [zoom],
     [click, click],
-    [{ action: "click" }],
-    [{ action: "type", text: "word" }],
-    [{ action: "copy_region", ...region }],
+    [{ action: "click", effect: "none" }],
+    [{ action: "type", effect: "none", text: "word" }],
+    [{ action: "copy_region", effect: "none", ...region }],
     [{ ...click, x: 1000 }],
     [{ ...click, y: 1001 }],
   ])
     assert.throws(() => view.resolve(steps));
   const label = { ...click, action: "label", text: "Find" };
   assert.deepEqual(view.resolve([label]).steps, [{ ...label, x: 700, y: 280 }]);
-  const box = { action: "box", x: 0, y: 200, w: 500, h: 300 };
+  const box = { action: "box", effect: "none", x: 0, y: 200, w: 500, h: 300 };
   assert.deepEqual(view.resolve([box]).steps, [
-    { action: "box", x: 600, y: 280, w: 100, h: 45 },
+    { action: "box", effect: "none", x: 600, y: 280, w: 100, h: 45 },
   ]);
   const sensitive = { ...click, effect: "delete" };
   const { steps } = view.resolve([sensitive]);

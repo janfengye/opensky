@@ -1,6 +1,6 @@
 // Only request/response vision connections can return a close-up as their
 // next (and only) image. The executor never accepts a zoom action.
-const { tool, validate } = require("./commands");
+const { tool, validate, validateModel } = require("./commands");
 
 const zoomInstructions =
   ' If a small target is unclear, inspect it first. Use zoom alone in steps, for example [{"action":"zoom","x":400,"y":300,"w":200,"h":150,"effect":"none"}]. Give the top left and size as whole numbers on the 0–1000 full screen. Keep w and h between 10 and 500 and the rectangle inside the screen. This only reads the screen. At most three close-ups per request.';
@@ -186,7 +186,7 @@ class View {
       const { x, y, w, h } = step;
       return { box: { x, y, w, h } };
     }
-    const checked = validate(batch);
+    const checked = validateModel(batch);
     if (!this.region) return { steps: checked };
     if (checked.length !== 1) throw Error("Unsupported action");
     return {

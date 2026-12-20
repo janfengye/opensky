@@ -250,6 +250,59 @@ test("a cancelled snapshot cannot show late badges", async (t) => {
   assert(!events.some(Array.isArray));
 });
 
+test("clearing or hiding numbers while controls load discards the snapshot", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const action of ["clear", "hide"]) {
+    const { numbers, guard, events } = setup(t);
+    const read = Promise.withResolvers();
+    guard.access.run = () => read.promise;
+    numbers.expire = assert.fail;
+    const pending = numbers.run("show");
+    if (action === "clear") numbers.clear();
+    else assert.equal(await numbers.run(action), "Numbers hidden.");
+    read.resolve({ window: "local", controls: [save] });
+    assert.equal(await pending, undefined);
+    t.mock.timers.tick(20000);
+    assert.equal(numbers.active, false);
+    assert.deepEqual(events, []);
+  }
+});
+
+test("only the newest number list can be shown and expire", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { numbers, guard, events } = setup(t);
+  const slow = Promise.withResolvers();
+  const read = guard.access.run;
+  let expired = 0;
+  numbers.expire = () => expired++;
+  guard.access.run = () => slow.promise;
+  const pending = numbers.run("show");
+  guard.access.run = read;
+  await numbers.run("show");
+  t.mock.timers.tick(10000);
+  slow.resolve({ window: "old", controls: [save] });
+  assert.equal(await pending, undefined);
+  assert.equal(numbers.targets.length, 2);
+  assert.equal(events.filter(Array.isArray).length, 1);
+  t.mock.timers.tick(10000);
+  assert.equal(numbers.active, false);
+  t.mock.timers.tick(10000);
+  assert.equal(expired, 1);
+});
+
+test("hiding numbers while the preview loads prevents a late review", async (t) => {
+  const { numbers, guard, events } = setup(t);
+  await numbers.run("show");
+  const picture = Promise.withResolvers();
+  guard.read = () => picture.promise;
+  const choosing = numbers.run(1);
+  await new Promise(setImmediate);
+  await numbers.run("hide");
+  picture.resolve("same");
+  assert.equal(await choosing, undefined);
+  assert.ok(!events.some((e) => e[0] === "review" || e[0] === "press"));
+});
+
 test("a link that changes during review fails the final native check", async (t) => {
   const { numbers, state, events } = setup(t, [{ ...save, role: "link" }]);
   await numbers.run("show");

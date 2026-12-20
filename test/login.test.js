@@ -1,11 +1,20 @@
-const { test } = require("node:test");
+const { test, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { Login, LOGIN_FLAG } = require("../app/login");
 
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), "opensky-login-"));
+// Each test makes its own folders. Remove them all when the file is done.
+const folders = [];
+const temp = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-login-"));
+  folders.push(dir);
+  return dir;
+};
+after(() => {
+  for (const dir of folders) fs.rmSync(dir, { recursive: true, force: true });
+});
 const desktop = (xdg) => path.join(xdg, "autostart", "opensky.desktop");
 
 // Read an Exec line the way a session does: unescape the desktop entry string

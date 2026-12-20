@@ -27,3 +27,8 @@ grep -F '(runtime)' <<< "$signature"
 xcrun stapler validate "$app"
 spctl --assess --type execute --verbose=2 "$app"
 shasum -a 256 "$archive"
+if [[ "${2:-}" == --test-release ]]; then
+  cd "$GITHUB_WORKSPACE"
+  bash scripts/test-release.sh "$app/Contents/Resources"
+  xcrun swift scripts/check-mac-release.swift "$app"
+fi

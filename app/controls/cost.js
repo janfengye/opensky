@@ -168,15 +168,31 @@ function key(step, app, platform) {
       return null;
     return "delete";
   }
-  if (mail.test(app?.id) && chord === "primary+shift+d") return "send";
-  if (chord === "primary+alt+v") return "move";
+  if (!commands.test(chord)) return editing.test(chord) ? null : "unknown";
+  // Match the held keys, without changing the chord shown or sent. Keep
+  // unfamiliar combinations above on the stricter "unknown" review path.
+  const modifiers = chord.split("+");
+  const key = modifiers.pop();
+  const ctrl = modifiers.includes("ctrl");
+  const primary =
+    modifiers.includes("primary") || (platform !== "darwin" && ctrl);
+  if (
+    key === "d" &&
+    primary &&
+    modifiers.includes("shift") &&
+    mail.test(app?.id)
+  )
+    return "send";
+  if (key === "v" && primary && modifiers.includes("alt")) return "move";
   // A pasted line break runs the command in front of it.
   if (
-    (!app || terminals.test(app.id)) &&
-    /^(?:primary|ctrl)\+(?:shift\+)?v$/.test(chord)
+    key === "v" &&
+    (primary || ctrl) &&
+    !modifiers.includes("alt") &&
+    (!app || terminals.test(app.id))
   )
     return app ? "run" : "unknown";
-  return editing.test(chord) || commands.test(chord) ? null : "unknown";
+  return null;
 }
 
 // Returns why this step could cost something, or null if it couldn't.

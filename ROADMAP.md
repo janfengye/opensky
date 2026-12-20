@@ -4,9 +4,11 @@
 
 Until 31 December 2026, we’re focusing on fixing bugs instead of adding new features. [Here’s why, and how you can help](ANNOUNCEMENT.md).
 
-The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. Follow [#144](https://github.com/saadkamal/opensky/issues/144) for progress and to discuss priorities.
+The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.7 and reliability
+## Now · 0.9.8 and reliability
+
+[Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8) understands “Stop” and “Stop listening” as standalone requests when Whisper transcribes your voice locally. It waits briefly for a newly selected tab to display its document. This release also fixes missed arrow keys and focus changes on Windows, a GNOME AppImage startup failure and Mac setup instructions when every shortcut is taken.
 
 [Opensky 0.9.7](https://github.com/saadkamal/opensky/releases/tag/v0.9.7) can check which tab is selected before a saved workflow clicks **Next**. A model needs a fresh screen before a second click and can request a close-up of small controls on supported connections. You can also [work in a separate browser window](docs/browser.md). Our [desktop checks](docs/desktop-benchmarks.md) now score what the test app received and where it finished.
 
@@ -54,4 +56,4 @@ Native speakers can [review a translated guide](https://github.com/saadkamal/ope
 
 Pick one case above. A single result, including a success, helps. Reply on the linked issue with the download version or source commit, OS, steps and outcome. Use sample data. [Report vulnerabilities privately](SECURITY.md). If you want to write a fix, [check for work in progress](CONTRIBUTING.md) first.
 
-The [maintainer](GOVERNANCE.md) updates this page when priorities change. In [#144](https://github.com/saadkamal/opensky/issues/144) we’ll distinguish **released**, **merged on main** and **needs testing**, credit contributors and name the next test. Release dates depend on verification.
+The [maintainer](GOVERNANCE.md) updates this page when priorities change. Each issue or pull request records what was tested, who contributed and what still needs testing. Check the [release notes](https://github.com/saadkamal/opensky/releases) to see when a merged fix reaches the app. Release dates depend on verification.

@@ -1,10 +1,11 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { EventEmitter } = require("node:events");
+const { EventEmitter, once } = require("node:events");
 const { PassThrough } = require("node:stream");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const { createAdapter, createKeys } = require("../app/controls/windows");
 const { Guard } = require("../app/controls/guard");
+const { Access } = require("../app/controls/platform");
 
 const window = "a".repeat(64);
 const control = {
@@ -514,6 +515,38 @@ test("Windows says which control gets the keys from one helper", async () => {
   assert.equal(child.killed, true);
 });
 
+test("Windows reuses a ready focus reader between turns and closes it with its owner", async (t) => {
+  const desk = await ready(keys());
+  const { adapter, children } = desk;
+  t.after(() => adapter.dispose());
+  const access = new Access(null, 100, new Access(adapter, 100));
+  const first = access.focus();
+  await turn();
+  access.close({ keepWarm: true });
+  assert.equal(await first, null);
+  assert(!children[0].killed);
+  const second = access.focus();
+  await turn();
+  assert.equal(children.length, 1);
+  // A late reply for the cancelled turn cannot settle the new query.
+  children[0].answer(null, 2);
+  children[0].answer(focus);
+  assert.deepEqual(await second, focus);
+
+  const pending = access.focus();
+  await turn();
+  access.close();
+  assert.equal(await pending, null);
+  assert.equal(children[0].killed, true);
+  access.close();
+  access.warm();
+  await turn();
+  assert.equal(children.length, 2);
+  assert.deepEqual(children[1].asked, [{ follow: true, id: 5 }]);
+  access.close();
+  assert.equal(children[1].killed, true);
+});
+
 async function ready(desk) {
   desk.adapter.warm();
   await turn();
@@ -741,6 +774,34 @@ test(
       result.stdout.trim().split(/\r?\n/).map(JSON.parse),
       ask.map(({ id }) => ({ id, focus: null })),
     );
+  },
+);
+
+test(
+  "Windows Stop releases the real keyboard helper during and after warmup",
+  { skip: process.platform !== "win32", timeout: 30000 },
+  async (t) => {
+    const children = [];
+    const adapter = createKeys((...args) => {
+      const child = spawn(...args);
+      children.push(child);
+      return child;
+    });
+    t.after(() => adapter.dispose());
+    const access = new Access(null, undefined, new Access(adapter));
+    for (const ready of [false, true]) {
+      // Warming the reader never asks about an actual desktop window.
+      access.warm();
+      const child = children.at(-1);
+      const closed = once(child, "close");
+      if (ready) await once(child.stdout, "data");
+      access.close({ keepWarm: true });
+      assert.equal(child.killed, false);
+      access.close();
+      await closed;
+      assert.equal(child.killed, true);
+    }
+    assert.equal(children.length, 2);
   },
 );
 

@@ -74,9 +74,10 @@ function desktop(app, name) {
     patchMatches: (a, b) => a === b,
     delay: async () => {},
     reviewMode: () => "never",
-    async approve({ item }) {
-      reviews.push(item?.target.control.id);
-      if (app.review) return app.review(item?.target.control.id, guard);
+    async approve({ item, step }) {
+      const id = step.action === "type" ? "type" : item?.target.control.id;
+      reviews.push(id);
+      if (app.review) return app.review(id, guard);
       if (name === "stop") guard.reset();
       if (name === "takeover") taken = true;
       if (name === "focus") foreground = "elsewhere";
@@ -118,14 +119,17 @@ function desktop(app, name) {
       await verify();
       if (!action) continue;
       validate([action]);
-      if (action.action !== "click") throw Error("Unexpected fixture action");
+      const typing = action.action === "type" && app.type;
+      if (action.action !== "click" && !typing)
+        throw Error("Unexpected fixture action");
       const before = await guard.before(action, verify, {
         requireReview: true,
       });
       if (!before.pressed) {
         await guard.recheck(before, action);
         await verify();
-        await app.click(action.x, action.y);
+        if (typing) await app.type(action.text);
+        else await app.click(action.x, action.y);
       }
       await guard.after(action, batch[index + 1], {
         arrived: !before.pressed,

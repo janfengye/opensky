@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setImmediate: flush } = require("node:timers/promises");
 const { Gemini } = require("../app/gemini");
+const { trouble } = require("../app/trouble");
 const { translate } = require("../app/i18n");
 const { typeWindowsText } = require("../app/input-guard");
 const {
@@ -15,7 +16,9 @@ const {
 const image = "data:image/jpeg;base64,";
 const blue = image + "Ymx1ZQ==",
   red = image + "cmVk";
-const label = [{ action: "label", x: 500, y: 500, text: "Red" }];
+const label = [
+  { action: "label", effect: "none", x: 500, y: 500, text: "Red" },
+];
 const call = { id: "one", name: "desktop", args: { steps: label } };
 class Socket extends EventEmitter {
   readyState = 0;
@@ -176,6 +179,66 @@ test("Gemini audio keeps its initial control lookup local and skips idle video",
   );
 });
 
+test("a spoken Gemini click stays bound to the request even as live video changes", async (t) => {
+  const { Guard } = require("../app/controls/guard");
+  for (const moved of [true, false]) {
+    let frame = blue;
+    const clicks = [],
+      observed = [];
+    const guard = new Guard({
+      bounds: () => ({ x: 0, y: 0, width: 800, height: 600 }),
+      access: {
+        close() {},
+        run: async () => ({ window: "sample", controls: [] }),
+      },
+      reviewMode: () => "never",
+      approve: assert.fail,
+      read: async () => frame,
+      patchMatches: (a, b) => a === b,
+    });
+    const { bot, errors } = setup(t, "gemini", {
+      frame: async () => frame,
+      observe: (image, share = true) => {
+        observed.push([image, share]);
+        return guard.observe(image, share);
+      },
+      bind: (image) =>
+        guard.bind(image, async ([step], check) => {
+          const before = await guard.before(step, check);
+          await guard.recheck(before, step);
+          check();
+          clicks.push(image);
+          frame = red;
+        }),
+      act: assert.fail,
+    });
+    const ws = await start(bot);
+    bot.audio(Buffer.alloc(640));
+    await flush();
+    ws.message({
+      serverContent: { inputTranscription: { text: "Click Edit" } },
+    });
+    if (moved) frame = red;
+    await bot.screen.update(true);
+    ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+    const steps = [{ action: "click", x: 500, y: 300, effect: "none" }];
+    ws.message({ toolCall: { functionCalls: [{ ...call, args: { steps } }] } });
+    await flush();
+    assert.deepEqual(clicks, moved ? [] : [blue]);
+    assert.deepEqual(
+      observed,
+      moved
+        ? [[blue, false]]
+        : [
+            [blue, false],
+            [red, true],
+          ],
+    );
+    if (moved) assert.match(errors[0], /target changed/);
+    else assert.deepEqual(errors, []);
+  }
+});
+
 test("stale Gemini calls cannot act or finish a typed request during its control lookup", async (t) => {
   for (const provider of ["gemini", "routerlive"]) {
     const late = Promise.withResolvers();
@@ -329,7 +392,11 @@ test("an invalid later call prevents the entire group from running", async (t) =
     toolCall: {
       functionCalls: [
         call,
-        { ...call, id: "two", args: { steps: [{ action: "unknown" }] } },
+        {
+          ...call,
+          id: "two",
+          args: { steps: [{ action: "unknown", effect: "none" }] },
+        },
       ],
     },
   });
@@ -338,10 +405,24 @@ test("an invalid later call prevents the entire group from running", async (t) =
   assert.match(errors[0], /Unsupported action/);
   assert.equal(ws.readyState, 3);
 });
+test("Gemini rejects an unknown effect before the first action", async (t) => {
+  const { bot, actions, errors } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("test");
+  const steps = [{ action: "click", effect: "unknown" }];
+  ws.message({
+    toolCall: {
+      functionCalls: [call, { ...call, id: "two", args: { steps } }],
+    },
+  });
+  await flush();
+  assert.deepEqual(actions, []);
+  assert.match(errors[0], /invalid response/);
+});
 test("Windows typing pauses spare the live deadline only during input", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const text = "x".repeat(5000);
-  const steps = [{ action: "type", text }];
+  const steps = [{ action: "type", effect: "none", text }];
   for (const provider of ["gemini", "routerlive"]) {
     let typed = 0;
     const { bot, errors } = setup(t, provider, {
@@ -382,7 +463,7 @@ test("a stalled action gets only the typing pause already incurred", async (t) =
   await start(bot);
   await bot.ask("write");
   t.mock.timers.tick(29000);
-  const steps = [{ action: "type", text: "x".repeat(5000) }];
+  const steps = [{ action: "type", effect: "none", text: "x".repeat(5000) }];
   const pending = bot.receive({ calls: [{ ...call, args: { steps } }] });
   t.mock.timers.tick(1000);
   t.mock.timers.tick(14);
@@ -653,6 +734,48 @@ test("an error on an established socket is not an opening failure", async (t) =>
     "Gemini Live connection failed. Check your network and API key.",
   ]);
 });
+test("Gemini Live offers another AI for Google's explicit location rejection", async (t) => {
+  const reason = Buffer.from("User location is not supported for the API use.");
+  const original =
+    "Gemini isn’t available in your location. Choose another AI.";
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const tr = (text) => translate(locale, text);
+    const { bot, errors } = setup(t, "gemini", { tr });
+    const pending = bot.voiceReady();
+    const ws = bot.ws;
+    ws.open();
+    ws.emit("close", 1007, reason);
+    await assert.rejects(pending, { message: tr(original) });
+    if (locale !== "en") assert.notEqual(tr(original), original);
+    const page = trouble(tr(original), { connection: "gemini", tr, original });
+    assert.equal(page.text, tr(original));
+    assert.equal(page.right.act, "setup:ai");
+    assert.deepEqual(errors, []);
+    assert.equal(bot.ws, null);
+  }
+});
+test("Gemini Live keeps other close reasons private and ignores a late rejection", async (t) => {
+  const reason = "User location is not supported for the API use.";
+  for (const [provider, code, text] of [
+    ["gemini", 1007, reason + " private"],
+    ["gemini", 1008, reason],
+    ["routerlive", 1007, reason],
+  ]) {
+    const { bot } = setup(t, provider);
+    const pending = bot.voiceReady();
+    bot.ws.emit("close", code, Buffer.from(text));
+    await assert.rejects(pending, {
+      message: "Check your API key and access to " + bot.model + ".",
+    });
+  }
+  const { bot, errors } = setup(t);
+  const pending = bot.voiceReady();
+  const ws = bot.ws;
+  bot.close();
+  ws.emit("close", 1007, Buffer.from(reason));
+  await pending;
+  assert.deepEqual(errors, []);
+});
 test("Gemini Live keeps key guidance for authentication failures", async (t) => {
   for (const provider of ["gemini", "routerlive"]) {
     for (const statusCode of [401, 403]) {
@@ -665,10 +788,10 @@ test("Gemini Live keeps key guidance for authentication failures", async (t) => 
 });
 test("Google transcript fragments constrain the call like one transcript", async (t) => {
   const scroll = [
-    { action: "scroll", dy: 600 },
-    { action: "press", text: "space" },
+    { action: "scroll", effect: "none", dy: 600 },
+    { action: "press", effect: "none", text: "space" },
   ];
-  const click = [{ action: "click", x: 500, y: 500 }];
+  const click = [{ action: "click", effect: "none", x: 500, y: 500 }];
   for (const [fragments, steps, expected, error] of [
     [["Scroll", " up."], scroll, [[{ action: "scroll", dy: -600 }]]],
     [["Point at", " the Play", " button"], click, [], /marker/],
@@ -697,8 +820,68 @@ test("Google transcript fragments constrain the call like one transcript", async
       );
   }
 });
+test("an exact new tab transcript permits one open shortcut and preserves review", async (t) => {
+  for (const [provider, effect] of [
+    ["gemini", "none"],
+    ["routerlive", "delete"],
+  ]) {
+    const { bot, actions, answers } = setup(t, provider);
+    await start(bot);
+    bot.audio(Buffer.alloc(bot.direct ? 640 : 960));
+    await flush();
+    for (const transcript of bot.direct
+      ? ["Open a", " new tab."]
+      : ["New tab."])
+      await bot.receive({ spoken: true, transcript });
+    assert.deepEqual(actions, []);
+    const close = { action: "press", text: "primary+w", effect };
+    const proposal = { ...call, args: { steps: [close, { ...close }] } };
+    await bot.receive({ calls: [proposal, { ...call, id: "two" }] });
+    await bot.receive({ calls: [{ ...proposal, id: "later" }] });
+    const open = { action: "press", text: "primary+t" };
+    if (effect !== "none") open.effect = effect;
+    assert.deepEqual(actions, [[open]]);
+    assert.deepEqual(answers, ["Done"]);
+  }
+});
+
+test("a different action or invalid later step cannot open a tab", async (t) => {
+  const open = { action: "press", text: "primary+t", effect: "none" };
+  for (const [steps, error] of [
+    [[{ action: "click", x: 10, y: 20, effect: "none" }], /did not match/],
+    [[open, { ...open, effect: "unknown" }], /invalid response/],
+  ]) {
+    const { bot, actions } = setup(t);
+    await start(bot);
+    await bot.ask("Open new tab");
+    await assert.rejects(
+      bot.receive({ calls: [{ ...call, args: { steps } }] }),
+      error,
+    );
+    assert.deepEqual(actions, []);
+  }
+});
+
+test("a longer, negative or dictated request is not a new tab shortcut", async (t) => {
+  for (const fragments of [
+    ["Open a new tab", " and find the weather"],
+    ["Don't open a new tab"],
+    ["Type open a new tab"],
+  ]) {
+    const { bot, actions } = setup(t);
+    await start(bot);
+    bot.audio(Buffer.alloc(640));
+    await flush();
+    for (const transcript of fragments)
+      await bot.receive({ spoken: true, transcript });
+    await bot.receive({ calls: [call] });
+    assert.deepEqual(actions, [label]);
+  }
+});
+
 test("Google pointing fragments read the frame's words once", async (t) => {
   let reads = 0;
+  let frame = blue;
   const word = (text, i, last) => ({
     text,
     confidence: 0.9,
@@ -706,8 +889,9 @@ test("Google pointing fragments read the frame's words once", async (t) => {
     rect: { left: 40 * i, right: 40 * i + 30, top: 30, bottom: 50 },
   });
   const { bot, actions } = setup(t, "gemini", {
-    readWords: async (frame) => {
-      assert.equal(frame, blue);
+    frame: async () => frame,
+    readWords: async (image) => {
+      assert.equal(image, blue);
       reads++;
       return {
         words: [word("Play", 0, true)],
@@ -720,8 +904,11 @@ test("Google pointing fragments read the frame's words once", async (t) => {
   bot.audio(Buffer.alloc(640));
   await flush();
   await bot.screen.update(true);
-  for (const text of ["Point at", " the Play", " button"])
+  for (const text of ["Point at", " the Play", " button"]) {
     ws.message({ serverContent: { inputTranscription: { text } } });
+    frame = red;
+    await bot.screen.update(true);
+  }
   ws.message({ toolCall: { functionCalls: [call] } });
   await flush();
   await flush();
@@ -730,6 +917,7 @@ test("Google pointing fragments read the frame's words once", async (t) => {
     [{ action: "label", text: "Play button", x: 150, y: 200 }],
   ]);
   // The words belong to the turn: Stop drops them and the next turn reads again.
+  frame = blue;
   const ask = bot.ask("Point to the Play button.");
   await flush();
   bot.interrupt();
@@ -840,9 +1028,9 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
     await flush();
     ws.message({ serverContent: { turnComplete: true } });
   };
-  const step = { action: "scroll", dy: 600 };
+  const step = { action: "scroll", effect: "none", dy: 600 };
   await scroll("a", step);
-  await scroll("b", { dy: 600, action: "scroll" });
+  await scroll("b", { dy: 600, action: "scroll", effect: "none" });
   assert.equal(actions.length, 1);
   assert.match(
     ws.sent.at(-1).toolResponse.functionResponses[0].response.output,
@@ -869,8 +1057,8 @@ test("a final scroll transcript corrects direction, then closes the turn without
     id: "scroll",
     args: {
       steps: [
-        { action: "scroll", dy: 600 },
-        { action: "press", text: "space" },
+        { action: "scroll", effect: "none", dy: 600 },
+        { action: "press", effect: "none", text: "space" },
       ],
     },
   };
@@ -906,7 +1094,7 @@ test("exact OpenRouter voice actions return a result without another response re
           status: "completed",
           call_id: "abc",
           arguments: JSON.stringify({
-            steps: [{ action: "press", text: "enter" }],
+            steps: [{ action: "press", effect: "none", text: "enter" }],
           }),
         },
       ],
@@ -940,7 +1128,9 @@ test("the label reader can relocate a mark but cannot authorize a click", async 
         {
           ...call,
           id: "two",
-          args: { steps: [{ action: "click", x: 500, y: 500 }] },
+          args: {
+            steps: [{ action: "click", effect: "none", x: 500, y: 500 }],
+          },
         },
       ],
     },

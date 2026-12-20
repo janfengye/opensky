@@ -22,21 +22,21 @@
 
 ## 下载
 
-[Opensky 0.9.7](https://github.com/saadkamal/opensky/releases/tag/v0.9.7) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.7/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.8/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.9.7 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
+0.9.8 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
 
-在系统托盘或 **Settings → More → Updates** 检查更新。Opensky 每天从 GitHub 获取一次新版本，并在你退出时安装。`tar.gz` 版请自行更新。
+在系统托盘或 **设置 → 更多 → 更新**（Settings → More → Updates）检查更新。首次检查前，Opensky 会提示你可以关闭自动更新。支持自动更新的版本默认每天检查一次 GitHub，发现新版本后会在后台下载，退出时安装。`tar.gz` 版请自行更新。
 
 | OS | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.7 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
-| Windows · x64 · 0.9.7 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
-| Linux · x64 · 0.9.7 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.7/Opensky-0.9.7-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.7-linux-x64.AppImage && ./Opensky-0.9.7-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
+| macOS · Apple Silicon · 0.9.8 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
+| Windows · x64 · 0.9.8 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
+| Linux · x64 · 0.9.8 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.8/Opensky-0.9.8-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.8-linux-x64.AppImage && ./Opensky-0.9.8-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
 
 Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映像完成公证。X11 使用 `xdotool`。使用 Omarchy / Hyprland 时，请只启用一台显示器。
 
-在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Opensky 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Opensky 的 **Stop** 可结束共享。
+在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Opensky 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Opensky 的 **停止**（Stop）可结束共享。
 
 在 niri 或 Sway 上试用[实验性本地模式](../linux.md#niri-and-sway)时，请只启用一台显示器。指令栏只支持四类本地指令，例如 `label Hello`、`open calculator`、`scroll down` 和 `screenshot`。此模式不支持点击、键盘操作、语音或模型请求。执行 `screenshot` 前请先隐藏隐私内容。全屏截图会直接复制到剪贴板，不会弹出授权窗口。
 
@@ -56,22 +56,22 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 1. 打开 Opensky，按照设置步骤操作。它会试用麦克风、帮你选择 AI，并请求所需的权限。
 2. 没有账号？选择 **稍后决定（Decide later）**，按提示完成设置。然后在指令栏输入 `label 你好`，按 <kbd>Enter</kbd>，屏幕上会短暂显示“你好”。再输入 [`open downloads`](../commands.md) 即可打开下载文件夹。
-3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。按下或说出 **Allow** 即可。付款和删除必须用鼠标点击或按键确认。
+3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。点击 **允许**（Allow）即可。提示可以语音确认时，也可以单独说“允许”。付款和删除必须用鼠标点击或按键确认。
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。**Turn speech into text on this computer** 关闭时，ChatGPT 也会直接听到你的声音，Linux 一开始就是关闭的。说话前，请先查看 **Settings → Voice**。如果麦克风已关闭，请打开 **Settings → Access**。
+Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。Linux 默认关闭本地转写。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。
 
-开启 **Settings → Open at login** 后，Opensky 会在登录系统时静默启动到托盘。即使开启了 **Start listening when Opensky opens**，开机启动也不会打开麦克风或屏幕共享。要使用语音，请打开指令栏，在指令栏为空时点击麦克风按钮，Opensky 才会开始聆听。输入文字不会开启麦克风。
+开启 **设置 → 登录时打开**（Settings → Open at login）后，Opensky 会在登录时静默启动到托盘，不会打开麦克风或共享屏幕。如果打开指令栏后没有自动开始聆听，请在指令栏为空时点击麦克风按钮。输入文字不会开启麦克风。
 
 > [!IMPORTANT]
-> 从指令栏或托盘选 **Stop** 可结束会话。支持全局快捷键时，按 <kbd>Esc</kbd> 停止任务，一秒内再按一次可隐藏指令栏。在 Hyprland 中绑定 `opensky --stop`，例如 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你没有说话，Gemini Live 和 MiniCPM Live 也会持续共享麦克风和主屏幕。** MiniCPM 在本机处理数据。启用 **Start listening when Opensky opens** 后，打开应用即开始共享。关闭含有隐私内容的窗口，观察每步操作。停止无法撤销已发生的点击或按键。
+> 从指令栏或托盘选 **停止**（Stop）可结束会话。支持全局快捷键时，按 <kbd>Esc</kbd> 停止任务，一秒内再按一次可隐藏指令栏。在 Hyprland 中绑定 `opensky --stop`，例如 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你没有说话，Gemini Live 和 MiniCPM Live 也会持续接收麦克风音频和所选屏幕的画面。** MiniCPM 在本机处理数据。使用实时对话时，默认要点击麦克风才能开始共享。启用 **打开 Opensky 时开始聆听**（Start listening when Opensky opens）后，打开指令栏就会开始共享。关闭含有隐私内容的窗口，观察每步操作。停止无法撤销已发生的点击或按键。
 
 [Opensky · Security](../../SECURITY.md)
 
 ### 使用简体中文
 
-在 **Settings → Voice → Language** 中保留 **Automatic** 自动切换，或选择简体中文用于短语音指令与回复。输入 `向下滚动` · `向上滚动` · `打开计算器` · `打开浏览器` 可以不调用模型直接执行。复杂请求和语音理解取决于所选模型。
+在 **设置 → 语音 → 语言**（Settings → Voice → Language）中选择 **自动**（Automatic）或简体中文。这里设置的是指令和回复的语言，界面语言跟随系统偏好。输入 `向下滚动` · `向上滚动` · `打开计算器` · `打开浏览器` 可以不调用模型直接执行。复杂请求和语音理解取决于所选模型。
 
 [**Language**](../screenshots/settings-voice.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
@@ -107,12 +107,12 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 ## 选择连接和模型
 
-| **Settings → Your AI** | 选择连接和模型 |
+| **设置 → 你的 AI**（Settings → Your AI） | 选择连接和模型 |
 | --- | --- |
-| **Use ChatGPT** | 使用你的 ChatGPT 套餐。 |
+| **使用 ChatGPT**（Use ChatGPT） | 使用你的 ChatGPT 套餐。开启[本地转写](../local.md#using-whisper-with-a-chatgpt-subscription)后，声音留在电脑上。需要 ChatGPT 处理的请求会发送文字和截图。 |
 | **Keep it on this Mac** / **this PC** | 只需下载一次 1.9 GB，之后免费使用，数据留在本机。 |
-| **Use an API key** | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
-| **Connect your own server** | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
+| **使用 API 密钥**（Use an API key） | OpenAI · Google · OpenRouter · Vercel · DeepSeek · TrustedRouter |
+| **连接你自己的服务器**（Connect your own server） | [Ollama](../local.md#ollama) · [MonstarX Studio](../local.md#monstarx-studio) · LM Studio · vLLM · Azure OpenAI |
 
 | **Use an API key** | **Model** | **Live conversation** |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 
 `GEMINI_API_KEY` · `OPENROUTER_API_KEY` · `TRUSTEDROUTER_API_KEY` · `AI_GATEWAY_API_KEY` · `DEEPSEEK_API_KEY` · `OPENAI_API_KEY`
 
-**连接自己的服务器。** 填入服务器地址，例如 `http://127.0.0.1:8080/v1` 或 `https://gateway.example.com/v1`，再选择它提供的模型。列表中没有时，可以直接输入模型名称。请选择支持图片输入和工具调用的模型。服务器允许匿名访问时，密钥可留空。公网地址必须使用 HTTPS。家庭网络中的服务器可以使用 HTTP，Opensky 会先提醒你。只连接你信任的服务器，它会收到请求内容和必要的截图。
+**连接自己的服务器。** 填入服务器地址，例如 `http://127.0.0.1:8080/v1` 或 `https://gateway.example.com/v1`，再选择它提供的模型。列表中没有时，可以直接输入模型名称。请选择支持图片输入和工具调用的模型。服务器允许匿名访问时，密钥可留空。在可信的局域网中，可使用私有 IP（如 `http://192.168.1.20:8080/v1`）或 `.local` 设备名（如 `http://studio.local:1234/v1`）。HTTP 不加密，Opensky 会先提醒你。公网地址和其他域名必须使用 HTTPS，即使域名解析到私有 IP 也是如此。只连接你信任的服务器，它会收到请求内容和必要的截图。
 
 **Azure OpenAI。** 填入 `https://<resource>.openai.azure.com`，将 `<resource>` 替换为资源名称。模型名称填部署名称。
 
@@ -197,7 +197,7 @@ DeepSeek 的估算采用非高峰费率。周一至周五（中国法定节假�
 
 ## 内置指令
 
-如果正在共享屏幕或麦克风，请先按 **Stop** 结束共享，再在指令栏中输入指令。`open calculator`、`open files`、`open browser` 打开对应应用，具体取决于桌面环境。`scroll down`、`scroll up 400` 和 `scroll down a little` 滚动指针下的区域。
+如果正在共享屏幕或麦克风，请先按 **停止**（Stop）结束共享，再在指令栏中输入指令。`open calculator`、`open files`、`open browser` 打开对应应用，具体取决于桌面环境。`scroll down`、`scroll up 400` 和 `scroll down a little` 滚动指针下的区域。
 
 也可以试 `next tab`、`zoom in`、`open downloads`、`select all`、`bold the selection`。`click` 用 <kbd>Enter</kbd> 提交，在指针处点击。`type Hello` 向当前应用输入文字。`press primary+a` 在 Mac 是 Command+A，在 Windows 和 Linux 是 Ctrl+A。`label Look here` 临时显示标签。
 
@@ -209,7 +209,7 @@ DeepSeek 的估算采用非高峰费率。周一至周五（中国法定节假�
 
 **Windows 上响应慢？** 打开一个能向下滚动的长网页，把鼠标指针放在正文上，在指令栏输入 `scroll down`，按 <kbd>Enter</kbd>。这一步无需语音识别或模型。如果这一步也慢，反馈时请注明。若只有使用模型时慢，请附上连接方式、模型、输入方式（文字或语音）以及等到第一个动作的大致时间。
 
-Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。**Turn speech into text on this computer** 关闭时，ChatGPT 也会直接听到你的声音，Linux 一开始就是关闭的。说话前，请先查看 **Settings → Voice**。如果麦克风已关闭，请打开 **Settings → Access**。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。Linux 默认关闭本地转写。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

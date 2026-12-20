@@ -1,6 +1,15 @@
 // Corner shapes follow the system, as in Opensky's other windows.
 if (!/Mac/.test(navigator.platform))
   document.documentElement.classList.add("win");
+if (navigator.platform.startsWith("Win"))
+  document.documentElement.classList.add("windows");
+// The full-screen window can be a fraction of a DIP wider than the monitor.
+// Position its marks from the native pixel offset when supplied.
+function overlayPoint({ x, y }, pixel) {
+  if (pixel)
+    return { x: pixel.x / devicePixelRatio, y: pixel.y / devicePixelRatio };
+  return { x: (x * innerWidth) / 1000, y: (y * innerHeight) / 1000 };
+}
 const place = (el, left, top, width, height) =>
   Object.assign(el.style, {
     left: left + "px",
@@ -34,8 +43,9 @@ function drawLine(el, x, y, w, h) {
 // Opensky's own pointer, the peak of its logo. The tip is the exact place. It
 // glides there from where it last was, and dips as it presses.
 let peak;
-function movePointer({ x, y, slow }) {
-  const at = `translate(${(x * innerWidth) / 1000}px, ${(y * innerHeight) / 1000}px)`;
+function movePointer(step, pixel) {
+  const { x, y } = overlayPoint(step, pixel);
+  const at = `translate(${x}px, ${y}px)`;
   if (!peak?.isConnected) {
     peak = document.createElement("div");
     peak.innerHTML =
@@ -46,7 +56,7 @@ function movePointer({ x, y, slow }) {
     peak.style.transform = at + " translate(40px, 60px)";
     void peak.offsetWidth;
   }
-  peak.className = slow ? "pointer slow" : "pointer";
+  peak.className = step.slow ? "pointer slow" : "pointer";
   peak.style.transform = at;
 }
 function tapPointer() {
@@ -56,8 +66,8 @@ function tapPointer() {
   peak.classList.add("tap");
 }
 sky.on("clear", () => document.body.replaceChildren());
-sky.on("mark", (s) => {
-  if (s.action === "pointer") return movePointer(s);
+sky.on("mark", (s, pixel) => {
+  if (s.action === "pointer") return movePointer(s, pixel);
   if (s.action === "tap") return tapPointer();
   if (s.action === "numbers") {
     document.body.replaceChildren();
@@ -70,11 +80,10 @@ sky.on("mark", (s) => {
     return;
   }
   const el = add(s.action);
-  const x = (s.x * innerWidth) / 1000;
-  const y = (s.y * innerHeight) / 1000;
+  const { x, y } = overlayPoint(s, pixel);
   if (s.action === "label") {
     place(el, x, y, 0, 0);
-    return placeLabel(el, s);
+    return placeLabel(el, s, x, y);
   }
   const w = ((s.w || 0) * innerWidth) / 1000;
   const h = ((s.h || 0) * innerHeight) / 1000;

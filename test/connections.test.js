@@ -70,6 +70,80 @@ test("checking a key sends it to its own service and never repeats it in errors"
   }
 });
 
+test("the Google key check recognizes only an explicit location rejection", async () => {
+  const message = "User location is not supported for the API use.";
+  const reply =
+    (text, status = 400) =>
+    async () =>
+      Response.json(
+        { error: { message: text, details: ["private"] } },
+        { status },
+      );
+  for (const id of ["google", "gemini"]) {
+    await assert.rejects(checkKey(id, defaults[id], "test", reply(message)), {
+      text: "Gemini isn’t available in your location. Choose another AI.",
+    });
+  }
+  const split = new ReadableStream({
+    start(controller) {
+      const data = Buffer.from(JSON.stringify({ error: { message } }));
+      controller.enqueue(data.subarray(0, 30));
+      controller.enqueue(data.subarray(30));
+      controller.close();
+    },
+  });
+  await assert.rejects(
+    checkKey(
+      "gemini",
+      defaults.gemini,
+      "test",
+      async () => new Response(split, { status: 400 }),
+    ),
+    /your location/,
+  );
+  assert.equal(split.locked, false);
+  for (const [id, response] of [
+    ["gemini", reply(message + " private")],
+    ["gemini", reply(message, 403)],
+    ["gemini", reply([message])],
+    ["gemini", async () => new Response("{private", { status: 400 })],
+    ["routerlive", reply(message)],
+  ]) {
+    await assert.rejects(
+      checkKey(id, defaults[id], "test", response),
+      (error) => !/location|private/.test(error.message) && !!error.text,
+    );
+  }
+});
+test("a Google rejection stops reading at the size limit or request deadline", async (t) => {
+  const deadline = new AbortController();
+  t.mock.method(AbortSignal, "timeout", () => deadline.signal);
+  for (const stalled of [false, true]) {
+    let cancelled = 0;
+    const body = new ReadableStream({
+      start(controller) {
+        if (!stalled) controller.enqueue(Buffer.alloc(8192));
+      },
+      cancel() {
+        cancelled++;
+      },
+    });
+    const checking = checkKey(
+      "gemini",
+      defaults.gemini,
+      "test",
+      async () => new Response(body, { status: 400 }),
+    );
+    const refusal = assert.rejects(checking, /didn’t accept this key/);
+    if (stalled) {
+      await new Promise(setImmediate);
+      deadline.abort();
+    }
+    await refusal;
+    assert.equal(cancelled, 1);
+    assert.equal(body.locked, false);
+  }
+});
 test("an unencrypted server address must be on this computer or the home network", () => {
   for (const url of [
     "http://127.0.0.1:8080/v1",
@@ -168,6 +242,26 @@ test("a server’s four picture checks go to distinct, case-sensitive model IDs"
   assert.equal(models.length, 5);
   assert.deepEqual(models[0], { id: "Vision", sees: true });
   assert.deepEqual(models[1], { id: "text", sees: null });
+});
+
+test("a rejected model list offers manual entry without trying a model", async () => {
+  const root = "https://gateway.example.com/v1";
+  const check = async (status, message) => {
+    const calls = [];
+    await assert.rejects(
+      inspectServer(root, "synthetic", async (url, init) => {
+        calls.push([url, init.body, init.redirect]);
+        return Response.json({ error: "private details" }, { status });
+      }),
+      message,
+    );
+    assert.deepEqual(calls, [[root + "/models", undefined, "error"]]);
+  };
+  for (const status of [400, 404, 405, 422, 501])
+    await check(status, /type its name/);
+  for (const status of [401, 403]) await check(status, /needs a key/);
+  for (const status of [302, 402, 407, 408, 429, 500, 502, 503])
+    await check(status, /No answer/);
 });
 
 test("a typed model name is tested by itself, whatever the server lists", async () => {
