@@ -318,6 +318,26 @@ const pages = {
   },
   switch() {
     const setup = (step) => () => sky.invoke("openSetup", step).catch(fail);
+    const variable = prefs.credentials.openrouter?.env;
+    const router =
+      variable &&
+      !["openrouter", "routerlive"].includes(prefs.provider) &&
+      opens(
+        "OpenRouter",
+        tr("Key from {variable}", { variable }),
+        quietly(async () => {
+          router.disabled = true;
+          try {
+            if (
+              (await connect("openrouter", prefs.models.openrouter)) &&
+              page === "switch"
+            )
+              go("ai");
+          } finally {
+            router.disabled = false;
+          }
+        }),
+      );
     return [
       opens("ChatGPT", tr("Uses the plan you already have"), setup("chatgpt")),
       opens(
@@ -325,6 +345,7 @@ const pages = {
         tr("Private and free. One 1.9 GB download."),
         setup("local"),
       ),
+      router,
       opens(
         tr("API key"),
         tr("OpenAI, Google, OpenRouter, Vercel and more"),

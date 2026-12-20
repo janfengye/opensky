@@ -205,21 +205,24 @@ class Presence {
     ]);
   }
   popup() {
+    if (this.menu?.isDestroyed()) this.menu = null;
     if (this.menu?.isVisible()) return this.menu.hide();
     // A click on the icon also takes the focus away and hides the menu.
     if (Date.now() - (this.hidden || 0) < 250) return;
-    if (!this.menu || this.menu.isDestroyed()) this.createMenu();
+    if (!this.menu) this.createMenu();
+    const menu = this.menu;
     const show = () => {
+      if (menu !== this.menu || menu.isDestroyed()) return;
       const state = this.state();
-      this.menu.webContents.send("menu:items", {
+      menu.webContents.send("menu:items", {
         platform: process.platform,
         state: state.text,
         kind: state.kind,
         items: entries(state),
       });
     };
-    if (this.menu.webContents.isLoading())
-      this.menu.webContents.once("did-finish-load", show);
+    if (menu.webContents.isLoading())
+      menu.webContents.once("did-finish-load", show);
     else show();
   }
   createMenu() {
@@ -247,6 +250,9 @@ class Presence {
     menu.webContents.on("will-navigate", (event) => event.preventDefault());
     menu.on("blur", () => menu.hide());
     menu.on("hide", () => (this.hidden = Date.now()));
+    menu.on("closed", () => {
+      if (this.menu === menu) this.menu = null;
+    });
     // If it can't load, the system's own menu still works.
     menu.webContents.on("did-fail-load", () => {
       menu.destroy();

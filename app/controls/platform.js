@@ -105,12 +105,15 @@ function platformAccess() {
   switch (process.platform) {
     case "darwin":
       return new Access(macAdapter(), undefined, new Access(macAdapter(), 600));
-    case "win32":
+    case "win32": {
+      const { createAdapter, createKeys } = require("./windows");
+      const reader = createKeys();
       return new Access(
-        require("./windows"),
+        createAdapter(undefined, { reader }),
         2000,
-        new Access(require("./windows").createKeys(), 2000),
+        new Access(reader, 2000),
       );
+    }
     case "linux":
       return new Access(
         require("./linux"),

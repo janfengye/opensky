@@ -7,6 +7,7 @@ const { isWorkflow, workflow } = require("../app/workflows");
 const { maxSteps } = require("../app/commands");
 const ChatCompletions = require("../app/chat-completions");
 const LocalVision = require("../app/local-vision");
+const { Guard } = require("../app/controls/guard");
 
 function setup(t, check = async () => {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
@@ -30,7 +31,7 @@ function setup(t, check = async () => {}) {
       for (const step of steps) {
         const action = await resolveStep(step, check);
         if (action) actions.push(action);
-        if (guard.unverified) break;
+        if (options.guard.unverified) break;
       }
     },
   };
@@ -180,6 +181,50 @@ test("duplicate, overlapping, missing and stale targets stop the replay", async 
   guard.access.run = async () => false;
   await assert.rejects(run("run workflow choose"), /target changed/);
   assert.equal(actions.length, 0);
+});
+
+test("named workflow steps never infer uniqueness from a partial scan", async (t) => {
+  const { run, options, actions } = setup(t);
+  const controls = Array.from({ length: 130 }, (_, i) => ({
+    id: String(i),
+    role: "button",
+    name: i === 129 ? "Save" : "Item " + i,
+    x: (i % 20) * 50,
+    y: Math.floor(i / 20) * 50,
+    width: 40,
+    height: 40,
+  }));
+  let truncated = true;
+  const scans = [];
+  options.guard = new Guard({
+    access: {
+      close() {},
+      async run(method, request) {
+        if (method === "matches") return true;
+        assert.equal(method, "snapshot");
+        scans.push(request.named);
+        return {
+          window: "main",
+          controls: truncated ? controls.slice(0, 64) : controls,
+          truncated,
+        };
+      },
+    },
+    bounds: () => ({ x: 0, y: 0, width: 1000, height: 1000 }),
+    read: async () => "sample",
+  });
+  await run('save workflow choose ["expect Save","click Save"]');
+  await run('save workflow direct ["click Save"]');
+  controls[0].name = "Save";
+  await assert.rejects(run("run workflow choose"), /one matching control/);
+  await assert.rejects(run("run workflow direct"), /one matching control/);
+  truncated = false;
+  await assert.rejects(run("run workflow choose"), /one matching control/);
+  assert.deepEqual(actions, []);
+  controls[0].name = "Close";
+  await run("run workflow choose");
+  assert.deepEqual(actions, [{ action: "click", x: 470, y: 320 }]);
+  assert.deepEqual(scans, [true, true, true, true, true]);
 });
 
 test("a stopped workflow cannot resume when its pending observation resolves", async (t) => {

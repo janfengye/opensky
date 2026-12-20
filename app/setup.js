@@ -455,17 +455,42 @@ const screens = {
     );
     const bar = h("i");
     const next = primary(tr("Download"), null, { disabled: true });
+    const cancel = link(tr("Cancel"), () => change("cancel"));
+    cancel.hidden = true;
+    const description = tr(
+      "Your screen and voice stay here. Works offline once downloaded.",
+    );
     show(
       copy(
         tr("Private on {computer}", { computer: here() }),
-        tr("Your screen and voice stay here. Works offline once downloaded."),
+        description,
         true,
       ),
       h(".card.in.d2", null, memory, storage, model, h(".prog", null, bar)),
-      foot(next),
+      foot(cancel, next),
     );
     const mine = token;
-    let connecting = false;
+    let busy = false;
+    const working = (value) => {
+      busy = cancel.disabled = next.disabled = value;
+    };
+    const change = async (action) => {
+      if (busy || mine !== token) return;
+      working(true);
+      try {
+        const state = await sky.invoke("onDevice", action);
+        if (mine !== token) return;
+        working(false);
+        $("sub").textContent = description;
+        update(state);
+      } catch (error) {
+        if (mine !== token) return;
+        $("sub").textContent = tr(reason(error));
+        next.textContent = tr("Check again");
+        next.onclick = () => change("check");
+        working(false);
+      }
+    };
     const gb = (bytes) => (bytes / 1e9).toFixed(1);
     const update = (state) => {
       if (mine !== token) return;
@@ -474,7 +499,7 @@ const screens = {
         size: needs.memory,
       });
       memory.state(ram >= needs.memory ? "ok" : "no", Math.round(ram) + " GB");
-      const room = state.have ? true : free >= needs.storage;
+      const room = state.have || free >= needs.storage;
       storage.querySelector("small").textContent = room
         ? tr("Needs {size} GB free", { size: needs.storage })
         : tr("Free {size} GB, then check again", {
@@ -482,10 +507,11 @@ const screens = {
           });
       storage.state(
         room ? "ok" : "no",
-        tr("{size} GB free", { size: Math.floor(free) }),
+        tr("{size} GB free", { size: Math.floor(free * 10) / 10 }),
       );
       bar.style.width = (100 * state.done) / (state.total || 1) + "%";
-      next.disabled = connecting;
+      const active = state.state === "getting" || state.state === "checking";
+      cancel.hidden = !active;
       const amount = tr("{done} of {total} GB", {
         done: gb(state.done),
         total: gb(state.total),
@@ -495,22 +521,23 @@ const screens = {
         bar.style.width = "100%";
         next.textContent = tr("Continue");
         next.onclick = use;
-      } else if (state.state === "getting" || state.state === "checking") {
+      } else if (active) {
         model.state("go", state.state === "checking" ? tr("Checking") : amount);
         next.textContent = tr("Continue while it downloads");
         next.onclick = use;
       } else {
         const stopped = ["stopped", "failed", "changed"].includes(state.state);
+        const resume = state.done > 0;
         model.state(
           stopped ? "no" : "",
-          stopped ? amount : gb(state.total) + " GB",
+          resume ? amount : gb(state.total) + " GB",
         );
         if (stopped)
           $("sub").textContent = tr(
             "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
           );
         next.textContent = tr(
-          !room ? "Check again" : stopped ? "Resume" : "Download",
+          !room ? "Check again" : resume ? "Resume" : "Download",
         );
         if (!state.supported) {
           $("sub").textContent = tr(
@@ -525,14 +552,12 @@ const screens = {
           );
           next.textContent = tr("Choose another way");
           next.onclick = () => go("ai");
-        } else
-          next.onclick = () =>
-            sky.invoke("onDevice", room ? "download" : "check").then(update);
+        } else next.onclick = () => change(room ? "download" : "check");
       }
     };
     const use = async () => {
-      if (connecting || mine !== token) return;
-      connecting = next.disabled = true;
+      if (busy || mine !== token) return;
+      working(true);
       try {
         const saved = await sky.invoke("connect", {
           connection: "here",
@@ -543,13 +568,13 @@ const screens = {
       } catch (error) {
         if (mine !== token) return;
         $("sub").textContent = tr(reason(error));
-        connecting = next.disabled = false;
+        working(false);
         return;
       }
       after();
     };
     download = update;
-    update(await sky.invoke("onDevice", "check"));
+    await change("check");
   },
   key() {
     let service,

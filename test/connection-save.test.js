@@ -2,12 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
-const { compileFunction } = require("node:vm");
+const { compileFunction, runInNewContext } = require("node:vm");
 const { EventEmitter } = require("node:events");
+const { credentials, modelSettings } = require("../app/providers");
 
 // Run the real connection and settings handlers with a fake key store, disk
 // and provider. Each key check completes when the test chooses.
-function session(initial = {}) {
+function session(initial = {}, env = {}) {
   const handlers = {};
   const checks = [];
   const writes = [];
@@ -28,8 +29,9 @@ function session(initial = {}) {
     "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
     "./connections": {
-      checkKey() {
+      checkKey(...args) {
         const check = Promise.withResolvers();
+        check.args = args;
         checks.push(check);
         return check.promise;
       },
@@ -48,7 +50,7 @@ function session(initial = {}) {
   );
   boot(
     (name) => mocks[name] ?? load(name),
-    { platform: "win32", env: {}, argv: [] },
+    { platform: "win32", env: { ...env }, argv: [] },
     initial,
   );
   const invoke = (name, ...args) => handlers[name]({}, ...args);
@@ -60,6 +62,80 @@ function session(initial = {}) {
     });
   return { checks, writes, invoke, connect };
 }
+
+test("Switch AI can check an inactive OpenRouter environment key without exposing it", async () => {
+  const env = { OPENROUTER_API_KEY: "sk-or-synthetic" };
+  const initial = {
+    provider: "chatgpt",
+    models: { openrouter: "test/vision" },
+  };
+  const { checks, writes, invoke } = session(initial, env);
+  const payloads = [];
+  const panel = { addEventListener() {}, querySelector() {}, append() {} };
+  const ui = {
+    panel,
+    window: panel,
+    $: () => panel,
+    fail: assert.fail,
+    h() {},
+    tip() {},
+    reason: (e) => e.message,
+    tr: (s, args) => s.replace("{variable}", args?.variable),
+    opens: (title, detail, onclick) => ({ title, detail, onclick }),
+    prefs: {
+      ...initial,
+      models: modelSettings(initial, env),
+      credentials: credentials(initial, {}),
+    },
+    sky: {
+      invoke(name, payload) {
+        if (name === "settings") return new Promise(() => {});
+        payloads.push(JSON.parse(JSON.stringify(payload)));
+        return invoke(name, payload);
+      },
+    },
+  };
+  const row = runInNewContext(
+    readFileSync(require.resolve("../app/settings"), "utf8") +
+      `\npage = "switch";
+      applyPrefs = (saved) => Object.assign(prefs, saved);
+      go = (next) => page = next;
+      () => pages.switch().find((entry) => entry?.title === "OpenRouter");`,
+    ui,
+  );
+  assert.equal(row(), undefined);
+  ui.prefs.credentials = credentials(initial, env);
+  const router = row();
+  assert.equal(router?.detail, "Key from OPENROUTER_API_KEY");
+  assert.equal(checks.length, 0);
+  const failed = router.onclick();
+  assert.ok(router.disabled);
+  assert.deepEqual(payloads, [
+    { connection: "openrouter", model: "test/vision" },
+  ]);
+  assert.deepEqual(checks[0].args, [
+    "openrouter",
+    "test/vision",
+    env.OPENROUTER_API_KEY,
+  ]);
+  checks[0].reject(Error("Refused"));
+  await failed;
+  assert.equal(router.disabled, false);
+  assert.deepEqual(writes, []);
+  assert.equal(ui.prefs.provider, "chatgpt");
+  const accepted = router.onclick();
+  checks[1].resolve();
+  await accepted;
+  assert.equal(writes[0].provider, "openrouter");
+  assert.equal(writes[0].routerSecret, undefined);
+  assert.equal(
+    JSON.stringify(ui.prefs).includes(env.OPENROUTER_API_KEY),
+    false,
+  );
+  assert.equal(row(), undefined);
+  ui.prefs.provider = "routerlive";
+  assert.equal(row(), undefined);
+});
 
 test("an earlier check cannot undo a newer model, key or setup progress", async () => {
   const { checks, writes, invoke, connect } = session();

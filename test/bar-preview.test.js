@@ -40,13 +40,17 @@ function loadBar(options = {}) {
         this.children = nodes;
       },
       setAttribute: (name, value) => (attributes[name] = value),
+      getAttribute: (name) => attributes[name],
+      removeAttribute: (name) => delete attributes[name],
       matches: () => false,
       querySelector() {
         return this.children.find((c) => c?.id?.startsWith?.(".prog"))
           ?.children[0];
       },
       getContext: () => ({ measureText: (t) => ({ width: t.length * 7 }) }),
-      focus() {},
+      focus() {
+        sandbox.document.activeElement = this;
+      },
       async play() {},
     };
   }
@@ -138,6 +142,7 @@ function loadBar(options = {}) {
     get,
     sent,
     processors,
+    active: () => sandbox.document.activeElement,
     text: (id) => text(get(id)),
     // The two buttons under a message.
     buttons: () => get("sheet").children.at(-1).children,
@@ -146,6 +151,78 @@ function loadBar(options = {}) {
     submit: () => get("command").onsubmit({ preventDefault() {} }),
   };
 }
+
+test("practice is announced and reachable by Tab without submitting a command", async () => {
+  const { ui, get, sent, key, text, active } = loadBar();
+  const input = get("prompt");
+  const tab = (target, options) => {
+    let prevented = false;
+    key({
+      key: "Tab",
+      target,
+      preventDefault: () => (prevented = true),
+      ...options,
+    });
+    return prevented;
+  };
+  get("go").hidden = true; // Continue without voice.
+  const gear = get("gear");
+  assert.equal(tab(gear), false);
+  await ui("practice", {
+    title: "Type “Turn on dark mode”",
+    text: "This is practice.",
+    button: "Skip",
+  });
+  assert.match(
+    text("live"),
+    /Turn on dark mode.*This is practice.*Shift\+Tab.*Skip/,
+  );
+  assert.equal(input.getAttribute("aria-description"), text("live"));
+  assert.equal(tab(input), false);
+  assert.equal(tab(gear, { altKey: true }), false);
+  get("settings").hidden = false;
+  assert.equal(tab(gear), false);
+  get("settings").hidden = true;
+  assert.equal(tab(gear), true);
+  assert.equal(tab(input, { shiftKey: true }), true);
+  await ui("focus", "last");
+  assert.equal(active(), gear);
+  get("go").hidden = false;
+  assert.equal(tab(gear), false);
+  assert.equal(tab(get("go")), true);
+  assert.deepEqual(sent, [
+    ["next", "practice"],
+    ["next", "practice:last"],
+    ["next", "practice"],
+  ]);
+  await ui("practice", null);
+  assert.equal(tab(get("go")), false);
+  assert.equal(input.getAttribute("aria-description"), undefined);
+  assert.equal(text("live"), "");
+});
+
+test("Tab leaves Stop and the keyboard alone during a voice request", async () => {
+  const { ui, get, key, active, sent, submit } = loadBar();
+  await ui("practice", {
+    title: "Try a request",
+    text: "Sample",
+    button: "Skip",
+  });
+  await submit();
+  const stop = get("stop");
+  stop.focus();
+  for (const target of [stop, get("go"), get("prompt")])
+    key({
+      key: "Tab",
+      target,
+      shiftKey: target === get("prompt"),
+      preventDefault: assert.fail,
+    });
+  assert.equal(active(), stop);
+  assert.equal(stop.hidden, false);
+  assert.deepEqual(sent, []);
+  await ui("reset");
+});
 
 test("leaving an update notice settles just that check, once", async () => {
   const { ui, sent, key, buttons, submit, get } = loadBar();

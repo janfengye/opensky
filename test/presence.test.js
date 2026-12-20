@@ -97,6 +97,44 @@ function loadPresence(electron, platform) {
   return module.exports.Presence;
 }
 
+test("the tray replaces a destroyed popup and ignores its late load", () => {
+  const WindowsPresence = loadPresence(
+    { app: new EventEmitter(), ipcMain: new EventEmitter() },
+    "win32",
+  );
+  const presence = new WindowsPresence({
+    state: () => ({ tr, keys: [], busy: true }),
+  });
+  const menus = [];
+  const sent = [];
+  presence.createMenu = () => {
+    const menu = {
+      isDestroyed: () => menu.destroyed,
+      isVisible() {
+        if (menu.destroyed) throw Error("Object has been destroyed");
+        return menu.visible;
+      },
+      hide: () => (menu.visible = false),
+      webContents: Object.assign(new EventEmitter(), {
+        isLoading: () => menus.length === 1,
+        send: (channel, data) => sent.push([menu, channel, data.items[0].id]),
+      }),
+    };
+    presence.menu = menu;
+    menus.push(menu);
+  };
+  presence.popup();
+  menus[0].destroyed = true;
+  presence.popup();
+  menus[0].webContents.emit("did-finish-load");
+  assert.equal(menus.length, 2);
+  assert.deepEqual(sent, [[menus[1], "menu:items", "stop"]]);
+  menus[1].visible = true;
+  presence.popup();
+  assert.equal(menus[1].visible, false);
+  assert.equal(menus.length, 2);
+});
+
 test("a Mac started as an accessory gets the full app icon and a working Dock menu", async () => {
   const app = new EventEmitter();
   let policy = "accessory",

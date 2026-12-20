@@ -13,13 +13,15 @@ const programs = {
   music: ["Music", "spotify:"],
   camera: ["Photo Booth", "microsoft.windows.camera:"],
   spotify: ["Spotify", "spotify:"],
-  chrome: ["Google Chrome", "chrome.exe"],
+  chrome: ["Google Chrome"],
   slack: ["Slack", "slack:"],
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
 const appNames = [...Object.keys(programs), ...folders];
-if (process.platform === "win32") appNames.push(...windowsApps);
+if (process.platform === "win32")
+  for (const name of windowsApps)
+    if (!appNames.includes(name)) appNames.push(name);
 // Names models often use for the same programs.
 const aliases = {
   safari: "browser",
@@ -206,7 +208,7 @@ function local(input, language, platform = process.platform) {
   return quickCommand(input, language);
 }
 
-// Only exact, single navigation commands can bypass a ChatGPT turn.
+// Exact navigation commands can run locally after a short pause.
 function navigation(step) {
   return (
     step?.action === "scroll" ||

@@ -65,7 +65,8 @@ Four ways in. All of them end with a model already chosen. People can press back
 | Person | Opensky | Screen |
 | --- | --- | --- |
 | Chooses it | Checks memory and storage before offering anything | `local` |
-| Presses **Download** | Shows real progress and lets setup continue | `local-getting` |
+| Presses **Download** | Shows real progress, **Cancel** and **Continue while it downloads**. Cancel also works during verification | `local-getting` |
+| Presses **Cancel** | Keeps the downloaded bytes for **Resume**. Only finished, verified files reduce the space required | `local-stopped` |
 | Loses the connection | Keeps what’s there. **Resume** | `local-stopped` |
 | Has too little storage | Says how much to free. **Check again** | `local-space` |
 
@@ -125,7 +126,9 @@ Three short tasks on the person’s own desktop, so they finish with something d
 | “How do I make text bigger?” | It can show you instead | `practice-2` |
 | “Put my screenshots in a folder” | It checks with you first | `practice-3`, `practice-3-done` |
 
-Each task can be skipped. If there are no screenshots on the desktop, task 3 makes a folder called “Practice” and asks before removing it. If a permission is off, the task stops to offer it, then carries on from the same place: `off-task`.
+Each task can be skipped. The bar announces the practice instructions. Tab moves from the last button in the bar to the practice heading, then Back, Skip and the command field again. Shift+Tab from the command field goes straight to Skip. After a task, Continue takes the place of Skip.
+
+If there are no screenshots on the desktop, task 3 makes a folder called “Practice” and asks before removing it. If a permission is off, the task stops to offer it, then carries on from the same place: `off-task`.
 
 ### 7. Ready
 
@@ -235,7 +238,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | --- | --- | --- |
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
 | Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists | `settings-ai`, `settings-ai-google` |
-| Switch AI | The same four ways as setup. The old one stays until the new one works | `settings-switch` |
+| Switch AI | Offers the four setup options. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
 | Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
@@ -258,7 +261,7 @@ Each of these says what happened, what still works and the next step. None of th
 | The plan’s limit was reached | **Use another AI** | `off-limit` |
 | ChatGPT signed them out | **Sign in** | `off-signed-out` |
 | Their server stopped answering | **Try again** or **Use another AI** | `off-server` |
-| A click changed nothing | Stops rather than click twice. **Look again** | `off-unsure` |
+| Opensky couldn’t confirm a click | Stops to avoid a second click. **Look again** | `off-unsure` |
 | Windows protects the window | They do one step, then **Carry on** | `off-protected` |
 
 After any of these, the original request is kept, so nobody has to say it again.

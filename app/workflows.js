@@ -138,7 +138,7 @@ async function replay(steps, { guard, run }) {
     if (waiting || step.action === "expect") {
       const until = performance.now() + 4000;
       for (;;) {
-        const items = await guard.map();
+        const items = await guard.map({ named: true });
         signal.throwIfAborted();
         await check();
         sameWindow(items);
@@ -160,7 +160,7 @@ async function replay(steps, { guard, run }) {
     signal.throwIfAborted();
     if (!frame) throw Error("No current screen. Paused.");
     guard.saw?.(frame);
-    await guard.observe(frame);
+    await guard.observe(frame, false, { named: !!named });
     signal.throwIfAborted();
     if (named || expectedWindow) {
       const items = await guard.observation.map;
@@ -183,7 +183,7 @@ async function replay(steps, { guard, run }) {
   });
   signal.throwIfAborted();
   return guard.unverified
-    ? "No visible change. Workflow paused."
+    ? "Couldn’t confirm the result. Workflow paused."
     : "Workflow complete";
 }
 

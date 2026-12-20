@@ -44,15 +44,18 @@ function focusData(value, token) {
   };
 }
 
-function controlMap(snapshot, bounds) {
+function controlMap(snapshot, bounds, named = false) {
   const items = [];
   if (
     typeof snapshot?.window !== "string" ||
     !snapshot.window ||
-    !Array.isArray(snapshot.controls)
+    !Array.isArray(snapshot.controls) ||
+    (named && (snapshot.truncated || snapshot.controls.length > 512))
   )
     return items;
-  for (const control of snapshot.controls.slice(0, 128)) {
+  // Keep the other controls for the overlap check, even on a name search.
+  const controls = named ? snapshot.controls : snapshot.controls.slice(0, 128);
+  for (const control of controls) {
     if (
       !roles.has(control?.role) ||
       typeof control.id !== "string" ||

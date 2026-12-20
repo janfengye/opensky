@@ -953,10 +953,10 @@ app
           const cursor = screen.getCursorScreenPoint;
           const transcript = Promise.withResolvers();
           const keys = [];
-          // A few words, then enough quiet to end a request whose words aren't
-          // known yet.
+          // The transcript stays pending, so send the full 1.2 seconds of
+          // silence in 20 ms blocks before checking the handoff.
           const speak = () => {
-            for (let i = 0; i < 4 + 45; i++)
+            for (let i = 0; i < 4 + 60; i++)
               ipcMain.emit("audio", {}, Buffer.alloc(640, i < 4 ? 8 : 0));
           };
           try {

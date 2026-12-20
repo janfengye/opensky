@@ -1,6 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const input = $("prompt");
 const panel = $("bar");
+let practice = "";
+const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
 const wave = new Wave($("wave"));
 $("go").append(draw("mic"));
 $("stop").append(draw("stop"));
@@ -465,6 +467,24 @@ $("stop").onclick = () => sky.send("stop");
 $("carry").onclick = () => sky.send("next", "carry");
 document.onkeydown = (e) => {
   if (e.isComposing) return;
+  // The practice buttons are in a separate window. Cross over only at
+  // the ends of the idle bar, leaving the usual Tab order intact inside it.
+  if (
+    practice &&
+    e.key === "Tab" &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    !e.metaKey &&
+    mode === "idle" &&
+    !voice &&
+    !busy &&
+    $("settings").hidden &&
+    $("sheet").hidden &&
+    e.target === (e.shiftKey ? input : lastBarButton())
+  ) {
+    e.preventDefault();
+    return sky.send("next", e.shiftKey ? "practice:last" : "practice");
+  }
   if (e.key !== "Escape") return typeInstead(e);
   if (!$("settings").hidden) settingsBack();
   else if (!$("sheet").hidden) {
@@ -579,8 +599,24 @@ sky.on("ui", async (name, data) => {
     case "open":
       openSettings(data);
       break;
+    case "practice":
+      if (!data) {
+        if ($("live").textContent === practice) announce("");
+        input.removeAttribute("aria-description");
+        practice = "";
+        break;
+      }
+      practice = [
+        data.title,
+        data.text,
+        tr("Press Shift+Tab for {button}.", { button: data.button }),
+      ].join(" ");
+      input.setAttribute("aria-description", practice);
+      announce(practice);
+      break;
     case "focus":
-      if ($("settings").hidden) input.focus();
+      if ($("settings").hidden)
+        (practice && data === "last" ? lastBarButton() : input).focus();
       break;
     case "opened":
       // Opening the bar again starts something new.

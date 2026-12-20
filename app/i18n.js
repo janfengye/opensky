@@ -126,6 +126,8 @@ const korean = {
   "Call it from anywhere": "어디서든 불러오세요",
   "Press {keys} together.": "{keys}를 함께 누르세요.",
   "Try it for real": "직접 해 보세요",
+  "Press Shift+Tab for {button}.":
+    "{button} 버튼으로 이동하려면 Shift+Tab을 누르세요.",
   "Follow the panel on your desktop.": "바탕 화면의 안내 패널을 따라 하세요.",
   "Voice through {service}": "{service} 음성",
   "Voice on {computer}": "{computer}에서 음성 처리",
@@ -159,8 +161,8 @@ const korean = {
   Discard: "그만두기",
   "Ask me again": "다시 물어보기",
   "Did that work?": "제대로 되었나요?",
-  "Opensky clicked, but nothing on screen changed. It stopped so it doesn’t click twice.":
-    "Opensky가 클릭했지만 화면이 바뀌지 않았습니다. 두 번 클릭하지 않도록 멈췄습니다.",
+  "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
+    "Opensky가 결과를 확인하지 못했습니다. 두 번 클릭하지 않도록 멈췄습니다.",
   "Look again": "다시 보기",
   "Getting Opensky {version}": "Opensky {version} 받는 중",
   "It restarts in a few seconds and keeps your settings.":
@@ -887,6 +889,7 @@ const simplifiedChinese = {
   "Call it from anywhere": "随时随地唤出",
   "Press {keys} together.": "同时按下 {keys}。",
   "Try it for real": "实际试一试",
+  "Press Shift+Tab for {button}.": "按 Shift+Tab 移到“{button}”按钮。",
   "Follow the panel on your desktop.": "请按照桌面上的面板操作。",
   "Voice through {service}": "通过 {service} 使用语音",
   "Voice on {computer}": "语音在{computer}上处理",
@@ -919,8 +922,8 @@ const simplifiedChinese = {
   Discard: "放弃",
   "Ask me again": "再问我一次",
   "Did that work?": "成功了吗？",
-  "Opensky clicked, but nothing on screen changed. It stopped so it doesn’t click twice.":
-    "Opensky 已点按，但屏幕没有变化。为避免重复点按，它已停止。",
+  "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
+    "Opensky 无法确认结果。为避免重复点按，它已停止。",
   "Look again": "再看一次",
   "Getting Opensky {version}": "正在下载 Opensky {version}",
   "It restarts in a few seconds and keeps your settings.":
@@ -1675,6 +1678,7 @@ const traditionalChinese = {
   "Call it from anywhere": "隨時隨地叫出",
   "Press {keys} together.": "同時按下 {keys}。",
   "Try it for real": "實際試一試",
+  "Press Shift+Tab for {button}.": "按 Shift+Tab 移到「{button}」按鈕。",
   "Follow the panel on your desktop.": "請依照桌面上的面板操作。",
   "Voice through {service}": "透過 {service} 使用語音",
   "Voice on {computer}": "語音在{computer}上處理",
@@ -1707,8 +1711,8 @@ const traditionalChinese = {
   Discard: "放棄",
   "Ask me again": "再問我一次",
   "Did that work?": "成功了嗎？",
-  "Opensky clicked, but nothing on screen changed. It stopped so it doesn’t click twice.":
-    "Opensky 已點按，但螢幕沒有變化。為避免重複點按，它已停止。",
+  "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
+    "Opensky 無法確認結果。為避免重複點按，它已停止。",
   "Look again": "再看一次",
   "Getting Opensky {version}": "正在下載 Opensky {version}",
   "It restarts in a few seconds and keeps your settings.":

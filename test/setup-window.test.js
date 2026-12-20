@@ -35,6 +35,8 @@ function renderSetup(prefs, invoke) {
     round() {},
     h(tag, props, value) {
       if (tag.startsWith("h1.")) context.heading = value;
+      if (tag === "button.link")
+        return (context.link = { ...props, textContent: value });
       return {
         getBoundingClientRect() {},
         querySelector: () => ({}),
@@ -141,6 +143,45 @@ const model = {
   total: 256,
 };
 
+test("setup credits only completed model files and checks the remaining space", async () => {
+  const { OnDevice, model } = require("../app/on-device");
+  const [first] = model.files;
+  const sizes = new Map();
+  const device = new OnDevice({
+    folder: "synthetic",
+    server: { available: () => true },
+    memory: 8 * 2 ** 30,
+  });
+  device.size = (name) => sizes.get(name) || 0;
+  device.free = () => 1.9;
+  const actions = [];
+  const page = renderSetup({ platform: "win32" }, async (name, action) => {
+    if (name !== "onDevice") return new Promise(() => {});
+    actions.push(action);
+    return device.state();
+  });
+  page.emit("go", "local");
+  await new Promise(setImmediate);
+  assert.equal(device.state().needs.storage, 3);
+  assert.equal(page.button.textContent, "Check again");
+  sizes.set(first.name + ".part", first.size);
+  sizes.set(first.name, first.size - 1);
+  await page.button.onclick();
+  assert.equal(device.state().needs.storage, 3);
+  assert.equal(page.button.textContent, "Check again");
+  sizes.clear();
+  sizes.set(first.name, first.size);
+  device.free = () => 1.8;
+  await page.button.onclick();
+  assert.equal(device.state().needs.storage, 1.9);
+  assert.equal(page.button.textContent, "Check again");
+  device.free = () => 1.9;
+  await page.button.onclick();
+  assert.equal(page.button.textContent, "Resume");
+  await page.button.onclick();
+  assert.deepEqual(actions, ["check", "check", "check", "check", "download"]);
+});
+
 for (const states of [["checking"], ["getting"], ["getting", "checking"]])
   test("local setup continues during " + states.join(" then "), async () => {
     const requests = [];
@@ -171,6 +212,42 @@ for (const states of [["checking"], ["getting"], ["getting", "checking"]])
     assert.deepEqual(page.sent, [["step", "local"], ["close"]]);
   });
 
+for (const phase of ["getting", "checking"])
+  test(
+    "Cancel during " + phase + " keeps the model for Resume without connecting",
+    async () => {
+      const actions = [];
+      const cancel = Promise.withResolvers();
+      const page = renderSetup({ platform: "win32" }, async (name, action) => {
+        if (name === "settings" || name === "setup")
+          return new Promise(() => {});
+        assert.equal(name, "onDevice");
+        actions.push(action);
+        if (action === "cancel") return cancel.promise;
+        return { ...model, state: phase };
+      });
+      page.emit("go", "local");
+      await new Promise(setImmediate);
+      assert.equal(page.link?.textContent, "Cancel");
+      assert.equal(page.link.hidden, false);
+      const cancelling = page.link.onclick();
+      page.emit("onDevice", { ...model, state: "checking" });
+      assert.ok(page.button.disabled);
+      assert.ok(page.link.disabled);
+      cancel.resolve({ ...model, state: "idle" });
+      await cancelling;
+      assert.ok(page.link.hidden);
+      assert.equal(page.button.textContent, "Resume");
+      assert.equal(page.button.disabled, false);
+      await page.button.onclick();
+      assert.deepEqual(actions, ["check", "cancel", "download"]);
+      assert.equal(page.link.hidden, false);
+      page.emit("onDevice", { ...model, state: "ready" });
+      assert.ok(page.link.hidden);
+      assert.equal(page.button.textContent, "Continue");
+    },
+  );
+
 test("a failed local setup choice leaves Continue available for a retry", async () => {
   const prefs = { platform: "darwin", onboarded: true };
   let retry = false;
@@ -187,6 +264,8 @@ test("a failed local setup choice leaves Continue available for a retry", async 
   assert.equal(page.button.disabled, false);
   assert.deepEqual(page.sent, [["step", "local"]]);
   retry = true;
+  page.emit("onDevice", { ...model, state: "ready" });
+  assert.equal(page.document.getElementById("sub").textContent, "Unavailable");
   await page.button.onclick();
   assert.deepEqual(page.sent.at(-1), ["close"]);
 });

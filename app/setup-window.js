@@ -59,16 +59,25 @@ class Setup {
     this.step = "welcome";
     this.trialId = 0;
     const on = (name, fn) =>
-      ipcMain.on("setup:" + name, (event, ...args) => {
-        if (this.owns(event)) fn(...args, event);
+      ipcMain.on("setup:" + name, (event, value) => {
+        if (this.owns(event)) fn(value, event);
       });
     on("step", (step) => this.moved(step));
     on("close", () => this.window?.close());
     on("minimize", () => this.window?.minimize());
-    on("coach", (action) => this.send("coach", action));
-    on("guide", (card) => this.guide(card));
+    on("coach", (action, event) => {
+      if (this.step !== "practice" || event.sender !== this.coach?.webContents)
+        return;
+      if (action === "bar" || action === "bar:last") {
+        if (this.coach.isFocused()) this.focusBar(action === "bar:last");
+      } else if (action === "back" || action === "next")
+        this.send("coach", action);
+    });
+    on("guide", (card, event) => {
+      if (event.sender === this.window?.webContents) this.guide(card);
+    });
     on("height", (height) => this.fitCoach(height));
-    on("drag", (event) => this.drag(event));
+    on("drag", (_, event) => this.drag(event));
     on("reveal", () => shell.showItemInFolder(this.bundle()));
     on("later", () => this.endHelper());
   }
@@ -314,17 +323,31 @@ class Setup {
     });
     const coach = this.coach;
     coach.setAlwaysOnTop(true, "floating");
+    coach.once("closed", () => {
+      if (this.coach === coach) this.endCoach();
+    });
     whenDrawn(coach, () => {
       if (coach.isDestroyed()) return;
       coach.showInactive();
       if (this.active) this.window.hide();
       this.showBar();
+      if (this.card) this.guideBar(this.card);
     });
   }
+  focusCoach(last) {
+    const coach = this.coach;
+    if (!this.active || !coach || coach.isDestroyed() || !coach.isVisible())
+      return;
+    coach.focus();
+    coach.webContents.send("setup", "focus", last);
+  }
   guide(card) {
+    if (this.step !== "practice" || !card) return;
     this.card = card;
-    if (this.coach && !this.coach.isDestroyed())
+    if (this.coach && !this.coach.isDestroyed()) {
       this.coach.webContents.send("setup", "guide", card);
+      if (this.coach.isVisible()) this.guideBar(card);
+    }
   }
   fitCoach(height) {
     if (!this.coach || this.coach.isDestroyed() || !Number.isFinite(height))
@@ -342,6 +365,8 @@ class Setup {
   endCoach() {
     const coach = this.coach;
     this.coach = null;
+    this.card = null;
+    if (coach) this.guideBar(null);
     if (coach && !coach.isDestroyed()) coach.destroy();
     if (coach && this.active) this.returnToWindow();
   }

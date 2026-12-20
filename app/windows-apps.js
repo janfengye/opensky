@@ -7,7 +7,9 @@ const office = (exe) => [
   "Microsoft Office/root/Office16/" + exe,
   "Microsoft Office/Office16/" + exe,
 ];
+const chrome = "Google/Chrome/Application/chrome.exe";
 const apps = {
+  chrome: { label: "Google Chrome", paths: [chrome], user: chrome },
   edge: {
     label: "Microsoft Edge",
     paths: ["Microsoft/Edge/Application/msedge.exe"],
@@ -99,6 +101,8 @@ async function openWindowsApp(
     });
     await once(child, "spawn");
     child.unref();
+    // Store apps use Explorer to launch. It isn't the app that should get input.
+    if (!app.id) return path.basename(file);
   } catch {
     // A spawn error can contain the user's full installation path.
     throw Error("Could not open " + app.label + ".");

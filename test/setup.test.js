@@ -391,6 +391,79 @@ test("a stopped model download says so and keeps its place", async (t) => {
   device.close();
 });
 
+test("cancelling the local model waits for cleanup and resumes the same file", async (t) => {
+  const ranges = [];
+  const received = Promise.withResolvers();
+  const device = new OnDevice({
+    folder: folder(t),
+    server: { available: () => true },
+    request: async (_, { headers, signal }) => {
+      ranges.push(headers.Range);
+      if (headers.Range) return reply(body.subarray(50, 80), 206);
+      return {
+        status: 200,
+        body: (async function* () {
+          yield body.subarray(0, 50);
+          received.resolve();
+          await new Promise((resolve) =>
+            signal.addEventListener("abort", resolve),
+          );
+          signal.throwIfAborted();
+        })(),
+      };
+    },
+  });
+  device.download();
+  await received.promise;
+  await device.cancel();
+  assert.equal(device.state().state, "idle");
+  assert.equal(device.state().done, 50);
+  await device.download();
+  assert.deepEqual(ranges, [undefined, "bytes=50-"]);
+  assert.equal(device.state().done, 80);
+});
+
+test("a cancelled resume keeps its partial file if the server ignores the range", async (t) => {
+  const file = path.join(folder(t), "model");
+  const controller = new AbortController();
+  const first = body.subarray(0, 100);
+  fs.writeFileSync(file + ".part", first);
+  await assert.rejects(
+    download(item, file, {
+      signal: controller.signal,
+      request: async () => {
+        controller.abort();
+        return reply(body);
+      },
+    }),
+    { kind: "cancelled" },
+  );
+  assert.deepEqual(fs.readFileSync(file + ".part"), first);
+});
+
+test("cancelling verification preserves unverified bytes only as a part file", async (t) => {
+  const file = path.join(folder(t), "model");
+  const controller = new AbortController();
+  fs.writeFileSync(file + ".part", body);
+  const read = fs.createReadStream;
+  t.mock.method(fs, "createReadStream", (...args) => {
+    const stream = read(...args);
+    stream.once("data", () => controller.abort());
+    return stream;
+  });
+  await assert.rejects(
+    download(item, file, {
+      signal: controller.signal,
+      request: assert.fail,
+    }),
+    { kind: "cancelled" },
+  );
+  assert.equal(fs.existsSync(file), false);
+  assert.equal(fs.statSync(file + ".part").size, body.length);
+  await download(item, file, { request: assert.fail });
+  assert.deepEqual(fs.readFileSync(file), body);
+});
+
 test("the model server is private to Opensky and never goes online", () => {
   const args = new ModelServer("programs", "models").args(9, "/secret");
   const after = (name) => args[args.indexOf(name) + 1];

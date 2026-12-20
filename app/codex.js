@@ -212,7 +212,8 @@ class Subscription {
           transcribe(audio, this.request, signal, this.language, this.tr),
         this.partial && ((text) => this.partial(text)),
         (text) => {
-          // Other commands go to ChatGPT, so they wait for the rest too.
+          // A screenshot may still have a qualifier. Only navigation and
+          // numbered controls can skip the longer pause.
           const step = this.shortcuts.peek(text, this.language);
           return (
             (!step || navigation(step)) &&
@@ -237,7 +238,8 @@ class Subscription {
     this.hasAudio = model.audio;
     // Recheck the live account catalog before requesting higher usage.
     this.tier = model.tiers.find((t) => t.id === this.speed)?.id;
-    if (this.tier) this.speech.pauseBlocks = 13;
+    // Fast can shorten a direct clip, but still allow a pause for thought.
+    if (this.tier && !this.localVoice) this.speech.pauseBlocks = 45;
     this.selected?.(model.id);
     const { thread } = await this.server.request("thread/start", {
       model: model.id,
@@ -310,7 +312,9 @@ class Subscription {
         if (!this.closed && g === this.generation) this.done(result);
         return;
       }
-      if (navigation(step)) {
+      // Only an exact built-in screenshot command matches here. Keep both the
+      // transcript and the image local, with the usual clipboard review.
+      if (navigation(step) || step?.action === "copy_region") {
         const result = await this.act(validate([step]), true);
         if (this.closed || g !== this.generation) return;
         this.shortcuts.completed(step);
