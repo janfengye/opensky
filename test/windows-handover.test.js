@@ -4,7 +4,10 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
+const { PassThrough } = require("node:stream");
 const guard = require("../app/input-guard");
+const { Access } = require("../app/controls/platform");
+const { createKeys } = require("../app/controls/windows");
 const visibility = require("../app/visibility");
 const { Subscription } = require("../app/codex");
 const { windowsApps, openWindowsApp } = require("../app/windows-apps");
@@ -12,7 +15,7 @@ const { windowsApps, openWindowsApp } = require("../app/windows-apps");
 // Run the real request, review and input code on a simulated Windows desktop.
 // Time only passes while Opensky waits, so every race here happens every time.
 const [ENTER, SHIFT, CTRL, A, N] = [13, 16, 17, 65, 78];
-function desktop(t, { locale = "en", gap = 8 } = {}) {
+function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const state = {
     now: 0,
     gap, // How long Windows names no window while another one takes over.
@@ -112,7 +115,10 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
     showInactive() {},
     webContents: {
       send(_, name, data) {
-        if (name === "end") state.ended.push({ ...data.notice, ...data });
+        if (name === "end") {
+          state.ended.push({ ...data.notice, ...data });
+          state.onEnd?.();
+        }
         if (name === "media" && state.picture)
           ipcMain.emit(
             "result",
@@ -157,7 +163,8 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
           y: Math.round(point.y * (state.display?.scaleFactor || 1)),
         }),
         dipToScreenRect: (_, rect) =>
-          state.display ? { ...rect, width: 2561, height: 1440 } : rect,
+          state.toPixels?.(rect) ??
+          (state.display ? { ...rect, width: 2561, height: 1440 } : rect),
       },
     },
     // Nothing really opens.
@@ -199,10 +206,11 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
       },
     },
     "./controls/platform": {
-      platformAccess: () => ({
-        close: (options) => state.onClose?.(options),
-        run: async (op, args) => state[op]?.(args) ?? null,
-      }),
+      platformAccess: () =>
+        access ?? {
+          close: (options) => state.onClose?.(options),
+          run: async (op, args) => state[op]?.(args) ?? null,
+        },
     },
     "./controls/front": {
       ...require("../app/controls/front"),
@@ -248,6 +256,12 @@ function desktop(t, { locale = "en", gap = 8 } = {}) {
         async ask(text) { state.question = text; arm(); } };
       return {
         run, act, stop, arm, finish, rested, choose,
+        selectScreen(id) {
+          settings = () => ({ screens: workScreen.options() });
+          return change("workScreen", id);
+        },
+        command: text => ipcMain.listeners("command")[0]({ sender: bar.webContents }, text),
+        carry: () => ipcMain.listeners("next")[0]({ sender: bar.webContents }, "carry"),
         point: (text) => guard.point(text),
         workOn(id) {
           workScreen.choose(id);
@@ -586,6 +600,161 @@ function working(t, options) {
   desk.barFocused = false;
   return desk;
 }
+
+// Use the real Windows reader and its startup handshake with a synthetic
+// desktop. Selecting a screen ends the session and closes the previous reader.
+function extended(t, id = 2) {
+  const children = [];
+  const reader = createKeys(() => {
+    const child = Object.assign(new EventEmitter(), {
+      stdin: new PassThrough(),
+      stdout: new PassThrough(),
+      exitCode: null,
+      kill() {
+        this.killed = true;
+      },
+    });
+    children.push(child);
+    child.stdin.on("data", (data) => {
+      const { id, self } = JSON.parse(data);
+      setImmediate(() => {
+        if (child.killed) return;
+        if (!self) desk.onStartup?.(child);
+        const focus = self ? desk.focused() : null;
+        child.stdout.write(JSON.stringify({ id, focus }) + "\n");
+      });
+    });
+    return child;
+  });
+  const access = new Access(null, undefined, new Access(reader, 2000));
+  t.after(() => access.close());
+  const desk = desktop(t, { access });
+  desk.children = children;
+  desk.displays = [0, -2048].map((x, index) => ({
+    id: index + 1,
+    scaleFactor: 1.25,
+    bounds: { x, y: 0, width: 2048, height: 1152 },
+  }));
+  desk.display = desk.displays[0];
+  desk.toPixels = ({ x, y, width, height }) => ({
+    x: x * 1.25,
+    y: y * 1.25,
+    width: width * 1.25,
+    height: height * 1.25,
+  });
+  const frame = { x: id === 1 ? 0 : -2560, y: 0, width: 2560, height: 1440 };
+  desk.focused = () => ({ window: "a".repeat(64), frame });
+  access.warm();
+  desk.api.selectScreen(id);
+  assert.equal(children[0].killed, true);
+  return desk;
+}
+
+test("selecting either extended Windows display allows the first local launch at 125%", async (t) => {
+  for (const id of [1, 2]) {
+    const desk = extended(t, id);
+    desk.onStartup = () => {
+      desk.cursor = { x: -1200, y: 400 };
+    };
+    desk.later(200, () => {
+      desk.app = "notepad.exe";
+    });
+    await submit(desk, "open Notepad");
+    assert.deepEqual(desk.ended, [{ kind: "done", text: "Done" }]);
+    assert.deepEqual(desk.opened, ["notepad.exe"]);
+    assert.equal(desk.question, undefined);
+    assert.deepEqual(desk.sent, []);
+    assert.equal(desk.children.length, 2);
+  }
+});
+
+test("Carry on can check focus again after a genuine off-screen pause", async (t) => {
+  const desk = extended(t);
+  const selected = desk.focused;
+  desk.focused = () => ({
+    ...selected(),
+    frame: { ...selected().frame, x: 0 },
+  });
+  await desk.api.command("zoom in");
+  assert.match(desk.ended[0].text, /window on the shared screen/);
+  assert.deepEqual(desk.sent, []);
+  desk.focused = selected;
+  await desk.api.carry();
+  assert.deepEqual(desk.sent, [["editor", "primary+="]]);
+  assert.deepEqual(ends(desk), ["notice", "done"]);
+});
+
+test("Stop, a new display selection or takeover during Windows startup prevents a launch", async (t) => {
+  for (const interrupt of [
+    (d) => d.api.stop(),
+    (d) => d.api.selectScreen(1),
+    (d) => d.api.barFocused(),
+    (d) => (d.front = "chat"),
+    (d) => d.strokes++,
+    (d) => d.clicks++,
+    (d) => d.down.add(A),
+    (d) => d.down.add(1),
+  ]) {
+    const desk = extended(t);
+    let interrupted = false;
+    desk.onStartup = () => {
+      interrupted = true;
+      interrupt(desk);
+    };
+    await submit(desk, "open Notepad");
+    assert(interrupted);
+    assert.deepEqual([...desk.sent, ...desk.opened], []);
+    assert(!ends(desk).includes("done"));
+  }
+});
+
+test("Windows startup cannot substitute for a verified target on the selected screen", async (t) => {
+  for (const fail of ["reader", "unknown", "spanning", "other display"]) {
+    const desk = extended(t);
+    const selected = desk.focused();
+    if (fail === "reader") desk.onStartup = (child) => child.emit("close", 1);
+    else if (fail === "unknown") desk.focused = () => null;
+    else
+      desk.focused = () => ({
+        ...selected,
+        frame: { ...selected.frame, x: fail === "spanning" ? -500 : 0 },
+      });
+    await submit(desk, "open Notepad");
+    assert.match(desk.ended[0].text, /window on the shared screen/);
+    assert.deepEqual([...desk.sent, ...desk.opened], []);
+    assert.equal(desk.children.length, 2);
+  }
+});
+
+test("a late Windows startup reply cannot release a timed-out command", async (t) => {
+  const deadline = new AbortController();
+  t.mock.method(AbortSignal, "timeout", (ms) => {
+    assert.equal(ms, 4800);
+    return deadline.signal;
+  });
+  const desk = extended(t);
+  desk.onStartup = () => deadline.abort();
+  desk.focused = () => assert.fail("read focus after the deadline");
+  await submit(desk, "open Notepad");
+  assert.match(desk.ended[0].text, /window on the shared screen/);
+  assert.deepEqual([...desk.sent, ...desk.opened], []);
+  assert.equal(desk.children[1].killed, true);
+});
+
+test("a local click or scroll stays on the selected display while Windows starts the reader", async (t) => {
+  for (const text of ["click", "scroll down"]) {
+    for (const x of [-1, 600]) {
+      const desk = extended(t, 1);
+      desk.driver.scroll = () => desk.sent.push(["scroll"]);
+      desk.onStartup = () => {
+        desk.at = { x, y: 400 };
+      };
+      await submit(desk, text);
+      assert.equal(desk.sent.length, x < 0 ? 0 : 1);
+      assert.deepEqual(ends(desk), x < 0 ? ["notice"] : ["done"]);
+    }
+  }
+});
 
 // A video editor fills the display to the left. Someone is typing in the
 // foreground app on the right. No real pointer, keyboard or display is used.
@@ -1194,6 +1363,33 @@ test("a spoken local launch stays local and cannot claim an unverified result", 
   desk.api.stop();
 });
 
+test("a spoken launch after selecting a Windows display stays local and respects typing", async (t) => {
+  for (const typing of [false, true]) {
+    const { desk, client, push } = await spokenRequest(t, extended(t));
+    const done = Promise.withResolvers();
+    desk.onEnd = done.resolve;
+    client.speech.recognize = async () => "Open Notepad.";
+    client.server =
+      client.complete =
+      desk.picture =
+        () => assert.fail("left the local command");
+    desk.onStartup = () => {
+      if (typing) desk.strokes++;
+      desk.cursor = { x: 800, y: 200 };
+    };
+    desk.later(200, () => {
+      desk.app = "notepad.exe";
+    });
+    push(10, true);
+    push(70);
+    await done.promise;
+    assert.deepEqual(desk.opened, typing ? [] : ["notepad.exe"]);
+    assert.deepEqual(ends(desk), typing ? ["notice"] : ["done"]);
+    assert.deepEqual(desk.sent, []);
+    desk.api.stop();
+  }
+});
+
 test("text for an app waits for its new window, not the one that's open", async (t) => {
   // Another document is in front, and a clock moves. Windows opens a new one.
   const desk = working(t);
@@ -1307,8 +1503,7 @@ test("held back text is explained as a pause, not as a click", async (t) => {
   assert.equal(desk.ended[0].right.act, "carry");
 });
 
-async function spokenRequest(t) {
-  const desk = desktop(t);
+async function spokenRequest(t, desk = desktop(t)) {
   let visible = true;
   desk.bar.isVisible = () => visible;
   desk.bar.hide = () => {

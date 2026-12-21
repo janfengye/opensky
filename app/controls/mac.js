@@ -485,6 +485,8 @@ function createAdapter(lib) {
       for (const item of items) retain(item.el);
       return {
         window: id,
+        owner,
+        frame: { ...rect },
         truncated,
         controls: items.map(({ control }) => ({ ...control })),
       };

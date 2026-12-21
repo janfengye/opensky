@@ -17,6 +17,35 @@ const folderNames = {
 };
 const launchers = { darwin: "/usr/bin/open", win32: "explorer.exe" };
 
+// Read the desktop's quoted paths as data. Never source the file in a shell.
+function linuxFolder(text, name, home) {
+  const key = name === "downloads" ? "DOWNLOAD" : name.toUpperCase();
+  for (const line of text.split(/\r?\n/)) {
+    const entry =
+      /^\s*XDG_([A-Z]+)_DIR\s*=\s*"((?:[^"\\\0]|\\.)*)"\s*(?:#.*)?$/.exec(line);
+    if (entry?.[1] !== key) continue;
+    const value = entry[2].replace(/\\(["\\$\x60])/g, "$1");
+    if (value.startsWith("$HOME/")) return path.join(home, value.slice(6));
+    if (value.startsWith("/")) return value;
+  }
+  return null;
+}
+
+function folderPath(name, platform, home, env) {
+  const folder =
+    platform === "darwin" && name === "videos" ? "Movies" : folderNames[name];
+  const fallback = path.join(home, folder);
+  if (platform !== "linux") return fallback;
+  const config = path.isAbsolute(env.XDG_CONFIG_HOME || "")
+    ? env.XDG_CONFIG_HOME
+    : path.join(home, ".config");
+  const file = path.join(config, "user-dirs.dirs");
+  const info = fs.statSync(file, { throwIfNoEntry: false });
+  if (!info) return fallback;
+  if (!info.isFile()) return null;
+  return linuxFolder(fs.readFileSync(file, "utf8"), name, home) ?? fallback;
+}
+
 function detach(file, args, run = spawn) {
   return new Promise((resolve, reject) => {
     const child = run(file, args, {
@@ -37,6 +66,7 @@ function createOpen({
   platform = process.platform,
   driver,
   home = os.homedir(),
+  env = process.env,
   exec = promisify(execFile),
   run = spawn,
   openApp = openWindowsApp,
@@ -45,10 +75,15 @@ function createOpen({
   const launcher = launchers[platform] || "xdg-open";
   return async function open(name) {
     if (folders.includes(name)) {
-      const folder = mac && name === "videos" ? "Movies" : folderNames[name];
-      const dir = path.join(home, folder);
-      if (!fs.existsSync(dir))
-        throw Error("Could not open the " + name + " folder.");
+      let dir;
+      try {
+        dir = folderPath(name, platform, home, env);
+        if (!dir || !fs.statSync(dir).isDirectory()) dir = null;
+      } catch {
+        // Don't expose private paths or open a different folder on failure.
+        dir = null;
+      }
+      if (!dir) throw Error("Could not open the " + name + " folder.");
       // explorer.exe exits with 1 even on success, so don't wait on it.
       if (mac) await exec(launcher, [dir]);
       else await detach(launcher, [dir], run);
@@ -66,4 +101,4 @@ function createOpen({
   };
 }
 
-module.exports = { createOpen };
+module.exports = { createOpen, linuxFolder };

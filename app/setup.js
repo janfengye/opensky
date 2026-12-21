@@ -801,18 +801,21 @@ const screens = {
         ),
       );
     }
-    async function connect() {
+    function begin(status) {
       next.disabled = true;
-      tag.replaceChildren(h("i.st.go"), tr("Testing"));
-      below.replaceChildren();
+      if (status) tag.replaceChildren(h("i.st.go"), status);
+      const run = ++attempt;
+      return () => mine === token && run === attempt;
+    }
+    async function connect() {
       const tested = address.value.trim();
       const secret = key.value;
       const name = named.value.trim();
-      const run = ++attempt;
-      const current = () => mine === token && run === attempt;
+      const current = begin(name ? tr("Testing") : tr("Connecting"));
+      below.replaceChildren();
       save = null;
       try {
-        const { models, root } = await sky.invoke(
+        const { models, root, deferred } = await sky.invoke(
           "inspectServer",
           tested,
           secret,
@@ -820,52 +823,83 @@ const screens = {
         );
         if (!current()) return;
         named.hidden = false;
-        const usable = models.filter((m) => m.sees !== false);
-        if (!usable.length)
-          throw Error(
-            "None of its models can see pictures. Load one that can, or type its name.",
-          );
-        tag.replaceChildren(h("i.st.ok"), tr("Connected"));
-        key.hidden = true;
-        chosen = usable[0].id;
-        below.replaceChildren(
-          choices(
-            tr("Model"),
-            models.slice(0, 40).map((m, i) => ({
-              value: m.id,
-              title: m.id,
-              detail: tr(
-                m.sees
-                  ? "Can see your screen. Passed a quick test."
-                  : m.sees === false
-                    ? "Can’t see pictures, so it can’t help on screen."
-                    : m.named
-                      ? "It answers, but may not see pictures."
-                      : "Not tested yet.",
-              ),
-              badge: !i && m.sees && !m.named && tr("Suggested"),
-              disabled: m.sees === false,
-            })),
-            chosen,
-            (id) => {
-              chosen = id;
-            },
-          ),
-        );
         named.value = "";
+        const visible = models.slice(0, 40);
+        function showModels() {
+          const first = visible.find((m) => m.sees !== false);
+          if (!first)
+            throw Error(
+              "None of its models can see pictures. Load one that can, or type its name.",
+            );
+          tag.replaceChildren(h("i.st.ok"), tr("Connected"));
+          key.hidden = true;
+          chosen = first.id;
+          below.replaceChildren(
+            choices(
+              tr("Model"),
+              visible.map((m) => ({
+                value: m.id,
+                title: m.id,
+                detail: tr(
+                  m.sees
+                    ? "Can see your screen. Passed a quick test."
+                    : m.sees === false
+                      ? "Can’t see pictures, so it can’t help on screen."
+                      : m.named
+                        ? "It answers, but may not see pictures."
+                        : "Not tested yet.",
+                ),
+                badge:
+                  m === first &&
+                  (deferred || m.sees) &&
+                  !m.named &&
+                  tr("Suggested"),
+                disabled: m.sees === false,
+              })),
+              chosen,
+              (id) => {
+                if (id === chosen) return;
+                attempt++;
+                chosen = id;
+                tag.replaceChildren(h("i.st.ok"), tr("Connected"));
+                next.disabled = false;
+              },
+            ),
+          );
+        }
+        showModels();
         save = async () => {
-          next.disabled = true;
+          const model = chosen;
+          const valid = begin(deferred && tr("Testing"));
           try {
-            prefs = await sky.invoke("connect", {
+            if (deferred) {
+              const checked = await sky.invoke(
+                "inspectServer",
+                root,
+                secret,
+                model,
+              );
+              if (!valid()) return;
+              if (checked.models[0]?.id !== model || !checked.models[0].sees) {
+                visible.find((m) => m.id === model).sees = false;
+                showModels();
+                next.disabled = false;
+                return;
+              }
+            }
+            const saved = await sky.invoke("connect", {
               connection: "custom",
-              model: chosen,
+              model,
               key: secret,
               address: root,
             });
+            if (!valid()) return;
+            if (!saved) return read();
+            prefs = saved;
             key.value = "";
-            if (mine === token) after();
+            after();
           } catch (error) {
-            problem(error);
+            if (valid()) problem(error);
           }
         };
         step();
@@ -876,6 +910,8 @@ const screens = {
       next.disabled = false;
     }
     function problem(error) {
+      save = null;
+      key.hidden = false;
       const text = reason(error);
       const silent = text === tr("No answer from this address.");
       const nameable = [
@@ -906,7 +942,8 @@ const screens = {
     key.oninput = forget;
     named.oninput = () => {
       attempt++;
-      if (!save) tag.replaceChildren();
+      if (save) tag.replaceChildren(h("i.st.ok"), tr("Connected"));
+      else tag.replaceChildren();
       next.disabled = false;
       step();
     };

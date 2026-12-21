@@ -1,6 +1,6 @@
 // Gemini Live uses two different WebSocket protocols. Keep the Google key on
 // Google's endpoint and the OpenRouter bearer token on OpenRouter's endpoint.
-const { tool } = require("./commands");
+const { tool: baseTool } = require("./commands");
 const { instructions } = require("./realtime");
 
 function prompt(preferences) {
@@ -11,7 +11,7 @@ function prompt(preferences) {
   );
 }
 
-function google(key, model, preferences) {
+function google(key, model, preferences, tool = baseTool) {
   return {
     url:
       "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" +
@@ -96,7 +96,7 @@ function google(key, model, preferences) {
   };
 }
 
-function router(key, model, preferences) {
+function router(key, model, preferences, tool = baseTool) {
   const item = (item) => ({ type: "conversation.item.create", item });
   const message = (part) =>
     item({ type: "message", role: "user", content: [part] });

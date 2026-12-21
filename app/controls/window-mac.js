@@ -1,0 +1,60 @@
+// Public window-server metadata only. No window titles, icons or thumbnails.
+// A focused accessibility window without a unique match is unusable.
+const { windowNumber } = require("../window-only");
+let read;
+function createReader() {
+  const ffi = require("koffi");
+  const lib = ffi.load(
+    "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
+  );
+  const list = lib.func("void *CGWindowListCopyWindowInfo(uint32_t, uint32_t)");
+  const count = lib.func("long CFArrayGetCount(void *)");
+  const at = lib.func("void *CFArrayGetValueAtIndex(void *, long)");
+  const get = lib.func("void *CFDictionaryGetValue(void *, void *)");
+  const number = lib.func("bool CFNumberGetValue(void *, int, void *)");
+  const rect = lib.func(
+    "bool CGRectMakeWithDictionaryRepresentation(void *, void *)",
+  );
+  const text = lib.func(
+    "void *CFStringCreateWithCString(void *, const char *, uint32_t)",
+  );
+  const release = lib.func("void CFRelease(void *)");
+  const key = (name) => text(null, "kCGWindow" + name, 0x08000100);
+  const owner = key("OwnerPID"),
+    layer = key("Layer"),
+    bounds = key("Bounds"),
+    id = key("Number");
+  const buffer = Buffer.alloc(32);
+  function integer(info, k) {
+    const value = get(info, k);
+    return value && number(value, 3, buffer) ? buffer.readInt32LE(0) : null;
+  }
+  return (pid, frame) => {
+    const windows = list(1 | 16, 0); // Onscreen only, excluding desktop elements
+    if (!windows) return null;
+    try {
+      const candidates = [];
+      const length = count(windows);
+      for (let i = 0; i < length; i++) {
+        const info = at(windows, i);
+        if (integer(info, owner) !== pid || integer(info, layer) !== 0)
+          continue;
+        const box = get(info, bounds);
+        if (!box || !rect(box, buffer)) return null;
+        const [x, y, width, height] = [0, 8, 16, 24].map((offset) =>
+          buffer.readDoubleLE(offset),
+        );
+        candidates.push({
+          pid,
+          layer: 0,
+          frame: { x, y, width, height },
+          id: integer(info, id),
+        });
+      }
+      return windowNumber(candidates, pid, frame);
+    } finally {
+      release(windows);
+    }
+  };
+}
+module.exports = (pid, frame) => (read ??= createReader())(pid, frame);

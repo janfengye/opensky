@@ -422,3 +422,44 @@ test("instructions name the folder record saves to on each system", () => {
   assert.equal(folder("win32"), "Videos");
   assert.equal(folder("linux"), "Videos");
 });
+
+test("Realtime restricts a control click to the opted-in screen binding", async () => {
+  for (const shared of [true, false]) {
+    const sent = [];
+    const steps = [
+      { action: "click_control", ref: "c111111111111-1", effect: "none" },
+    ];
+    const { client, ws, acted } = setup({
+      controlRefs: shared,
+      observe: async () => (shared ? "Latest control" : ""),
+      bind: () => async (batch) => sent.push(batch),
+      zoom: assert.fail,
+    });
+    ws.open();
+    const schema = JSON.stringify(ws.sent[0].session.tools);
+    assert.equal(schema.includes("click_control"), shared);
+    assert.doesNotMatch(schema, /"zoom"/);
+    await client.ask("Select the menu");
+    const request = client.receive({
+      type: "response.done",
+      response: {
+        metadata: { turn: "1" },
+        status: "completed",
+        output: [
+          {
+            type: "function_call",
+            status: "completed",
+            name: "desktop",
+            call_id: "ref",
+            arguments: JSON.stringify({ steps }),
+          },
+        ],
+      },
+    });
+    if (shared) await request;
+    else await assert.rejects(request, /Unsupported action/);
+    assert.deepEqual(sent, shared ? [steps] : []);
+    assert.deepEqual(acted, []);
+    client.close();
+  }
+});

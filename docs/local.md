@@ -10,7 +10,7 @@ The rest of this page is for Linux, or for running a model of your own with **Ol
 2. Run `ollama pull qwen3-vl:2b-instruct`. This was the quickest model in my [pointing test](latency.md#local-models).
 3. In setup, or under **Settings → Your AI → Switch**, choose **Connect your own server** and enter `http://localhost:11434/v1`. Press **Connect**, pick the model and press **Continue**. Try `point to the mute button` while the call controls are visible. This phrasing draws a label. It won’t click a guessed coordinate.
 
-Opensky sends each likely model a tiny test picture and grays out those that can’t see it. For speech on Linux, add Whisper below.
+On this computer or your local network, **Connect** asks for the list without asking the server to load a model. **Continue** sends just the model you picked a tiny test picture. If it can’t identify the colors, choose another model. If yours isn’t listed, type its name and press **Connect** to test it directly. For speech on Linux, add Whisper below.
 
 I’d try [Qwen3-VL 2B Instruct](https://ollama.com/library/qwen3-vl:2b-instruct) first. It placed the marker inside all seven controls in my [screenshot test](latency.md#pointing-at-controls). [4B Instruct](https://ollama.com/library/qwen3-vl:4b-instruct) matched that result and took longer. Gemma 3 4B found one of seven. Check the labels in your own apps before asking a model to click. These results cover seven images and say little about longer tasks.
 

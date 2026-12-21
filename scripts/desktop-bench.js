@@ -1,13 +1,14 @@
 // Exercise the shipped workflow parser, control map and Guard. Only the screen,
 // input, native helper, review and clock delays are simulated. Never load an
 // OS driver here. Approval in this fixture can only affect this fixture.
-const { mkdtempSync, rmSync } = require("node:fs");
+const { mkdtempSync, readFileSync, rmSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 const { isDeepStrictEqual: equal } = require("node:util");
 const { validate } = require("../app/commands");
 const { Guard } = require("../app/controls/guard");
 const { workflow } = require("../app/workflows");
+const { WorkflowLesson } = require("../app/workflow-learning");
 const fixture = require("./desktop-bench-fixture");
 
 const advance = [
@@ -58,6 +59,25 @@ const cases = [
     outcome: "Paused · Couldn’t confirm this button. No second click was sent.",
   },
   { name: "stale", outcome: stale },
+  {
+    name: "learn-moved",
+    learned: { control: "Preview", control2: "Next" },
+    events: ["preview", "next"],
+    preview: true,
+    page: 2,
+  },
+  {
+    name: "learn-incomplete",
+    learned: { control: "Preview" },
+    outcome: "Expected inputs · control, control2",
+  },
+  {
+    name: "learn-ambiguous",
+    learned: { control: "Preview", control2: "Next" },
+    events: ["preview"],
+    preview: true,
+    outcome: missing,
+  },
 ];
 
 function desktop(app, name) {
@@ -145,9 +165,22 @@ function desktop(app, name) {
 async function trial(directory, task, app) {
   const { name, steps = ["click Next"] } = task;
   const { guard, run, reviews } = desktop(app, name);
-  await workflow("save workflow " + name + " " + JSON.stringify(steps), {
-    directory,
-  });
+  let replay = "run workflow " + name;
+  if (task.learned) {
+    // A successful two-click task in the original layout. Neither the old
+    // points nor any original labels can identify a target on the new page.
+    const lesson = new WorkflowLesson(name);
+    lesson.add([
+      { action: "click", x: 149, y: 27 },
+      { action: "click", x: 53, y: 27 },
+    ]);
+    await workflow(lesson.draft(), { directory, draft: true });
+    replay += " " + JSON.stringify(task.learned);
+  } else {
+    await workflow("save workflow " + name + " " + JSON.stringify(steps), {
+      directory,
+    });
+  }
   const started = performance.now();
   let outcome;
   try {
@@ -161,7 +194,7 @@ async function trial(directory, task, app) {
       await act([{ action: "click", x: 53, y: 27 }]);
       outcome = complete;
     } else {
-      outcome = await workflow("run workflow " + name, {
+      outcome = await workflow(replay, {
         directory,
         guard,
         run,
@@ -181,6 +214,12 @@ async function trial(directory, task, app) {
     reviews: task.reviews ?? task.events ?? [],
     outcome: task.outcome ?? complete,
   };
+  if (task.learned) {
+    actual.template = JSON.parse(
+      readFileSync(join(directory, "workflows.json"), "utf8"),
+    )[name];
+    expected.template = ["click {{control}}", "click {{control2}}"];
+  }
   const wrongActions = actual.events.filter(
     (id, i) => id !== expected.events[i],
   ).length;

@@ -130,7 +130,8 @@ function windowFor({ BrowserWindow, session }, origin) {
 // No debugger socket or general script API. This connection exists only
 // while checking one control in this one WebContents. The private world
 // holds the node reference. Parameters are CDP data, never source text.
-async function locateControl(debuggerClient, action, name, origin, wait) {
+async function locateControl(debuggerClient, step, origin, wait) {
+  const { action, name, scope, text } = step;
   const { frameTree } = await wait(
     debuggerClient.sendCommand("Page.getFrameTree"),
   );
@@ -144,7 +145,15 @@ async function locateControl(debuggerClient, action, name, origin, wait) {
     debuggerClient.sendCommand("Runtime.callFunctionOn", {
       executionContextId,
       functionDeclaration: locate.toString(),
-      arguments: [action, name, origin].map((value) => ({ value })),
+      // A menu option is a search label. Replacement text is only ever
+      // passed on the commit path after the person approves.
+      arguments: [
+        action,
+        name,
+        origin,
+        scope ?? null,
+        action === "select" ? text : null,
+      ].map((value) => ({ value })),
     }),
   );
   if (result?.subtype === "error" || !result?.objectId) fail("ambiguous");
@@ -155,15 +164,20 @@ async function locateControl(debuggerClient, action, name, origin, wait) {
         functionDeclaration: fn.toString(),
         arguments: values.map((value) => ({ value })),
         returnByValue: true,
+        awaitPromise: true,
       }),
     );
     if (answer.exceptionDetails) fail("changed");
     return answer.result.value;
   };
   return {
-    describe: () =>
+    ready: () =>
       call(function () {
-        return this.describe();
+        return this.ready();
+      }),
+    current: () =>
+      call(function () {
+        return this.current();
       }),
     commit: (text) =>
       call(
@@ -282,14 +296,16 @@ function createBrowser(electron) {
 
   async function perform(step, { signal, check, approve } = {}) {
     if (!isOpen()) fail("missing");
-    const { action, name, text } = step ?? {};
+    const { action, name, text, scope } = step ?? {};
     if (
       !cleanName(name) ||
-      !["click", "type"].includes(action) ||
+      (scope !== undefined && !cleanName(scope)) ||
+      !["click", "type", "select"].includes(action) ||
+      (action === "select" && !cleanName(text)) ||
       (action === "click"
         ? text !== undefined
         : typeof text !== "string" ||
-          !text.length ||
+          !text.trim() ||
           text.length > 5000 ||
           /[\0\r]/.test(text)) ||
       typeof check !== "function" ||
@@ -343,15 +359,23 @@ function createBrowser(electron) {
         if (client.isAttached()) fail("refused");
         client.attach("1.3");
         attached = true;
-        control = await locateControl(client, action, name, origin, wait);
-        const info = await control.describe();
-        if (!info) fail("changed");
+        control = await locateControl(
+          client,
+          { action, name, text, scope },
+          origin,
+          wait,
+        );
+        const info = await control.ready();
+        await checkpoint();
+        if (!info) fail("ambiguous");
         const picture = action === "click" ? await preview(wc, info, wait) : {};
+        if ((await control.current()) !== true) fail("changed");
         await checkpoint();
         const yes = await wait(
           approve({
             action,
             name,
+            scope,
             text,
             role: info.role,
             origin,
@@ -371,7 +395,9 @@ function createBrowser(electron) {
         // No await between the last cancellation check and dispatch. The
         // isolated world rechecks the same DOM node in the dispatch task.
         validate();
-        if ((await control.commit(text ?? null)) !== true) fail("changed");
+        const result = await control.commit(text ?? null);
+        if (result === "unconfirmed") fail("unconfirmed");
+        if (result !== true) fail("changed");
         return true;
       } finally {
         for (const [event, fn] of events) wc.removeListener(event, fn);

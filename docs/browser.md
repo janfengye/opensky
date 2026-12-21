@@ -8,20 +8,39 @@ Use the final HTTPS address of a site you trust. Only one Opensky browser window
 
 ## Work with a control by name
 
-For example, on a page with a search field labeled **Search** and a button named **Find**, type one command at a time.
+On a page with a **Search** field, a **Find** button and a **Sort** menu, type one command at a time.
 
 ```text
 browser type Search = ferry tickets
 browser click Find
+browser select Sort = Most recent
 ```
 
 1. Bring the control fully into view. The window can be behind another app. Keep it open and unminimized.
-2. Check the site, control name and proposed action in the review. A click includes a small picture around the target. Typing shows the words you entered. It replaces the entire field without pressing Enter. A site can use or send the words immediately.
-3. Approve only if the action looks right. Check the result on the page before continuing. A site can ignore a scripted action or run its own code in response.
+2. Check the site, control name and proposed action in the review. A click includes a small picture around the target. Typing shows the replacement text and replaces the entire field without pressing Enter. A menu selection shows the option you requested. A site can use or send either change immediately.
+3. Approve by hand only if the action looks right. Check the result on the page before continuing. A site can ignore a scripted action or run its own code in response.
 
-The name must match a single available control. Capitalization and extra spaces don't matter. Try the accessible name, field label or placeholder. Buttons, same-site links, radio buttons and checkboxes can be clicked. Typing works in ordinary text and search fields and text areas. Opensky skips password fields and other sensitive controls it recognizes. **Keep passwords, access codes, payment details and private links out of these commands.**
+The name must match one control. Capitalization and extra spaces don't matter. Try the accessible name, field label or placeholder. You can click buttons, same-site links, menu items, radio buttons and checkboxes. Typing works in ordinary text and search fields and text areas. Use `select` for a standard drop-down with a single choice. Give the option's displayed name. Hidden, disabled and duplicate options are refused. Choosing the current option leaves it unchanged.
 
-If the page changes, the target becomes covered, or you interact with the page during review, the action can stop. Check the page before making a new request. Opensky never retries a click or text entry on its own. Stop cancels a pending action. It cannot undo an action the page has received.
+Opensky skips password fields and other sensitive controls it recognizes. **Keep passwords, access codes, payment details and private links out of these commands.**
+
+## When several controls have the same name
+
+If two rows have an **Edit** button, name the row first. You can also name a section, form, group or dialog with its own label or heading.
+
+```text
+browser in May > click Edit
+browser in Flights > type Search = Melbourne
+browser in Films > select Sort = Newest
+```
+
+Check the group in the review. Both the group and the control inside it must be unique. A row needs a label or a marked row header. Words elsewhere in the row don't count. While a modal dialog is open, only controls inside it are available.
+
+## If a page is still changing
+
+Opensky waits up to 1.5 seconds for a control to appear, settle and accept input before asking. If the page changes, the target becomes covered or you interact with the page during review, the action can stop. Stop cancels pending work. It cannot undo an action the site has received.
+
+Opensky checks the resulting selection, checkbox or radio state, and whether a menu opened or closed when the page reports that state. If it can't confirm the change, check the page before making a new request. A visible change doesn't guarantee the site saved it. Opensky never repeats an action on its own.
 
 ## Privacy and limits
 
@@ -33,4 +52,4 @@ Opensky limits requests and navigation to the original HTTPS host and port. Cros
 
 ## Test without visiting a website
 
-Run `node --test test/browser.test.js` for the boundary tests. Run `npm run smoke:browser` for a Chromium test with a synthetic page served in memory. On headless Linux, use `xvfb-run -a npm run smoke:browser`. The smoke test exercises approval, cancellation, target changes, typing, navigation and session cleanup without driving the desktop or contacting a model.
+Run `node --test test/browser.test.js test/browser-commands.test.js` for the boundary and command tests. Run `npm run smoke:browser` for a Chromium test with a synthetic page served in memory. On headless Linux, use `xvfb-run -a npm run smoke:browser`. The smoke test exercises changing controls, rows, dialogs, approvals, selections, typing, cancellation, navigation and session cleanup without driving the desktop or contacting a model.

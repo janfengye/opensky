@@ -53,7 +53,7 @@ function numberCommand(input, active = false, language) {
 // readable. Otherwise it sits on the control's corner. Only the positions
 // (logical pixels) leave the main process.
 const half = 14;
-function layout(items, { width, height }) {
+function layout(items, { width, height }, buttonsOnly = false) {
   const points = [],
     targets = [];
   const ordered = items
@@ -81,6 +81,7 @@ function layout(items, { width, height }) {
         y - half < r.bottom,
     );
   for (const [i, item] of ordered.entries()) {
+    if (buttonsOnly && item.role !== "button") continue;
     if (hit(items, item.x, item.y) !== item) continue;
     const r = rects[i];
     const middle = (r.top + r.bottom) / 2;
@@ -130,7 +131,11 @@ class Numbers {
       const { signal } = guard;
       const items = await guard.map();
       if (signal.aborted || this.revision !== revision) return;
-      const { points, targets } = layout(items, this.size());
+      const { points, targets } = layout(
+        items,
+        this.size(),
+        guard.scope?.active,
+      );
       if (!targets.length)
         return "No supported controls found in the active window.";
       this.targets = targets;

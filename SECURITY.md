@@ -47,7 +47,7 @@ Opensky can click and type in apps with your desktop permissions. A model can mi
 
 Only connect to a server you trust to see your screen and suggest desktop actions. Use HTTPS for remote servers. HTTP works on `localhost`, `127.0.0.1` and `[::1]`. Since 0.9.0, HTTP also works for private network addresses (10.x, 172.16–31.x, 192.168.x, `.local` and IPv6 local addresses). Opensky warns you first, because others on a shared network could read your screenshots and key.
 
-**When you connect a server in setup**, Opensky asks it for its model list, then sends up to four models a tiny picture with two colors to find out which ones can see. It doesn’t send your screen until you ask for something.
+**When you connect a server in setup**, Opensky asks for its model list. On a loopback address, a private IP or a `.local` address, browsing the list sends no picture. Only the model you choose receives a tiny two-color test picture when you press **Continue** or switch models in **More models**. On other addresses, Opensky tests up to four models when it fetches the list. If you type a model name, Opensky tests that model alone. It doesn’t send your screen until you ask for something.
 
  Opensky rejects redirects, credentials in the URL, query strings and fragments. The URL is stored in plain text, so keep secrets out of the path too.
 
@@ -69,7 +69,9 @@ Use [trusted local servers](docs/local.md). Disable Ollama cloud features and St
 
 Opensky ends its live session when you submit one of these commands. The [CLI](docs/cli.md) rejects these commands locally, even during an existing conversation. The window uses a fresh in-memory session with no preload or access to your regular browser profile. It blocks cross-origin requests, embedded pages, popups, downloads and permission prompts. Some sites won’t work. Close the window to discard the session. Stop cancels pending work and leaves the window open.
 
-Opensky uses Chromium’s debugger inside the app, without opening a debugging port. A fixed script in an isolated world looks for a single named control. Each click or replacement asks for approval by hand, even if you reduced other prompts. The site and field name appear with the exact text, or a local preview for clicks. No model can approve a step. A site controls its labels and can respond to an action however it chooses. Check the site and what happened before continuing.
+Opensky uses Chromium’s debugger inside the app, without opening a debugging port. A fixed script in an isolated world waits briefly for a single named control to settle. You can narrow a search to one named row or group. When a modal dialog is open, controls behind it are unavailable. Only the names needed for the search, including any requested option label, enter this script before approval. Replacement text waits until you approve.
+
+Each click, text replacement or drop-down selection asks for approval by hand, even if you reduced other prompts. The site, control and any group appear with the exact text or option, or a local preview for clicks. No model can approve a step. Opensky checks selection and toggle states locally without returning field values or lists of options to the bar. A site controls its labels and can respond immediately to an action. Check the site and what happened before continuing. No action repeats automatically.
 
 ### Screen detail and stale actions
 
@@ -80,6 +82,8 @@ The action binding stays in memory. A new observation, a cancelled request or a 
 ### Active window controls
 
 [Saved workflows](docs/commands.md#save-and-replay-a-workflow) store names and command templates in plain text in the app data directory. Only save templates you trust. Enter private values at replay time, and stop any live audio or video sharing first. Opensky keeps recognized workflow requests from the bar and local Whisper out of model conversations. Sensitive steps still require approval even if you have reduced prompts for model actions.
+
+[Learning a workflow](docs/commands.md#learn-a-workflow) is opt-in and starts from the bar. It closes live sharing. Ordinary AI requests during learning can still send their usual content to the chosen service. The draft holds only the name you gave it and supported action templates in memory. No listener records your keystrokes. Text and click targets become inputs. The draft excludes screenshots, positions, labels, requests and model replies. Review and correction stay local even if you remove the command prefix. Check any literal labels you add before saving. Stop discards the draft.
 
 Workflows with explicit control states use versioned templates. Existing lists keep their literal labels. A missing or ambiguous state stops a required check. A failed check cannot undo steps already completed.
 
@@ -95,13 +99,25 @@ With each picture for a request, and again before it types, Opensky also asks th
 
 On Windows, a read-only helper starts when the bar opens. It answers keyboard focus questions and can separately recheck a supported control at a given point in the foreground window. Each recheck reads the current window and control again. The helper can’t press a button. It looks only when asked and can stay ready between requests. Pending focus checks are cancelled when their request ends. The helper exits on **Stop**, when Opensky quits or after 10 minutes without work.
 
+With multiple Windows displays, the first action after the helper closes can wait up to 4.8 seconds for it to start. Its startup reply contains no window information. Opensky then asks for the current focus and checks the selected display. **Stop** cancels the wait. A timeout or an ambiguous window prevents input.
+
 An explicit search by name on Windows can take longer than a quick scan. A separate read-only helper can stay ready during the task so each check sees a fresh list without restarting PowerShell. It gets no search text. It stops on cancellation, at the end of the task or after 30 seconds without work. A timed-out or incomplete search never establishes that a name is unique.
 
 **Which screen is shared.** On Mac and Windows the main display is the default. When several are connected, **Settings → More → Screen to share until you quit** picks one for pictures, recordings, live video and control checks. The choice stays in memory. Changing it ends the session and discards outstanding capture requests. Focus and pointer movement never select a different screen. If the selected display is removed or cannot be identified, Opensky won’t substitute another display. Your AI can see everything visible on the selected display, including unrelated windows and notifications.
 
+**One window only** is optional and off by default. Enabling it ends the current session. The app saves one boolean. The selected window, process identity, accessibility tokens and geometry stay in memory. To choose a window, focus it, open the bar with its shortcut and type `use this window`. Opensky requests only native window sources, without icons or thumbnails. It checks the foreground target on both sides of each capture and checks the video track type. Titles never select a source. A full-screen crop is never a substitute. Stop and quitting clear the grant. Disable the restriction explicitly in Settings to resume display sharing.
+
+On Mac, a unique onscreen window must match the active process and accessibility frame. Windows uses a foreground handle and UI Automation identity. X11 needs the active X window and its accessibility identity at 100% display scale. Wayland is unsupported. Use typed requests. This mode blocks voice sessions, learning a workflow, browser commands other than closing, recording, copying, wheel input and global shortcuts. It permits direct activation of a verified button and checks foreground identity before keyboard input. A window can still display private data or navigate within the same app. Apps can react to input by opening other windows. The operating system can change focus between a check and a key event. This feature limits the view and eligible targets, and does not isolate the app from your system.
+
+**Check my computer** runs only from the bar. It discards the test frame locally and skips screen capture while restricted to a window. It reads permission flags, local speech readiness, display geometry, pointer position and focus availability. The bar gets fixed descriptions, dimensions and scale. This check never records audio, sends clicks, types or contacts an AI service. Local speech readiness can start your configured local speech server.
+
+**Checking an action** compares existing task frames in memory. A scroll needs matching content moving near the target in the requested direction. A field change is evidence of a visible edit, never a comparison with the value of a password or other field. A long jump, a blank pane or an app that hides edits can cause a pause. No extra screen capture is required for direct built-in scroll commands.
+
 For [numbered navigation](docs/commands.md#choose-a-control-by-number), Opensky holds the selected window's control references locally between commands for up to 20 seconds. The overlay receives only badge positions. A numbered click requires local review, including a screen preview, and consumes the list. Stop clears the list. Number commands recognized from typed input or local Whisper do not send the selection or preview to a model. This also applies when you retry a cancelled or expired selection.
 
-**Settings → More → Share button names** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
+**Settings → More → Share button names** is off by default. Turning it on adds up to 48 control names, roles, center points and temporary references to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
+
+Each list gets a new random prefix. The system’s window and control identifiers stay on your computer. Your AI can use one reference for a single click, subject to the usual approvals. Stop, a new view or using that view invalidates the list. Close-ups include no references. Opensky checks the exact control again before sending input. If it can’t confirm the target or activate a referenced button directly, it pauses without trying a coordinate click.
 
 ### When Opensky asks first
 

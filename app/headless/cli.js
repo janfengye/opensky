@@ -4,6 +4,7 @@ const { defaults, takeProviderEnvironment } = require("../providers");
 const { LocalCommands } = require("../commands");
 const { isWorkflow } = require("../workflows");
 const { numberCommand } = require("../controls/numbers");
+const { desktopCommand } = require("../diagnostics");
 const { browserCommand } = require("../browser-commands");
 const { languageCode, languageInstructions } = require("../languages");
 const { watchMovement } = require("../input-guard");
@@ -351,6 +352,11 @@ function createSession({
     // Preserve exact launch shortcuts such as "Browser öffnen", but keep
     // incomplete browser requests out of an existing conversation too.
     const launch = step?.action === "open" && step.text === "browser";
+    if (desktopCommand(text))
+      return settle(request, {
+        ok: false,
+        message: "Type computer commands in the bar.",
+      });
     if (!launch && browserCommand(text))
       return settle(request, {
         ok: false,

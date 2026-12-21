@@ -22,6 +22,9 @@ Each case checks the exact controls that came up for review, the sequence of cli
 | Decline review, stop, or take control | No input follows the interruption. |
 | A button receives the action but fails to acknowledge it | One click reaches the app and replay pauses. |
 | A delayed action uses a superseded capture with identical pixels | The action stops before review or input. |
+| Replay a learned two-click task after the controls have moved | The saved template has two placeholders. Only **Preview** and **Next** come up for approval and receive input, in that order. |
+| Leave out the second name when running the learned task | Input validation stops the task before the first approval or click. |
+| A second **Next** appears as soon as **Preview** is selected | Only **Preview** is approved and clicked. The new ambiguity stops replay on Page 1. |
 
 The [runner](../scripts/desktop-bench.js) uses the production [workflow parser and replay](../app/workflows.js), [control map](../app/controls/map.js) and [Guard](../app/controls/guard.js). The [test app](../scripts/desktop-bench-fixture.js) supplies synthetic controls, screen changes and outcomes. The runner simulates native accessibility responses, input delivery, approvals and interruptions, with Guard delays disabled. Run the [smoke tests](../scripts/smoke-workflows.js) as well to exercise the app’s command handler. Platform-specific accessibility behavior and provider performance need separate verification.
 

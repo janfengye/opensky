@@ -48,6 +48,13 @@ function observer() {
   const done = once(peer, "exit");
   done.catch(() => {});
   return {
+    async warm() {
+      const answer = once(peer, "message", {
+        signal: AbortSignal.timeout(10000),
+      });
+      peer.send("warm");
+      assert.equal((await answer)[0].ready, true);
+    },
     async focus() {
       const answer = once(peer, "message", {
         signal: AbortSignal.timeout(5000),
@@ -122,7 +129,7 @@ async function verify() {
   let peer;
   const guard = new Guard({
     access: {
-      focus: () => (peer ??= observer()).focus(),
+      focus: () => peer.focus(),
       close: () => peer?.close(),
     },
     bounds: () => bounds,
@@ -201,6 +208,17 @@ async function verify() {
     await switchWindow();
     await restore();
     console.log("Windows returned the keyboard to the local editor.");
+
+    // The first screen check after the reader starts must work without a
+    // second command. Only inspect the foreground fixture on this runner.
+    peer = observer();
+    await peer.warm();
+    assert(focused());
+    assert.equal(await guard.otherScreen(), false);
+    assert(focused());
+    console.log(
+      "The first Windows focus check found the editor on the shared screen.",
+    );
 
     // Exercise the visual guard alone. No click is proposed or sent.
     const point = await run(`(() => {

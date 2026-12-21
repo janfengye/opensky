@@ -402,3 +402,21 @@ for (const Client of [Vercel, LocalVision]) {
     },
   );
 }
+
+test("a restricted window only numbers native buttons, keeping ambiguous controls excluded", async (t) => {
+  const link = { ...save, role: "link" };
+  const { numbers, guard } = setup(t, [link, other]);
+  guard.scope = {
+    active: true,
+    verify: async () => true,
+    snapshot: async () => true,
+  };
+  await numbers.run("show");
+  assert.deepEqual(
+    numbers.targets.map((item) => item.target.control.id),
+    ["b"],
+  );
+  const covered = setup(t, [link, { ...save, id: "c" }]);
+  covered.guard.scope = guard.scope;
+  assert.match(await covered.numbers.run("show"), /No supported controls/);
+});

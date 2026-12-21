@@ -252,6 +252,7 @@ test(
     const at = await driver.focus();
     assert.deepEqual(at, {
       window,
+      source: "17",
       frame: { x: 10, y: 10, width: 780, height: 580 },
       field: { id: controls[1].id, x: 180, y: 50, width: 80, height: 24 },
     });

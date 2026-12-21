@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, validateModel, local } = require("./commands");
+const { validate, local, modelTool, modelSteps } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
@@ -120,6 +120,7 @@ class Gemini {
       key,
       this.model,
       this.preferences,
+      modelTool(this),
     );
     this.rate = this.wire.rate;
     this.seen = new Set();
@@ -467,7 +468,7 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return validateModel(c.args?.steps);
+      return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
     });
     if (this.bind && !single && batches.length > 1)
       throw Error("Paused · Waiting for a new screen.");
@@ -488,9 +489,12 @@ class Gemini {
     }
     // Live providers can retry an action with a new call ID before the
     // updated screen arrives. Don't apply an identical input twice.
+    const comparison = batches.map(
+      (steps) => turn.invoke?.forComparison?.(steps) ?? steps,
+    );
     const repeat =
       batches.flat().some((s) => s.action !== "wait") &&
-      isDeepStrictEqual(turn.previous, batches);
+      isDeepStrictEqual(turn.previous, comparison);
     if (repeat && turn.skipped) {
       this.turn = null;
       clearTimeout(this.timer);
@@ -498,7 +502,7 @@ class Gemini {
       this.renewIfIdle();
       return;
     }
-    turn.previous = batches;
+    turn.previous = comparison;
     turn.skipped = repeat;
     turn.pending = ids;
     turn.toolTurn = this.direct;

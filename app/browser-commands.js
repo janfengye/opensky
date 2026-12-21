@@ -17,17 +17,24 @@ function browserCommand(input) {
     const url = browserURL(open[1]);
     return url ? { action: "open", url } : invalid;
   }
-  const click = /^browser\s+click\s+(.+)$/iu.exec(value);
+  // Only an explicit prefix scopes the search. Names such as “Sign in”
+  // and replacement text containing “>” keep their literal meaning.
+  const scoped = /^browser\s+in\s+([^>]+)>\s*(.+)$/isu.exec(raw);
+  const context = scoped ? { scope: cleanName(scoped[1]) } : {};
+  if (scoped && !context.scope) return invalid;
+  const command = scoped ? scoped[2] : raw.replace(/^browser\s+/i, "");
+  const click = /^click\s+(.+)$/iu.exec(command.trimEnd());
   if (click) {
     const name = cleanName(click[1]);
-    return name ? { action: "click", name } : invalid;
+    return name ? { action: "click", name, ...context } : invalid;
   }
-  const field = /^browser\s+type\s+([^=]+)=(?: )?([\s\S]+)$/iu.exec(raw);
+  const field = /^(type|select)\s+([^=]+)=(?: )?([\s\S]+)$/iu.exec(command);
   if (field) {
-    const name = cleanName(field[1]);
-    const text = field[2];
+    const name = cleanName(field[2]);
+    const action = field[1].toLowerCase();
+    const text = action === "select" ? cleanName(field[3]) : field[3];
     if (name && text.trim() && text.length <= 5000 && !/[\0\r]/.test(text))
-      return { action: "type", name, text };
+      return { action, name, text, ...context };
   }
   return invalid;
 }
@@ -35,6 +42,7 @@ function browserCommand(input) {
 function browserProposal({
   action,
   name,
+  scope,
   role,
   origin,
   signal,
@@ -45,7 +53,7 @@ function browserProposal({
   h,
   text,
 }) {
-  const item = { name, role, w, h };
+  const item = { name, role, w, h, scope };
   const step = action === "click" ? { action, x, y } : { action, text };
   return {
     step,
@@ -64,6 +72,8 @@ const errors = {
     "Open a site first. Type “open browser” followed by its https:// address.",
   ambiguous: "Keep one matching control in view and check its name.",
   changed: "The page changed. Check the control and try again.",
+  unconfirmed:
+    "Opensky couldn’t confirm the change. Check the page before continuing.",
   refused: "Check the browser command. Use one site and one visible control.",
   load: "Couldn’t open this page. Check the site’s final https:// address.",
   cancelled: "Cancelled",

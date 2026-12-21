@@ -50,6 +50,13 @@ function session(initial = {}, env = {}, disk = {}) {
     "./updates": { Updates: class {} },
     "./controls/platform": { platformAccess: () => ({ close() {} }) },
     "./connections": {
+      ...require("../app/connections"),
+      inspectServer(...args) {
+        const check = Promise.withResolvers();
+        check.args = args;
+        checks.push(check);
+        return check.promise;
+      },
       checkKey(...args) {
         const check = Promise.withResolvers();
         check.args = args;
@@ -90,6 +97,34 @@ function session(initial = {}, env = {}, disk = {}) {
     });
   return { checks, writes, invoke, connect, catalogs };
 }
+
+test("More models checks just the chosen local model before switching", async () => {
+  const root = "http://localhost:1234/v1";
+  const { invoke, writes, checks } = session({
+    provider: "custom",
+    customBaseUrl: root,
+    models: { custom: "current" },
+  });
+  const choose = (model) => invoke("connect", { connection: "custom", model });
+  const rejected = choose("text-only");
+  assert.equal(checks.length, 1);
+  assert.equal(checks[0].args[0], root);
+  assert.equal(checks[0].args[3], "text-only");
+  checks[0].resolve({ models: [{ id: "text-only", sees: null }] });
+  await assert.rejects(rejected, /see pictures/);
+  assert.equal(writes.length, 0);
+
+  const first = choose("slow");
+  const second = choose("chosen");
+  checks[2].resolve({ models: [{ id: "chosen", sees: true }] });
+  assert.equal((await second).model, "chosen");
+  checks[1].resolve({ models: [{ id: "slow", sees: true }] });
+  assert.equal(await first, null);
+  assert.deepEqual(
+    writes.map((w) => w.models.custom),
+    ["chosen"],
+  );
+});
 
 test("a ChatGPT model change requires a current, available vision model", async () => {
   const { invoke, writes, catalogs } = session({

@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.8 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.9.9 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -11,7 +11,7 @@ sudo pacman -S --needed grim wtype xorg-xwayland
 yay -S --needed wlrctl
 ```
 
-**On X11**, install `xdotool` instead.
+**On X11**, install `xdotool` instead. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
 
 **On GNOME with Wayland**, install the portal dependencies if your Ubuntu installation lacks them.
 
@@ -23,7 +23,7 @@ For the tray icon, your desktop needs a status notifier host. To save an API key
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.9](https://github.com/saadkamal/opensky/releases/tag/v0.9.9). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,8 +36,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.9.8-linux-x64.AppImage
-./Opensky-0.9.8-linux-x64.AppImage
+chmod +x Opensky-0.9.9-linux-x64.AppImage
+./Opensky-0.9.9-linux-x64.AppImage
 ```
 
 The AppImage keeps itself up to date if it’s in a folder you can write to. Once a day, it gets new versions from GitHub and installs them when you quit. A message tells you before the first check. You can turn it off under **Settings → More → Updates**, or choose **Check for updates** there or in the tray. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -48,8 +48,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.9.8-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.9.8-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.9-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.9-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -72,7 +72,7 @@ Open the AppImage or run `opensky` from the extracted archive. Install the porta
 
 Opensky asks GNOME for permission through the desktop portal. It doesn’t need root, a shell extension or access to raw input devices.
 
-1. When setup reaches **Let Opensky help on screen**, press **Choose a screen**. Later, use **Settings → Access → Test everything** or run a command.
+1. When setup reaches **Let Opensky help on screen**, press **Choose a screen**. Later, use **Settings → Access → Check my computer** or run a command.
 2. In GNOME’s dialog, choose a display and turn on **Allow Remote Interaction**. Keep **Remember This Selection** checked to skip the dialog next time.
 3. Click **Share**. GNOME shows an orange indicator in the top bar while Opensky can see and control your desktop. Click it to stop sharing. Stop in Opensky ends sharing too, and so does finishing the permission check. Otherwise it ends after 90 seconds without a command. GNOME keeps the indicator up for at least 5 seconds, even if sharing ended sooner.
 
@@ -121,7 +121,7 @@ For a desktop launcher that works while Opensky is closed, save `~/.local/share/
 Type=Application
 Name=Opensky
 Comment=Control your desktop by voice or text
-Exec=/home/you/Applications/Opensky-0.9.8-linux-x64.AppImage
+Exec=/home/you/Applications/Opensky-0.9.9-linux-x64.AppImage
 Icon=opensky
 Terminal=false
 ```

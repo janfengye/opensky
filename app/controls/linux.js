@@ -253,7 +253,7 @@ def main(request):
         if not state(win) & ACTIVE or focused() != owner:
             return None
         left, top, width, height = frame
-        return dict(window=token, field=field,
+        return dict(window=token, field=field, source=int(owner[0]),
                     frame=dict(x=left, y=top, width=width, height=height))
     if token != request['window']:
         return False
@@ -346,7 +346,15 @@ function createAdapter({
 
   async function focus({ signal } = {}) {
     const reply = await run({ op: "focus" }, signal);
-    return focusData(reply, token);
+    const result = focusData(reply, token);
+    if (
+      result &&
+      Number.isSafeInteger(reply.source) &&
+      reply.source > 1 &&
+      reply.source <= 0xffffffff
+    )
+      result.source = String(reply.source);
+    return result;
   }
 
   return {

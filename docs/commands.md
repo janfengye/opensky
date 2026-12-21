@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.8](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.9](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -23,9 +23,19 @@ open downloads
 
 Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
 
+## Keep other windows private
+
+Turn on **Settings → More → One window only**. Focus the app window, open the bar with your keyboard shortcut, then type `use this window`. After “Using this window only”, type a request. To switch windows, select another with the same steps. If a window moves, loses focus or closes, select it again. Stop clears the selection. The restriction stays on until you turn it off in Settings.
+
+This needs a window the system can identify on Mac, Windows or X11 at 100% scale. It can read the window, point, press verified buttons, type plain text and use navigation keys. Try `page down` to move through a document. Use typed requests. Voice, wheel scrolling, unverified pointer clicks, global shortcuts, recordings, copying, workflow learning and the separate browser are unavailable while restricted. Anything that appears **inside** that window can still be shared with your chosen AI.
+
+## Check my computer
+
+Type `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+
 ## Use a separate browser window
 
-Type `open browser https://example.org/` to open a site in a temporary window. On a page with those controls, `browser type Search = ferry tickets` replaces the contents of **Search**, and `browser click Find` activates **Find**. Each action needs its own approval. Type `close browser` to end the session. The shorter `open browser` still opens your usual browser. [Supported controls and privacy](browser.md)
+Type `open browser https://example.org/` to open a site in a temporary window. On a page with those controls, `browser type Search = ferry tickets` replaces the contents of **Search**, and `browser click Find` activates **Find**. Use `browser select Sort = Most recent` for a drop-down or `browser in May > click Edit` to pick one row. Each action needs its own approval. Type `close browser` to end the session. The shorter `open browser` still opens your usual browser. [Supported controls and privacy](browser.md)
 
 ## Save and replay a workflow
 
@@ -72,6 +82,24 @@ To look for a label that starts with a check word or “named”, use `expect na
 - The limited local mode for niri and Sway does not support workflows.
 
 Opensky stores names and step templates as plain text in `workflows.json` in its app data directory. Keep private text out of names and literal labels. The file excludes runtime inputs, audio and screen images. Opensky handles recognized typed and local Whisper workflow commands on your computer, including requests for missing workflows. Other voice connections may already be sharing audio and video, so stop live sharing before entering private information.
+
+### Learn a workflow
+
+To build a draft from a task, open a page and type each of these commands separately in the bar. Opensky actually performs the steps, so use sample text.
+
+```text
+learn workflow find-text
+find on page
+type ferry tickets
+review workflow
+```
+
+Check the steps below the bar. You can edit the whole command before you save it. For this example the proposed command is `save workflow find-text ["find on page","type {{text}}"]`. Change `{{text}}` to `{{query}}` if you like. Press Enter to save. An invalid edit stays in the bar for correction. Run it later with `run workflow find-text with train times`.
+
+- The bar counts up to eight steps. Learning supports opening known apps, common navigation shortcuts, scrolling at the pointer, waits, typing and single clicks. Unsupported, interrupted or unverified actions discard the entire draft.
+- Each typed value and click becomes a separate input, such as `{{text}}`, `{{text2}}` or `{{control}}`. At replay, give the exact visible name of a unique control. You can also edit the draft to use a public label like `click Reports`. Check the names and labels you save.
+- **Stop**, Escape or `cancel workflow` discards the draft. Learning also ends after five idle minutes before review. **One window only** and the limited local mode on niri and Sway don’t support learning.
+- Learning starts with voice off. It uses only the actions Opensky performs. It keeps no personal keystrokes, original typed values, model replies, screen images or click coordinates in the draft. The learning commands and edits stay local. If you ask for an AI task during learning, your request and screen can still go to your chosen provider.
 
 ## Open an app or a folder
 
@@ -153,7 +181,7 @@ On Linux, Opensky drives your real pointer, so moving the mouse pauses it. If it
 | `screenshot` · `take a screenshot` | Copy an image of the shared screen to the clipboard, replacing the previous contents. |
 | `record 3` | Save a silent WebM to Movies or Videos. Choose 1–15 seconds. |
 
-If input goes to the wrong window, use **Stop**, refocus the app and try a single shortcut. Open **Settings → Access** and press **Test everything**. On Windows, keep the target at normal privileges. On Linux, check [desktop tools and Hyprland bindings](linux.md).
+If input goes to the wrong window, use **Stop**, refocus the app and try a single shortcut. Open **Settings → Access** and press **Check my computer**. On Windows, keep the target at normal privileges. On Linux, check [desktop tools and Hyprland bindings](linux.md).
 
 [All supported phrases](../app/shortcuts.js) · [Matching and limits](../app/commands.js) · [Tests](../test/shortcuts.test.js)
 
@@ -183,6 +211,10 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 
 When the model targets the center of a supported button, Opensky can press it directly without moving your pointer. Your usual approval rules apply. A covered button, a different window or a changed label can cancel the action. An app may open another window when its button is pressed.
 
+### When a step has no visible effect
+
+Check the field before typing again. If a list did not move, check whether you reached the end or move the pointer over the list. Opensky pauses when it cannot verify a change. **Look again** asks your AI to inspect the result without entering more input. A direct `scroll down` stays local and reports that the scroll was sent.
+
 ### Reviewing an action
 
 When Opensky asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, say it or use the keys shown. Paying, deleting, running a command and clicking something Opensky can’t read need a click or the keys, not your voice. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Opensky stops rather than click twice.
@@ -197,4 +229,4 @@ For a single click, Opensky also checks whether a checkbox or switch toggled, a 
 
 When a sequence opens a Mac app or directly launches a known Windows executable, Opensky waits for that app to come forward before continuing. For folders, system links and launchers that can hand off to another program, Opensky keeps using the window and screen checks.
 
-**Settings → More → Share button names** is optional. It can help distinguish similar targets. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.
+**Settings → More → Share button names** is optional. It lets your AI choose a named control from the latest view. For example, ask it to “Click the Search button beside the date”. Opensky checks the same control again before clicking. Your usual approval rules still apply. If the control moves or disappears, Opensky pauses. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

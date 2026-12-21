@@ -76,7 +76,7 @@ test("only named, in-bounds controls are eligible and native identities stay pri
   assert.equal(list.length, 1);
   assert.equal(hit(list, 500, 500).target.control, button);
   assert.equal(hit([...list, ...list], 500, 500), null);
-  assert.match(hints(list), /\["button","Search",500,500\]/);
+  assert.match(hints(list), /\["button","Search",500,500,"c[0-9a-f]{12}-1"\]/);
   assert.doesNotMatch(hints(list), /private-window|local-only-id|example/);
   for (const s of [
     "user@test.org",
@@ -591,7 +591,7 @@ test("control state stays local, even when sharing labels, and a late helper can
   });
   guard.access.focus = async () => ({ window: "private-window" });
   const shared = await guard.observe("before", true);
-  assert.match(shared, /\["checkbox","Search",500,500\]/);
+  assert.match(shared, /\["checkbox","Search",500,500,"c[0-9a-f]{12}-1"\]/);
   assert.doesNotMatch(shared, /state|true|false|local-only-id/);
   const before = await guard.before(click, noop);
   await assert.rejects(guard.recheck(before, click), /target changed/);

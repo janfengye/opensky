@@ -1,31 +1,14 @@
 // Only request/response vision connections can return a close-up as their
 // next (and only) image. The executor never accepts a zoom action.
-const { tool, validate, validateModel } = require("./commands");
+const { validate, modelTool, modelSteps } = require("./commands");
 
 const zoomInstructions =
   ' If a small target is unclear, inspect it first. Use zoom alone in steps, for example [{"action":"zoom","x":400,"y":300,"w":200,"h":150,"effect":"none"}]. Give the top left and size as whole numbers on the 0–1000 full screen. Keep w and h between 10 and 500 and the rectangle inside the screen. This only reads the screen. At most three close-ups per request.';
 const detailPrompt =
   "Close-up only. Use 0 to 1000 across this image, starting at its top left. Ignore earlier coordinates. Answer, give ONE action at a point in this image, or wait to return to the full screen. Never guess.";
 const fullPrompt = "Full screen again. Use full-screen coordinates.";
-const steps = tool.parameters.properties.steps;
-const { action } = steps.items.properties;
-const zoomSteps = {
-  ...steps,
-  items: {
-    ...steps.items,
-    properties: {
-      ...steps.items.properties,
-      action: { ...action, enum: [...action.enum, "zoom"] },
-    },
-  },
-};
-const withZoom = {
-  ...tool,
-  description: tool.description + zoomInstructions,
-  parameters: { ...tool.parameters, properties: { steps: zoomSteps } },
-};
 const desktopTool = (client) =>
-  typeof client.zoom === "function" ? withZoom : tool;
+  modelTool(client, typeof client.zoom === "function" ? zoomInstructions : "");
 
 function validRegion(region) {
   const { x, y, w, h } = region ?? {};
@@ -186,12 +169,20 @@ class View {
       const { x, y, w, h } = step;
       return { box: { x, y, w, h } };
     }
-    const checked = validateModel(batch);
+    const checked = modelSteps(
+      batch,
+      this.#client,
+      this.region ? null : this.#run,
+    );
     if (!this.region) return { steps: checked };
     if (checked.length !== 1) throw Error("Unsupported action");
     return {
       steps: validate([translate(checked[0], this.region, this.#bounds)]),
     };
+  }
+
+  forComparison(steps) {
+    return this.#run?.forComparison?.(steps) ?? steps;
   }
 
   act(steps) {

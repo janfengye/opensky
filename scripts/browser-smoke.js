@@ -42,6 +42,7 @@ const browser = createBrowser({
 });
 const click = (name) => ({ action: "click", name });
 const type = (name, text) => ({ action: "type", name, text });
+const select = (name, text) => ({ action: "select", name, text });
 const run = (step, approve, options) =>
   browser.perform(step, { check: () => {}, approve, ...options });
 const timer = setTimeout(() => {
@@ -216,6 +217,7 @@ async function test() {
   await ready;
   assert.equal(wc.getURL(), origin + "/next");
   await waitForFixturePaint(wc);
+  await testControls(evalFixture, wc);
   await evalFixture(
     "sessionStorage.setItem('sample','yes');localStorage.setItem('sample','yes')",
   );
@@ -236,6 +238,199 @@ async function test() {
   browser.close();
   console.log(
     "Only same-origin navigation, no popups, close cancels and drops site data",
+  );
+}
+async function testControls(page, wc) {
+  let reviews = 0;
+  const allow = () => {
+    reviews++;
+    return true;
+  };
+  const refuse = async (step) => {
+    const was = reviews;
+    await assert.rejects(run(step, allow), { code: "ambiguous" });
+    assert.equal(reviews, was);
+  };
+  // Load, enable and move a button in three different turns.
+  await page(`
+    window.targetClicks = [];
+    const mark = (e) => targetClicks.push(e.target.id);
+    document.addEventListener("click", mark);
+    const area = document.createElement("section");
+    document.body.append(area);
+    setTimeout(() => {
+      area.innerHTML = '<button id="late" disabled>View schedule</button>';
+      requestAnimationFrame(() => {
+        late.disabled = false;
+        late.style.marginLeft = "18px";
+      });
+    }, 120);
+    undefined;
+  `);
+  await run(click("View schedule"), allow);
+  assert.equal(reviews, 1);
+  assert.deepEqual(await page("targetClicks"), ["late"]);
+  const stop = new AbortController();
+  const waiting = run(click("Not ready"), allow, { signal: stop.signal });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  stop.abort();
+  await assert.rejects(waiting, { code: "cancelled" });
+  assert.equal(reviews, 1);
+  assert(!wc.debugger.isAttached());
+  await page(`
+    area.innerHTML = '<table><tr><th scope="row">April</th><td><button id="apr">Edit</button></td></tr>' +
+      '<tr><th scope="row">May</th><td><button id="may">Edit</button></td></tr></table>' +
+      '<div role="dialog" aria-modal="true" id="modal" hidden><button id="edit">Edit</button></div>';
+  `);
+  const may = { ...click("Edit"), scope: "May" };
+  await refuse(click("Edit"));
+  await run(may, (proposal) => {
+    assert.equal(proposal.scope, "May");
+    return true;
+  });
+  await assert.rejects(
+    run(may, async () => {
+      await page("document.querySelectorAll('th')[1].textContent = 'June'");
+      return true;
+    }),
+    { code: "changed" },
+  );
+  await page("document.querySelectorAll('th')[1].textContent = 'May'");
+  await assert.rejects(
+    run(may, async () => {
+      await page("modal.hidden = false");
+      return true;
+    }),
+    { code: "changed" },
+  );
+  await refuse(click("Next"));
+  await run(click("Edit"), allow);
+  assert.deepEqual(await page("targetClicks"), ["late", "may", "edit"]);
+  await page(`
+    modal.hidden = true;
+    document.querySelectorAll("th")[0].textContent = "May";
+    apr.remove();
+  `);
+  await refuse(may);
+  await page(`
+    area.innerHTML = '<dialog id="native"><button id="nativeEdit">Next</button></dialog>';
+    native.showModal();
+  `);
+  await run(click("Next"), allow);
+  assert.equal(await page("targetClicks.at(-1)"), "nativeEdit");
+  await page("native.close(); targetClicks.length = 0");
+  await page(`
+    area.innerHTML = '<section><h2>Flights</h2><label>Search <input id="searchCity"></label>' +
+      '<button id="searchButton">Search</button></section>' +
+      '<div id="cover" style="position:fixed;inset:0;opacity:0" hidden></div>';
+  `);
+  const search = { ...type("Search", "Melbourne"), scope: "Flights" };
+  await run(search, allow);
+  await run({ ...click("Search"), scope: "Flights" }, allow);
+  assert.deepEqual(await page("[searchCity.value, targetClicks]"), [
+    "Melbourne",
+    ["searchButton"],
+  ]);
+  await assert.rejects(
+    run({ ...search, text: "Sydney" }, async () => {
+      await page("cover.hidden = false");
+      return true;
+    }),
+    { code: "changed" },
+  );
+  assert.equal(await page("searchCity.value"), "Melbourne");
+  await page("targetClicks.length = 0");
+  console.log(
+    "Late controls settle before review, duplicate rows and background controls stop",
+  );
+
+  await page(`
+    area.innerHTML = '<fieldset><legend>Trip</legend><label>From <select id="fromCity">' +
+      '<option>Berlin</option><option label="Seoul">SEL</option><optgroup label="Unavailable" disabled><option>Lima</option></optgroup>' +
+      '<option>Nice</option><option>Nice</option><option style="display:none">Boston</option></select></label></fieldset>' +
+      '<label>Month <select autocomplete="cc-exp-month"><option>June</option></select></label>' +
+      '<label><input id="box" type="checkbox">Return trip</label>';
+    window.changes = 0;
+    fromCity.addEventListener("change", () => changes++);
+    window.inputs = 0;
+  `);
+  const trip = { ...select("From", "Seoul"), scope: "Trip" };
+  await refuse(select("Month", "June"));
+  await refuse(select("From", "Nice"));
+  await refuse(select("From", "Lima"));
+  await refuse(select("From", "Boston"));
+  await assert.rejects(
+    run(trip, () => false),
+    { code: "cancelled" },
+  );
+  await assert.rejects(
+    run(trip, async () => {
+      await page(
+        "fromCity.options[1].replaceWith(fromCity.options[1].cloneNode(true))",
+      );
+      return true;
+    }),
+    { code: "changed" },
+  );
+  await assert.rejects(
+    run(trip, async () => {
+      await page("fromCity.selectedIndex = 3");
+      return true;
+    }),
+    { code: "changed" },
+  );
+  assert.deepEqual(
+    await page("[fromCity.selectedIndex, inputs, changes]"),
+    [3, 0, 0],
+  );
+  await run(trip, ({ scope, text, frame }) => {
+    assert.equal(scope, "Trip");
+    assert.equal(text, "Seoul");
+    assert.equal(frame, undefined);
+    return true;
+  });
+  assert.deepEqual(
+    await page("[fromCity.selectedIndex, inputs, changes]"),
+    [1, 1, 1],
+  );
+  await run(trip, allow);
+  assert.deepEqual(await page("[inputs, changes]"), [1, 1]);
+  await page(
+    "fromCity.onchange = () => requestAnimationFrame(() => { fromCity.selectedIndex = 1 }); undefined",
+  );
+  await assert.rejects(run(select("From", "Berlin"), allow), {
+    code: "unconfirmed",
+  });
+  assert.deepEqual(
+    await page("[fromCity.selectedIndex, inputs, changes]"),
+    [1, 2, 2],
+  );
+  await page("box.onclick = event => event.preventDefault(); undefined");
+  await assert.rejects(run(click("Return trip"), allow), {
+    code: "unconfirmed",
+  });
+  assert.equal(await page("box.checked"), false);
+  assert.deepEqual(await page("targetClicks"), ["box"]);
+  await page(`
+    area.innerHTML = '<button id="transport" aria-expanded="false">Transport</button>' +
+      '<div role="menuitem" id="ferry" hidden>Ferry</div>';
+    window.targetClicks = [];
+    transport.onclick = () => requestAnimationFrame(() => {
+      transport.setAttribute("aria-expanded", "true");
+      ferry.hidden = false;
+    });
+    undefined;
+  `);
+  await run(click("Transport"), allow);
+  await run(click("Ferry"), allow);
+  await assert.rejects(run(click("Transport"), allow), { code: "unconfirmed" });
+  assert.deepEqual(await page("targetClicks"), [
+    "transport",
+    "ferry",
+    "transport",
+  ]);
+  console.log(
+    "Selections require a unique option, unchanged target, manual review and a confirmed result",
   );
 }
 app

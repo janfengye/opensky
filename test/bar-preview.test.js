@@ -228,6 +228,56 @@ test("long pages follow the available height even while already open", async () 
   assert.equal(room(), "1392px");
 });
 
+test("workflow review stays editable until the user submits or discards", async () => {
+  const { active, get, key, processors, sent, submit, ui } = loadBar();
+  const prompt = get("prompt");
+  await ui("lesson", { count: 0 });
+  assert.match(prompt.placeholder, /Learning · 0\/8/);
+  assert.equal(get("stop").hidden, false);
+  assert.equal(get("go").hidden, true);
+  await submit();
+  await ui("listen");
+  assert.equal(processors.length, 0);
+  prompt.value = "scroll down";
+  await submit();
+  assert.equal(prompt.value, "");
+  await ui("lesson", { count: 1 });
+  assert.match(prompt.placeholder, /Learning · 1\/8/);
+  const draft = 'save workflow travel ["scroll down 600"]';
+  await ui("end", { kind: "reply", text: "Review the steps" });
+  await ui("lesson", { editor: 2, draft });
+  assert.equal(active(), prompt);
+  assert.equal(prompt.value, draft);
+  assert.equal(get("go").title, "Send");
+  assert.equal(get("stop").hidden, false);
+  let prevented = false;
+  key({
+    key: "Enter",
+    target: prompt,
+    repeat: true,
+    preventDefault: () => (prevented = true),
+  });
+  assert(prevented);
+  assert.deepEqual(sent, [["command", "scroll down"]]);
+  prompt.value = "x";
+  prompt.oninput();
+  await submit();
+  assert.deepEqual(sent, [
+    ["command", "scroll down"],
+    ["command", "x", 2],
+  ]);
+  await ui("end", { kind: "reply", text: "Check your steps" });
+  assert.equal(prompt.value, "x");
+  key({ key: "Escape" });
+  assert.deepEqual(sent.at(-1), ["stop"]);
+  await ui("lesson", null);
+  assert.equal(prompt.value, "");
+  assert.equal(get("sheet").hidden, true);
+  assert.equal(get("stop").hidden, true);
+  assert.equal(get("go").title, "Start listening");
+  assert.equal(processors.length, 0);
+});
+
 for (const [id, name] of [
   ["prompt", "the prompt"],
   ["go", "the Send button"],
@@ -941,4 +991,23 @@ test("the bar takes a new request after someone took over", async () => {
   heard.key({ key: "h", target: {}, preventDefault() {} });
   assert.equal(heard.get("prompt").value, "h");
   assert.deepEqual(heard.sent, [["stop"]]);
+});
+
+test("one-window requests discard a screen track or an unidentifiable stream before drawing", async () => {
+  for (const kind of ["window", "monitor", "browser", undefined]) {
+    const stream = screenStream("private pixels");
+    if (kind) stream.track.getSettings = () => ({ displaySurface: kind });
+    const { ui, sent } = loadBar({ getDisplayMedia: async () => stream });
+    await ui("media", { id: 12, kind: "frame", windowOnly: true });
+    if (kind === "window") {
+      assert.deepEqual(sent, [["result", 12, "private pixels"]]);
+      assert.equal(stream.track.stops, 0);
+    } else {
+      assert.equal(sent[0][2], null);
+      assert.match(sent[0][3], /use this window/);
+      assert.equal(stream.track.stops, 1);
+    }
+    await ui("reset");
+    assert.equal(stream.track.stops, 1);
+  }
 });

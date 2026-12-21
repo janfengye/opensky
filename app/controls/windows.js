@@ -730,7 +730,14 @@ function createKeys(
       );
     });
   }
-  const warm = () => void ask({});
+  // Warming up never reads a window. A command that needs the display can
+  // wait for this handshake, then ask about focus as it is at that moment.
+  function warm(signal) {
+    if (helper?.ready) return;
+    const deadline =
+      signal && AbortSignal.any([signal, AbortSignal.timeout(4800)]);
+    return ask({}, deadline).then(Boolean);
+  }
   return {
     // Until it's ready, the answer is unknown. Waiting would only hold up the
     // request, and by then the picture is too old for the answer.

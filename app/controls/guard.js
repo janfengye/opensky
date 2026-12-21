@@ -1,5 +1,14 @@
 const { setTimeout: wait } = require("node:timers/promises");
-const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const {
+  controlMap,
+  hints,
+  hit,
+  center,
+  pointTarget,
+  findLabel,
+} = require("./map");
+const { referenceStep, usesReference } = require("../commands");
+const { unsupported } = require("../window-only");
 const { cost, needsHand } = require("./cost");
 
 const uncertain =
@@ -136,10 +145,12 @@ const keys = (step) => step.action === "type" || step.action === "press";
 class Guard {
   constructor({
     access,
+    scope,
     bounds,
     read,
     approve,
     patchMatches,
+    scrollChanged,
     showLabel,
     delay = wait,
     reviewMode = () => "all",
@@ -151,10 +162,12 @@ class Guard {
   }) {
     Object.assign(this, {
       access,
+      scope,
       bounds,
       read,
       approve,
       patchMatches,
+      scrollChanged,
       showLabel,
       delay,
       reviewMode,
@@ -184,6 +197,9 @@ class Guard {
     if (!keepAccess) this.access.close(options);
     this.observation = this.retry = this.cached = this.attempt = null;
     this.retryPoint = null;
+    this.stalled = [];
+    this.blocked = false;
+    this.reason = null;
     this.hovered = this.aimed = this.newest = null;
     this.sights = new Map();
     this.unverified = false;
@@ -257,7 +273,17 @@ class Guard {
             y: Math.floor(bounds.y + bounds.height / 2),
           };
       }
+      if (this.scope?.active) {
+        if (at) return null;
+        await this.scope.verify();
+        signal.throwIfAborted();
+      }
       const found = await this.access.run("snapshot", { at, named });
+      if (
+        signal.aborted ||
+        (this.scope?.active && !(await this.scope.snapshot(found)))
+      )
+        return null;
       if (signal.aborted) return null;
       if (at && found?.window) {
         this.backgroundWindow ??= found.window;
@@ -456,10 +482,22 @@ class Guard {
       map: this.map({ named }),
       focus: this.sights.get(frame) ?? null,
     });
-    this.capture = { observation: current, used: false };
-    if (!share) return "";
+    const capture = (this.capture = { observation: current, used: false });
+    if (share !== true) {
+      // An unshared map is speculative. Keep a rejection for its consumer
+      // without letting a cancelled, unused lookup escape the session.
+      current.map.catch(() => {});
+      return "";
+    }
     const controls = await current.map;
-    return this.observation === current ? hints(controls) : "";
+    if (
+      this.observation !== current ||
+      capture !== this.capture ||
+      capture.used
+    )
+      return "";
+    capture.refs = new Map();
+    return hints(controls, capture.refs, { buttonsOnly: this.scope?.active });
   }
   // The connector keeps this closure locally alongside the pending model
   // response. Two identical images are still two separate observations.
@@ -470,10 +508,34 @@ class Guard {
       signal.throwIfAborted();
       if (this.capture !== capture) stale();
     };
-    return async (steps, region) => {
+    const target = (request, refs) => {
+      const item = refs?.get(request.ref);
+      if (!item) stale();
+      const step = { action: "click", effect: request.effect, ...center(item) };
+      return { item, step };
+    };
+    const run = async (steps, region) => {
       check();
       if (capture.used || capture.observation !== this.observation) stale();
       capture.used = true;
+      const { refs } = capture;
+      capture.refs = null;
+      const request = referenceStep(steps);
+      if (request) {
+        if (region) stale();
+        const { item, step } = target(request, refs);
+        if ((await this.access.run("matches", item.target)) !== true) stale();
+        check();
+        if (capture.observation !== this.observation) stale();
+        // Use the regular click path for review, takeover and postconditions.
+        // Carry the exact chosen control privately, outside the action data.
+        capture.goal = { step, item };
+        try {
+          return await dispatch([step], check);
+        } finally {
+          capture.goal = null;
+        }
+      }
       // The result of a click, scroll or app change cannot be the picture
       // used to choose a subsequent point. Reject the entire plan up front.
       let changed = false;
@@ -484,6 +546,16 @@ class Guard {
       }
       return dispatch(steps, check, region);
     };
+    // The same click has a different ref on every image. Compare its point
+    // locally for providers that suppress repeats, but dispatch the ref.
+    run.forComparison = (steps) => {
+      const request = referenceStep(steps);
+      if (!request) return steps;
+      check();
+      if (capture.used || capture.observation !== this.observation) stale();
+      return [target(request, capture.refs).step];
+    };
+    return run;
   }
   takeFrame() {
     const cached = this.cached;
@@ -496,11 +568,12 @@ class Guard {
     check,
     { requireReview = false, background = false } = {},
   ) {
-    const { signal, observation } = this;
+    const { signal, observation, capture } = this;
     this.cached = null;
     // What an earlier step knew about the person's clicks is out of date.
     this.aimed = null;
     signal.throwIfAborted();
+    if (usesReference(step)) stale();
     if (this.unverified && !observation?.map && mutates(step))
       throw Error("Paused · Waiting for a new screen.");
     // The person clicked after Opensky's last input, and nobody has looked at
@@ -513,6 +586,18 @@ class Guard {
         ? hit(await (observation.map ??= this.map()), step.x, step.y)
         : null;
     signal.throwIfAborted();
+    const goal = capture?.goal;
+    if (
+      goal &&
+      (capture !== this.capture || goal.step !== step || goal.item !== item)
+    )
+      stale();
+    if (
+      click &&
+      this.scope?.active &&
+      (!centerButton(step, item) || background)
+    )
+      throw Error(unsupported);
     if (background) {
       // No global pointer fallback, even if the helper times out. A person
       // may have switched apps since the picture, so bind that same button
@@ -529,8 +614,25 @@ class Guard {
           repeats(signature(step), this.retryPoint))
       )
         stale();
-      if (repeats(this.attempt, this.retry))
+      // Changing a scroll amount, alternating two buttons or asking for
+      // a different reference must not replay an unconfirmed input.
+      const stalled = this.stalled.some(
+        ({ attempt, point, action, direction }) =>
+          (action === "type" && step.action === "type") ||
+          (action === "scroll" &&
+            step.action === "scroll" &&
+            direction === Math.sign(step.dy)) ||
+          repeats(this.attempt, attempt) ||
+          (point && repeats(signature(step), point)),
+      );
+      if (
+        repeats(this.attempt, this.retry) ||
+        stalled ||
+        this.stalled.length >= 3
+      ) {
+        this.blocked = true;
         throw Error("Paused · That action had no visible effect.");
+      }
     }
     const review = needsReview(step, item);
     if (step.action === "move" && step.x != null && observation) {
@@ -639,8 +741,32 @@ class Guard {
     }
     // An activation can itself change focus. Watch the original window up to
     // the helper's last check before sending, not while waiting for the reply.
-    const verify = before.verify ?? check;
+    const verify = () => (before.verify ?? check)();
     await verify();
+    // A referenced control must still answer after review. Only controls
+    // without a native press use a pointer, with one last identity check
+    // after any cursor movement. Pixels alone are never enough here.
+    if (goal) {
+      const confirm = async () => {
+        if ((await this.access.run("matches", item.target)) !== true) stale();
+        await verify();
+        signal.throwIfAborted();
+      };
+      if (centerButton(step, item)) await confirm();
+      else
+        before.confirm = async (place) => {
+          const { x, y, width, height } = item.target.control;
+          if (!(
+            place?.x >= x &&
+            place.x < x + width &&
+            place.y >= y &&
+            place.y < y + height
+          ))
+            stale();
+          await verify();
+          await confirm();
+        };
+    }
     if (!item) {
       // A matching patch is insufficient when a different window has
       // identical pixels. Keep the original window for the final hit check.
@@ -650,30 +776,36 @@ class Guard {
     }
     if (centerButton(step, item)) {
       // Native activation can await a slow app. Preserve takeover while it runs.
-      let paused;
-      const poll = setInterval(
-        () =>
-          Promise.resolve()
-            .then(() => check())
-            .catch((error) => {
-              if (!signal.aborted && !paused) {
-                paused = error;
-                this.access.close();
-              }
-            }),
-        35,
-      );
+      let paused,
+        polling = false,
+        finished = false;
+      const poll = setInterval(async () => {
+        if (polling || finished) return;
+        polling = true;
+        try {
+          await check();
+        } catch (error) {
+          if (!finished && !signal.aborted && !paused) {
+            paused = error;
+            this.access.close();
+          }
+        } finally {
+          polling = false;
+        }
+      }, 35);
       let ok;
       const hands = this.hands();
       try {
         ok = await this.access.run("press", { ...item.target, check: verify });
       } finally {
+        finished = true;
         clearInterval(poll);
       }
       if (paused) throw paused;
       signal.throwIfAborted();
       // Only a foreground button can fall back to the real pointer, and
       // only if the helper confirms it didn't send anything.
+      if (goal && (ok === "unsent" || ok === "pointer")) stale();
       if (background && (ok === "unsent" || ok === "pointer"))
         throw Error(needsFocus);
       // A Windows button without InvokePattern was positively identified.
@@ -688,7 +820,7 @@ class Guard {
       if (ok === "unsent")
         return { frame, target: item.target, unanswered: true };
       // A timed-out activation may have succeeded. Never send a second click.
-      if (!ok)
+      if (ok !== true)
         throw Error(
           "Paused · Couldn’t confirm this button. No second click was sent.",
         );
@@ -754,7 +886,12 @@ class Guard {
     if (same === "late") {
       // Pixels alone can't confirm a control after a redraw or tell whether
       // a toggle changed while the person was considering the click.
-      if (before.verify || typeof target.control.state === "boolean") stale();
+      if (
+        before.confirm ||
+        before.verify ||
+        typeof target.control.state === "boolean"
+      )
+        stale();
       // The helper on Windows was too slow to say, which happens on a slow
       // computer. Then the picture decides, as it does for a control without a
       // name, and the button's window must still be the one with the keyboard.
@@ -815,7 +952,7 @@ class Guard {
   async after(
     step,
     more,
-    { arrived = false, settle = false, hand, target } = {},
+    { arrived = false, settle = false, hand, target, checkTakeover } = {},
   ) {
     if (!mutates(step)) return "";
     this.newest = null;
@@ -827,10 +964,15 @@ class Guard {
     if (!observation) return "";
     let hands;
     const next = async () => {
+      if (checkTakeover) await checkTakeover();
       signal.throwIfAborted();
       hands = this.hands();
       const frame = await this.read();
       signal.throwIfAborted();
+      if (checkTakeover) {
+        await checkTakeover();
+        signal.throwIfAborted();
+      }
       if (!frame) throw Error("No current screen. Paused.");
       return frame;
     };
@@ -838,8 +980,18 @@ class Guard {
       step.action.includes("click") &&
       Number.isFinite(step.x) &&
       Number.isFinite(step.y);
+    const scrolling =
+      step.action === "scroll" && this.scrollChanged && hand?.scroll;
+    const field =
+      step.action === "type" &&
+      this.aimed?.field &&
+      overlap(this.aimed.field, this.aimed.frame || everything);
     const unchanged = (frame) =>
-      frame === earlier || (local && this.patchMatches(earlier, frame, step));
+      frame === earlier ||
+      (local && this.patchMatches(earlier, frame, step)) ||
+      (scrolling &&
+        !this.scrollChanged(earlier, frame, { ...scrolling, dy: step.dy })) ||
+      (field && this.patchMatches(earlier, frame, step, field));
     let frame = await next();
     let same = unchanged(frame);
     if (same) {
@@ -855,8 +1007,8 @@ class Guard {
     const following = more?.action ? more : null;
     // Only the control that gets the next keys matters to them.
     const narrow = following ? keys(following) : step.action === "type";
-    // Nothing is compared before a step such as scrolling or an arrow key, and
-    // scrolling by itself has nothing to wait for.
+    // When an edit or scroll is still moving, let it settle before
+    // deciding whether the content actually stayed changed.
     const compared = following
       ? needsReview(following)
       : step.action !== "scroll";
@@ -875,7 +1027,10 @@ class Guard {
       waiting = false;
     if (
       settle &&
-      (looking || (local ? arrived || !same : opening || (!same && compared)))
+      (looking ||
+        scrolling ||
+        field ||
+        (local ? arrived || !same : opening || (!same && compared)))
     ) {
       const before = opening ? await observation.focus : null;
       // An app can take seconds to open the first time. What follows is for it,
@@ -910,7 +1065,12 @@ class Guard {
         const last = frame,
           from = at;
         [frame, at] = await Promise.all([next(), this.focused()]);
-        same &&= unchanged(frame);
+        signal.throwIfAborted();
+        // A pane can bounce back at the end of a document. A field can
+        // reject a value after briefly displaying it. Check the final view.
+        if (scrolling || field) {
+          if (frame !== last) same = unchanged(frame);
+        } else same &&= unchanged(frame);
         moved ||= looking && turned();
         waiting =
           opening && ((!hand?.there && behind()) || hand?.atApp?.() === false);
@@ -936,6 +1096,8 @@ class Guard {
         if (performance.now() >= until + (early ? patience : 0)) break;
       }
     }
+    signal.throwIfAborted();
+    if (opening && hand?.atApp?.() === false) same = true;
     const captured = performance.now();
     const expected = expectedState(step, target?.control);
     let unconfirmed = false;
@@ -976,6 +1138,22 @@ class Guard {
       (sent && !more && (frame === earlier || !turned()));
     this.retry = same || unconfirmed ? this.attempt : null;
     this.retryPoint = unconfirmed ? signature(step) : null;
+    if (this.unverified || this.unverifiedClick) {
+      this.reason = unconfirmed ? "state" : local ? "click" : step.action;
+      if (this.attempt && this.stalled.length < 3) {
+        // Store no extra typed text. A failed typing action is enough to
+        // require the person to check the field before any more typing.
+        this.stalled.push({
+          attempt: step.action === "type" ? null : this.attempt,
+          point: local ? signature(step) : null,
+          action: step.action,
+          direction: Math.sign(step.dy || 0),
+        });
+      }
+    } else {
+      this.reason = null;
+      this.stalled = [];
+    }
     this.cached = { frame, hands, at: captured };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
@@ -988,6 +1166,11 @@ class Guard {
     if (unconfirmed)
       return (
         "The app did not confirm the expected change. Do not repeat the click or assume it worked." +
+        (more ? " Remaining actions were skipped." : "")
+      );
+    if (this.unverified && scrolling)
+      return (
+        "Could not verify scrolling in the requested direction. Check the pane or its boundary. Do not repeat this input." +
         (more ? " Remaining actions were skipped." : "")
       );
     if (sent) return uncertainClick;

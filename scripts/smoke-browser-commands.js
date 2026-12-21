@@ -23,6 +23,10 @@ module.exports = async function checkBrowserCommands({
   const fixture = `<!doctype html><title>Untrusted title</title>
     <label>Search <input type="search" id="query" value="old contents"></label>
     <button id="find">Find</button><button>Same</button><button>Same</button>
+    <section aria-label="Books"><label>Sort <select id="books">
+      <option>Title</option><option>Newest</option></select></label></section>
+    <section aria-label="Films"><label>Sort <select id="films">
+      <option>Title</option><option>Newest</option></select></label></section>
     <script>
       window.clicks = window.inputs = 0;
       document.addEventListener("input", () => window.inputs++);
@@ -49,7 +53,7 @@ module.exports = async function checkBrowserCommands({
   const page = (code) => site.webContents.executeJavaScript(code);
   const state = () =>
     page('[clicks, inputs, document.getElementById("query").value]');
-  const review = async (command, name, allow, text) => {
+  const review = async (command, name, allow, text, scope) => {
     await send(command);
     await check('mode === "waiting" && said === "Waiting for you"');
     const panel = BrowserWindow.getAllWindows().find((w) =>
@@ -74,6 +78,7 @@ module.exports = async function checkBrowserCommands({
     assert.equal(shown.voice, false);
     assert.equal(shown.preview, !text);
     if (text) assert(shown.details.includes(text));
+    if (scope) assert(shown.details.includes(scope));
     // Only the real review's main frame can answer. Simulate its IPC here,
     // as in smoke-controls, without creating real keyboard or mouse events.
     const answer = (source, value) =>
@@ -164,6 +169,15 @@ module.exports = async function checkBrowserCommands({
     assert.deepEqual(await state(), [0, 1, words]);
     await review("browser click Find", "Find", true);
     assert.deepEqual(await state(), [1, 1, words]);
+    await send("browser select Sort = Newest");
+    await reply("one matching control");
+    assert(!reviewing());
+    const options = () => page("[books.selectedIndex, films.selectedIndex]");
+    const sort = "browser in Films > select Sort = Newest";
+    await review(sort, "Sort", false, "Newest", "Films");
+    assert.deepEqual(await options(), [0, 0]);
+    await review(sort, "Sort", true, "Newest", "Films");
+    assert.deepEqual(await options(), [0, 1]);
     await send("close browser");
     await done();
     assert(site.isDestroyed());

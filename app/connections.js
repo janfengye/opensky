@@ -5,6 +5,7 @@ const {
   normalizeBaseUrl,
   chatCompletionsPath,
   isLoopback,
+  isPrivateHost,
 } = require("./gateway-url");
 
 // Prove that a key works before replacing the connection someone already has.
@@ -213,8 +214,12 @@ async function sees(root, model, key, request) {
     return false;
   }
 }
-// Find out what a server has and which models can see. Sends only a tiny test
-// picture, one model at a time, since loading one can fill the memory.
+function localServer(root) {
+  const { hostname } = new URL(root);
+  return isLoopback(hostname) || isPrivateHost(hostname);
+}
+
+// Find out what a server has and which models can see.
 // Azure lists its base models, not the names people gave their own copies, so
 // a typed name is tested by itself.
 async function inspectServer(address, key, request = fetch, name = "") {
@@ -255,9 +260,12 @@ async function inspectServer(address, key, request = fetch, name = "") {
       throw new Refused("No answer from this address.");
     },
   );
+  const deferred = localServer(root);
   const listed = (Array.isArray(list?.data) ? list.data : [])
     .map((m) => m?.id)
     .filter((id) => typeof id === "string" && modelId.test(id))
+    // Testing a name trims it. Never test a different ID from the selection.
+    .filter((id) => !deferred || id === id.trim())
     .filter((id) => !unlikely(id));
   const ids = [...new Set(listed)];
   if (!ids.length)
@@ -265,6 +273,15 @@ async function inspectServer(address, key, request = fetch, name = "") {
       "This server didn’t list any models. Load one, or type its name.",
     );
   ids.sort((a, b) => Number(likelySighted(b)) - Number(likelySighted(a)));
+  // A completion can load gigabytes of weights and displace the running
+  // model. Let people choose from the catalogue before asking for a picture.
+  if (deferred)
+    return {
+      root,
+      open,
+      deferred,
+      models: ids.slice(0, 200).map((id) => ({ id, sees: null })),
+    };
   // A hosted catalogue can have hundreds. Test a few and leave the rest open.
   const test = ids.slice(0, 4);
   const models = [];
@@ -277,4 +294,4 @@ async function inspectServer(address, key, request = fetch, name = "") {
   );
   return { root, models, open };
 }
-module.exports = { checkKey, inspectServer, Refused, testPicture };
+module.exports = { checkKey, inspectServer, localServer, Refused, testPicture };

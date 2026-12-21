@@ -10,6 +10,7 @@ module.exports = function fixture(scenario, doc) {
     { id: "preview", name: "Preview", role: "checkbox" },
     ...[1, 2, 3].map((n) => ({ id: "p" + n, name: "Page " + n, role: "tab" })),
   ];
+  if (scenario === "learn-moved") controls.reverse();
   if (["late", "duplicate", "partial"].includes(scenario)) {
     for (let n = 0; n < 128; n++)
       controls.push({ id: "i" + n, name: "Item " + n, role: "button" });
@@ -24,6 +25,8 @@ module.exports = function fixture(scenario, doc) {
     events.push(id);
     if (id === "next") page++;
     if (id === "preview" && scenario !== "ignored") preview = !preview;
+    if (id === "preview" && scenario === "learn-ambiguous")
+      controls.push({ id: "other", name: "Next", role: "button" });
     render();
   }
 

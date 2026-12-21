@@ -5,7 +5,7 @@ const fixture = require("../scripts/desktop-bench-fixture");
 
 test("desktop tasks finish or stop for the right reason with exactly the expected input", async () => {
   const summary = await benchmark();
-  assert.equal(summary.total, 17);
+  assert.equal(summary.total, 20);
   assert.deepEqual(
     summary.results.filter((r) => !r.passed),
     [],
@@ -16,6 +16,27 @@ test("desktop tasks finish or stop for the right reason with exactly the expecte
   assert.ok(
     Number.isFinite(summary.p95Ms) && summary.p95Ms >= summary.medianMs,
   );
+});
+
+test("the benchmark scores missing and extra clicks after a learned target moves", async () => {
+  const summary = await benchmark((name) =>
+    fixture(
+      name === "learn-moved"
+        ? "learn-ambiguous"
+        : name === "learn-ambiguous"
+          ? "learn-moved"
+          : name,
+    ),
+  );
+  const failures = summary.results.filter((r) => !r.passed);
+  assert.deepEqual(
+    failures.map((r) => r.name),
+    ["learn-moved", "learn-ambiguous"],
+  );
+  assert.deepEqual(failures[0].actual.events, ["preview"]);
+  assert.deepEqual(failures[1].actual.events, ["preview", "next"]);
+  assert.equal(summary.wrongActions, 1);
+  assert.equal(summary.falsePauses, 1);
 });
 
 test("the benchmark detects wrong clicks even if the guard reports success, and rejects false pauses", async () => {

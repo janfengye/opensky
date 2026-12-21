@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const { isWorkflow, workflow } = require("../app/workflows");
-const { maxSteps } = require("../app/commands");
+const { learningCommand, WorkflowLesson } = require("../app/workflow-learning");
+const { local, maxSteps } = require("../app/commands");
 const ChatCompletions = require("../app/chat-completions");
 const LocalVision = require("../app/local-vision");
 const { Guard } = require("../app/controls/guard");
@@ -69,6 +70,148 @@ test("definitions survive a reload without persisting replay inputs", async (t) 
   await assert.rejects(run("delete workflow find-text", true), /Type changes/);
   await run("delete workflow find-text");
   await assert.rejects(run("run workflow find-text"), /not found/);
+});
+
+test("learning, editing and discarding need the bar, even on a typo", async (t) => {
+  const { run, actions, file } = setup(t);
+  for (const input of [
+    "learn workflow find text",
+    "learn workflow",
+    "review workflow",
+    "please review workflow {oops",
+    "cancel workflow",
+    "Hey, Open Sky, could you learn workflow a!",
+  ]) {
+    assert.equal(isWorkflow(input), true);
+    await assert.rejects(run(input, true), /Type/);
+  }
+  assert.deepEqual(actions, []);
+  assert(!fs.existsSync(file));
+});
+
+test("a lesson keeps only a local template and replay binds new controls and values", async (t) => {
+  const { run, guard, options, file, actions } = setup(t);
+  const command = learningCommand("Please learn workflow Select View");
+  assert.deepEqual(command, { action: "learn", name: "select-view" });
+  for (const name of ["", "../file", "a".repeat(49), "8-view", "x !"])
+    assert.equal(learningCommand("learn workflow " + name).action, "invalid");
+  assert.equal(learningCommand("Explain how I can learn workflows"), undefined);
+  const lesson = new WorkflowLesson(command.name);
+  assert.equal(lesson.draft(), undefined);
+  lesson.add([
+    { action: "click", x: 121, y: 87, text: "private label" },
+    { action: "type", text: "private input", extra: "private model reply" },
+  ]);
+  lesson.add([
+    { action: "click", x: 311, y: 504, ref: "private ref" },
+    { action: "type", text: "private second input" },
+  ]);
+  const draft = lesson.draft();
+  assert.equal(
+    draft,
+    'save workflow select-view ["click {{control}}","type {{text}}","click {{control2}}","type {{text2}}"]',
+  );
+  assert.doesNotMatch(JSON.stringify(lesson), /private|121|311/);
+  assert(!fs.existsSync(file));
+  const edit = draft
+    .replace("select-view", "my-report")
+    .replace("{{text}}", "{{query}}");
+  await workflow(edit, { ...options, draft: true });
+  const saved = fs.readFileSync(file, "utf8");
+  assert.doesNotMatch(saved, /private|121|311/);
+  assert.deepEqual(actions, []);
+  const replay =
+    'run workflow my-report {"control":"Reports","query":"press enter","control2":"Search","text2":"new value"}';
+  guard.map = async () => [button(42), button(72)];
+  await assert.rejects(run(replay), /matching control/);
+  assert.deepEqual(actions, []);
+  guard.map = async () => [
+    button(42),
+    named("Search", "button", undefined, 820),
+  ];
+  await run(replay);
+  assert.deepEqual(actions, [
+    { action: "click", x: 42, y: 40 },
+    { action: "type", text: "press enter" },
+    { action: "click", x: 820, y: 40 },
+    { action: "type", text: "new value" },
+  ]);
+  assert.equal(fs.readFileSync(file, "utf8"), saved);
+});
+
+test("safe shortcuts, launches, waits and scrolls survive a round trip", async (t) => {
+  const { run, actions } = setup(t);
+  const lesson = new WorkflowLesson("travel");
+  const steps = [
+    local("open browser", "auto"),
+    { action: "wait" },
+    local("find on page", "auto"),
+    { action: "type", text: "original" },
+    local("press enter", "auto"),
+    local("scroll up 212", "auto"),
+    local("scroll down", "auto"),
+    local("press tab", "auto"),
+  ];
+  lesson.add(steps);
+  await run(lesson.draft());
+  await run("run workflow travel with new text");
+  assert.deepEqual(
+    actions,
+    steps
+      .filter((step) => step.action !== "wait")
+      .map((step) =>
+        step.action === "type" ? { ...step, text: "new text" } : step,
+      ),
+  );
+});
+
+test("a failed, partial, unsafe or overlong lesson cannot become a draft", () => {
+  const first = local("new tab", "auto");
+  for (const unsupported of [
+    { action: "copy_region" },
+    { action: "press", text: "1" },
+    { action: "press", text: "a" },
+    { action: "scroll", dy: 600, x: 123, y: 456 },
+    { action: "scroll", dy: 3001 },
+    { action: "open", text: "unknown private app" },
+    { action: "label", text: "private" },
+    { action: "double_click", x: 10, y: 20 },
+    { action: "record" },
+  ]) {
+    const lesson = new WorkflowLesson("sample");
+    lesson.add([first, unsupported, first]);
+    lesson.add([first]);
+    assert(lesson.failed);
+    assert.equal(lesson.draft(), undefined);
+    assert.deepEqual(lesson.lines, []);
+    assert(!JSON.stringify(lesson).includes("private"));
+  }
+  const lesson = new WorkflowLesson("sample");
+  lesson.add([{ action: "wait" }]);
+  assert.equal(lesson.draft(), undefined);
+  lesson.add(Array(maxSteps - 1).fill(first));
+  assert(lesson.draft());
+  lesson.add([first]);
+  assert.equal(lesson.draft(), undefined);
+});
+
+test("an edit is a save only, never a run, deletion or overwrite", async (t) => {
+  const { run, options, file, actions } = setup(t);
+  await run('save workflow sample ["new tab"]');
+  const before = fs.readFileSync(file, "utf8");
+  for (const edit of [
+    "run workflow sample",
+    "list workflows",
+    "delete workflow sample",
+    "save workflow new [",
+    'save workflow sample ["press enter"]',
+    'save workflow new ["type private"]',
+    'save workflow new ["new tab","unknown"]',
+  ]) {
+    await assert.rejects(workflow(edit, { ...options, draft: true }));
+    assert.equal(fs.readFileSync(file, "utf8"), before);
+    assert.deepEqual(actions, []);
+  }
 });
 
 test("bad definitions and missing or extra inputs fail before the first action", async (t) => {
@@ -678,6 +821,9 @@ test("locally transcribed workflows stay out of provider requests and history", 
       "Please run workflow missing with private input.",
       "Opensky, please delete workflow sample.",
       "Hey Opensky, could you save workflow test []?",
+      "Learn workflow test",
+      "Please review workflow.",
+      "Cancel workflow",
     ]) {
       client.speech.recognize = client.speech.transcript = async () => text;
       await client.ask(null, "audio");
@@ -689,6 +835,9 @@ test("locally transcribed workflows stay out of provider requests and history", 
       "Workflow not found.",
       "Type changes to saved workflows in the bar.",
       "Type changes to saved workflows in the bar.",
+      "Type workflow learning commands in the bar.",
+      "Type workflow learning commands in the bar.",
+      "Type workflow learning commands in the bar.",
     ]);
     assert.deepEqual(actions.splice(0), [
       { action: "type", text: "Apples" },

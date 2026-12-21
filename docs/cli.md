@@ -21,7 +21,9 @@ printf 'scroll down\nwhat changed?\n' | node bin/opensky-cli.js
 | `--slow`          | Move the pointer slowly.                                  |
 | `-h`, `--help`    | Show usage.                                               |
 
-Text requests only. For the built-in `type` command, spaces and tabs after the first separating space are part of the text, including any at the end. Quote the whole request in your shell to keep them. The videos folder is Movies on a Mac and Videos on Windows and Linux.
+Text requests only. For the built-in `type` command, spaces and tabs after the first separating space are part of the text, including any at the end. Quote the whole request in your shell to keep them.
+
+The videos folder is Movies on a Mac and Videos on Windows. On Linux the CLI looks up Desktop, Downloads, Documents, Pictures and Videos in `$XDG_CONFIG_HOME/user-dirs.dirs`, normally `~/.config/user-dirs.dirs`. If your desktop puts pictures in `~/Bilder`, “open the pictures folder” opens that folder. A missing entry uses the English name. If the configured folder no longer exists, the command stops.
 
 ## Choose a provider
 

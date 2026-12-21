@@ -1214,3 +1214,54 @@ test("Gemini pairs a single tool with the exact screen and refuses parallel inpu
     else assert.deepEqual(errors, []);
   }
 });
+
+test("both Gemini transports preserve a bound control and detect the same target with a fresh ref", async (t) => {
+  for (const provider of ["gemini", "routerlive"]) {
+    const sent = [];
+    const compared = [];
+    const { bot, actions, errors } = setup(t, provider, {
+      controlRefs: true,
+      observe: async () => "Latest control",
+      zoom: assert.fail,
+      bind: () =>
+        Object.assign(async (steps) => sent.push(steps), {
+          forComparison: (steps) => {
+            compared.push(steps[0].ref);
+            return [{ action: "click", effect: "none", x: 50, y: 200 }];
+          },
+        }),
+    });
+    const ws = await start(bot);
+    assert.match(JSON.stringify(ws.sent[0]), /click_control/);
+    assert.doesNotMatch(JSON.stringify(ws.sent[0]), /"zoom"/);
+    await bot.ask("Open the Share menu");
+    const select = (ref) => [{ action: "click_control", ref, effect: "none" }];
+    for (const id of ["c111111111111-1", "c222222222222-1"]) {
+      const args = { steps: select(id) };
+      ws.message(
+        bot.direct
+          ? { toolCall: { functionCalls: [{ id, name: "desktop", args }] } }
+          : {
+              type: "response.done",
+              response: {
+                status: "completed",
+                output: [
+                  {
+                    type: "function_call",
+                    name: "desktop",
+                    status: "completed",
+                    call_id: id,
+                    arguments: JSON.stringify(args),
+                  },
+                ],
+              },
+            },
+      );
+      await flush();
+    }
+    assert.deepEqual(sent, [select("c111111111111-1")]);
+    assert.deepEqual(compared, ["c111111111111-1", "c222222222222-1"]);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(actions, []);
+  }
+});

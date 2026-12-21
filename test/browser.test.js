@@ -275,6 +275,10 @@ test("an invalid request, missing reviewer or stale foreground never reaches Chr
     { action: "click", name: " " },
     { action: "type", name: "Search", text: "" },
     { action: "click", name: "Confirm", text: "word" },
+    { action: "click", name: "Confirm", scope: "" },
+    { action: "select", name: "Month", text: "user@example.org" },
+    { action: "select", name: "Month", text: "June", scope: null },
+    { action: "select", name: "Month" },
   ])
     await assert.rejects(tab.perform(step, options), { code: "refused" });
   const valid = { action: "click", name: "Send" };

@@ -209,15 +209,29 @@ function unanswered(why, effect, tr) {
     right: { label: tr(timeout ? "Ask me again" : "Try again"), act: "carry" },
   };
 }
-function unsure(tr) {
+function unsure(tr, reason, canLook = true) {
+  const advice = {
+    scroll:
+      "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.",
+    type: "Check the text in the field before typing again. I couldn’t confirm it appeared.",
+    press: "Check which field has the keyboard before pressing the key again.",
+    state:
+      "The control didn’t confirm its new state. Check it before clicking again.",
+    open: "Check whether the app opened behind another window.",
+  };
   return {
     id: "unsure",
     title: tr("Did that work?"),
     text: tr(
-      "Opensky couldn’t confirm the result. It stopped to avoid a second click.",
+      advice[reason] ??
+        "Opensky couldn’t confirm the result. It stopped to avoid a second click.",
     ),
-    left: dismiss(tr("Stop")),
-    right: { label: tr("Look again"), act: "carry" },
+    ...(canLook
+      ? {
+          left: dismiss(tr("Stop")),
+          right: { label: tr("Look again"), act: "carry" },
+        }
+      : { right: dismiss(tr("OK")) }),
   };
 }
 module.exports = { trouble, unanswered, unsure, kind, googleLocationError };

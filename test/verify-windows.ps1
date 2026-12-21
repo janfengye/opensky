@@ -31,10 +31,21 @@ function Expect-Failure([string]$Pattern) {
 
 # Run the launch check against the text fixture. Never start an executable.
 function Test-Launch([string]$Scenario, [string]$Failure) {
+  $profileLock = @{ File = $null; Path = $null; Waits = 0 }
   function Get-Process {}
-  function Start-Sleep {}
-  function Start-Process {
+  function Start-Sleep($Seconds, $Milliseconds) {
+    if (!$Milliseconds -or !$profileLock.File) { return }
+    if (++$profileLock.Waits -gt 20) { throw 'Profile cleanup never stopped retrying.' }
+    if ($Scenario -eq 'BriefLock') { $profileLock.File.Dispose() }
+  }
+  function Start-Process($FilePath, $ArgumentList, [switch]$PassThru) {
     if ($Scenario -eq 'Denied') { throw 'Simulated launch failure' }
+    if ($Scenario -in 'BriefLock', 'HeldLock') {
+      if ($ArgumentList -notmatch '^--user-data-dir="(.+)"$') { throw 'Missing test profile.' }
+      $profileLock.Path = $Matches[1]
+      $network = [IO.Directory]::CreateDirectory((Join-Path $profileLock.Path 'Network'))
+      $profileLock.File = [IO.File]::Open((Join-Path $network.FullName 'Trust Tokens'), 'Create', 'ReadWrite', 'None')
+    }
     $mock = [pscustomobject]@{
       HasExited = $false
       MainWindowHandle = [IntPtr]1
@@ -59,10 +70,14 @@ function Test-Launch([string]$Scenario, [string]$Failure) {
   try {
     $env:RUNNER_TEMP = $fixture
     & (Join-Path $PSScriptRoot '../scripts/test-windows-launch.ps1') -Root $fixture
+    if ($Scenario -eq 'BriefLock' -and ($profileLock.Waits -ne 1 -or (Test-Path -LiteralPath $profileLock.Path))) {
+      throw 'Expected the temporary profile to be removed after the lock was released.'
+    }
   } catch {
     if (!$Failure -or $_.Exception.Message -notmatch $Failure) { throw }
     return
   } finally {
+    if ($profileLock.File) { $profileLock.File.Dispose() }
     $env:RUNNER_TEMP = $savedTemp
   }
   if ($Failure) { throw "Launch unexpectedly passed for $Scenario" }
@@ -82,6 +97,10 @@ try {
   & $verify -Path $fixture
   & $verify -Path (Join-Path $fixture 'Opensky.exe')
   Test-Launch 'Ready'
+  if ($IsWindows) {
+    Test-Launch 'BriefLock'
+    Test-Launch 'HeldLock' 'Trust Tokens'
+  }
   Test-Launch 'NoWindow' 'did not show setup'
   Test-Launch 'WrongModule' 'did not show setup'
   Test-Launch 'NoLog' 'logging is unavailable'

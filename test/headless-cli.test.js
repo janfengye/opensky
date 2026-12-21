@@ -418,6 +418,10 @@ test("workflow, number and browser requests never reach the model", async () => 
     "run workflow find-text with sample",
     "save workflow {not json",
     "list workflows",
+    "learn workflow sample",
+    "Hey, Open Sky, please review workflow",
+    "cancel workflow",
+    "learn workflow sample {invalid",
     "show numbers",
     "hide the numbers",
     "click 2",
@@ -428,16 +432,25 @@ test("workflow, number and browser requests never reach the model", async () => 
     "browser type Search = private sample",
     "open browser https://example.org/private",
     "browser click Save",
+    "browser in Itinerary > type Search = private sample",
+    "browser select Sort = Most recent",
     "close browser",
     "browser type Password = private sample",
     "OpenSky, please open browser http://example.org/private",
     "browser click",
   ];
-  const reserved = [...desktop, ...browser];
+  const computer = [
+    "use this window",
+    "Hey Open Sky, check my computer.",
+    "use this window private sample",
+  ];
+  const reserved = [...desktop, ...browser, ...computer];
   const message = (text) =>
-    browser.includes(text)
-      ? "Type browser commands in the bar.\n"
-      : "Workflows and numbered controls need the desktop app.\n";
+    computer.includes(text)
+      ? "Type computer commands in the bar.\n"
+      : browser.includes(text)
+        ? "Type browser commands in the bar.\n"
+        : "Workflows and numbered controls need the desktop app.\n";
   const captures = [];
   const screen = {
     frame: async () => captures.push("frame"),

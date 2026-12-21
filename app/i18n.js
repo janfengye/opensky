@@ -1,5 +1,9 @@
 const korean = {
   "Replace text in “{name}”?": "“{name}”의 텍스트를 바꿀까요?",
+  "Choose an option for “{name}”?": "“{name}”의 항목을 선택할까요?",
+  "Inside “{scope}”.": "“{scope}” 안에 있습니다.",
+  "Opensky couldn’t confirm the change. Check the page before continuing.":
+    "Opensky에서 변경 사항을 확인할 수 없습니다. 계속하기 전에 페이지를 확인하세요.",
   "Open a site first. Type “open browser” followed by its https:// address.":
     "먼저 사이트를 여세요. “open browser” 뒤에 https:// 주소를 입력하세요.",
   "Keep one matching control in view and check its name.":
@@ -10,6 +14,32 @@ const korean = {
     "브라우저 명령을 확인하세요. 한 사이트에서 화면에 보이는 항목 하나만 지정하세요.",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "페이지를 열 수 없습니다. 사이트의 최종 https:// 주소를 확인하세요.",
+  "Learning · {count}/8": "학습 중 · {count}/8",
+  "Saved {workflow}": "{workflow} 저장됨",
+  "Edit workflow…": "워크플로 편집…",
+  "Draft discarded. Use up to eight supported steps.":
+    "초안을 삭제했습니다. 지원되는 단계만 최대 8개 사용하세요.",
+  "Type workflow learning commands in the bar.":
+    "워크플로 학습 명령은 입력창에 직접 입력하세요.",
+  "Workflow draft discarded.": "워크플로 초안을 삭제했습니다.",
+  "That name is taken. Change it or press Escape to discard the draft.":
+    "이미 사용 중인 이름입니다. 이름을 바꾸거나 Esc 키를 눌러 초안을 삭제하세요.",
+  "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
+    "워크플로를 저장할 수 없습니다. Opensky에 데이터 폴더 쓰기 권한이 있는지 확인하세요.",
+  "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
+    "이름과 단계를 확인하세요. 입력할 내용에는 {{text}}를 사용하세요. Esc 키를 누르면 초안이 삭제됩니다.",
+  "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
+    "명령을 입력한 다음 “review workflow”를 입력하세요. 텍스트와 클릭 대상은 자리표시자로 바뀝니다. Esc 키를 누르면 초안이 삭제됩니다.",
+  "Other requests can share your screen with {service}.":
+    "다른 요청을 하면 화면이 {service}에 공유될 수 있습니다.",
+  "Try a command like “scroll down” first.":
+    "먼저 “scroll down” 같은 명령을 입력하세요.",
+  "Edit the command above. Enter saves it. Escape discards it.":
+    "위 명령을 편집하세요. Enter 키를 누르면 저장하고 Esc 키를 누르면 삭제합니다.",
+  "Type “review workflow” or “cancel workflow” first.":
+    "먼저 “review workflow” 또는 “cancel workflow”를 입력하세요.",
+  "Type “learn workflow” followed by a short name.":
+    "“learn workflow” 뒤에 짧은 이름을 입력하세요.",
   "Type browser commands in the bar.":
     "브라우저 명령은 입력창에 직접 입력하세요.",
   Cancelled: "취소했습니다",
@@ -108,6 +138,7 @@ const korean = {
     "암호화되지 않은 주소입니다. 집에서는 괜찮지만 공용 네트워크에서는 다른 사람이 전송 내용을 볼 수 있습니다.",
   "Your screen and requests go only to this address. Voice stays on {computer}.":
     "화면과 요청은 이 주소로만 전송됩니다. 음성은 {computer}에만 남습니다.",
+  Connecting: "연결 중",
   Testing: "테스트 중",
   Connected: "연결됨",
   "Can see your screen. Passed a quick test.":
@@ -470,6 +501,8 @@ const korean = {
     "말하는 동안 계속 따라갑니다. 비용이 더 듭니다.",
   "Looking…": "찾는 중…",
   "Search models": "모델 검색",
+  "Nothing found. Try another name.":
+    "찾을 수 없습니다. 다른 이름을 입력해 보세요.",
   "Nothing found. Only models that can see are listed.":
     "찾을 수 없습니다. 이미지를 볼 수 있는 모델만 표시됩니다.",
   "Uses the plan you already have": "이미 사용 중인 요금제를 사용합니다",
@@ -514,9 +547,66 @@ const korean = {
   "You can always say or press Stop.":
     "언제든지 ‘중지’라고 말하거나 누를 수 있습니다.",
   "The test stays on {computer}.": "테스트는 {computer}에서만 이루어집니다.",
-  "Test everything": "모두 테스트",
+  "Check my computer": "내 컴퓨터 확인",
+  "Computer check": "컴퓨터 확인",
+  Check: "확인 필요",
+  Skipped: "건너뜀",
+  "Screen capture": "화면 캡처",
+  "The test picture was discarded.": "테스트 화면을 삭제했습니다.",
+  "One window only is on. Screen test skipped.":
+    "창 하나만 사용 중이라 화면 테스트를 건너뛰었습니다.",
+  "Turn on screen access and reopen Opensky.":
+    "화면 접근을 허용하고 Opensky를 다시 여세요.",
+  Display: "디스플레이",
+  "Check your display selection in More.":
+    "더보기에서 선택한 디스플레이를 확인하세요.",
+  "This desktop can’t report keyboard focus.":
+    "이 데스크톱에서는 키보드 포커스를 확인할 수 없습니다.",
+  "Keyboard focus": "키보드 포커스",
+  "The active window was identified.": "활성 창을 확인했습니다.",
+  "Check input access and focus a window.":
+    "입력 권한을 확인하고 창을 선택하세요.",
+  Pointer: "포인터",
+  "Position checked without clicking.": "클릭하지 않고 위치를 확인했습니다.",
+  "Move the pointer onto the selected display.":
+    "선택한 디스플레이로 포인터를 옮기세요.",
+  "Check microphone access.": "마이크 권한을 확인하세요.",
+  "Online voice was not tested.": "온라인 음성은 테스트하지 않았습니다.",
+  "Local speech is ready.": "로컬 음성 인식이 준비되었습니다.",
+  "Check local speech setup.": "로컬 음성 인식 설정을 확인하세요.",
+  "No typing, clicks or recording. Results stay on {computer}.":
+    "입력, 클릭, 녹음 없이 확인합니다. 결과는 {computer}에만 남습니다.",
+  "Stop the current task and check again.":
+    "현재 작업을 중지하고 다시 확인하세요.",
+  "One window only": "창 하나만 사용",
+  "Focus the window, open the bar with your shortcut and type “use this window”.":
+    "창을 선택한 후 단축키로 바를 열고 “use this window”를 입력하세요.",
+  "Keep other windows out of view.": "다른 창을 공유하지 않습니다.",
+  "Using this window only.": "이 창만 사용합니다.",
+  "Type your request while One window only is on.":
+    "창 하나만 사용할 때는 요청을 입력하세요.",
+  "Turn on One window only in Settings → More.":
+    "설정 → 더보기에서 창 하나만 사용을 켜세요.",
+  "One window only allows typing, navigation keys and verified buttons.":
+    "창 하나만 사용할 때는 텍스트 입력, 이동 키 및 확인된 버튼만 사용할 수 있습니다.",
+  "Type “use this window” or “check my computer”.":
+    "“use this window” 또는 “check my computer”를 입력하세요.",
+  "Type computer commands in the bar.": "컴퓨터 명령은 바에 입력하세요.",
+  "Workflow learning is unavailable in One window only.":
+    "창 하나만 사용할 때는 워크플로를 학습할 수 없습니다.",
+  "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.":
+    "스크롤을 확인할 수 없습니다. 끝에 도달했는지 확인하거나 포인터를 목록 위로 옮기세요.",
+  "Check the text in the field before typing again. I couldn’t confirm it appeared.":
+    "다시 입력하기 전에 입력란을 확인하세요. 텍스트가 표시되었는지 확인할 수 없습니다.",
+  "Check which field has the keyboard before pressing the key again.":
+    "키를 다시 누르기 전에 어느 입력란이 선택되었는지 확인하세요.",
+  "The control didn’t confirm its new state. Check it before clicking again.":
+    "새 상태를 확인할 수 없습니다. 다시 클릭하기 전에 확인하세요.",
+  "Check whether the app opened behind another window.":
+    "앱이 다른 창 뒤에 열렸는지 확인하세요.",
+  "Look again only checks the result.": "다시 보기는 결과만 확인합니다.",
+  "Scroll sent": "스크롤 명령 전송됨",
   "Testing…": "테스트 중…",
-  "Tested just now. Everything works.": "방금 테스트했습니다. 모두 정상입니다.",
   "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
     "이 데스크톱에서는 앱이 단축키를 설정할 수 없습니다. 키보드 설정에서 Opensky를 여는 단축키를 추가하세요.",
   "Opens and hides Opensky from any app.":
@@ -814,6 +904,10 @@ const korean = {
 
 const simplifiedChinese = {
   "Replace text in “{name}”?": "替换“{name}”中的文字？",
+  "Choose an option for “{name}”?": "为“{name}”选择选项？",
+  "Inside “{scope}”.": "位于“{scope}”内。",
+  "Opensky couldn’t confirm the change. Check the page before continuing.":
+    "Opensky 无法确认更改。请先检查页面再继续。",
   "Open a site first. Type “open browser” followed by its https:// address.":
     "请先打开网站。在“open browser”后输入 https:// 地址。",
   "Keep one matching control in view and check its name.":
@@ -824,6 +918,31 @@ const simplifiedChinese = {
     "请检查浏览器命令。每次只指定一个网站和一个可见的控件。",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "无法打开此页面。请检查网站的最终 https:// 地址。",
+  "Learning · {count}/8": "学习中 · {count}/8",
+  "Saved {workflow}": "已保存 {workflow}",
+  "Edit workflow…": "编辑工作流…",
+  "Draft discarded. Use up to eight supported steps.":
+    "已丢弃草稿。请使用最多八个支持的步骤。",
+  "Type workflow learning commands in the bar.":
+    "请在输入栏中键入工作流学习命令。",
+  "Workflow draft discarded.": "已丢弃工作流草稿。",
+  "That name is taken. Change it or press Escape to discard the draft.":
+    "名称已被使用。请更改名称，或按 Esc 丢弃草稿。",
+  "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
+    "无法保存工作流。请确认 Opensky 可以写入其数据文件夹。",
+  "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
+    "请检查名称和步骤。用 {{text}} 表示要输入的文本。按 Esc 丢弃草稿。",
+  "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
+    "键入命令，再键入“review workflow”。文本和点击目标会替换为占位符。按 Esc 丢弃草稿。",
+  "Other requests can share your screen with {service}.":
+    "其他请求可能会将屏幕内容分享给 {service}。",
+  "Try a command like “scroll down” first.": "请先试试“scroll down”等命令。",
+  "Edit the command above. Enter saves it. Escape discards it.":
+    "编辑上方的命令。按 Enter 保存，按 Esc 丢弃。",
+  "Type “review workflow” or “cancel workflow” first.":
+    "请先键入“review workflow”或“cancel workflow”。",
+  "Type “learn workflow” followed by a short name.":
+    "请键入“learn workflow”，后面加上简短名称。",
   "Type browser commands in the bar.": "请在输入栏中键入浏览器命令。",
   Cancelled: "已取消",
   "Paused · Waiting for a new screen.": "已暂停 · 正在等待新画面。",
@@ -898,6 +1017,7 @@ const simplifiedChinese = {
     "此地址未加密。在家使用没有问题，但在共享网络中，他人可能看到发送的内容。",
   "Your screen and requests go only to this address. Voice stays on {computer}.":
     "你的屏幕和请求只会发送到此地址。语音保留在{computer}上。",
+  Connecting: "正在连接",
   Testing: "正在测试",
   Connected: "已连接",
   "Can see your screen. Passed a quick test.":
@@ -1237,6 +1357,7 @@ const simplifiedChinese = {
     "说话时，你的声音和屏幕会发送给 {service}",
   "Follows along as you talk. Costs more.": "在你说话时实时跟进。费用更高。",
   "Search models": "搜索模型",
+  "Nothing found. Try another name.": "未找到。请尝试其他名称。",
   "Nothing found. Only models that can see are listed.":
     "未找到。仅列出能看图的模型。",
   "Uses the plan you already have": "使用你已有的套餐",
@@ -1279,9 +1400,61 @@ const simplifiedChinese = {
     "误点可能会发送、购买或删除内容。你仍可随时停止。",
   "You can always say or press Stop.": "你随时可以说“停止”或按停止。",
   "The test stays on {computer}.": "测试只在{computer}上进行。",
-  "Test everything": "全部测试",
+  "Check my computer": "检查我的电脑",
+  "Computer check": "电脑检查",
+  Check: "请检查",
+  Skipped: "已跳过",
+  "Screen capture": "屏幕截图",
+  "The test picture was discarded.": "测试图片已丢弃。",
+  "One window only is on. Screen test skipped.":
+    "已启用“仅限一个窗口”。已跳过屏幕测试。",
+  "Turn on screen access and reopen Opensky.":
+    "请允许访问屏幕并重新打开 Opensky。",
+  Display: "显示器",
+  "Check your display selection in More.": "请在“更多”中检查选择的显示器。",
+  "This desktop can’t report keyboard focus.": "此桌面无法报告键盘焦点。",
+  "Keyboard focus": "键盘焦点",
+  "The active window was identified.": "已识别当前窗口。",
+  "Check input access and focus a window.": "请检查输入权限并选中一个窗口。",
+  Pointer: "指针",
+  "Position checked without clicking.": "已检查位置，没有点击。",
+  "Move the pointer onto the selected display.": "请将指针移到所选显示器上。",
+  "Check microphone access.": "请检查麦克风权限。",
+  "Online voice was not tested.": "未测试在线语音。",
+  "Local speech is ready.": "本地语音已就绪。",
+  "Check local speech setup.": "请检查本地语音设置。",
+  "No typing, clicks or recording. Results stay on {computer}.":
+    "不会输入、点击或录音。结果只留在{computer}上。",
+  "Stop the current task and check again.": "请停止当前任务后重新检查。",
+  "One window only": "仅限一个窗口",
+  "Focus the window, open the bar with your shortcut and type “use this window”.":
+    "选中窗口，用快捷键打开操作栏并输入“use this window”。",
+  "Keep other windows out of view.": "不共享其他窗口。",
+  "Using this window only.": "仅使用此窗口。",
+  "Type your request while One window only is on.":
+    "“仅限一个窗口”开启时，请输入请求。",
+  "Turn on One window only in Settings → More.":
+    "请在“设置 → 更多”中打开“仅限一个窗口”。",
+  "One window only allows typing, navigation keys and verified buttons.":
+    "仅限一个窗口时，只能输入文字、使用导航键和经过验证的按钮。",
+  "Type “use this window” or “check my computer”.":
+    "请输入“use this window”或“check my computer”。",
+  "Type computer commands in the bar.": "请在操作栏中输入电脑命令。",
+  "Workflow learning is unavailable in One window only.":
+    "仅限一个窗口时无法学习工作流。",
+  "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.":
+    "无法确认滚动。请检查是否已到边缘，或将指针移到列表上。",
+  "Check the text in the field before typing again. I couldn’t confirm it appeared.":
+    "无法确认文字是否已显示。再次输入前请先检查输入框。",
+  "Check which field has the keyboard before pressing the key again.":
+    "再次按键前，请检查当前选中的输入框。",
+  "The control didn’t confirm its new state. Check it before clicking again.":
+    "控件未确认新状态。请检查后再点击。",
+  "Check whether the app opened behind another window.":
+    "请检查应用是否在其他窗口后面打开。",
+  "Look again only checks the result.": "“再看一次”只会检查结果。",
+  "Scroll sent": "已发送滚动命令",
   "Testing…": "正在测试…",
-  "Tested just now. Everything works.": "刚刚测试过。一切正常。",
   "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
     "你的桌面不允许应用设置快捷键。请在键盘设置中添加打开 Opensky 的快捷键。",
   "Opens and hides Opensky from any app.": "在任何应用中打开或隐藏 Opensky。",
@@ -1633,6 +1806,10 @@ const simplifiedChinese = {
 
 const traditionalChinese = {
   "Replace text in “{name}”?": "取代「{name}」中的文字？",
+  "Choose an option for “{name}”?": "為「{name}」選擇選項？",
+  "Inside “{scope}”.": "位於「{scope}」內。",
+  "Opensky couldn’t confirm the change. Check the page before continuing.":
+    "Opensky 無法確認變更。請先檢查頁面再繼續。",
   "Open a site first. Type “open browser” followed by its https:// address.":
     "請先開啟網站。在「open browser」後輸入 https:// 網址。",
   "Keep one matching control in view and check its name.":
@@ -1643,6 +1820,31 @@ const traditionalChinese = {
     "請檢查瀏覽器指令。每次只指定一個網站和一個可見的控制項。",
   "Couldn’t open this page. Check the site’s final https:// address.":
     "無法開啟此頁面。請檢查網站的最終 https:// 網址。",
+  "Learning · {count}/8": "學習中 · {count}/8",
+  "Saved {workflow}": "已儲存 {workflow}",
+  "Edit workflow…": "編輯工作流程…",
+  "Draft discarded. Use up to eight supported steps.":
+    "已捨棄草稿。請使用最多八個支援的步驟。",
+  "Type workflow learning commands in the bar.":
+    "請在輸入列中鍵入工作流程學習指令。",
+  "Workflow draft discarded.": "已捨棄工作流程草稿。",
+  "That name is taken. Change it or press Escape to discard the draft.":
+    "名稱已有人使用。請變更名稱，或按 Esc 捨棄草稿。",
+  "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
+    "無法儲存工作流程。請確認 Opensky 可以寫入其資料夾。",
+  "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
+    "請檢查名稱和步驟。用 {{text}} 表示要輸入的文字。按 Esc 捨棄草稿。",
+  "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
+    "鍵入指令，再鍵入「review workflow」。文字和點按目標會替換成預留位置。按 Esc 捨棄草稿。",
+  "Other requests can share your screen with {service}.":
+    "其他要求可能會將螢幕內容分享給 {service}。",
+  "Try a command like “scroll down” first.": "請先試試「scroll down」等指令。",
+  "Edit the command above. Enter saves it. Escape discards it.":
+    "編輯上方的指令。按 Enter 儲存，按 Esc 捨棄。",
+  "Type “review workflow” or “cancel workflow” first.":
+    "請先鍵入「review workflow」或「cancel workflow」。",
+  "Type “learn workflow” followed by a short name.":
+    "請鍵入「learn workflow」，後面加上簡短名稱。",
   "Type browser commands in the bar.": "請在輸入列中鍵入瀏覽器指令。",
   Cancelled: "已取消",
   "Paused · Waiting for a new screen.": "已暫停 · 正在等候新畫面。",
@@ -1717,6 +1919,7 @@ const traditionalChinese = {
     "此位址未加密。在家使用沒有問題，但在共用網路中，他人可能看到傳送的內容。",
   "Your screen and requests go only to this address. Voice stays on {computer}.":
     "你的螢幕和請求只會傳送到此位址。語音保留在{computer}上。",
+  Connecting: "正在連線",
   Testing: "正在測試",
   Connected: "已連接",
   "Can see your screen. Passed a quick test.":
@@ -2056,6 +2259,7 @@ const traditionalChinese = {
     "說話時，你的聲音和螢幕會傳送給 {service}",
   "Follows along as you talk. Costs more.": "在你說話時同步跟上，費用較高。",
   "Search models": "搜尋模型",
+  "Nothing found. Try another name.": "找不到。請試試其他名稱。",
   "Nothing found. Only models that can see are listed.":
     "找不到。僅列出能看圖的模型。",
   "Uses the plan you already have": "使用你現有的方案",
@@ -2098,9 +2302,61 @@ const traditionalChinese = {
     "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
   "You can always say or press Stop.": "你隨時可以說「停止」或按停止。",
   "The test stays on {computer}.": "測試只在{computer}上進行。",
-  "Test everything": "全部測試",
+  "Check my computer": "檢查我的電腦",
+  "Computer check": "電腦檢查",
+  Check: "請檢查",
+  Skipped: "已略過",
+  "Screen capture": "螢幕擷取",
+  "The test picture was discarded.": "測試圖片已捨棄。",
+  "One window only is on. Screen test skipped.":
+    "已開啟「僅限一個視窗」。已略過螢幕測試。",
+  "Turn on screen access and reopen Opensky.":
+    "請允許存取螢幕並重新開啟 Opensky。",
+  Display: "顯示器",
+  "Check your display selection in More.": "請在「更多」中檢查選取的顯示器。",
+  "This desktop can’t report keyboard focus.": "此桌面無法回報鍵盤焦點。",
+  "Keyboard focus": "鍵盤焦點",
+  "The active window was identified.": "已辨識目前的視窗。",
+  "Check input access and focus a window.": "請檢查輸入權限並選取一個視窗。",
+  Pointer: "指標",
+  "Position checked without clicking.": "已檢查位置，沒有點按。",
+  "Move the pointer onto the selected display.": "請將指標移到所選的顯示器上。",
+  "Check microphone access.": "請檢查麥克風權限。",
+  "Online voice was not tested.": "未測試線上語音。",
+  "Local speech is ready.": "本機語音已就緒。",
+  "Check local speech setup.": "請檢查本機語音設定。",
+  "No typing, clicks or recording. Results stay on {computer}.":
+    "不會輸入、點按或錄音。結果只留在{computer}上。",
+  "Stop the current task and check again.": "請停止目前的工作後再檢查。",
+  "One window only": "僅限一個視窗",
+  "Focus the window, open the bar with your shortcut and type “use this window”.":
+    "選取視窗，用快速鍵開啟操作列並輸入「use this window」。",
+  "Keep other windows out of view.": "不分享其他視窗。",
+  "Using this window only.": "僅使用此視窗。",
+  "Type your request while One window only is on.":
+    "開啟「僅限一個視窗」時，請輸入要求。",
+  "Turn on One window only in Settings → More.":
+    "請在「設定 → 更多」中開啟「僅限一個視窗」。",
+  "One window only allows typing, navigation keys and verified buttons.":
+    "僅限一個視窗時，只能輸入文字、使用導覽鍵及經過驗證的按鈕。",
+  "Type “use this window” or “check my computer”.":
+    "請輸入「use this window」或「check my computer」。",
+  "Type computer commands in the bar.": "請在操作列輸入電腦指令。",
+  "Workflow learning is unavailable in One window only.":
+    "僅限一個視窗時無法學習工作流程。",
+  "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.":
+    "無法確認捲動。請檢查是否已到邊緣，或將指標移到列表上。",
+  "Check the text in the field before typing again. I couldn’t confirm it appeared.":
+    "無法確認文字是否已顯示。再次輸入前請先檢查輸入欄位。",
+  "Check which field has the keyboard before pressing the key again.":
+    "再次按鍵前，請檢查目前選取的輸入欄位。",
+  "The control didn’t confirm its new state. Check it before clicking again.":
+    "控制項未確認新狀態。請檢查後再點按。",
+  "Check whether the app opened behind another window.":
+    "請檢查 App 是否在其他視窗後方開啟。",
+  "Look again only checks the result.": "「再看一次」只會檢查結果。",
+  "Scroll sent": "已送出捲動指令",
   "Testing…": "正在測試…",
-  "Tested just now. Everything works.": "剛剛測試過，一切正常。",
   "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
     "你的桌面不允許應用程式設定快速鍵。請在鍵盤設定中加入開啟 Opensky 的快速鍵。",
   "Opens and hides Opensky from any app.":

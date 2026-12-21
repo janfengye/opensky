@@ -10,7 +10,8 @@ const { setImmediate: tick } = require("node:timers/promises");
 
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const ipcMain = new EventEmitter();
-  ipcMain.handle = () => {};
+  const handles = new Map();
+  ipcMain.handle = (name, fn) => handles.set(name, fn);
   if (driver.gnome) t.after(() => ipcMain.emit("stop", {}));
   // Load the real command handler with no desktop, credentials, or provider.
   function stub(name, exports) {
@@ -29,6 +30,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   };
   stub("electron", {
     ipcMain,
+    nativeImage: options.nativeImage,
+    desktopCapturer: options.desktopCapturer,
     app: {
       commandLine: { appendSwitch() {} },
       relaunch() {},
@@ -42,11 +45,24 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       getCursorScreenPoint: cursor,
       getPrimaryDisplay: () => display,
       getAllDisplays: () => [display],
+      getDisplayMatching: () => ({
+        ...display,
+        workArea: display.bounds,
+        scaleFactor: options.scale?.() ?? 1,
+      }),
+      screenToDipRect: (_, rect) =>
+        Object.fromEntries(
+          Object.entries(rect).map(([key, value]) => [key, value / 2]),
+        ),
       dipToScreenRect: (_, rect) => rect,
+      screenToDipPoint: (point) => point,
     },
     systemPreferences: { isTrustedAccessibilityClient: () => true },
   });
   stub("../app/updates", { Updates: class {} });
+  // The fixture uses one unscaled monitor unless it provides native geometry.
+  driver.cursorPixels ??= cursor;
+  driver.monitorPixels ??= (rect) => rect;
   stub("../app/native", driver);
   stub("../app/linux", { linux: () => driver });
   stub("../app/controls/platform", {
@@ -56,18 +72,29 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     stub("../app/controls/review", {
       approve: options.approve,
       reviewing: () => false,
-      patchMatches: () => true,
+      reviewCount: () => 0,
+      patchMatches: (before, after) => before === after,
     });
     stub("../app/controls/front", {
       frontApp: () => ({ name: "Editor", pid: 42 }),
+      frontWindow: () => "editor:42",
+      settledWindow: require("../app/controls/front").settledWindow,
       keepFront: () => ({ stop() {} }),
     });
+  }
+  if (options.frontWindow) {
+    stub("../app/controls/front", {
+      frontWindow: options.frontWindow,
+      frontApp: () => null,
+    });
+    stub("../app/controls/window-mac", options.macSource);
   }
   stub("../app/providers", {
     takeProviderEnvironment: () => ({}),
     availableKey: () => "chatgpt",
     readKey: () => "",
     modelSettings: () => ({}),
+    reviewLevel: () => "all",
     slots: {},
   });
   stub("../app/codex", { Subscription: Client });
@@ -77,6 +104,19 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const webContents = {
     mainFrame: {},
     send(_channel, name, data) {
+      if (name === "open") webContents.opened = data;
+      if (name === "media" && options.media) {
+        const frame = options.media(data);
+        queueMicrotask(() =>
+          ipcMain.emit(
+            "result",
+            { sender: webContents, senderFrame: webContents.mainFrame },
+            data.id,
+            frame,
+          ),
+        );
+      }
+      if (name === "lesson") webContents.lesson = data;
       if (name === "end") {
         webContents.last = data;
         ends.emit("end", data);
@@ -84,28 +124,65 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     },
   };
   const fakeBar = {
+    options,
     webContents,
     isDestroyed: () => false,
     isFocused: () => false,
+    isVisible: () => true,
+    show() {},
+    focus() {},
   };
   compileFunction(
     fs.readFileSync(main, "utf8") +
       `
       bar=fakeBar;
       visibility={park(){},restore(){}};
-      guard.read=async()=>"same";
+      if (!fakeBar.options.media) guard.read=async()=>"same";
+      if (fakeBar.options.foreground || fakeBar.options.frontWindow) {
+        config = { oneWindow:true, reviewMode:"all", shareControls:true };
+        if (fakeBar.options.foreground) windowOnly.foreground = fakeBar.options.foreground;
+        fakeBar.showFromShortcut = show;
+        fakeBar.selection = () => windowOnly.pin;
+        fakeBar.inputPixels = () => monitorPixels(shared());
+        fakeBar.prepareSelection = (target)=>{candidate=target};
+        fakeBar.source = ()=>new Promise(resolve=>sharing.answer(resolve));
+        fakeBar.act = act;
+        fakeBar.observe = (frame)=>guard.observe(frame,true);
+        fakeBar.take = media;
+      }
+      fakeBar.uncertain = () => {
+        guard.unverified = true;
+        guard.reason = "scroll";
+        finish("done");
+      };
     `,
-    ["require", "__dirname", "fakeBar"],
+    ["require", "__dirname", "fakeBar", "process"],
     { filename: main },
-  )(createRequire(main), path.dirname(main), fakeBar);
+  )(
+    createRequire(main),
+    path.dirname(main),
+    fakeBar,
+    options.platform
+      ? Object.create(process, {
+          platform: { value: options.platform },
+          env: { value: {} },
+        })
+      : process,
+  );
   const [command] = ipcMain.listeners("command");
-  const submit = (event, input) =>
+  const submit = (event, input, editor) =>
     command(
       { sender: webContents, senderFrame: webContents.mainFrame, ...event },
       input,
+      editor,
     );
   const [next] = ipcMain.listeners("next");
   submit.last = () => webContents.last;
+  submit.opened = () => webContents.opened;
+  submit.diagnostics = (event) => handles.get("testAccess")(event);
+  submit.bar = fakeBar;
+  submit.lesson = () => webContents.lesson;
+  submit.retry = () => next({ sender: webContents }, "retry");
   submit.next = (act) =>
     new Promise((resolve) => {
       ends.once("end", resolve);
@@ -206,6 +283,34 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
   ]);
 });
 
+test("Linux takeover during a scroll result stops further screen reads and input", async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const scrolls = [];
+  let frames = 0;
+  const command = loadCommand(
+    t,
+    null,
+    { typing: () => false, scroll: (dy) => scrolls.push(dy) },
+    () => ({ x: frames >= 2 ? 180 : 100, y: 100 }),
+    {
+      platform: "linux",
+      access: { close() {}, run: async () => null },
+      media: () => {
+        frames++;
+        return "unchanged";
+      },
+    },
+  );
+  t.after(command.stop);
+  require("electron").app.getPath = () => directory;
+  await command({}, 'save workflow twice ["scroll down","scroll down"]');
+  await command({}, "run workflow twice");
+  assert.deepEqual(scrolls, [600]);
+  assert.equal(frames, 2);
+  assert.equal(command.last().kind, "paused");
+});
+
 test("GNOME asks to share for workflow replay only", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
@@ -238,6 +343,251 @@ test("GNOME asks to share for workflow replay only", async (t) => {
   await command({}, "delete workflow demo");
   assert.equal(requests, 1);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)), {});
+});
+
+test("typed learning needs an explicit review and an edit bound to that review", async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lesson-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, "workflows.json");
+  const asked = [],
+    scrolls = [];
+  let voice;
+  class Client {
+    constructor(_, callbacks) {
+      voice = this.callbacks = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask(text) {
+      asked.push(text);
+      this.callbacks.done("Private model answer");
+    }
+    close() {}
+  }
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    scroll: (dy) => scrolls.push(dy),
+  };
+  const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }));
+  t.after(submit.stop);
+  require("electron").app.getPath = () => directory;
+  await submit({ senderFrame: {} }, "learn workflow denied");
+  assert.equal(submit.lesson(), undefined);
+  await submit({}, "learn workflow");
+  await submit({}, "review workflow");
+  assert.equal(submit.lesson(), undefined);
+  await submit({}, "learn workflow Read Page");
+  assert.deepEqual(submit.lesson(), { count: 0 });
+  assert.match(submit.last().text, /ChatGPT/);
+  await submit({}, "review workflow");
+  assert.deepEqual(submit.lesson(), { count: 0 });
+  await submit({}, "scroll down");
+  await submit({}, "a little more");
+  assert.deepEqual(scrolls, [600, 200]);
+  await submit({}, "Describe the example");
+  assert.deepEqual(submit.lesson(), { count: 2 });
+  await submit({}, "learn workflow another");
+  await submit({}, 'save workflow skip ["new tab"]');
+  await submit({}, "review workflow");
+  const { draft, editor } = submit.lesson();
+  assert.equal(
+    draft,
+    'save workflow read-page ["scroll down 600","scroll down 200"]',
+  );
+  assert.match(submit.last().text, /scroll down 200/);
+  assert(!fs.existsSync(file));
+  for (const input of [
+    "arbitrary private text",
+    "browser type Search = secret",
+    "scroll down",
+    "delete workflow existing",
+    "run workflow existing",
+    'save workflow bad ["type private"]',
+  ]) {
+    await submit({}, input, editor);
+    await submit.retry();
+    assert.equal(submit.lesson().editor, editor);
+    assert.equal(submit.last().kind, "reply");
+    assert(!fs.existsSync(file));
+  }
+  await submit({ senderFrame: null }, draft, editor);
+  await submit({}, draft);
+  assert(!fs.existsSync(file));
+  await submit({}, "cancel workflow", editor);
+  assert.equal(submit.lesson(), null);
+  await submit({}, draft, editor);
+  await submit({}, "private text", editor);
+  assert(!fs.existsSync(file));
+  await submit({}, "learn workflow read");
+  await submit({}, "scroll down");
+  await submit({}, "review workflow");
+  const current = submit.lesson();
+  await submit({}, current.draft, editor);
+  assert(!fs.existsSync(file));
+  await Promise.all([
+    submit({}, current.draft.replace("read", "edited"), current.editor),
+    submit({}, current.draft.replace("read", "duplicate"), current.editor),
+  ]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), {
+    edited: ["scroll down 600"],
+  });
+  assert.equal(submit.lesson(), null);
+  assert.equal(
+    voice.workflow("Please review workflow"),
+    "Type workflow learning commands in the bar.",
+  );
+  await submit.retry();
+  assert.deepEqual(asked, ["Describe the example"]);
+  assert.deepEqual(scrolls, [600, 200, 600]);
+});
+
+test("learning the find command keeps the original search out of review and storage", async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lesson-"));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, "workflows.json");
+  const keys = [];
+  const typed = [];
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    press: (key) => keys.push(key),
+    type: (fragment) => typed.push(fragment),
+  };
+  const submit = loadCommand(t, null, driver, () => ({ x: 0, y: 0 }), {
+    access: { close() {}, run: async () => null },
+    approve: async () => false,
+  });
+  t.after(submit.stop);
+  require("electron").app.getPath = () => directory;
+  await submit({}, "learn workflow find-text");
+  await submit({}, "find on page");
+  await submit({}, "type ferry tickets");
+  assert.deepEqual(keys, ["primary+f"]);
+  assert.equal(typed.flat().join(""), "ferry tickets");
+  await submit({}, "review workflow");
+  const { draft, editor } = submit.lesson();
+  assert.equal(
+    draft,
+    'save workflow find-text ["find on page","type {{text}}"]',
+  );
+  assert.doesNotMatch(submit.last().text, /ferry tickets/);
+  assert(!fs.existsSync(file));
+  await submit({}, draft.replace("{{text}}", "{{query}}"), editor);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), {
+    "find-text": ["find on page", "type {{query}}"],
+  });
+  await submit.retry();
+  assert.equal(typed.flat().join(""), "ferry tickets");
+});
+
+test("stop, inactivity, a failed action and late input erase the entire lesson", async (t) => {
+  const gate = Promise.withResolvers();
+  const entered = Promise.withResolvers();
+  let fail = false;
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    async scroll(dy) {
+      if (fail) throw Error("Paused · You took control");
+      if (dy === 100) {
+        entered.resolve();
+        await gate.promise;
+      }
+    },
+  };
+  const submit = loadCommand(t, null, driver, () => ({ x: 0, y: 0 }));
+  t.after(submit.stop);
+  await submit({}, "learn workflow original");
+  await submit({}, "scroll down");
+  const pending = submit({}, "scroll down 100");
+  await Promise.race([
+    entered.promise,
+    pending.then(() =>
+      assert.fail("Scroll finished without reaching the driver"),
+    ),
+  ]);
+  submit.stop();
+  await submit({}, "learn workflow replacement");
+  gate.resolve();
+  await pending;
+  assert.deepEqual(submit.lesson(), { count: 0 });
+  await submit({}, "scroll up");
+  assert.deepEqual(submit.lesson(), { count: 1 });
+  fail = true;
+  await submit({}, "scroll down");
+  assert.equal(submit.lesson(), null);
+  await submit({}, "review workflow");
+  assert(!submit.lesson());
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  await submit({}, "learn workflow idle");
+  t.mock.timers.tick(300001);
+  assert.equal(submit.lesson(), null);
+});
+
+test("only verified provider actions enter a draft, with no prompt, frame or answer", async (t) => {
+  const scrolls = [];
+  let frame = "Private screenshot";
+  class Client {
+    constructor(_, callbacks) {
+      this.callbacks = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask() {
+      await this.callbacks.observe(frame, false);
+      await this.callbacks.bind(frame)([{ action: "scroll", dy: 413 }]);
+      this.callbacks.done("Private model answer");
+    }
+    fail(message) {
+      assert.fail(message);
+    }
+    close() {}
+  }
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    scroll: (dy) => scrolls.push(dy),
+  };
+  const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }), {
+    access: { close() {}, run: async () => null },
+    nativeImage: {
+      createFromDataURL: (name) => ({
+        isEmpty: () => false,
+        getSize: () => ({ width: 128, height: 128 }),
+        toBitmap: () => {
+          const pixels = Buffer.alloc(128 * 128 * 4);
+          for (let y = 0; y < 128; y++) {
+            // A scroll moves the same rows upwards. An unchanged picture
+            // cannot be verified, even if the provider claims success.
+            const row = y + (name === "same" ? 17 : 0);
+            pixels.fill(
+              Math.abs(Math.floor(Math.sin(row * 45) * 100000)) % 230,
+              y * 512,
+              (y + 1) * 512,
+            );
+          }
+          return pixels;
+        },
+      }),
+    },
+  });
+  t.after(submit.stop);
+  await submit({}, "learn workflow reports");
+  await submit({}, "Private task");
+  await submit({}, "review workflow");
+  assert.equal(
+    submit.lesson()?.draft,
+    'save workflow reports ["scroll down 413"]',
+  );
+  assert.doesNotMatch(submit.last().text, /Private/);
+  submit.stop();
+  // The provider now claims success despite the desktop showing no change.
+  frame = "same";
+  await submit({}, "learn workflow reports");
+  await submit({}, "scroll down");
+  await submit({}, "Private task");
+  assert.equal(submit.lesson(), null);
+  assert.equal(submit.last().kind, "notice");
+  assert.deepEqual(scrolls, [413, 600, 413]);
 });
 
 test("a different window or nested frame cannot submit a typed or browser command", async (t) => {
@@ -372,3 +722,244 @@ test("retrying a numbered command stays local after its badges disappear", async
     "Carry on with this request. Part of it may already be done, so look at the screen first: Describe this picture",
   ]);
 });
+
+test("computer commands stay local, and diagnostic IPC rejects an unrelated frame", async (t) => {
+  const submit = loadCommand(
+    t,
+    class {
+      constructor() {
+        assert.fail("no client");
+      }
+    },
+  );
+  t.after(submit.stop);
+  await submit({}, "check my computer");
+  assert.equal(submit.opened(), "access");
+  await submit({}, "use this window");
+  assert.match(submit.last().text, /Turn on One window only/);
+  await submit({}, "use this window private sample");
+  assert.doesNotMatch(submit.last().text, /private/);
+  await assert.rejects(
+    submit.diagnostics({ sender: submit.bar.webContents, senderFrame: {} }),
+    /current task/,
+  );
+});
+
+test("window selection, reviewed native press, capture and Stop stay bound to the same source", async (t) => {
+  const frame = { x: 100, y: 80, width: 800, height: 600 };
+  const workArea = { x: 0, y: 20, width: 1080, height: 940 };
+  const pin = {
+    id: "123",
+    token: "w",
+    frame,
+    display: { id: 1, bounds: frame, workArea, scaleFactor: 1, rotation: 0 },
+  };
+  let focus = pin;
+  let changeAtApproval = false;
+  const events = [];
+  const control = {
+    id: "one",
+    role: "button",
+    name: "Next",
+    x: 480,
+    y: 365,
+    width: 40,
+    height: 30,
+  };
+  const submit = loadCommand(
+    t,
+    class {
+      constructor() {
+        assert.fail("no model");
+      }
+    },
+    {
+      active: () => 123n,
+      typing: () => false,
+      click: assert.fail,
+      press: assert.fail,
+      move: assert.fail,
+    },
+    () => ({ x: 200, y: 200 }),
+    {
+      foreground: async () => focus,
+      desktopCapturer: {
+        getSources: async (options) => {
+          assert.deepEqual(options, {
+            types: ["window"],
+            thumbnailSize: { width: 0, height: 0 },
+            fetchWindowIcons: false,
+          });
+          return [{ id: "screen:123:0" }, { id: "window:123:0" }];
+        },
+      },
+      media: (data) => {
+        assert.equal(data.windowOnly, true);
+        return events.includes("press") ? "after" : "before";
+      },
+      access: {
+        close() {},
+        run: async (method) => {
+          if (method === "snapshot")
+            return { window: "w", controls: [control] };
+          if (method === "press") events.push("press");
+          return true;
+        },
+      },
+      approve: async (proposal, _, { display }) => {
+        assert.deepEqual(display.workArea, workArea);
+        assert.equal(proposal.item.name, "Next");
+        events.push("review");
+        if (changeAtApproval) focus = { ...pin, token: "other" };
+        return true;
+      },
+    },
+  );
+  t.after(submit.stop);
+  const bar = submit.bar;
+  assert.equal(await bar.source(), null);
+  await submit({}, "private request");
+  assert.match(submit.last().text, /shortcut/);
+  bar.prepareSelection("different");
+  await submit({}, "use this window");
+  assert.equal(await bar.source(), null);
+  bar.prepareSelection("w");
+  await submit({}, "use this window");
+  assert.equal(submit.last().text, "Using this window only.");
+  assert.deepEqual(await bar.source(), { video: { id: "window:123:0" } });
+  assert.equal(await bar.take("frame"), "before");
+  await assert.rejects(bar.take("record", 1), /One window only/);
+  const click = { action: "click", x: 500, y: 500 };
+  await bar.observe("before");
+  await assert.rejects(
+    bar.act([click, { action: "open", text: "browser" }]),
+    /One window only/,
+  );
+  await assert.rejects(bar.act([{ ...click, x: 10 }]), /One window only/);
+  assert.deepEqual(events, []);
+  await bar.act([click]);
+  assert.deepEqual(events, ["review", "press"]);
+  changeAtApproval = true;
+  await bar.observe("after");
+  await assert.rejects(bar.act([click]), /shortcut/);
+  assert.deepEqual(events, ["review", "press", "review"]);
+  assert.equal(await bar.source(), null);
+  await assert.rejects(bar.take("frame"), /shortcut/);
+  focus = pin;
+  submit.stop();
+  assert.equal(await bar.source(), null);
+  await assert.rejects(bar.take("frame"), /shortcut/);
+});
+test("Look again can inspect a model result but cannot execute more desktop actions", async (t) => {
+  const inputs = [];
+  let blocked = false;
+  class Client {
+    constructor(_, callbacks) {
+      this.callbacks = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask(text) {
+      inputs.push(text);
+      if (inputs.length === 1) return;
+      await assert.rejects(
+        this.callbacks.act([{ action: "scroll", dy: 40 }]),
+        /only checks/,
+      );
+      blocked = true;
+      this.callbacks.done("I looked again");
+    }
+    close() {}
+  }
+  const submit = loadCommand(t, Client, { scroll: assert.fail });
+  t.after(submit.stop);
+  await submit({}, "Read a document");
+  submit.bar.uncertain();
+  assert.equal(submit.last().notice.right.act, "carry");
+  await submit.next("carry");
+  assert.equal(blocked, true);
+  assert.equal(inputs.length, 2);
+  assert.match(inputs[1], /without taking any action/);
+});
+
+for (const platform of ["darwin", "win32", "linux"]) {
+  test(
+    platform +
+      " window selection binds the pre-shortcut foreground identity and native geometry",
+    async (t) => {
+      let generation = 1;
+      const pid = process.pid + 100;
+      let scale = platform === "win32" ? 2 : 1;
+      const bounds = { x: -600, y: 20, width: 600, height: 480 };
+      const frame = Object.fromEntries(
+        Object.entries(bounds).map(([k, v]) => [k, v * scale]),
+      );
+      const handle = { darwin: "941", win32: "942", linux: "943" }[platform];
+      const desktopCapturer = {
+        getSources: async ({ types }) => {
+          assert.deepEqual(types, ["window"]);
+          return [{ id: "window:" + handle + ":0" }, { id: "window:99:0" }];
+        },
+      };
+      const access = {
+        close() {},
+        focus: async () => ({
+          window: "stable-" + generation,
+          source: "943",
+          frame,
+        }),
+      };
+      const submit = loadCommand(
+        t,
+        class {
+          constructor() {
+            assert.fail("no model");
+          }
+        },
+        { active: () => 942n, monitorPixels: assert.fail },
+        () => ({ x: 0, y: 0 }),
+        {
+          platform,
+          desktopCapturer,
+          access,
+          scale: () => scale,
+          frontWindow: () => pid + ":" + generation,
+          macSource: (owner, rect) =>
+            owner === pid && rect === frame ? "941" : null,
+        },
+      );
+      t.after(submit.stop);
+      await submit.bar.showFromShortcut();
+      generation++;
+      await submit({}, "use this window");
+      assert.equal(
+        submit.bar.selection(),
+        null,
+        "never authorize a replacement that reused an ID",
+      );
+      await submit.bar.showFromShortcut();
+      await submit({}, "use this window");
+      const pin = submit.bar.selection();
+      assert.equal(pin?.id, handle);
+      assert.deepEqual(pin.frame, frame);
+      assert.deepEqual(pin.display.bounds, bounds);
+      if (platform === "win32")
+        assert.deepEqual(submit.bar.inputPixels(), frame);
+      assert.deepEqual(await submit.bar.source(), {
+        video: { id: "window:" + handle + ":0" },
+      });
+      scale = 1.5;
+      assert.equal(
+        await submit.bar.source(),
+        null,
+        "fail closed if the scale changes",
+      );
+      scale = platform === "win32" ? 2 : 1;
+      generation++;
+      assert.equal(
+        await submit.bar.source(),
+        null,
+        "changed owner is never shared",
+      );
+    },
+  );
+}

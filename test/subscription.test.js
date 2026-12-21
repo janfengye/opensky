@@ -206,6 +206,36 @@ function desktopCall(id, ...steps) {
   return { ...tool, id, params: { ...tool.params, arguments: { steps } } };
 }
 
+test("ChatGPT binds a shared reference and never replans an invalid batch that contains one", async () => {
+  const sent = [];
+  const step = {
+    action: "click_control",
+    ref: "c111111111111-1",
+    effect: "none",
+  };
+  const { bot, events } = client(Mock, {
+    controlRefs: true,
+    observe: async () => "Latest control",
+    bind: () => async (steps) => sent.push(steps),
+  });
+  await bot.ask("Select the menu");
+  const { messages } = bot.server;
+  const schema = messages.find((m) => m.method === "thread/start").p
+    .dynamicTools;
+  assert.match(JSON.stringify(schema), /"click_control"/);
+  await bot.receive(desktopCall(1, step));
+  assert.deepEqual(sent, [[step]]);
+  const replies = messages.length;
+  await assert.rejects(
+    bot.receive(desktopCall(2, ...Array(8).fill({ action: "wait" }), step)),
+    /Unsupported action/,
+  );
+  assert.equal(messages.length, replies);
+  assert.deepEqual(sent, [[step]]);
+  assert.deepEqual(events, ["frame", "frame"]);
+  bot.close();
+});
+
 test("ChatGPT can inspect a region without input and acts on the new full frame", async () => {
   const full = screenshot("blue");
   const detail = screenshot("red");

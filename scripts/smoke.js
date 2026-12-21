@@ -293,6 +293,16 @@ app
           (await bar.webContents.capturePage()).toPNG(),
         );
     }
+    await require("./smoke-diagnostics")({
+      bar,
+      driver,
+      open,
+      row,
+      run,
+      check,
+      access,
+      sample: sample[0],
+    });
     // With ChatGPT, people choose whether it hears them. Other AIs only say so.
     const choice = row("Turn speech into text");
     await open("voice");
@@ -617,7 +627,14 @@ app
       const originalFetch = global.fetch;
       const answers = [];
       const sent = [];
+      let lists = 0;
       global.fetch = (url, init) => {
+        if (url === "http://localhost:1234/v1/models") {
+          lists++;
+          return Promise.resolve(
+            Response.json({ data: [{ id: "first-vl" }, { id: "chosen-vl" }] }),
+          );
+        }
         sent.push([init.headers.Authorization, JSON.parse(init.body).model]);
         return new Promise((resolve) =>
           answers.push((choice) =>
@@ -639,21 +656,30 @@ app
         );
       const button = () => setup('$("next").textContent');
       const tag = () => setup('view.querySelector(".tag").textContent');
-      try {
+      const openServer = async () => {
         await open("switch");
         await run(row("Your own server") + ".click()");
         await until(() => setupWindow()?.isVisible(), "setup for a server");
         await until(() => setup('step === "server"'), "the server screen");
+      };
+      try {
+        await openServer();
         await type(0, "https://gateway.example.com/v1");
         await type(2, "my-vision-model");
         await type(1, "synthetic-old");
-        await setup('$("next").click()');
+        assert.equal(await setup('$("next").disabled'), false);
+        const oldTest = setup('$("next").onclick()');
         await until(() => answers.length === 1, "the first test");
         await type(1, "synthetic-new");
         answers[0](says("Red, blue"));
-        await wait(150);
+        await oldTest;
         assert.equal(await button(), "Connect");
         assert.equal(await tag(), "");
+        assert.equal(await setup('$("next").disabled'), false);
+        assert.equal(
+          await setup('view.querySelectorAll(".field")[2].value'),
+          "my-vision-model",
+        );
         // An answer that was cut off is not a pass either.
         await setup('$("next").click()');
         await until(() => answers.length === 2, "the second test");
@@ -678,9 +704,88 @@ app
         await type(1, "synthetic-last");
         assert.equal(await button(), "Connect");
         assert.equal(await tag(), "");
+        // Browsing local weights must not load them into the server.
+        await type(0, "http://localhost:1234/v1");
+        await type(1, "synthetic-local");
+        await setup('$("next").click()');
+        await until(
+          async () => answers.length > 3 || (await button()) === "Continue",
+          "a local list",
+        );
+        assert.equal(lists, 1);
+        assert.equal(answers.length, 3);
+        const choose = (i) =>
+          setup('view.querySelectorAll(".md")[' + i + "].click()");
+        await choose(1);
+        const oldChoice = setup('$("next").onclick()');
+        await until(() => answers.length === 4, "test the selection");
+        assert.deepEqual(sent[3], ["Bearer synthetic-local", "chosen-vl"]);
+        await choose(0);
+        answers[3](says("Red, blue"));
+        await oldChoice;
+        assert.equal((await prefs()).provider, "gemini");
+        await setup('$("next").click()');
+        await until(() => answers.length === 5, "test the replacement");
+        assert.deepEqual(sent[4], ["Bearer synthetic-local", "first-vl"]);
+        answers[4](says("No idea"));
+        await until(
+          () => setup('view.querySelector(".md")?.disabled'),
+          "disable a failed model",
+        );
+        assert.equal((await prefs()).provider, "gemini");
+        await choose(1);
+        const oldAddress = setup('$("next").onclick()');
+        await until(() => answers.length === 6, "check before saving");
+        await type(0, "http://localhost:4567/v1");
+        answers[5](says("Red, blue"));
+        await oldAddress;
+        assert.equal(await button(), "Connect");
+        assert.equal(await tag(), "");
         setupWindow().close();
         await until(() => !setupWindow(), "setup to close");
         assert.equal((await prefs()).provider, "gemini");
+
+        await openServer();
+        await type(0, "http://localhost:1234/v1");
+        await type(1, "synthetic-local");
+        await setup('$("next").click()');
+        await until(
+          async () => (await button()) === "Continue",
+          "a fresh list",
+        );
+        await choose(1);
+        await setup('$("next").click()');
+        await until(() => answers.length === 7, "check the chosen model");
+        answers[6](says("Red, blue"));
+        await until(() => !setupWindow(), "save the local connection");
+        await check(
+          'prefs.provider === "custom" && prefs.model === "chosen-vl"',
+        );
+        assert.deepEqual(sent[6], ["Bearer synthetic-local", "chosen-vl"]);
+        assert.equal(lists, 2);
+        assert.equal(answers.length, 7);
+
+        // Settings reuses the saved address and key. Searching is free too.
+        await open("models");
+        await check('$("settings").querySelectorAll(".md").length === 2');
+        const search = (query) =>
+          run(
+            `{const f=$("settings").querySelector(".find");f.value=${JSON.stringify(query)};f.oninput()}0`,
+          );
+        await search("missing");
+        await check(
+          '$("settings").innerText.includes("Nothing found. Try another name.")',
+        );
+        await search("first-vl");
+        assert.equal(lists, 3);
+        assert.equal(answers.length, 7);
+        await run('$("settings").querySelector(".md").click()');
+        await until(() => answers.length === 8, "check the Settings choice");
+        assert.deepEqual(sent[7], ["Bearer synthetic-local", "first-vl"]);
+        assert.equal((await prefs()).model, "chosen-vl");
+        answers[7](says("Red, blue"));
+        await check('page === "ai" && prefs.model === "first-vl"');
+        await run("closeSettings()");
       } finally {
         global.fetch = originalFetch;
       }

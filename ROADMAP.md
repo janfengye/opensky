@@ -6,7 +6,11 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.8 and reliability
+## Now · 0.9.9 and reliability
+
+[Opensky 0.9.9](https://github.com/saadkamal/opensky/releases/tag/v0.9.9) checks whether a page scrolled in the requested direction and, when it can identify the field, whether typing changed it. You can limit typed requests to [one window](docs/commands.md#keep-other-windows-private), [learn a workflow](docs/commands.md#learn-a-workflow) and edit it before saving, or run **Check my computer** to see which controls are ready.
+
+This release also fixes a repeated pause when you use two screens on Windows. On a local server, you can browse the model list before Opensky tests the one you choose. The Linux CLI now opens folders using the names and locations set by your desktop.
 
 [Opensky 0.9.8](https://github.com/saadkamal/opensky/releases/tag/v0.9.8) understands “Stop” and “Stop listening” as standalone requests when Whisper transcribes your voice locally. It waits briefly for a newly selected tab to display its document. This release also fixes missed arrow keys and focus changes on Windows, a GNOME AppImage startup failure and Mac setup instructions when every shortcut is taken.
 

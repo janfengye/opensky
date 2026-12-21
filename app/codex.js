@@ -17,6 +17,7 @@ const {
   LocalCommands,
   InvalidPosition,
   UnsupportedCommand,
+  usesReference,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
@@ -206,6 +207,7 @@ function frameHash(url) {
 // Ask for one new plan before dispatch. Never infer a full screenshot
 // from a missing rectangle, or run even the valid prefix of a bad batch.
 function correction(steps, error, { view, rounds }) {
+  if (Array.isArray(steps) && steps.some(usesReference)) return;
   if (Array.isArray(steps) && steps.length > maxSteps)
     return `Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`;
   if (!view.region && error instanceof InvalidPosition)

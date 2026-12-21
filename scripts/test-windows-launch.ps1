@@ -65,7 +65,18 @@ try {
       if (!$proc.HasExited) { $proc.Kill($true) }
       if (!$proc.WaitForExit(10000)) { throw 'Opensky did not exit after verification.' }
     }
-    if (Test-Path -LiteralPath $profileDir) { Remove-Item -LiteralPath $profileDir -Recurse -Force }
+    # WaitForExit covers the parent. A Chromium helper can still hold a profile file.
+    for ($attempt = 0; (Test-Path -LiteralPath $profileDir); $attempt++) {
+      try {
+        Remove-Item -LiteralPath $profileDir -Recurse -Force
+        break
+      } catch [IO.IOException] {
+        # Allow up to five seconds for a Windows sharing or lock violation.
+        $code = $_.Exception.GetBaseException().HResult -band 0xffff
+        if ($code -notin 32, 33 -or $attempt -ge 20) { throw }
+        Start-Sleep -Milliseconds 250
+      }
+    }
   } finally {
     # Preserve evidence of enforcement even if Start-Process itself failed.
     Check-LaunchEvents $started

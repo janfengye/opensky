@@ -2,7 +2,7 @@
 
 # Every screen
 
-106 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+109 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -11,7 +11,7 @@
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (18)
+- [Settings](#settings) (21)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (14)
 - [Updates](#updates) (5)
@@ -441,6 +441,18 @@
 
 <img src="screens/settings-access.jpg" width="500" alt="Access" />
 
+### Computer check
+
+`settings-checks` · Checks the desktop without sending input.
+
+<img src="screens/settings-checks.jpg" width="500" alt="Computer check" />
+
+### Computer check with a problem
+
+`settings-checks-off` · If a check fails, the others still run and the row offers a way back.
+
+<img src="screens/settings-checks-off.jpg" width="500" alt="Computer check with a problem" />
+
 ### Shortcut
 
 `settings-shortcut` · Shows real keys, so people recognize them on the keyboard.
@@ -464,6 +476,12 @@
 `settings-more` · Everything most people never need.
 
 <img src="screens/settings-more.jpg" width="500" alt="More" />
+
+### One window only
+
+`settings-window` · Until you choose a window, nothing can be shared.
+
+<img src="screens/settings-window.jpg" width="500" alt="One window only" />
 
 ### What you can say
 

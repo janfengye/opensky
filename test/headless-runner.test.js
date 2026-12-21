@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
-const { createOpen } = require("../app/headless/open");
+const { createOpen, linuxFolder } = require("../app/headless/open");
 const { windowsApps } = require("../app/windows-apps");
 
 const bounds = { x: 100, y: 50, width: 1280, height: 800 };
@@ -498,6 +498,7 @@ test("open videos uses Movies only on a Mac", async (t) => {
     createOpen({
       platform,
       home,
+      env: {},
       exec: async (file, args) => calls.push([file, ...args]),
       run: fakeSpawn(calls),
     })("videos");
@@ -516,6 +517,109 @@ test("open videos uses Movies only on a Mac", async (t) => {
   ]);
 });
 
+test("open on Linux finds folders the desktop renamed, like the app", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const write = (dir, lines) => {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "user-dirs.dirs"), lines.join("\n"));
+  };
+  write(path.join(home, ".config"), [
+    "# Written by xdg-user-dirs-update",
+    'XDG_DESKTOP_DIR="$HOME/Schreibtisch"',
+    'XDG_VIDEOS_DIR="$HOME/Vidéos"',
+    'XDG_PICTURES_DIR="$HOME/Shared pictures"',
+  ]);
+  const custom = path.join(home, "elsewhere");
+  write(custom, [
+    'XDG_DOCUMENTS_DIR="$HOME/Dokumente"',
+    'XDG_DOWNLOAD_DIR="$HOME/Téléchargements"',
+  ]);
+  for (const dir of [
+    "Schreibtisch",
+    "Vidéos",
+    "Shared pictures",
+    "Downloads",
+    "Desktop",
+    "Dokumente",
+    "Téléchargements",
+  ])
+    fs.mkdirSync(path.join(home, dir));
+  const calls = [];
+  const open = (platform, name, env = {}) =>
+    createOpen({
+      platform,
+      home,
+      env,
+      exec: async (file, args) => calls.push([file, ...args]),
+      run: fakeSpawn(calls),
+    })(name);
+  for (const name of ["desktop", "videos", "pictures", "downloads"])
+    await open("linux", name, { XDG_CONFIG_HOME: "relative" });
+  for (const name of ["documents", "downloads"])
+    await open("linux", name, { XDG_CONFIG_HOME: custom });
+  await open("win32", "desktop");
+  await open("darwin", "desktop");
+  assert.deepEqual(calls, [
+    ["xdg-open", path.join(home, "Schreibtisch")],
+    ["xdg-open", path.join(home, "Vidéos")],
+    ["xdg-open", path.join(home, "Shared pictures")],
+    ["xdg-open", path.join(home, "Downloads")],
+    ["xdg-open", path.join(home, "Dokumente")],
+    ["xdg-open", path.join(home, "Téléchargements")],
+    ["explorer.exe", path.join(home, "Desktop")],
+    ["/usr/bin/open", path.join(home, "Desktop")],
+  ]);
+});
+
+test("Linux config uses POSIX paths even when tested on Windows", () => {
+  const pictures = (text) => linuxFolder(text, "pictures", "/home/user");
+  assert.equal(
+    pictures('XDG_PICTURES_DIR="/srv/Shared photos"'),
+    "/srv/Shared photos",
+  );
+  assert.equal(
+    pictures('  XDG_PICTURES_DIR = "/srv/Photos \\"A\\"" # shared'),
+    '/srv/Photos "A"',
+  );
+  for (const bad of [
+    "../Pictures",
+    "D:/Pictures",
+    "$OTHER/photos",
+    "https://example.org",
+    "one\ntwo",
+  ])
+    assert.equal(pictures('XDG_PICTURES_DIR="' + bad + '"'), null);
+  assert.equal(pictures('XDG_PICTURES_DIR="/srv/Pictures"; other'), null);
+});
+
+test("a configured folder must exist and be a directory before launch", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(home, "Downloads"));
+  fs.writeFileSync(
+    path.join(home, "user-dirs.dirs"),
+    'XDG_DOWNLOAD_DIR="$HOME/Chosen"',
+  );
+  const calls = [];
+  const open = createOpen({
+    platform: "linux",
+    home,
+    env: { XDG_CONFIG_HOME: home },
+    run: fakeSpawn(calls),
+  });
+  await assert.rejects(
+    open("downloads"),
+    /Could not open the downloads folder/,
+  );
+  fs.writeFileSync(path.join(home, "Chosen"), "not a folder");
+  await assert.rejects(
+    open("downloads"),
+    /Could not open the downloads folder/,
+  );
+  assert.deepEqual(calls, []);
+});
+
 test("open uses fixed tables per platform without a shell", async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
   fs.mkdirSync(path.join(home, "Downloads"));
@@ -529,7 +633,9 @@ test("open uses fixed tables per platform without a shell", async () => {
   await createOpen({ platform: "darwin", home, exec, run })("downloads");
   await createOpen({ platform: "win32", home, exec, run })("notes");
   await createOpen({ platform: "win32", home, exec, run })("settings");
-  await createOpen({ platform: "linux", home, exec, run })("downloads");
+  await createOpen({ platform: "linux", home, env: {}, exec, run })(
+    "downloads",
+  );
   await createOpen({ platform: "linux", home, exec, run, driver })("files");
   assert.deepEqual(calls, [
     ["/usr/bin/open", "-a", "Calculator"],
@@ -540,7 +646,7 @@ test("open uses fixed tables per platform without a shell", async () => {
   ]);
   assert.deepEqual(launched, ["files"]);
   await assert.rejects(
-    createOpen({ platform: "linux", home, exec, run })("videos"),
+    createOpen({ platform: "linux", home, env: {}, exec, run })("videos"),
     /Could not open the videos folder/,
   );
   await assert.rejects(

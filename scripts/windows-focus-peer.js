@@ -9,6 +9,11 @@ if (!process.send || process.env.ELECTRON_RUN_AS_NODE !== "1")
 const access = platformAccess();
 process.once("disconnect", () => access.close());
 process.on("message", async (request) => {
+  if (request === "warm") {
+    const ready = await access.warm(new AbortController().signal);
+    if (process.connected) process.send({ ready });
+    return;
+  }
   if (request !== "focus") return;
   const focus = await access.focus();
   if (process.connected) process.send({ focus });

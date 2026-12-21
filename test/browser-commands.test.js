@@ -43,6 +43,17 @@ test("invalid browser requests never fall through or echo private details", () =
     "open browser http://example.org",
     "please open browser https://invalid@invalid.example",
     "browser click",
+    "browser in Travel click Edit",
+    "browser in Password > click Edit",
+    "browser in  > click First",
+    "browser in Travel > close browser",
+    "browser in Travel > open browser https://example.org/",
+    "browser in Travel > select Flight = ",
+    "browser select Password = sample",
+    "browser select Sort",
+    "browser select Sort = a\nb",
+    "browser select Sort = secret",
+    "browser select Sort = " + "a ".repeat(52),
     "browser type",
     "browser type Password = private",
     "close browser now",
@@ -53,6 +64,76 @@ test("invalid browser requests never fall through or echo private details", () =
     assert.deepEqual(browserCommand(input), { action: "invalid" });
   for (const code of ["toString", "private", "__proto__", null])
     assert.equal(browserMessage(code), browserMessage("refused"));
+});
+
+test("a scope is explicit and never changes the meaning of an old label or typed text", () => {
+  assert.deepEqual(browserCommand("browser click Sign in now"), {
+    action: "click",
+    name: "Sign in now",
+  });
+  assert.deepEqual(browserCommand("Opensky, browser in May > click Edit"), {
+    action: "click",
+    name: "Edit",
+    scope: "May",
+  });
+  assert.deepEqual(
+    browserCommand("browser in Travel plans > type Notes = a > b = c  "),
+    {
+      action: "type",
+      name: "Notes",
+      text: "a > b = c  ",
+      scope: "Travel plans",
+    },
+  );
+  assert.deepEqual(browserCommand("Browser SELECT Sort = Most recent"), {
+    action: "select",
+    name: "Sort",
+    text: "Most recent",
+  });
+});
+
+test("a scoped review names the site and group even for a risky button or menu choice", () => {
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const tr = (s, v) => translate(locale, s, v);
+    for (const command of [
+      "click Delete",
+      "type City = Seoul",
+      "select From = Seoul",
+    ]) {
+      const step = browserCommand("browser in Flights > " + command);
+      const proposal = browserProposal({
+        ...step,
+        origin: "https://sample.invalid",
+      });
+      const result = question(proposal, tr, { voice: true });
+      assert.equal(result.spoken, false);
+      assert.ok(result.details.includes("https://sample.invalid"));
+      assert.ok(result.details.includes("Flights"));
+      assert.ok((result.title + result.details).includes(step.name));
+      if (step.text) assert.ok(result.details.includes("Seoul"));
+      if (locale !== "en") {
+        assert.doesNotMatch(result.title, /Choose an option/);
+        assert.doesNotMatch(result.details, /Inside /);
+      }
+    }
+    if (locale !== "en")
+      assert.notEqual(
+        tr(browserMessage("unconfirmed")),
+        browserMessage("unconfirmed"),
+      );
+  }
+});
+
+test("review shows hidden characters in browser labels, groups and option names", () => {
+  const step = browserCommand("browser in AㅤB > select CㅤD = EㅤF");
+  const proposal = browserProposal({
+    ...step,
+    origin: "https://sample.invalid",
+  });
+  const result = question(proposal, (s, v) => translate("en", s, v));
+  assert.ok(result.title.includes("C[U+3164]D"));
+  assert.ok(result.details.includes("A[U+3164]B"));
+  assert.ok(result.details.includes("E[U+3164]F"));
 });
 
 test("browser questions identify the site, a replacement, and risky controls without voice consent", () => {

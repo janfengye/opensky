@@ -3508,15 +3508,25 @@
           view(
             `${copy("Connect your own server", "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.", "top")}<div class="card glass in d2"><div class="keyw"><input class="key" id="u" aria-label="Server address" placeholder="http://192.168.1.20:11434/v1" autocomplete="off" spellcheck="false"><span class="tag" id="tag"></span></div><input class="key" id="uk" style="height:44px;margin:10px 0 0" type="password" aria-label="API key, if your server needs one" placeholder="Key, only if your server needs one" autocomplete="off"><input class="key" id="um" hidden style="height:44px;margin:10px 0 0" aria-label="Model name, if it isn’t listed" placeholder="Model name, if it isn’t listed" autocomplete="off" spellcheck="false"><div class="safe" id="safe"></div><div id="kb"></div></div><div class="foot in d3"><button class="back" data-a="back" aria-label="Back">${I.back}</button><button class="proto" data-u="http://192.168.1.20:11434/v1">Mock: home server</button><button class="proto" data-u="https://work.example.com/v1">Mock: nothing listed</button><button class="proto" data-u="http://192.168.1.99:1234/v1">Mock: wrong address</button><span class="sp"></span><button class="btn pri" id="nx" data-a="conn" disabled>Connect</button></div>`,
           );
-          $("#u").oninput = () => addr();
+          $("#u").oninput = $("#uk").oninput = () => addr();
+          $("#um").oninput = () => {
+            const list = !$("#um").value.trim() && $("#kb .md");
+            const b = $("#nx");
+            b.dataset.a = list ? "checkServer" : "conn";
+            b.textContent = list ? "Continue" : "Connect";
+            b.disabled = false;
+          };
           addr();
         },
         async conn() {
           const u = $("#u").value.trim(),
+            named = $("#um").value.trim(),
             b = $("#nx");
           b.disabled = true;
-          $("#tag").innerHTML = '<i class="st go"></i>Connecting';
+          $("#tag").innerHTML =
+            '<i class="st go"></i>' + (named ? "Testing" : "Connecting");
           await sleep(1100);
+          if (b !== $("#nx") || !b.disabled) return;
           if (/99/.test(u)) {
             $("#tag").innerHTML = '<i class="st no"></i>No answer';
             $("#kb").innerHTML =
@@ -3525,9 +3535,6 @@
             b.textContent = "Try again";
             return;
           }
-          $("#tag").innerHTML = '<i class="st go"></i>Testing';
-          await sleep(900);
-          const named = $("#um").value.trim();
           $("#um").hidden = false;
           if (/example/.test(u) && !named) {
             $("#tag").innerHTML = '<i class="st no"></i>Not connected';
@@ -3538,22 +3545,40 @@
           }
           $("#tag").innerHTML = '<i class="st ok"></i>Connected';
           $("#uk").hidden = true;
+          $("#um").value = "";
           S.prov = "Your server";
           if (named)
             models([[named, "Can see your screen. Passed a quick test."]]);
           else
             models([
-              ["qwen3-vl:8b", "Can see your screen. Passed a quick test."],
-              ["gemma3:12b", "Can see your screen, slower to answer."],
+              ["qwen3-vl:8b", "Not tested yet."],
+              ["gemma3:12b", "Not tested yet."],
+              ["llama3.2:3b", "Not tested yet."],
+            ]);
+          b.textContent = "Continue";
+          b.dataset.a = named ? "next" : "checkServer";
+        },
+        async checkServer() {
+          const button = $("#nx");
+          const selected = S.model;
+          button.disabled = true;
+          $("#tag").innerHTML = '<i class="st go"></i>Testing';
+          await sleep(900);
+          if (button !== $("#nx") || button.dataset.a !== "checkServer") return;
+          button.disabled = false;
+          $("#tag").innerHTML = '<i class="st ok"></i>Connected';
+          if (selected !== S.model) return;
+          if (selected === "llama3.2:3b") {
+            models([
+              ...mlist.slice(0, 2),
               [
-                "llama3.2:3b",
+                selected,
                 "Can’t see pictures, so it can’t help on screen.",
                 0,
                 1,
               ],
             ]);
-          b.textContent = "Continue";
-          b.dataset.a = "next";
+          } else A.next();
         },
         access() {
           const P = S.perm,
@@ -4323,6 +4348,31 @@
             ])}<p class="tip ${a === 2 ? "w" : ""}">${a === 2 ? "A wrong click could send, buy or delete something. Stop still works at any time." : "You can always say or press Stop."}</p>`,
           );
         },
+        checks() {
+          const off = S.set.checkFailed;
+          const check = (name, detail, ok = true) =>
+            `<div class="ln"><span class="st ${ok ? "ok" : "no"}"></span><div>${name}<small>${detail}</small></div><span class="r">${ok ? "Ready" : "Check"}</span></div>`;
+          return page(
+            "Computer check",
+            check(
+              "Screen capture",
+              off
+                ? "Turn on screen access and reopen Opensky."
+                : "The test picture was discarded.",
+              !off,
+            ) +
+              check("Display", "1440 × 900 · 200%") +
+              check("Keyboard focus", "The active window was identified.") +
+              check("Pointer", "Position checked without clicking.") +
+              check("Voice", "Local speech is ready.") +
+              '<p class="tip">No typing, clicks or recording. Results stay on ' +
+              here() +
+              '.</p><div class="two">' +
+              b1("Check again", 'data-test="1"') +
+              "</div>",
+            "access",
+          );
+        },
         access() {
           const t = (k, a, b) =>
             S.perm[k] === false
@@ -4330,7 +4380,7 @@
               : `<div class="ln"><span class="st ok"></span><div>${a}<small>${b}</small></div><span class="r">On</span></div>`;
           return page(
             "Access",
-            `${t("mic", "Microphone", "To hear you")}${S.os === "win" ? "" : t("ctl", "Click and type", "Only when you ask for something") + t("scr", "See your screen", "To find the right button")}${S.set.tested ? '<p class="tip" style="color:var(--color-ok)">Tested just now. Everything works.</p>' : '<p class="tip">The test stays on ' + here() + ".</p>"}<div class="two" style="padding:4px 0 8px">${b1("Test everything", 'data-test="1"')}</div>`,
+            `${t("mic", "Microphone", "To hear you")}${S.os === "win" ? "" : t("ctl", "Click and type", "Only when you ask for something") + t("scr", "See your screen", "To find the right button")}<p class="tip">The test stays on ${here()}.</p><div class="two" style="padding:4px 0 8px">${b1("Check my computer", 'data-test="1"')}</div>`,
           );
         },
         keys() {
@@ -4362,7 +4412,7 @@
         more() {
           return page(
             "More",
-            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
+            `${link("What you can say", "Quick commands that skip your AI", "", 'data-pg="cmds"')}${link("Instructions", "How Opensky should work with you", "", 'data-pg="inst"')}${line("One window only", S.set.one ? "Focus the window, open the bar with your shortcut and type “use this window”." : "Keep other windows out of view.", sw(S.set.one, "one", "One window only"))}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
           );
         },
         cmds() {
@@ -4605,6 +4655,8 @@
         b.textContent = "Connect";
         b.disabled = !/^https?:\/\/[^/]+/.test(u);
         $("#uk").hidden = false;
+        $("#um").hidden = true;
+        $("#um").value = "";
         $("#safe").className = "safe" + (open ? " warn" : "");
         $("#safe").innerHTML =
           I.pad +
@@ -5137,7 +5189,8 @@
           return V.daily("settings");
         }
         if (b.dataset.test) {
-          S.set.tested = 1;
+          S.set.checkFailed = false;
+          S.page = "checks";
           return V.daily("settings");
         }
         if (b.dataset.set) {
@@ -5892,6 +5945,24 @@
               () => sett("access"),
             ],
             [
+              "settings-checks",
+              "Computer check",
+              "Checks the desktop without sending input.",
+              () => {
+                S.set.checkFailed = false;
+                sett("checks");
+              },
+            ],
+            [
+              "settings-checks-off",
+              "Computer check with a problem",
+              "If a check fails, the others still run and the row offers a way back.",
+              () => {
+                S.set.checkFailed = true;
+                sett("checks");
+              },
+            ],
+            [
               "settings-shortcut",
               "Shortcut",
               "Shows real keys, so people recognize them on the keyboard.",
@@ -5915,6 +5986,15 @@
               "More",
               "Everything most people never need.",
               () => sett("more"),
+            ],
+            [
+              "settings-window",
+              "One window only",
+              "Until you choose a window, nothing can be shared.",
+              () => {
+                S.set.one = true;
+                sett("more");
+              },
             ],
             [
               "settings-commands",

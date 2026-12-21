@@ -104,9 +104,10 @@ class Access {
       version === this.focusVersion ? this.keys.run("focus") : null,
     ));
   }
-  // Windows needs a few seconds to get ready for that question.
-  warm() {
-    this.keys?.adapter.warm?.();
+  // Only a cold Windows reader needs time to start. In that case, return
+  // a promise so an input can wait without delaying ordinary picture reads.
+  warm(signal) {
+    return this.keys?.adapter.warm?.(signal);
   }
   async run(method, target = {}) {
     if (!this.adapter || (this.pending && method !== "snapshot")) return null;

@@ -515,3 +515,43 @@ test("stopping the private model while it sorts prevents everything after it", a
   assert.deepEqual(done, []);
   assert.deepEqual(errors, []);
 });
+
+test("the on-device schema allows references only with sharing, and compares fresh refs by position", async () => {
+  const select = (ref) => [{ action: "click_control", ref, effect: "none" }];
+  for (const shared of [true, false]) {
+    const sent = [];
+    const { client, requests, actions, done, errors } = onDevice(
+      [
+        { kind: "task" },
+        { steps: select("c111111111111-1") },
+        { steps: select("c222222222222-1") },
+      ],
+      {
+        controlRefs: shared,
+        observe: async () => (shared ? "Latest control" : ""),
+        bind: () =>
+          Object.assign(async (steps) => sent.push(steps), {
+            forComparison: () => [
+              { action: "click", effect: "none", x: 50, y: 200 },
+            ],
+          }),
+      },
+    );
+    await client.ask("Open the Share menu");
+    const schema = requests[1].response_format.json_schema.schema;
+    assert.equal(JSON.stringify(schema).includes("click_control"), shared);
+    assert.deepEqual(actions, []);
+    assert.deepEqual(sent, shared ? [select("c111111111111-1")] : []);
+    if (shared) {
+      assert.deepEqual(errors, []);
+      assert.match(done[0], /can’t tell if it’s finished/);
+    } else {
+      assert.deepEqual(errors, ["Unsupported action"]);
+      assert.equal(
+        requests.length,
+        2,
+        "a rejected ref cannot trigger a replan",
+      );
+    }
+  }
+});

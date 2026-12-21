@@ -59,7 +59,10 @@ function question(
 ) {
   const { action } = step;
   const click = action.includes("click");
-  const name = item && (item.number ? item.number + " · " : "") + item.name;
+  const name =
+    item &&
+    (item.number ? item.number + " · " : "") +
+      (browser ? visible(item.name) : item.name);
   const where = app?.name || "";
   let title;
   let details = "";
@@ -90,9 +93,12 @@ function question(
       "Opensky can’t read what this button does. Check the picture first.",
     );
   };
-  if (browser && action === "type") {
-    title = tr("Replace text in “{name}”?", { name });
-    details = tr("In {app}.", { app: where }) + "\n" + effect();
+  if (browser && (action === "type" || action === "select")) {
+    title =
+      action === "select"
+        ? tr("Choose an option for “{name}”?", { name })
+        : tr("Replace text in “{name}”?", { name });
+    details = tr("In {app}.", { app: where });
   } else if (kind === "pay") {
     title = tr("Pay for this?");
     details = effect();
@@ -144,6 +150,10 @@ function question(
   }
   if (browser && kind === "agree")
     details += "\n" + tr("In {app}.", { app: where });
+  if (browser && item?.scope)
+    details += "\n" + tr("Inside “{scope}”.", { scope: visible(item.scope) });
+  if (browser && (action === "type" || action === "select"))
+    details += "\n“" + visible(step.text) + "”";
   no = tr(no);
   const spoken = voice && !hand;
   const how = hand

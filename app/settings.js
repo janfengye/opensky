@@ -147,6 +147,35 @@ const connect = async (connection, model) => {
 const section = (name, title, detail, props) =>
   opens(title, detail, () => go(name), { ...props, "data-page": name });
 
+let checkResults = [],
+  checking = false,
+  checkError = false,
+  navigation = 0;
+function checkButton(label) {
+  const button = btn("sec", tr(checking ? "Testing…" : label), async () => {
+    if (checking) return;
+    const visit = navigation;
+    let shown = false;
+    checkError = false;
+    checking = button.disabled = true;
+    button.textContent = tr("Testing…");
+    try {
+      const result = await sky.invoke("testAccess");
+      if (visit !== navigation) return;
+      checkResults = result;
+      checking = false;
+      go("checks");
+      shown = true;
+    } catch {
+      if (visit === navigation) checkError = true;
+    } finally {
+      checking = false;
+      if (!shown && ["access", "checks"].includes(page)) applyPrefs(prefs);
+    }
+  });
+  button.disabled = checking;
+  return button;
+}
 const pages = {
   main() {
     const off = accessRows().some((r) => r.off);
@@ -307,7 +336,11 @@ const pages = {
                     if (await connect(prefs.provider, id)) go("ai");
                   }),
                 )
-              : tip(tr("Nothing found. Only models that can see are listed.")),
+              : tip(
+                  prefs.provider === "custom"
+                    ? tr("Nothing found. Try another name.")
+                    : tr("Nothing found. Only models that can see are listed."),
+                ),
           );
         };
         find.oninput();
@@ -469,23 +502,31 @@ const pages = {
     ];
   },
   access() {
-    const note = tip(tr("The test stays on {computer}.", { computer: here() }));
-    const test = btn("sec", tr("Test everything"), async () => {
-      test.disabled = true;
-      test.textContent = tr("Testing…");
-      try {
-        prefs.permissions = await sky.invoke("testAccess");
-        note.textContent = tr("Tested just now. Everything works.");
-        note.className = "tip ok";
-      } catch (error) {
-        note.textContent = tr(reason(error));
-        note.className = "tip warn";
-      } finally {
-        test.disabled = false;
-        test.textContent = tr("Test everything");
-      }
-    });
-    return [...accessRows().map((r) => r.node), note, two(test)];
+    return [
+      ...accessRows().map((r) => r.node),
+      tip(tr("The test stays on {computer}.", { computer: here() })),
+      checkError && tip(tr("Stop the current task and check again.")),
+      two(checkButton("Check my computer")),
+    ];
+  },
+  checks() {
+    return [
+      ...checkResults.map(({ name, detail, ok, skipped }) =>
+        row(
+          tr(name),
+          tr(detail),
+          tr(skipped ? "Skipped" : ok ? "Ready" : "Check"),
+          skipped ? "" : ok ? "ok" : "no",
+        ),
+      ),
+      tip(
+        tr("No typing, clicks or recording. Results stay on {computer}.", {
+          computer: here(),
+        }),
+      ),
+      checkError && tip(tr("Stop the current task and check again.")),
+      two(checkButton("Check again")),
+    ];
   },
   shortcut() {
     if (prefs.shortcutFixed)
@@ -546,6 +587,17 @@ const pages = {
             prefs.pointerMode,
             attempt((mode) => set("pointerMode", mode)),
           ),
+        ),
+      (prefs.windowSupported || prefs.oneWindow) &&
+        toggles(
+          tr("One window only"),
+          prefs.oneWindow
+            ? tr(
+                "Focus the window, open the bar with your shortcut and type “use this window”.",
+              )
+            : tr("Keep other windows out of view."),
+          prefs.oneWindow,
+          attempt((on) => set("oneWindow", on)),
         ),
       toggles(
         tr("Slower mouse"),
@@ -647,6 +699,7 @@ const titles = {
   language: ["Language", "voice"],
   ask: ["Ask before", "main"],
   access: ["Access", "main"],
+  checks: ["Computer check", "access"],
   shortcut: ["Shortcut", "main"],
   more: ["More", "main"],
   commands: ["What you can say", "more"],
@@ -781,6 +834,8 @@ function draw1(title, back, ...nodes) {
 }
 const positions = new Map();
 function go(next) {
+  navigation++;
+  checkError = false;
   stopRecording();
   const settings = $("settings");
   const from = page;
@@ -817,6 +872,8 @@ function openSettings(next = "main") {
   go(Object.hasOwn(pages, next) ? next : "main");
 }
 function closeSettings() {
+  navigation++;
+  checkResults = [];
   stopRecording();
   $("settings").hidden = true;
   $("settings").replaceChildren();
@@ -857,7 +914,12 @@ $("gear").onclick = () =>
 // while that would lose something: text that isn't saved, keys being recorded
 // or a permission people are turning on in the system's own settings.
 function leaveSettings() {
-  if ($("settings").hidden || recording) return;
+  if (
+    $("settings").hidden ||
+    recording ||
+    (checking && ["access", "checks"].includes(page))
+  )
+    return;
   const area = $("settings").querySelector("textarea");
   if (area && area.value !== prefs.preferences) return;
   if (page === "access" && accessRows().some((r) => r.off)) return;

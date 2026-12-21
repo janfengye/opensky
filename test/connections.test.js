@@ -166,10 +166,57 @@ test("an unencrypted server address must be on this computer or the home network
     assert.throws(() => normalizeBaseUrl(url), /https/);
 });
 
-test("a server’s models are offered only after seeing a test picture", async () => {
+test("browsing a local server never loads a model, including over the LAN", async () => {
+  for (const host of [
+    "http://localhost:1234",
+    "http://127.0.0.1:11434",
+    "http://[::1]:1234",
+    "http://192.168.1.20:8080",
+    "https://studio.local",
+  ]) {
+    const root = host + "/v1";
+    const calls = [];
+    const request = async (url, init) => {
+      assert.equal(init.redirect, "error");
+      assert.equal(init.headers.Authorization, "Bearer synthetic");
+      const body = init.body && JSON.parse(init.body);
+      calls.push([url, body?.model]);
+      if (!body)
+        return Response.json({
+          data: [
+            "text",
+            "qwen3-vl",
+            "other",
+            "my-vl",
+            "gemma",
+            "text",
+            "embed",
+            " wrong-id ",
+            " ",
+            null,
+          ].map((id) => ({ id })),
+        });
+      return Response.json({
+        choices: [{ message: { content: "Red, blue" } }],
+      });
+    };
+    const result = await inspectServer(root, "synthetic", request);
+    assert.deepEqual(calls, [[root + "/models", undefined]]);
+    assert.equal(result.deferred, true);
+    assert.equal(result.open, host.startsWith("http://192."));
+    assert.equal(result.models.length, 5);
+    assert.equal(result.models[0].id, "qwen3-vl");
+    assert(result.models.every((m) => m.sees === null));
+    const choice = await inspectServer(root, "synthetic", request, "my-vl");
+    assert.equal(choice.models[0].sees, true);
+    assert.deepEqual(calls.slice(1), [[root + "/chat/completions", "my-vl"]]);
+  }
+});
+
+test("a public server’s likely models are checked with a test picture", async () => {
   const asked = [];
   const result = await inspectServer(
-    "http://192.168.1.20:8080/v1/",
+    "https://gateway.example.com/v1/",
     "",
     async (url, init) => {
       assert.equal(init.redirect, "error");
@@ -201,7 +248,7 @@ test("a server’s models are offered only after seeing a test picture", async (
     { id: "qwen3-vl", sees: true },
     { id: "text-only", sees: false },
   ]);
-  assert.equal(result.open, true);
+  assert.equal(result.open, false);
   await assert.rejects(
     inspectServer("https://gateway.example.com/v1", "bad", async () =>
       Response.json({}, { status: 401 }),
