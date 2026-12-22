@@ -11,6 +11,7 @@ const {
   mail,
   watchActiveWindow,
   onTop,
+  trueFocus,
 } = require("../app/visibility");
 
 test("showing a window over full-screen apps keeps the Dock icon", () => {
@@ -137,6 +138,24 @@ test("the bar really gives the keyboard back on Windows", () => {
   assert.equal(letGo(parked, null, focus, "win32"), false);
   assert.equal(parked.isVisible(), false);
 });
+test("a bar that Windows refused the keyboard doesn't count as clicked", () => {
+  const win = fakeWindow();
+  const handle = Buffer.alloc(8);
+  handle.writeBigUInt64LE(42n);
+  win.getNativeWindowHandle = () => handle;
+  let front = 42n;
+  trueFocus(win, () => front);
+  assert.equal(win.isFocused(), false);
+  win.setFocused(true);
+  assert.equal(win.isFocused(), true);
+  // Over the Start menu, Electron says so for as long as nobody clicks the bar.
+  front = 7n;
+  assert.equal(win.isFocused(), false);
+  // Between two windows, nobody knows yet.
+  front = null;
+  assert.equal(win.isFocused(), true);
+});
+
 test("review reveals only a parked bar and preserves focus takeover", () => {
   const win = fakeWindow();
   const visibility = new Visibility(win);

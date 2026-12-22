@@ -55,8 +55,8 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     Guard.prototype.map = async () => [];
     if (process.platform === "darwin")
       systemPreferences.isTrustedAccessibilityClient = () => true;
-    // Move during the first scroll's result check. Starting a new action
-    // batch for the next scroll would accept the new position as its origin.
+    // Move during the first scroll's result check. On Linux the next scroll
+    // waits until the shared pointer rests, and then goes wherever that is.
     screen.getCursorScreenPoint = () => ({ x: frame >= 2 ? 180 : 100, y: 100 });
     if (process.platform === "win32")
       driver.cursorPixels = screen.getCursorScreenPoint;
@@ -98,15 +98,9 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
     await send('save workflow twice ["scroll down","scroll down"]');
     await check('said==="Saved twice"');
     await send("run workflow twice");
-    if (process.platform === "linux") {
-      await check('mode==="paused" && said==="Paused. You took over."');
-      assert.deepEqual(scrolls, [600]);
-      assert.equal(frame, 2);
-    } else {
-      await check('said==="Workflow complete"');
-      assert.deepEqual(scrolls, [600, 600]);
-    }
-    console.log("A moving mouse pauses a workflow only on Linux");
+    await check('said==="Workflow complete"');
+    assert.deepEqual(scrolls, [600, 600]);
+    console.log("A workflow goes on while the mouse moves");
 
     // Use the bar's actual editor, not a direct call to the save function.
     bar.isFocused = () => false;

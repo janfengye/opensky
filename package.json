@@ -29,6 +29,8 @@
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",
+    "test:voice": "node scripts/check-voice.js",
+    "test:understanding": "node scripts/start.js scripts/check-understanding.js",
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
     "results": "node scripts/results.js",
     "post": "node scripts/post.js",
@@ -205,6 +207,7 @@
     "@electron/asar": "$@electron/asar",
     "tar": "8.1.8",
     "minimatch@>=7": "11.0.13",
-    "semver@7": "7.8.6"
+    "semver@7": "7.8.6",
+    "plist": "5.0.1"
   }
 }

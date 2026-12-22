@@ -189,3 +189,23 @@ test("an empty display notification cannot hide new, missing or uncertain geomet
     assert.equal(room(displays[0], ["workArea"]), false);
   }
 });
+
+test("the bar opens on the display in use until somebody drags it", () => {
+  const layout = new BarBounds();
+  const main = { x: 0, y: 25, width: 1440, height: 875 };
+  const other = { x: 1440, y: 0, width: 1920, height: 1040 };
+  const first = layout.place(main, null);
+  assert.deepEqual(layout.open(other, first), {
+    x: 1440 + 960 - 120,
+    y: 7,
+    width: 240,
+    height: 42,
+  });
+  const back = layout.open(main, layout.last);
+  assert.deepEqual(back, first);
+  // Dragged since: it stays, also after the next time it grows.
+  const dragged = { ...first, x: 40, y: 500 };
+  assert.equal(layout.open(other, dragged), null);
+  layout.place(main, dragged);
+  assert.equal(layout.open(other, layout.last), null);
+});

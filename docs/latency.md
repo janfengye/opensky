@@ -80,7 +80,7 @@ When I ran these tests, I couldn’t find a public OpenAI API for the full [Skyd
 
 Both Gemini Live connections send microphone audio in 20 ms blocks. While listening, Opensky checks the selected screen about once a second and skips identical frames. It also takes fresh screenshots for typed requests and after a batch of actions. You have to speak or type to start a task. Opensky shows the reply as text in the bar.
 
-On Mac and Windows, the main display is the default. [Choosing another display](commands.md#your-mouse-and-opensky) ends the current session. The choice lasts until you quit Opensky.
+On Mac, Windows and X11, live video follows the active window between requests. [Pinning a display](commands.md#your-mouse-and-opensky) ends the current session. The choice lasts until you change it or quit Opensky.
 
 - **Google AI Studio** uses the [Gemini Live WebSocket](https://aistudio.google.com/docs/live-api/capabilities) with 16 kHz PCM audio and JPEG frames. Gemini 4 Live uses its default fast mode with [non-blocking functions](https://aistudio.google.com/docs/live-api/tools#async-function-calling). Opensky runs desktop steps in order while streaming continues.
 - **OpenRouter** uses [Gemini 3.8 Live](https://openrouter.ai/google/gemini-3.8-live) with 24 kHz PCM audio and images over a persistent WebSocket. This service is in alpha. The separate **OpenRouter API** option sends a completed voice clip.

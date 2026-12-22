@@ -191,7 +191,13 @@ test("interrupting a queued DeepSeek click discards it and leaves the next turn 
   assert.equal(requests.length, 1);
   await session.ask("Describe the page");
   assert.equal(requests.length, 2);
-  assert.doesNotMatch(JSON.stringify(requests[1]), /Click Save|call_0/);
+  // The next request may correct this one, so its words stay. The click doesn’t.
+  assert.doesNotMatch(JSON.stringify(requests[1]), /tool_calls|call_0/);
+  assert.deepEqual(
+    requests[1].map(({ role }) => role),
+    ["system", "user", "assistant", "user"],
+  );
+  assert.match(requests[1][2].content, /interrupted.*only if the next request/);
   assert.deepEqual(actions, []);
   assert.deepEqual(answers, ["A blank page"]);
 });

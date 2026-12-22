@@ -103,13 +103,16 @@ function overlap(a, b) {
     h = Math.min(a.y + a.h, b.y + b.h, 1000) - y;
   return w > 0 && h > 0 ? { x, y, w, h } : null;
 }
+// An app on X11 can answer one time and not the next. X numbers its window.
+const sameWindow = (a, b) =>
+  ["window", "source"].some((k) => !!a[k] && a[k] === b[k]);
 // What has to look the same before keys are sent: the control that gets them.
 // Without one, its whole window. Null means the whole screen, which is also
 // the answer when the system couldn't say. False means keys would now go
 // somewhere else, so nothing may be sent.
 function keyArea(seen, now, touched = false) {
   if (!seen || !now) return null;
-  if (seen.window !== now.window) return false;
+  if (!sameWindow(seen, now)) return false;
   if (seen.field && now.field) {
     if (seen.field.id !== now.field.id || !still(seen.field, now.field))
       return false;
@@ -130,16 +133,17 @@ function keyArea(seen, now, touched = false) {
   if (!seen.frame || !now.frame) return null;
   return still(seen.frame, now.frame) && overlap(seen.frame, everything);
 }
+const within = (box) =>
+  box.x >= 0 && box.y >= 0 && box.x + box.w <= 1000 && box.y + box.h <= 1000;
 // Whether keys clearly go to another window or control than before.
 const left = (from, to) =>
   !!from &&
   !!to &&
-  (from.window !== to.window ||
+  (!sameWindow(from, to) ||
     (!!from.field && !!to.field && from.field.id !== to.field.id));
 // A spreadsheet edits a cell in a box of its own, right on top of the cell.
 const elsewhereNow = (from, to) =>
-  left(from, to) &&
-  (from.window !== to.window || !overlap(from.field, to.field));
+  left(from, to) && (!sameWindow(from, to) || !overlap(from.field, to.field));
 const keys = (step) => step.action === "type" || step.action === "press";
 
 class Guard {
@@ -150,6 +154,7 @@ class Guard {
     read,
     approve,
     patchMatches,
+    leftText = () => false,
     scrollChanged,
     showLabel,
     delay = wait,
@@ -159,6 +164,10 @@ class Guard {
     strokes = () => null,
     inFront = () => null,
     multiple = () => false,
+    area = bounds,
+    windowFrame,
+    windowAt,
+    anyFrame,
   }) {
     Object.assign(this, {
       access,
@@ -167,6 +176,7 @@ class Guard {
       read,
       approve,
       patchMatches,
+      leftText,
       scrollChanged,
       showLabel,
       delay,
@@ -176,6 +186,10 @@ class Guard {
       strokes,
       inFront,
       multiple,
+      area,
+      windowFrame,
+      windowAt,
+      anyFrame,
     });
     this.reset();
   }
@@ -253,6 +267,15 @@ class Guard {
     await this.map();
     return (await this.looked) === window;
   }
+  // The work goes on, on another screen. What was seen on the old one says
+  // nothing about it. A takeover, or a step that may not have worked, still counts.
+  moved() {
+    this.observation = this.cached = this.newest = this.capture = null;
+    this.hovered = this.aimed = null;
+    this.backgroundWindow = this.backgroundAnchor = null;
+    this.sights.clear();
+    this.typed = this.looked = null;
+  }
   // How often the person has clicked and pressed a key. Null if nobody counts.
   hands() {
     return { clicks: this.clicks() ?? null, strokes: this.strokes() ?? null };
@@ -302,19 +325,27 @@ class Guard {
       return items;
     });
   }
-  // Only a window entirely outside the shared display counts as separate.
-  // A window straddling displays, or an unknown keyboard target, is ambiguous.
+  // Whether the window with the keyboard is on another screen. True only if none
+  // of it is on the shared one. Null if that isn't clear, and then nothing may
+  // be sent. Windows and X11 can say at once where the window is. The place of
+  // the box with the keys matters only for a window across two screens.
   async otherScreen() {
+    const area = this.area();
+    const known =
+      this.windowFrame && area && place(await this.windowFrame(), area);
+    if (known && (!overlap(known, everything) || within(known)))
+      return !within(known);
     const { frame, field } = (await this.focused()) ?? {};
-    if (!frame) return null;
-    const inside = (box) =>
-      box.x >= 0 &&
-      box.y >= 0 &&
-      box.x + box.w <= 1000 &&
-      box.y + box.h <= 1000;
-    if (!overlap(frame, everything) && !overlap(field, everything)) return true;
-    if (inside(frame) && (!field || inside(field))) return false;
-    return null;
+    const window =
+      known ||
+      frame ||
+      (this.anyFrame && area && place(await this.anyFrame(), area));
+    if (!window) return null;
+    const shown = overlap(window, everything);
+    if (!shown && !overlap(field, everything)) return true;
+    if (field && !within(field)) return null;
+    // As on a single screen, a little of a window can be out of view.
+    return shown && 2 * shown.w * shown.h > window.w * window.h ? false : null;
   }
   // When the person types in another window, the only safe click is a native
   // press on a visible button outside that window. Never retarget a known
@@ -358,11 +389,13 @@ class Guard {
   async focused() {
     const bounds = this.access.focus && this.bounds();
     const hands = this.hands();
-    const at = bounds && (await this.access.focus());
+    const at =
+      bounds && ((await this.access.focus()) ?? (await this.windowAt?.()));
     if (!at) return null;
-    const { window, field } = at;
+    const { window, source, field } = at;
     return {
       window,
+      source,
       ...hands,
       frame: place(at.frame, bounds),
       field: field && { id: field.id, ...place(field, bounds) },
@@ -374,9 +407,12 @@ class Guard {
     const asked = performance.now();
     const ask = () => this.focused().catch(() => null);
     let at = await ask();
+    // Windows ends its reader on Stop, so a new one can still be starting.
+    const starting = !at && this.access.warm?.(signal);
+    if (starting && (await starting)) at = await ask();
     // A browser can name only its window the first time somebody asks. Another
     // window by then says nothing about this picture.
-    for (let i = 0; i < 2 && at && !at.field; i++) {
+    for (let i = 0; i < 2 && at?.window && !at.field; i++) {
       await this.delay(80);
       if (signal.aborted) return null;
       const again = await ask();
@@ -390,8 +426,11 @@ class Guard {
     const now = this.hands();
     if (
       ["clicks", "strokes"].some((k) => now[k] == null || now[k] !== hands[k])
-    )
+    ) {
+      // Nor does anyone know which window it was.
+      if (starting) return null;
       at.field = null;
+    }
     return at;
   }
   // Call this with each picture as soon as it's taken for a request. A model can
@@ -909,8 +948,8 @@ class Guard {
       const current = await this.focused();
       signal.throwIfAborted();
       if (
-        !current?.window ||
-        current.window !== before.focus.window ||
+        !current ||
+        !sameWindow(current, before.focus) ||
         ((current.frame || before.focus.frame) &&
           !still(current.frame, before.focus.frame))
       )
@@ -991,7 +1030,9 @@ class Guard {
       (local && this.patchMatches(earlier, frame, step)) ||
       (scrolling &&
         !this.scrollChanged(earlier, frame, { ...scrolling, dy: step.dy })) ||
-      (field && this.patchMatches(earlier, frame, step, field));
+      (field &&
+        this.patchMatches(earlier, frame, step, field) &&
+        !this.leftText(earlier, frame, field, step.text));
     let frame = await next();
     let same = unchanged(frame);
     if (same) {
@@ -1038,7 +1079,7 @@ class Guard {
       const behind = () =>
         hand?.window
           ? [null, hand.window].includes(this.inFront() ?? null)
-          : !!before && before.window === at?.window;
+          : !!before && !!at && sameWindow(before, at);
       const patience = following && !hand?.there ? 3000 : 0;
       // Its window can be in front before anything is drawn in it. Only that
       // part of the screen tells. A clock elsewhere can change any time.

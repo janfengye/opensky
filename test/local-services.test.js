@@ -104,11 +104,12 @@ test("Whisper can time out while reading the response body", async () => {
 
 test("an expired Whisper request cannot return a command even when the body resolves", async (t) => {
   const original = AbortSignal.timeout;
+  let deadline;
+  t.mock.method(AbortSignal, "timeout", (ms) =>
+    ms === 30000 ? deadline.signal : original(ms),
+  );
   for (const phase of ["headers", "body"]) {
-    const deadline = new AbortController();
-    t.mock.method(AbortSignal, "timeout", (ms) =>
-      ms === 30000 ? deadline.signal : original(ms),
-    );
+    deadline = new AbortController();
     const expire = () =>
       deadline.abort(new DOMException("deadline", "TimeoutError"));
     let reads = 0;
@@ -148,5 +149,37 @@ test("transcribe keeps the original error when the caller cancelled", async () =
       "en",
     ),
     (error) => error === timedOut,
+  );
+});
+
+test("the English hint has no commands in it and never affects another language", async () => {
+  const { LocalCommands } = require("../app/commands");
+  const hints = {};
+  for (const language of ["en", "en-GB", "auto", "es"])
+    await transcribe(
+      wav,
+      async (_, { body }) => {
+        hints[language] = body.get("prompt");
+        return ok({ text: "Scroll down" });
+      },
+      new AbortController().signal,
+      language,
+    );
+  assert.match(hints.en, /tab, window/);
+  // Without this word "Run workflow daily report" becomes one made-up name.
+  assert.match(hints.en, /workflow/);
+  assert.equal(hints.auto, null);
+  assert.equal(hints.es, null);
+  const commands = new LocalCommands();
+  for (const noun of [hints.en, ...hints.en.split(/[,.] ?/)].filter(Boolean))
+    assert.equal(commands.match(noun, "en"), undefined, noun);
+  assert.equal(
+    await transcribe(
+      wav,
+      async () => ok({ text: hints.en }),
+      new AbortController().signal,
+      "en",
+    ),
+    "",
   );
 });

@@ -233,7 +233,7 @@
 
 ### Idle
 
-`bar` · 240 by 42. Widens when pointed at.
+`bar` · 240 by 42. Pointing at it shows Settings without moving the microphone.
 
 <img src="screens/bar.jpg" width="500" alt="Idle" />
 

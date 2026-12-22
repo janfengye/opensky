@@ -4,7 +4,14 @@ const fs = require("node:fs");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { model, modelDigest } = require("../app/whisper");
-const { compile, folder, digest, os, platform } = require("./native-build");
+const {
+  compile,
+  folder,
+  digest,
+  os,
+  platform,
+  serverBuilds,
+} = require("./native-build");
 
 const source = {
   url: "https://github.com/ggml-org/whisper.cpp",
@@ -17,22 +24,6 @@ const weights = {
     model,
   sha256: modelDigest,
 };
-const builds =
-  platform === "win32"
-    ? {
-        "whisper-server.exe": ["-DGGML_AVX2=ON"],
-        // Some Celeron and Pentium PCs have no AVX. Opensky switches to this
-        // copy if the first one stops on an unsupported instruction.
-        "whisper-server-compat.exe": [
-          "-DGGML_AVX=OFF",
-          "-DGGML_AVX2=OFF",
-          "-DGGML_BMI2=OFF",
-          "-DGGML_FMA=OFF",
-          "-DGGML_F16C=OFF",
-        ],
-      }
-    : { "whisper-server": [] };
-
 async function requestModel() {
   // Shared build runners can hit the model host's rate limit. Never shorten
   // a requested wait to fit the build budget or switch to another source.
@@ -84,7 +75,7 @@ async function main() {
     source,
     target: "whisper-server",
     flags: ["-DWHISPER_BUILD_IS_DEV=OFF", "-DWHISPER_BUILD_TESTS=OFF"],
-    builds,
+    builds: serverBuilds("whisper-server"),
     output,
   });
 }

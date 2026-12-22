@@ -66,17 +66,36 @@ function patchMatches(old, current, step, area) {
     320,
     Math.max(area ? 78 : 0, Math.ceil((first.length / 4) * 0.003)),
   );
-  for (let i = 0; i < first.length; i += 4) {
-    if (
-      Math.abs(first[i] - second[i]) +
-        Math.abs(first[i + 1] - second[i + 1]) +
-        Math.abs(first[i + 2] - second[i + 2]) >
-        84 &&
-      ++different > limit
-    )
-      return false;
-  }
+  for (let i = 0; i < first.length; i += 4)
+    if (differs(first, second, i) && ++different > limit) return false;
   return true;
+}
+const differs = (a, b, i) =>
+  Math.abs(a[i] - b[i]) +
+    Math.abs(a[i + 1] - b[i + 1]) +
+    Math.abs(a[i + 2] - b[i + 2]) >
+  84;
+// Whether typing left something in this box. In a large one, a short sentence
+// changes fewer pixels than patchMatches lets through. It's always wider than
+// the blinking cursor though, by at least 1.5 pixels for each letter.
+function leftText(old, current, area, text) {
+  if (!old || !current || old === current) return false;
+  const a = region(old, { action: "type" }, null, area),
+    b = region(current, { action: "type" }, null, area);
+  const { width, height } = a.getSize(),
+    other = b.getSize();
+  if (width !== other.width || height !== other.height) return false;
+  const first = a.toBitmap(),
+    second = b.toBitmap();
+  const letters = [...text.replace(/\s/g, "")].length;
+  const wide = Math.max(4, Math.min(40, letters * 1.5));
+  const columns = new Set();
+  for (let i = 0; i < first.length; i += 4)
+    if (differs(first, second, i)) {
+      columns.add((i / 4) % width);
+      if (columns.size >= wide) return true;
+    }
+  return false;
 }
 
 let pending,
@@ -281,6 +300,7 @@ function approve(
 module.exports = {
   approve,
   patchMatches,
+  leftText,
   reviewing: () => !!pending,
   reviewCount: () => counter,
 };

@@ -1,7 +1,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { isGnomeWayland, relaunchX11 } = require("../app/gnome");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { runInNewContext } = require("node:vm");
+const {
+  isGnomeWayland,
+  needsX11Relaunch,
+  relaunchX11,
+} = require("../app/gnome");
 const {
   launchEnvironment,
   checkOwner,
@@ -150,4 +157,118 @@ test("only the expected archive or a FUSE-mounted AppImage can pass startup", ()
     /relaunch/,
   );
   assert.throws(() => check({ pid: 11 }), /relaunch/);
+});
+
+const gnome = { WAYLAND_DISPLAY: "test-only", XDG_CURRENT_DESKTOP: "GNOME" };
+const hyprland = {
+  WAYLAND_DISPLAY: "test-only",
+  HYPRLAND_INSTANCE_SIGNATURE: "test-only",
+};
+const nativeWayland = {
+  WAYLAND_DISPLAY: "test-only",
+  XDG_CURRENT_DESKTOP: "niri",
+  OPENSKY_WAYLAND_LOCAL: "1",
+};
+
+// Capture the actual launchers' Electron arguments, not a compositor or GPU.
+function sourceArgs(script, env, platform = "linux") {
+  const calls = [];
+  const modules = {
+    "node:child_process": {
+      spawn(file, args) {
+        calls.push([file, [...args]]);
+        return { on() {} };
+      },
+      spawnSync(file, args) {
+        calls.push([file, [...args]]);
+        return { status: 0 };
+      },
+    },
+    "node:fs": {
+      mkdtempSync: () => "/tmp/test-profile",
+      rmSync() {},
+    },
+    "node:os": { tmpdir: () => "/tmp" },
+    "node:path": require("node:path"),
+    "../app/gnome": require("../app/gnome"),
+    electron: "/fake/electron",
+  };
+  const directory = join(__dirname, "../scripts");
+  runInNewContext(readFileSync(join(directory, script), "utf8"), {
+    __dirname: directory,
+    process: {
+      env,
+      platform,
+      argv: ["node", script, script === "start.js" ? "." : "browser-smoke"],
+    },
+    require(id) {
+      assert(Object.hasOwn(modules, id), id);
+      return modules[id];
+    },
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "/fake/electron");
+  return calls[0][1];
+}
+
+test("source and window-test launchers select X11 before Electron on Hyprland and GNOME", () => {
+  const flag = "--ozone-platform=x11";
+  for (const script of ["start.js", "run-window.js"]) {
+    for (const env of [gnome, hyprland]) {
+      const args = sourceArgs(script, env);
+      assert.equal(args[0], flag, script);
+      assert.equal(args.filter((arg) => arg === flag).length, 1);
+    }
+    for (const env of [{ DISPLAY: ":99" }, nativeWayland])
+      assert(!sourceArgs(script, env).includes(flag));
+    for (const platform of ["darwin", "win32"])
+      assert(!sourceArgs(script, hyprland, platform).includes(flag));
+  }
+});
+
+test("an unflagged packaged Hyprland or GNOME launch relaunches once, never for Stop", () => {
+  for (const env of [hyprland, gnome]) {
+    const argv = ["/usr/bin/opensky", "--settings"];
+    assert(needsX11Relaunch(env, argv, "linux"));
+    assert(!needsX11Relaunch(env, [...argv, "--ozone-platform=x11"], "linux"));
+    assert(
+      !needsX11Relaunch(env, [...argv, "--ozone-platform=wayland"], "linux"),
+    );
+    assert(!needsX11Relaunch(env, [...argv, "--stop"], "linux"));
+    assert(!needsX11Relaunch(env, argv, "darwin"));
+  }
+  assert(!needsX11Relaunch({ DISPLAY: ":99" }, [], "linux"));
+  assert(!needsX11Relaunch(nativeWayland, [], "linux"));
+});
+
+test("the main process relaunches before initializing providers on both compositors", () => {
+  const main = readFileSync(join(__dirname, "../app/main.js"), "utf8");
+  for (const env of [hyprland, gnome]) {
+    const calls = [];
+    const app = {};
+    runInNewContext("(function () {\n" + main + "\n})()", {
+      process: {
+        platform: "linux",
+        env,
+        argv: ["/usr/bin/opensky", "--settings"],
+      },
+      require(id) {
+        if (id === "electron") return { app };
+        if (id === "./linux")
+          return {
+            linux: () => ({ hypr: env === hyprland, gnome: env === gnome }),
+          };
+        if (id === "./gnome")
+          return {
+            needsX11Relaunch,
+            relaunchX11(actual) {
+              assert.equal(actual, app);
+              calls.push("relaunch");
+            },
+          };
+        assert.fail("Unexpected initialization before relaunch: " + id);
+      },
+    });
+    assert.deepEqual(calls, ["relaunch"]);
+  }
 });

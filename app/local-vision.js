@@ -155,6 +155,7 @@ class LocalVision {
       (audio, pending) => this.ask(null, audio, pending),
       this.prepare,
       this.rate,
+      this.working,
     );
     this.speech.useLocalTranscription(
       (audio, signal) =>
@@ -268,7 +269,7 @@ class LocalVision {
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, signal, pending);
         if (signal.aborted) return;
-        if (!text) return noTranscript(this);
+        if (!text) return noTranscript(this, pending);
         this.partial?.(text);
         const workflow = this.workflow?.(text);
         if (workflow) {

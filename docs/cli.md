@@ -109,7 +109,7 @@ Each request ends with exactly one `done` or `error` event (`{"type":"error","me
 
 Ctrl+C cancels the current request. Opensky stops sending input after the step in progress and the model turn is interrupted. In stdin mode, the next line runs once the cancelled step has finished. Press Ctrl+C again within two seconds, or while no request is running, to exit.
 
-Moving the pointer or typing while the model is working also pauses the request, as in the app.
+Moving the pointer or typing while the model is working also pauses the request.
 
 | Exit code | Meaning                                          |
 | --------- | ------------------------------------------------ |

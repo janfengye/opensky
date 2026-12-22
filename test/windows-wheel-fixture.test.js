@@ -3,6 +3,8 @@ const { EventEmitter } = require("node:events");
 const test = require("node:test");
 const {
   firstWheel,
+  firstClick,
+  clickSample,
   scrollSample,
 } = require("../scripts/windows-wheel-fixture");
 
@@ -146,5 +148,117 @@ test("a lost, invalid, repeated or ineffective wheel fails without retrying", as
     };
     await assert.rejects(scene.run());
     assert.deepEqual(scene.calls, ["move", 600]);
+  }
+});
+
+function clickFixture() {
+  const scene = fixture();
+  scene.run = () => firstClick(scene);
+  scene.state.events = [];
+  scene.driver.pin = (p) => {
+    assert.deepEqual(p, { x: 340, y: 230 });
+    scene.calls.push("pin");
+  };
+  scene.driver.unpin = () => scene.calls.push("unpin");
+  scene.driver.click = (p, button, count) => {
+    assert.deepEqual(p, { x: 340, y: 230 });
+    assert.equal(button, "left");
+    assert.equal(count, 1);
+    scene.calls.push("click");
+    scene.state.events = ["mousedown", "mouseup", "click"];
+  };
+  return scene;
+}
+
+test("one click in the Windows fixture must reach its local target exactly once", async () => {
+  const scene = clickFixture();
+  await scene.run();
+  assert.deepEqual(scene.calls, ["move", "pin", "click", "unpin"]);
+});
+
+test("a covered or blurred click target stops before input and frees the pointer", async () => {
+  for (const change of [
+    (s) => {
+      s.hit = null;
+    },
+    (s) => {
+      s.win.emit("blur");
+    },
+    (s) => {
+      s.driver.cursorPixels = () => ({ x: 339, y: 230 });
+    },
+    (s) => {
+      s.driver.active = () => 2n;
+    },
+    (s) => {
+      s.state.valid = false;
+    },
+    (s) => {
+      s.state.events = ["mousedown"];
+    },
+  ]) {
+    const scene = clickFixture();
+    scene.delay = async () => change(scene);
+    await assert.rejects(scene.run());
+    assert(!scene.calls.includes("click"));
+    assert.equal(
+      scene.calls.filter((c) => c === "pin").length,
+      scene.calls.filter((c) => c === "unpin").length,
+    );
+  }
+});
+
+test("a blocked, missing, duplicate or misdirected click fails without retry", async () => {
+  for (const outcome of ["blocked", "missing", "duplicate", "off target"]) {
+    const scene = clickFixture();
+    const click = scene.driver.click;
+    scene.driver.click = (...args) => {
+      click(...args);
+      if (outcome === "blocked")
+        throw Error("Windows blocked input to this window.");
+      if (outcome === "missing") scene.state.events = [];
+      if (outcome === "duplicate") scene.state.events.push("click");
+      if (outcome === "off target") scene.state.valid = false;
+    };
+    await assert.rejects(scene.run());
+    assert.deepEqual(scene.calls, ["move", "pin", "click", "unpin"]);
+  }
+});
+
+test("the local button checks trusted events, coordinates and target ownership", () => {
+  for (const change of [
+    {},
+    { clientX: 151 },
+    { clientX: 152 },
+    { isTrusted: false },
+    { target: {} },
+    { altKey: true },
+  ]) {
+    const button = { style: {} };
+    const callbacks = {};
+    const read = clickSample({
+      createElement: () => button,
+      body: { replaceChildren() {} },
+      defaultView: { innerWidth: 300, innerHeight: 150 },
+      hasFocus: () => true,
+      elementFromPoint: () => button,
+      addEventListener: (type, fn) => {
+        callbacks[type] = fn;
+      },
+    });
+    callbacks.click({
+      type: "click",
+      isTrusted: true,
+      target: button,
+      button: 0,
+      clientX: 150,
+      clientY: 75,
+      ...change,
+    });
+    assert.deepEqual(read().events, ["click"]);
+    assert.equal(
+      read().valid,
+      !Object.keys(change).length || change.clientX === 151,
+    );
   }
 });

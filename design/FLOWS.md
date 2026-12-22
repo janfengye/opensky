@@ -41,7 +41,7 @@ Nothing is asked for, installed or sent on this screen.
 | They press **Don’t Allow** | macOS won’t ask twice. Opensky says so and opens the exact page | `off-mic`, `off-mic-settings` |
 | They turn it on there | Opensky notices within a second and continues by itself | `voice-try` |
 | They choose **Continue without voice** or **Type instead** | Setup carries on, and every later step says “type” instead of “say” | `ai` |
-| They’re on Linux | Opensky says voice needs a guide for now, and offers typing | `linux-voice` |
+| They’re on Linux | Opensky checks for local Whisper. When it’s ready, they can turn on the microphone. Otherwise they can open the guide or type. Coming back from the guide checks again | `linux-voice`, `mic` |
 | Nothing is heard for 8 seconds | The sentence under the heading suggests checking the right microphone is selected. **Skip** stays | `voice-try` |
 
 ### 3. Choose your AI
@@ -164,11 +164,11 @@ Stop works from every state and goes straight to Idle.
 
 | State | Starts when | Ends when | Screen |
 | --- | --- | --- | --- |
-| Idle | It opens and listening is off, or Stop was pressed | The shortcut or Escape hides it | `bar` |
-| Typing | Someone points at it or types | They press Return or Escape | `bar-typing` |
+| Idle | It opens and listening is off, or Stop was pressed. Pointing at it reveals Settings without moving the microphone | The shortcut or Escape hides it | `bar` |
+| Typing | Someone types | They press Return or Escape | `bar-typing` |
 | Listening | The bar opens, or the microphone is pressed. Never in the tray or at login | They stop talking for a moment, or start typing | `bar-listening` |
 | Didn’t catch that | Nothing useful was heard | They press the microphone or type | `bar-missed` |
-| Working | There’s something to do | It finishes, asks or is stopped | `bar-working`, `bar-pointer` |
+| Working | There’s something to do. The bar steps aside for the picture and brings Stop back during longer waits | It finishes, asks or is stopped | `bar-working`, `bar-pointer` |
 | Paused | The person opens the bar or uses an input the task needs. On Mac and Windows a voice request can keep reading, pointing or pressing a verified button while they type elsewhere | **Carry on** or Stop, or they type or open the bar again | `bar-paused` |
 | Recording | They asked to record | Time’s up or Stop | `bar-recording` |
 | Done | It worked and there’s nothing to say | After 2 seconds | `bar-done` |
@@ -249,7 +249,7 @@ Settings opens inside the bar, one page at a time. The × on every page closes i
 | Access | Check my computer runs local checks without sending input. Back returns to permissions. Closing before the test starts skips it. A failed check has help and Check again | `settings-access`, `settings-checks`, `settings-checks-off` |
 | One window only | In More, turn on the restriction. Focus the window, open the bar with the shortcut and type “use this window”. A missing or changed window blocks sharing and input. Turn off the switch to return to screen sharing | `settings-window` |
 | Shortcut | The keys. Press new ones to change them | `settings-shortcut`, `settings-shortcut-record`, `settings-shortcut-taken` |
-| More | Phrases, instructions, slower mouse, updates, setup. Mac and Windows offer a screen choice when multiple displays are connected. Switching screens ends the session. Linux also offers mouse sensitivity | `settings-more` |
+| More | Phrases, instructions, slower mouse, updates, setup. With multiple displays on Mac, Windows or X11, there’s a screen choice that starts on **The screen I’m using**. Picking a screen pins it until quit. Changing the setting ends the session. Linux also offers mouse sensitivity | `settings-more` |
 | What you can say | Commands that skip the AI | `settings-commands` |
 | Instructions | Text sent with every request | `settings-instructions` |
 | Updates | Version and last check | `settings-updates` |

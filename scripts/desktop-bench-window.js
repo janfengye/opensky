@@ -21,12 +21,20 @@ async function checkPlayer(contents) {
       code +
         "; new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())))",
     );
-  await paint(`
+  const read = async () => (await contents.capturePage()).toDataURL();
+  // On a busy computer, Chromium can still return the picture from before.
+  const show = async (code) => {
+    const last = await read();
+    await paint(code);
+    const end = performance.now() + 5000;
+    while ((await read()) === last)
+      assert(performance.now() < end, "The picture never changed");
+  };
+  await show(`
     document.body.innerHTML = '<div id="movie" style="position:absolute;inset:0 0 70%;background:black"></div>' +
       '<button style="position:absolute;left:45%;top:48%;width:10%;height:4%">Pause</button>';
     globalThis.movie = document.getElementById("movie")
   `);
-  const read = async () => (await contents.capturePage()).toDataURL();
   const frame = await read();
   const step = { action: "click", x: 500, y: 500 };
   const guard = new Guard({
@@ -39,12 +47,11 @@ async function checkPlayer(contents) {
     target: { control: { id: "pause" } },
     watch: () => guard.signal.throwIfAborted(),
   });
-  await paint('movie.style.background = "gray"');
-  assert.notEqual(await read(), frame);
+  await show('movie.style.background = "gray"');
   await guard.recheck(before(), step);
-  await paint('movie.style.bottom = "0"');
+  await show('movie.style.bottom = "0"');
   await assert.rejects(guard.recheck(before(), step), /The target changed/);
-  await paint('movie.style.bottom = "70%"');
+  await show('movie.style.bottom = "70%"');
   await guard.recheck(before(), step);
   console.log(
     "Player motion outside the button passed. Motion behind it paused.",

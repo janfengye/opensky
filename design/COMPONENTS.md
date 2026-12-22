@@ -31,7 +31,7 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | Property | Value |
 | --- | --- |
 | Height | 42 |
-| Width | 240 idle, 320 pointed at or typing, otherwise fitted to its words, 400 at most |
+| Width | 240 idle or pointed at, 320 typing, otherwise fitted to its words, 400 at most |
 | Corner | `sheet` |
 | Fill | `surface-top` to `surface-bottom`, edge `line` |
 | Text | `label`, cut with … only as a last resort |
@@ -48,7 +48,7 @@ Opensky’s home. Everything in daily use grows out of it and returns to it.
 | Paused | “Paused. You took over.” | **Carry on** |
 | Done | What it did | Green tick, gone in 2 seconds |
 
-**Behavior.** Width changes in `move` from the center, so the middle never jumps. The settings button has no size until it’s needed, but is always in the Tab order. The stop button replaces the microphone in the same spot, so a second click there always stops.
+**Behavior.** Width changes in `move` from the center, so the middle never jumps. The settings button has no size until it’s needed, but is always in the Tab order. When you point at the bar or tab to Settings, the button takes room from the field. The width stays the same and the microphone stays under the pointer. The stop button replaces the microphone in the same spot, so a second click there always stops.
 
 **Accessibility.** The field is labelled “Ask Opensky”. State changes go to one polite live region.
 
@@ -303,7 +303,7 @@ The logo’s peak as a pointer, 34 across. Blue and slightly see-through with a 
 
 People keep their own pointer and can use it while Opensky works. Moving the mouse never stops anything. The pointer stays between steps and leaves just after the last one. It’s left out of screenshots. With Reduce Motion it appears in place.
 
-A Mac and Windows have one real pointer. When a button can’t be pressed directly, Opensky borrows it for a moment, clicks, and puts it back. On Linux it still drives the real one, so there’s no second pointer and moving the mouse pauses.
+A Mac and Windows have one real pointer. When a button can’t be pressed directly, Opensky borrows it for a moment, clicks, and puts it back. On Linux it still drives the real one, so there’s no second pointer. It waits until the mouse rests before it clicks.
 
 **In the app.** `app/pointer.js`, `app/overlay.js`, `app/label.css`.
 

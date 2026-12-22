@@ -11,7 +11,8 @@ let prefs,
   single = false,
   // What stopped the current screen, if something did.
   trouble = "",
-  portalChecked = false,
+  guideVisit,
+  accessChecked = false,
   token = 0,
   task = 0,
   taskDone = false,
@@ -131,7 +132,7 @@ function go(next, problem = "") {
   token++;
   trouble = problem;
   step = next;
-  if (next !== "access" || problem) portalChecked = false;
+  if (next !== "access" || problem) accessChecked = false;
   scene.climb(heights[next]);
   $("win").classList.toggle("bright", next === "ready");
   rail();
@@ -197,8 +198,10 @@ const screens = {
     );
     demo(text, canvas, mark, stop);
   },
-  mic() {
-    if (prefs.platform === "linux" && !prefs.packagedVoice) {
+  mic(ready = false) {
+    if (prefs.platform === "linux" && !prefs.packagedVoice && !ready) {
+      const visit = token;
+      const next = primary(tr("Checking…"), withoutVoice, { disabled: true });
       show(
         h(".stage.in", null, h(".micbig.no", null, draw("mic"))),
         copy(
@@ -208,14 +211,34 @@ const screens = {
           ),
         ),
         foot(
-          link(tr("Open the guide"), () => sky.invoke("getKey", "voiceGuide")),
-          primary(tr("Type for now"), withoutVoice),
+          link(tr("Open the guide"), () => {
+            guideVisit = visit;
+            return sky.invoke("getKey", "voiceGuide");
+          }),
+          next,
         ),
       );
+      // Check only the configured loopback server. Leave the microphone off
+      // until the person presses the button, even if the server is ready.
+      sky
+        .invoke("setup", "checkWhisper")
+        .catch(() => false)
+        .then((available) => {
+          if (visit !== token) return;
+          if (available) {
+            guideVisit = undefined;
+            screens.mic(true);
+            view.querySelector("h1")?.focus();
+            return;
+          }
+          next.textContent = tr("Type for now");
+          next.disabled = false;
+        });
       return;
     }
+    const linuxRetry = prefs.platform === "linux" && trouble === "mic";
     const off =
-      trouble === "mic" ||
+      (trouble === "mic" && !linuxRetry) ||
       (mac() && ["settings", "restricted"].includes(prefs.permissions.mic));
     const act = off ? micSettings : askMicrophone;
     const button = h(
@@ -225,27 +248,40 @@ const screens = {
     );
     show(
       h(".stage.in", null, button),
-      off
+      linuxRetry
         ? copy(
             tr("The microphone is off"),
             tr(
-              mac()
-                ? "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it."
-                : "Windows keeps the switch in Settings. Opensky takes you straight to it.",
+              "Voice couldn’t start. You can skip this and type, then try again later.",
             ),
           )
-        : copy(
-            tr("Let Opensky hear you"),
-            tr(
-              mac()
-                ? "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac."
-                : "Press the button and start talking. Your speech turns into text right on this computer.",
+        : off
+          ? copy(
+              tr("The microphone is off"),
+              tr(
+                mac()
+                  ? "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it."
+                  : "Windows keeps the switch in Settings. Opensky takes you straight to it.",
+              ),
+            )
+          : copy(
+              tr("Let Opensky hear you"),
+              tr(
+                mac()
+                  ? "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac."
+                  : "Press the button and start talking. Your speech turns into text right on this computer.",
+              ),
             ),
-          ),
       foot(
         link(tr(off ? "Type instead" : "Continue without voice"), withoutVoice),
         primary(
-          tr(off ? "Open Microphone Settings" : "Turn on microphone"),
+          tr(
+            linuxRetry
+              ? "Try again"
+              : off
+                ? "Open Microphone Settings"
+                : "Turn on microphone",
+          ),
           act,
         ),
       ),
@@ -976,8 +1012,9 @@ const screens = {
   access() {
     const { input, screen } = prefs.permissions;
     const fine = (state) =>
-      state === "ready" || (state === "test" && portalChecked);
+      state === "ready" || (state === "test" && accessChecked);
     const all = fine(input) && fine(screen);
+    const help = (fine(input) ? screen : input) === "help";
     const row = (kind, title, text, state, off) => {
       if (fine(state)) return line("ok", title, text, tr("On"));
       const skipped = trouble === "later" || state === "help";
@@ -986,7 +1023,11 @@ const screens = {
         { onclick: () => openAccess(kind) },
         h("span.st" + (skipped ? ".no" : "")),
         words(title, skipped ? off : text),
-        h("span.r", null, h("span.btn.sec.sm", null, tr("Turn on"))),
+        h(
+          "span.r",
+          null,
+          h("span.btn.sec.sm", null, tr(state === "help" ? "Help" : "Turn on")),
+        ),
       );
     };
     const heading = all
@@ -1003,7 +1044,9 @@ const screens = {
             "Let Opensky help on screen",
             mac()
               ? "macOS asks you to allow two things. Drag Opensky into each list and you’re done."
-              : "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.",
+              : prefs.gnome
+                ? "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share."
+                : "Opensky checks one picture of your screen on this computer, then discards it.",
           ];
     show(
       copy(tr(heading[0]), tr(heading[1]), true),
@@ -1032,7 +1075,15 @@ const screens = {
           : foot(
               link(tr("Not now"), () => go("access", "later")),
               primary(
-                tr(mac() ? "Open System Settings" : "Choose a screen"),
+                tr(
+                  mac()
+                    ? "Open System Settings"
+                    : help
+                      ? "Open the guide"
+                      : prefs.gnome
+                        ? "Choose a screen"
+                        : "Check screen",
+                ),
                 () => openAccess(fine(input) ? "scr" : "ctl"),
               ),
             ),
@@ -1200,12 +1251,23 @@ async function demo(text, canvas, mark, stop) {
 
 /* Voice */
 async function withoutVoice() {
-  prefs = await sky.invoke("set", "voice", false);
+  const visit = ++token;
+  const saved = await sky.invoke("set", "voice", false);
+  if (visit !== token) return;
+  prefs = saved;
   go("ai");
 }
 async function askMicrophone() {
-  if (!prefs.voice) prefs = await sky.invoke("set", "voice", true);
-  prefs.permissions = await sky.invoke("permissions", "askMic");
+  const visit = ++token;
+  let saved = prefs;
+  if (prefs.platform === "linux" && !prefs.packagedVoice)
+    saved = await sky.invoke("set", "localVoice", true);
+  if (visit !== token) return;
+  if (!saved.voice) saved = await sky.invoke("set", "voice", true);
+  if (visit !== token) return;
+  const permissions = await sky.invoke("permissions", "askMic");
+  if (visit !== token) return;
+  prefs = { ...saved, permissions };
   if (mac() && prefs.permissions.mic !== "ready") return go("mic", "mic");
   go("voice");
 }
@@ -1266,17 +1328,18 @@ function heard({ text, scroll, failed, reason }) {
 async function openAccess(kind) {
   const visit = token;
   try {
-    const permissions = await sky.invoke(
-      "permissions",
-      kind === "ctl" ? "input" : "screen",
-    );
+    const action = kind === "ctl" ? "input" : "screen";
+    const help = prefs.permissions[action] === "help";
+    const permissions = await sky.invoke("permissions", help ? "help" : action);
     if (visit !== token) return;
     prefs.permissions = permissions;
     if (mac()) await sky.invoke("setup", "helper", kind);
     else {
-      // A successful portal test closes the stream, so permissionState
-      // still says "test". Keep the result only while this step is open.
-      portalChecked = prefs.gnome;
+      if (help) return go("access", "later");
+      // Closing the test stream leaves the permission at "test". Remember
+      // the result only while this step is open.
+      accessChecked =
+        prefs.gnome || (prefs.platform === "linux" && action === "screen");
       go("access");
     }
   } catch {
@@ -1385,8 +1448,15 @@ document.onkeydown = (event) => {
 // System Settings may have changed something while this window was away.
 window.addEventListener("focus", async () => {
   if (!prefs) return;
+  if (step === "mic" && guideVisit === token) {
+    guideVisit = undefined;
+    return go("mic", trouble);
+  }
+  const visit = token;
   const before = JSON.stringify(prefs.permissions);
-  prefs = await sky.invoke("settings");
+  const saved = await sky.invoke("settings");
+  if (visit !== token) return;
+  prefs = saved;
   if (step === "access" && JSON.stringify(prefs.permissions) !== before)
     go("access", trouble);
 });

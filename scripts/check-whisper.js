@@ -61,11 +61,22 @@ async function main() {
       while (server.url) await delay(20);
       assert.match(await transcribe(clip, fetch, signal, "en"), /ask not/i);
       assert.notEqual(server.child.pid, child.pid);
-      const words = await transcribe(stop, fetch, signal, "en");
-      assert.ok(spokenStop(words), "Missed the spoken Stop command");
-      console.log(`${program} recognized “${words}” as Stop`);
-      const command = await spokenWorkflow(server, (text) => text);
-      console.log(`${program} recognized “${command}” as a local workflow`);
+      // Replay both commands in full and with less padding for slow CPUs.
+      // Exercise each path with the real server on every host.
+      for (const slow of [false, true]) {
+        const read = (url, options) => {
+          assert.equal(options.body.get("audio_ctx"), slow ? "1024" : null);
+          return fetch(url, options);
+        };
+        usePackagedWhisper(server);
+        server.inferenceMs = slow ? 15000 : 50;
+        const words = await transcribe(stop, read, signal, "en");
+        assert.ok(spokenStop(words), "Missed the spoken Stop command");
+        console.log(`${program} recognized “${words}” as Stop`);
+        server.inferenceMs = slow ? 15000 : 50;
+        const command = await spokenWorkflow(server, (text) => text, read);
+        console.log(`${program} recognized “${command}” as a local workflow`);
+      }
     } finally {
       server.close();
     }

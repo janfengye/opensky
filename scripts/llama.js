@@ -1,7 +1,6 @@
 // Build the server for the private model that runs on this computer. People
 // download the model itself when they choose it, so it isn't in the installer.
-const { compile, folder, os, platform } = require("./native-build");
-const { program } = require("../app/on-device");
+const { compile, folder, os, serverBuilds } = require("./native-build");
 
 const source = {
   url: "https://github.com/ggml-org/llama.cpp",
@@ -31,9 +30,8 @@ else
         ...off.map((name) => "-D" + name + "=OFF"),
         "-DLLAMA_BUILD_TOOLS=ON",
         "-DLLAMA_BUILD_SERVER=ON",
-        ...(platform === "win32" ? ["-DGGML_AVX2=ON"] : []),
       ],
-      builds: { [program(platform)]: [] },
+      builds: serverBuilds("llama-server"),
       output: folder("llama"),
     });
   } catch (e) {

@@ -19,6 +19,15 @@ class BarBounds {
     return this.place(workArea, current, size);
   }
 
+  // Where to open the bar on the display in use. Null keeps it where it is,
+  // because the person put it there.
+  open(workArea, current) {
+    const { last } = this;
+    if (this.dragged || !last || current.x !== last.x || current.y !== last.y)
+      return null;
+    return this.place(workArea, null, last);
+  }
+
   // Where the bar hangs, for a sheet that should line up with it.
   anchor() {
     return this.last && { center: this.center, top: this.last.y };
@@ -32,9 +41,11 @@ class BarBounds {
     if (!current) {
       this.center = area.x + area.width / 2;
       this.top = area.y + 7;
+      this.dragged = false;
     } else if (current.x !== this.last?.x || current.y !== this.last?.y) {
       this.center = current.x + (this.last?.width ?? current.width) / 2;
       this.top = current.y;
+      this.dragged = true;
     }
     const x = Math.max(
       area.x,

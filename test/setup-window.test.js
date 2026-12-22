@@ -24,7 +24,11 @@ function renderSetup(prefs, invoke) {
   const context = {
     sent: [],
     document: { getElementById: () => page },
-    window: { addEventListener() {} },
+    window: {
+      addEventListener(event, fn) {
+        this[event] = fn;
+      },
+    },
     Sky: class {
       climb() {}
     },
@@ -105,6 +109,101 @@ test("an older key check cannot clear the new key or advance setup", async () =>
   assert.equal(page.field.value, "");
 });
 
+test("the Linux voice setup link opens the Whisper instructions", async () => {
+  const { readFileSync } = require("node:fs");
+  const requests = [];
+  const context = renderSetup(
+    { platform: "linux", packagedVoice: false, permissions: {} },
+    (name, id) => {
+      if (name !== "getKey") return new Promise(() => {});
+      requests.push([name, id]);
+    },
+  );
+  context.emit("go", "mic");
+  assert.equal(context.link.textContent, "Open the guide");
+  await context.link.onclick();
+  assert.deepEqual(requests, [["getKey", "voiceGuide"]]);
+
+  const main = readFileSync(require.resolve("../app/main"), "utf8");
+  const target = main.match(/voiceGuide:\s*"([^"]+)"/)?.[1];
+  assert.equal(
+    target,
+    "https://github.com/saadkamal/opensky/blob/main/docs/local.md#add-voice-with-whisper",
+  );
+  const guide = readFileSync(require.resolve("../docs/local.md"), "utf8");
+  assert.match(guide, /^## Add voice with Whisper$/m);
+});
+
+test("Linux setup offers the mic only after a local health check, without starting it", async () => {
+  for (const result of ["ready", "absent", "gone", "error"]) {
+    const pending = Promise.withResolvers();
+    const calls = [];
+    const page = renderSetup(
+      { platform: "linux", packagedVoice: false, permissions: {} },
+      (name, action) => {
+        if (name !== "setup" || action === "begin")
+          return new Promise(() => {});
+        calls.push(action);
+        return pending.promise;
+      },
+    );
+    page.emit("go", "mic");
+    assert.equal(page.button.disabled, true);
+    if (result === "gone") page.emit("go", "access");
+    const before = page.button;
+    if (result === "error") pending.reject(Error("unavailable"));
+    else pending.resolve(result !== "absent");
+    await new Promise(setImmediate);
+    assert.deepEqual(calls, ["checkWhisper"]);
+    if (result === "ready")
+      assert.equal(page.button.textContent, "Turn on microphone");
+    else {
+      assert.equal(page.button, before);
+      if (result !== "gone") {
+        assert.equal(page.button.textContent, "Type for now");
+        assert.equal(page.button.disabled, false);
+      }
+    }
+  }
+});
+
+test("after the Linux guide, a ready server offers local voice and still waits for a press", async () => {
+  const prefs = { platform: "linux", permissions: {}, voice: false };
+  const calls = [];
+  const permission = Promise.withResolvers();
+  let ready = false;
+  const page = renderSetup(prefs, async (name, action, value) => {
+    if (name === "settings") return prefs;
+    if (name === "setup" && action === "begin") return new Promise(() => {});
+    if (name === "setup" && action === "checkWhisper") return ready;
+    if (name === "getKey") return;
+    calls.push([name, action, value]);
+    if (name === "set") return { ...prefs, [action]: value };
+    return permission.promise;
+  });
+  page.emit("go", "mic");
+  await new Promise(setImmediate);
+  assert.equal(page.button.textContent, "Type for now");
+  await page.link.onclick();
+  ready = true;
+  await page.window.focus();
+  await new Promise(setImmediate);
+  assert.equal(page.button.textContent, "Turn on microphone");
+  assert.deepEqual(calls, []);
+  const pressed = page.button.onclick();
+  await new Promise(setImmediate);
+  assert.deepEqual(calls, [
+    ["set", "localVoice", true],
+    ["set", "voice", true],
+    ["permissions", "askMic", undefined],
+  ]);
+  page.emit("go", "access");
+  permission.resolve({ mic: "ready" });
+  await pressed;
+  assert.equal(calls.length, 3);
+  assert.equal(page.sent.at(-1)[1], "access");
+});
+
 test("both GNOME access rows remember a successful test only on this visit", async () => {
   let fail = false;
   const requests = [];
@@ -132,6 +231,36 @@ test("both GNOME access rows remember a successful test only on this visit", asy
     assert.equal(context.button.textContent, "Continue for now");
   }
   assert.deepEqual(requests, ["input", "input", "screen", "screen"]);
+});
+
+test("Hyprland and X11 setup require a successful screen check on this visit", async () => {
+  for (const hypr of [true, false]) {
+    let fail = true;
+    const requests = [];
+    const permissions = { input: "ready", screen: "test" };
+    const page = renderSetup(
+      { platform: "linux", hypr, gnome: false, permissions },
+      async (name, action) => {
+        if (name !== "permissions") return new Promise(() => {});
+        requests.push(action);
+        if (fail) throw Error("No screen");
+        return permissions;
+      },
+    );
+    page.go("access");
+    await page.button.onclick();
+    assert.equal(page.button.textContent, "Continue for now");
+    fail = false;
+    await page.openAccess("scr");
+    assert.equal(page.heading, "You’re in control");
+    assert.equal(page.button.textContent, "Continue");
+    page.go("access", "later");
+    assert.equal(page.button.textContent, "Continue for now");
+    permissions.screen = "help";
+    await page.openAccess("scr");
+    assert.deepEqual(requests, ["screen", "screen", "help"]);
+    assert.equal(page.button.textContent, "Continue for now");
+  }
 });
 
 const model = {

@@ -61,7 +61,8 @@
   margin: 0 2px;
   width: 9px;
 }
-/* Always in the Tab order, but it takes no room until it’s needed. */
+/* Always in the Tab order, but it takes no room until it’s needed. Then it
+   takes room from the field, so the bar and the microphone stay put. */
 #gear {
   margin-left: -9px;
   opacity: 0;

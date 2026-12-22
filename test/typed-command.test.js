@@ -76,14 +76,15 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       patchMatches: (before, after) => before === after,
     });
     stub("../app/controls/front", {
+      ...require("../app/controls/front"),
       frontApp: () => ({ name: "Editor", pid: 42 }),
       frontWindow: () => "editor:42",
-      settledWindow: require("../app/controls/front").settledWindow,
       keepFront: () => ({ stop() {} }),
     });
   }
   if (options.frontWindow) {
     stub("../app/controls/front", {
+      ...require("../app/controls/front"),
       frontWindow: options.frontWindow,
       frontApp: () => null,
     });
@@ -105,6 +106,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     mainFrame: {},
     send(_channel, name, data) {
       if (name === "open") webContents.opened = data;
+      if (name === "release") options.release?.();
       if (name === "media" && options.media) {
         const frame = options.media(data);
         queueMicrotask(() =>
@@ -180,6 +182,11 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.last = () => webContents.last;
   submit.opened = () => webContents.opened;
   submit.diagnostics = (event) => handles.get("testAccess")(event);
+  submit.permission = (action, event = {}) =>
+    handles.get("permissions")(
+      { sender: webContents, senderFrame: webContents.mainFrame, ...event },
+      action,
+    );
   submit.bar = fakeBar;
   submit.lesson = () => webContents.lesson;
   submit.retry = () => next({ sender: webContents }, "retry");
@@ -283,32 +290,108 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
   ]);
 });
 
-test("Linux takeover during a scroll result stops further screen reads and input", async (t) => {
+test("Stop during a Linux scroll result prevents further reads and input, a moving mouse doesn’t", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
-  const scrolls = [];
-  let frames = 0;
+  for (const stopping of [true, false]) {
+    const scrolls = [];
+    let frames = 0;
+    const command = loadCommand(
+      t,
+      null,
+      { typing: () => false, scroll: (dy) => scrolls.push(dy) },
+      () => ({ x: frames >= 2 ? 180 : 100, y: 100 }),
+      {
+        platform: "linux",
+        access: { close() {}, run: async () => null },
+        media: () => {
+          if (++frames === 2 && stopping) command.stop();
+          return "unchanged";
+        },
+      },
+    );
+    t.after(command.stop);
+    require("electron").app.getPath = () => directory;
+    await command({}, 'save workflow twice ["scroll down","scroll down"]');
+    await command({}, "run workflow twice");
+    // The page stays the same, so the second scroll waits for an answer.
+    assert.deepEqual(scrolls, [600]);
+    if (stopping) assert.equal(frames, 2);
+    else {
+      assert.ok(frames > 2);
+      assert.equal(command.last().kind, "notice");
+    }
+  }
+});
+
+test("Hyprland setup checks one local image only on an explicit screen request", async (t) => {
+  const captures = [];
+  let empty = true;
+  let stop;
   const command = loadCommand(
     t,
     null,
-    { typing: () => false, scroll: (dy) => scrolls.push(dy) },
-    () => ({ x: frames >= 2 ? 180 : 100, y: 100 }),
     {
-      platform: "linux",
-      access: { close() {}, run: async () => null },
-      media: () => {
-        frames++;
-        return "unchanged";
+      hypr: true,
+      monitor: async () => {
+        stop?.();
+        return { name: "DP-1" };
+      },
+      screenshot: async (name) => {
+        captures.push(name);
+        return Buffer.from("synthetic");
       },
     },
+    null,
+    {
+      platform: "linux",
+      nativeImage: {
+        createFromBuffer: (bytes) => {
+          assert.equal(bytes.toString(), "synthetic");
+          return { isEmpty: () => empty };
+        },
+      },
+      media: assert.fail,
+    },
   );
-  t.after(command.stop);
-  require("electron").app.getPath = () => directory;
-  await command({}, 'save workflow twice ["scroll down","scroll down"]');
-  await command({}, "run workflow twice");
-  assert.deepEqual(scrolls, [600]);
-  assert.equal(frames, 2);
-  assert.equal(command.last().kind, "paused");
+  await command.permission("input");
+  assert.throws(
+    () => command.permission("screen", { senderFrame: {} }),
+    /Unknown window/,
+  );
+  assert.deepEqual(captures, []);
+  await assert.rejects(command.permission("screen"), /screen/i);
+  empty = false;
+  const result = await command.permission("screen");
+  assert.doesNotMatch(JSON.stringify(result), /synthetic|DP-1/);
+  stop = command.stop;
+  await assert.rejects(command.permission("screen"), /aborted|Cancelled/);
+  assert.deepEqual(captures, ["DP-1", "DP-1"]);
+});
+
+test("X11 setup releases the test stream on successful and failed decoding", async (t) => {
+  let requests = 0,
+    released = 0;
+  const command = loadCommand(t, null, { x11: true }, null, {
+    platform: "linux",
+    media: ({ kind }) => {
+      assert.equal(kind, "frame");
+      requests++;
+      return "synthetic";
+    },
+    nativeImage: {
+      createFromDataURL: (data) => {
+        assert.equal(data, "synthetic");
+        return { isEmpty: () => requests > 1 };
+      },
+    },
+    release: () => released++,
+  });
+  await command.permission("screen");
+  assert.equal(released, 1);
+  await assert.rejects(command.permission("screen"), /screen/i);
+  assert.equal(released, 2);
+  assert.equal(requests, 2);
 });
 
 test("GNOME asks to share for workflow replay only", async (t) => {

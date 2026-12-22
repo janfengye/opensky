@@ -47,7 +47,9 @@ async function computerCheck({
       ? "One window only is on. Screen test skipped."
       : platform === "win32"
         ? "Opensky couldn’t see the screen. Check screen capture in Windows Settings."
-        : "Turn on screen access and reopen Opensky.",
+        : platform === "linux" && available(permissions.screen)
+          ? "Opensky couldn’t see the screen."
+          : "Turn on screen access and reopen Opensky.",
   );
   if (restricted) rows[0].skipped = true;
   const monitor = await probe(display);

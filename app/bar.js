@@ -40,8 +40,9 @@ let size = { width: 240, height: 42 },
 const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
   if (!$("sheet").hidden || !$("settings").hidden) return 352;
-  if (mode === "idle" && (!hint || input.value))
-    return over || input.value ? 320 : 240;
+  // Pointing at the bar shows Settings in the field's room. Growing from the
+  // center would move the microphone out from under the pointer.
+  if (mode === "idle" && (!hint || input.value)) return input.value ? 320 : 240;
   if (mode === "listening" && !said) return 190;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
@@ -293,6 +294,7 @@ function finish({ kind, text, notice: problem }) {
   clearTimeout(startErrorTimer);
   if (kind === "notice") return notice(problem);
   if (kind === "paused") return show("paused", text);
+  if (kind === "missed" && !text) return show(voice ? "listening" : "idle");
   if (kind === "missed" || kind === "note") {
     show("idle");
     hint = text;
@@ -335,6 +337,8 @@ $("gear").onblur = () => {
 };
 function releaseDisplay() {
   displayVersion++;
+  lastSample = null;
+  pendingFrame?.finish();
   if (recorder?.state === "recording") recorder.stop();
   const current = display;
   display = null;
@@ -551,8 +555,10 @@ function capture() {
   if (display) return Promise.resolve();
   const v = displayVersion;
   opening = (async () => {
+    // Chromium keeps to a frame rate by dropping frames, even the last one
+    // before the screen goes still. Then every picture is an old one.
     const s = await navigator.mediaDevices
-      .getDisplayMedia({ video: { frameRate: 24 }, audio: false })
+      .getDisplayMedia({ video: true, audio: false })
       .catch((cause) => {
         // The source can fail even when Windows already allows sharing.
         throw Error(
@@ -582,6 +588,68 @@ function capture() {
   return opening;
 }
 const frameCanvas = document.createElement("canvas");
+let lastSample,
+  pendingFrame,
+  captureEpoch = 0;
+
+// Live samples about once a second. A burst of video frames is a hint
+// that the monitor may still be presenting a scroll when the user asks.
+function noteSample(track, previous) {
+  try {
+    if (
+      track.getSettings().displaySurface !== "monitor" ||
+      track.readyState !== "live" ||
+      track.muted
+    )
+      return;
+    const count = video.getVideoPlaybackQuality().totalVideoFrames;
+    if (!Number.isSafeInteger(count) || count < 1) return;
+    const at = performance.now();
+    const elapsed = previous && at - previous.at;
+    const moving =
+      previous?.track === track &&
+      elapsed >= 800 &&
+      elapsed <= 1500 &&
+      count - previous.count >= 8;
+    lastSample = { track, at, count, moving };
+  } catch {
+    // Missing playback metadata leaves ordinary sampling unchanged.
+  }
+}
+
+// The first callback can still present the old page. A still desktop
+// might never produce another frame, so bound the wait before drawing.
+function waitForMonitor(track) {
+  const { promise, resolve } = Promise.withResolvers();
+  const wait = { track, promise, finish };
+  pendingFrame = wait;
+  let callback,
+    remaining = 2;
+  const timer = setTimeout(finish, 120);
+  function finish() {
+    if (pendingFrame !== wait) return;
+    pendingFrame = null;
+    clearTimeout(timer);
+    try {
+      if (callback != null) video.cancelVideoFrameCallback(callback);
+    } catch {
+      // A track can disappear before the timer fires. Ignore late callbacks.
+    }
+    resolve();
+  }
+  function next() {
+    if (pendingFrame !== wait) return;
+    try {
+      callback = video.requestVideoFrameCallback(() =>
+        --remaining ? next() : finish(),
+      );
+    } catch {
+      finish();
+    }
+  }
+  next();
+  return wait;
+}
 async function media(kind, arg, fresh = false, windowOnly = false) {
   if (fresh) {
     // Bind every GNOME recording to a new verified source. Leave the voice
@@ -594,9 +662,10 @@ async function media(kind, arg, fresh = false, windowOnly = false) {
       if (current === displayVersion) releaseDisplay();
     }
   }
-  const current = displayVersion;
+  const current = displayVersion,
+    epoch = captureEpoch;
   await capture();
-  if (current !== displayVersion) throw Error("Cancelled");
+  if (current !== displayVersion) throw screenCancelled;
   if (
     windowOnly &&
     display.getVideoTracks()[0]?.getSettings?.().displaySurface !== "window"
@@ -605,6 +674,34 @@ async function media(kind, arg, fresh = false, windowOnly = false) {
     throw Error(
       "Focus the window, open the bar with your shortcut and type “use this window”.",
     );
+  }
+  const previous = lastSample;
+  lastSample = null;
+  if (!windowOnly && kind === "frame" && arg === "listening")
+    noteSample(display.getVideoTracks()[0], previous);
+  if (!windowOnly && kind === "frame" && arg === "request") {
+    if (epoch !== captureEpoch) throw screenCancelled;
+    let wait = pendingFrame;
+    if (
+      !wait &&
+      previous?.moving &&
+      performance.now() - previous.at <= 1500 &&
+      previous.track === display.getVideoTracks()[0] &&
+      typeof video.requestVideoFrameCallback === "function" &&
+      typeof video.cancelVideoFrameCallback === "function"
+    )
+      wait = waitForMonitor(previous.track);
+    if (wait) {
+      await wait.promise;
+      if (
+        current !== displayVersion ||
+        epoch !== captureEpoch ||
+        display?.getVideoTracks()[0] !== wait.track ||
+        wait.track.readyState !== "live" ||
+        wait.track.muted
+      )
+        throw screenCancelled;
+    }
   }
   if (kind === "record") {
     const parts = [];
@@ -777,6 +874,8 @@ sky.on("ui", async (name, data) => {
       releaseDisplay();
       break;
     case "cancel":
+      captureEpoch++;
+      pendingFrame?.finish();
       // Keep a ready stream for this voice session. A pending open belongs
       // to the cancelled command and must not hold up its replacement.
       if (opening) releaseDisplay();

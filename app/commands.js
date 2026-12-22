@@ -349,6 +349,7 @@ const tool = {
 // A view boundary or driver failure must never request another click.
 class InvalidPosition extends Error {}
 class InvalidStepCount extends Error {}
+class InvalidEffect extends Error {}
 class UnsupportedCommand extends Error {
   constructor(message, hint) {
     super(message);
@@ -472,7 +473,7 @@ function validate(steps) {
 function validateModel(steps) {
   validate(steps);
   if (steps.some((step) => !effects.includes(step.effect)))
-    throw Error("The model sent an invalid response.");
+    throw new InvalidEffect("The model sent an invalid response.");
   return steps;
 }
 module.exports = {
@@ -488,6 +489,7 @@ module.exports = {
   folders,
   InvalidPosition,
   InvalidStepCount,
+  InvalidEffect,
   UnsupportedCommand,
   openHint,
   shortcutHint,

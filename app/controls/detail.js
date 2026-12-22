@@ -20,11 +20,20 @@ function displayKey({ id, scaleFactor, rotation, bounds }) {
   return [id, scaleFactor, rotation, x, y, width, height].join("/");
 }
 
+// `display` is the one in the picture. It can be another one by now.
 function bindScreen(
   frame,
-  { guard, act, shared, reviewing, reviewCount, media, patchMatches },
+  {
+    guard,
+    act,
+    shared,
+    display = shared(),
+    reviewing,
+    reviewCount,
+    media,
+    patchMatches,
+  },
 ) {
-  const display = shared();
   const key = displayKey(display);
   const reviews = reviewCount();
   const ensureDisplay = (current) => {

@@ -159,11 +159,18 @@ test("reuses one worker across sequential pointing requests", async () => {
   pool.close();
 });
 
-test("drops a late response after timeout without polluting the next request", async () => {
+test("drops a late response after timeout without polluting the next request", async (t) => {
+  // Advance the two deadlines independently. A busy event loop can use up
+  // the second 20 ms budget before a zero-delay timer gets to run.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const worker = new FakeWorker();
   const pool = poolWith(worker, { timeout: 20, idleMs: 10000 });
-  const first = await pool.read("frame-one");
-  assert.equal(first, null);
+  const first = pool.read("frame-one");
+  t.mock.timers.tick(19);
+  assert.equal(worker.terminated, false);
+  t.mock.timers.tick(1);
+  assert.equal(await first, null);
+  assert.equal(worker.terminated, true);
   assert.equal(worker.jobs.length, 1);
   const second = pool.read("frame-two");
   assert.equal(worker.jobs.length, 2);
@@ -173,7 +180,8 @@ test("drops a late response after timeout without polluting the next request", a
   second.then(() => {
     settled = true;
   });
-  await wait(0);
+  t.mock.timers.tick(19);
+  await Promise.resolve();
   assert.equal(settled, false);
   worker.emit("message", { id: 2, words: [{ text: "Fresh" }] });
   assert.deepEqual(await second, {

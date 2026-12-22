@@ -35,6 +35,22 @@ function isGnomeWayland(env) {
   );
 }
 
+// GNOME and Hyprland both position Opensky's windows through XWayland.
+function usesX11Overlay(env, platform = process.platform) {
+  return (
+    platform === "linux" &&
+    Boolean(env.HYPRLAND_INSTANCE_SIGNATURE || isGnomeWayland(env))
+  );
+}
+
+function needsX11Relaunch(env, argv, platform = process.platform) {
+  return (
+    usesX11Overlay(env, platform) &&
+    !argv.includes("--stop") &&
+    !argv.some((arg) => arg.startsWith("--ozone-platform="))
+  );
+}
+
 function relaunchX11(
   app,
   {
@@ -372,6 +388,8 @@ function gnome(options) {
 module.exports = {
   gnome,
   isGnomeWayland,
+  usesX11Overlay,
+  needsX11Relaunch,
   portalDisplay,
   portalSource,
   Portal,

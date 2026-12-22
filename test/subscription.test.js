@@ -916,6 +916,47 @@ test("a rejected ChatGPT copy cannot survive Stop or finish silently as Done", a
   );
   assert.deepEqual(events, ["frame", "frame"]);
 });
+test("a script that calls desktop passes the whole result on to ChatGPT", async () => {
+  const { bot } = client();
+  await bot.ask("play");
+  const { p } = bot.server.messages.find((m) => m.method === "thread/start");
+  const [, script] = /exactly like this: (.+;)$/m.exec(p.baseInstructions);
+  // Codex joins the parts of a result with line breaks before a script gets it.
+  const picture = "data:image/jpeg;base64,YWJj";
+  const shown = [];
+  const run = Object.getPrototypeOf(async () => {}).constructor;
+  await new run("tools", "text", "image", script.replace("…", ""))(
+    { desktop: async () => "Executed\nA close-up.\n" + picture },
+    (text) => shown.push(["text", text]),
+    (url) => shown.push(["image", url]),
+  );
+  assert.deepEqual(shown, [
+    ["text", "Executed"],
+    ["text", "A close-up."],
+    ["image", picture],
+  ]);
+});
+test("ChatGPT can add a missing effect once, and nothing runs before that", async () => {
+  const { bot, events } = client();
+  await bot.ask("show me the button");
+  const box = { action: "box", x: 10, y: 10, w: 50, h: 50, text: "Here" };
+  const call = (id, steps) => ({
+    ...tool,
+    id,
+    params: { ...tool.params, arguments: { steps } },
+  });
+  await bot.receive(call(1, [box]));
+  assert.deepEqual(events, ["frame"]);
+  const { result } = bot.server.messages.at(-1);
+  assert.equal(result.success, false);
+  assert.match(
+    result.contentItems[0].text,
+    /Nothing ran.+every step an effect/,
+  );
+  await bot.receive(call(2, [{ ...box, effect: "none" }]));
+  assert.deepEqual(events, ["frame", [{ ...box, effect: "none" }], "frame"]);
+  await assert.rejects(bot.receive(call(3, [box])), /invalid response/);
+});
 test("ChatGPT can correct an oversized batch once before any actions run", async () => {
   const { bot, events } = client();
   await bot.ask("play");

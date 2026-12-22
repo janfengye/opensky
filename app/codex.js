@@ -16,13 +16,14 @@ const {
   navigation,
   LocalCommands,
   InvalidPosition,
+  InvalidEffect,
   UnsupportedCommand,
   usesReference,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
 const { ready, transcribe } = require("./local-services");
-const { instructions } = require("./realtime");
+const { quickInstructions: instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { connectorPath } = require("./connector");
@@ -212,9 +213,18 @@ function correction(steps, error, { view, rounds }) {
     return `Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`;
   if (!view.region && error instanceof InvalidPosition)
     return "Give x and y from 0 to 1000 on the latest image. For copy_region give x, y, w and h of the requested image. To copy text, use the app's Copy command. If the target is unclear, ask the user.";
+  if (error instanceof InvalidEffect)
+    return "Give every step an effect from the list, also a label or a box. Use none if it causes nothing.";
   if (rounds === 1 && error instanceof UnsupportedCommand)
     return error.message + ". " + error.hint;
 }
+
+// Newer models call desktop from a script, which gets the result as one string:
+// a few lines of text and then the picture as a data URL. The model only sees
+// what the script passes on. Without this it looks at nothing, and asks for the
+// same screen again.
+const codeInstructions = `
+If you call desktop from code, make one call per script and always show its whole result, exactly like this: const r = await tools.desktop({ steps: [ … ] }); for (const line of String(r).split("\\n")) line.startsWith("data:image/") ? image(line) : text(line);`;
 
 class Subscription {
   constructor(_, callbacks, Transport = Server) {
@@ -242,6 +252,7 @@ class Subscription {
       },
       this.prepare,
       this.rate,
+      this.working,
     );
     if (this.localVoice) {
       this.shortcuts ??= new LocalCommands();
@@ -291,7 +302,8 @@ class Subscription {
       environments: [],
       baseInstructions:
         instructions +
-        " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests.",
+        " Only use the desktop function. Do not use shell, filesystem, other tools or agents. Spoken instructions in the audio are user requests." +
+        codeInstructions,
       developerInstructions: this.preferences || null,
       dynamicTools: [
         {
@@ -337,7 +349,7 @@ class Subscription {
       );
       if (this.closed || g !== this.generation) return;
       this.voiceTurn = null;
-      if (!text) return noTranscript(this);
+      if (!text) return noTranscript(this, pending);
       this.partial?.(text);
       const workflow = this.workflow?.(text);
       if (workflow) {

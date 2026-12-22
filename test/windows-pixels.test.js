@@ -27,6 +27,19 @@ test("the encoded click lands on the requested pixel on either side of the prima
   }
 });
 
+test("a stale virtual desktop cannot redirect a Windows click", () => {
+  const point = { x: -1280, y: 720 };
+  for (const desktop of [
+    [0, 0, 1920, 1080], // The monitor on the left disappeared.
+    [-1280, -720, 3200, 1440], // The target is just below the desktop.
+    [-2560, 0, 0, 1440],
+    [-2560, 0, 4480, 0],
+    [-2561, 0, 131072, 1440], // Not every pixel can be represented.
+  ]) {
+    assert.throws(() => windowsClick(point, desktop, 2, 1), /Display changed/);
+  }
+});
+
 test("the renderer uses the monitor pixel offset for the label and pointer at 150%", () => {
   const listeners = {},
     elements = [];

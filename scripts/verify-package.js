@@ -1,8 +1,8 @@
 // Cross-packaging needs the destination's optional Koffi dependency too.
-const { existsSync } = require("node:fs");
+const { existsSync, openSync, readSync, closeSync } = require("node:fs");
 const { join } = require("node:path");
 const { verifySources, verifyReleaseIdentity } = require("./verify-sources");
-const { verifyPrograms } = require("./verify-programs");
+const { verifyPrograms, verifyMachine } = require("./verify-programs");
 module.exports = async ({
   appOutDir,
   electronPlatformName,
@@ -98,24 +98,42 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
     return;
   }
   // Voice must work on a computer with nothing else installed.
-  verifyPrograms(root, electronPlatformName);
+  verifyPrograms(root, electronPlatformName, cpu);
   const name = "koffi-" + electronPlatformName + "-" + cpu;
-  if (
-    !existsSync(
-      join(
-        root,
-        "app.asar.unpacked",
-        "node_modules",
-        "@koromix",
-        name,
-        electronPlatformName + "_" + cpu,
-        "koffi.node",
-      ),
-    )
-  )
+  const binding = join(
+    root,
+    "app.asar.unpacked",
+    "node_modules",
+    "@koromix",
+    name,
+    electronPlatformName + "_" + cpu,
+    "koffi.node",
+  );
+  if (!existsSync(binding))
     throw Error(
       "Missing " +
         name +
         ". Install dependencies on the target platform before packaging.",
     );
+  if (electronPlatformName === "win32") {
+    for (const file of [
+      join(root, "..", "Opensky.exe"),
+      binding,
+      join(root, "llama", "llama-server.exe"),
+      ...require("../app/whisper")
+        .programs("win32", cpu)
+        .map((file) => join(root, "whisper", file)),
+    ]) {
+      const fd = openSync(file, "r");
+      try {
+        const header = Buffer.alloc(4096);
+        const size = readSync(fd, header);
+        verifyMachine(header.subarray(0, size), cpu);
+      } catch (error) {
+        throw Error(file + " - " + error.message);
+      } finally {
+        closeSync(fd);
+      }
+    }
+  }
 }

@@ -75,6 +75,7 @@ function google(key, model, preferences, tool = baseTool) {
     },
     read(e) {
       const content = e.serverContent;
+      const parts = content?.modelTurn?.parts;
       return {
         ready: !!e.setupComplete,
         resume: e.sessionResumptionUpdate,
@@ -87,6 +88,16 @@ function google(key, model, preferences, tool = baseTool) {
         interrupted: content?.interrupted,
         cancelled: e.toolCallCancellation?.ids,
         delta: content?.outputTranscription?.text,
+        visible: Array.isArray(parts)
+          ? parts
+              .filter(
+                (part) =>
+                  typeof part?.text === "string" &&
+                  (part.thought === undefined || part.thought === false),
+              )
+              .map((part) => part.text)
+              .join("")
+          : "",
         calls: e.toolCall?.functionCalls,
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",

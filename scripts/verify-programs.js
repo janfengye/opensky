@@ -6,9 +6,9 @@ const { program } = require("../app/on-device");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
 // nothing left over from an earlier build can ship.
-function verifyPrograms(root, platform, digest = modelDigest) {
+function verifyPrograms(root, platform, arch, digest = modelDigest) {
   const folders = {
-    whisper: files(platform),
+    whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
   };
   for (const [name, expected] of Object.entries(folders)) {
@@ -26,4 +26,19 @@ function verifyPrograms(root, platform, digest = modelDigest) {
   if (createHash("sha256").update(data).digest("hex") !== digest)
     throw Error("The packaged speech model does not match its checksum.");
 }
-module.exports = { verifyPrograms };
+// ARM Windows can launch x64 programs under emulation. A successful launch
+// alone cannot tell us that the local inference engines are native.
+function verifyMachine(header, arch) {
+  const offset = header.length >= 64 ? header.readUInt32LE(0x3c) : 0;
+  const expected = { x64: 0x8664, arm64: 0xaa64 }[arch];
+  if (
+    !expected ||
+    offset < 64 ||
+    offset + 6 > header.length ||
+    header.readUInt16LE(0) !== 0x5a4d ||
+    header.readUInt32LE(offset) !== 0x4550 ||
+    header.readUInt16LE(offset + 4) !== expected
+  )
+    throw Error("Expected a native Windows " + arch + " binary.");
+}
+module.exports = { verifyPrograms, verifyMachine };

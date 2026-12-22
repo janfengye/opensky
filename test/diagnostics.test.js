@@ -38,6 +38,35 @@ test("a failed probe cannot mask another result or leak a raw error", async () =
   );
   assert.doesNotMatch(JSON.stringify(rows), /private/);
 });
+test("Linux capture failures do not report a missing permission when the check ran", async () => {
+  for (const capture of [
+    () => false,
+    () => {
+      throw new Error("private capture error");
+    },
+  ]) {
+    const [screen, display] = await computerCheck({
+      ...sample,
+      platform: "linux",
+      capture,
+    });
+    assert.deepEqual(screen, {
+      name: "Screen capture",
+      ok: false,
+      detail: "Opensky couldn’t see the screen.",
+    });
+    assert.equal(display.ok, true);
+  }
+});
+test("macOS capture failures still point to screen access", async () => {
+  const [screen] = await computerCheck({
+    ...sample,
+    platform: "darwin",
+    capture: () => false,
+  });
+  assert.equal(screen.ok, false);
+  assert.equal(screen.detail, "Turn on screen access and reopen Opensky.");
+});
 test("Windows capture failures point to the Windows screen capture settings", async () => {
   const [screen] = await computerCheck({
     ...sample,

@@ -159,19 +159,21 @@ On Mac and Windows, Opensky has its own blue pointer. It shows where Opensky is 
 - **A request to hover** moves your real pointer and leaves it there, because a menu closes when the pointer leaves.
 - **Typing in another app** can continue during a voice request. Opensky can read, point or press a visible button directly. If it needs the keyboard or would have to move your mouse, it pauses. Opening the bar during work also pauses it.
 
-**Using two screens.** Place the editor in the middle of the display you want Opensky to work on. In **Settings → More → Screen to share until you quit**, choose that display. Leave the editor visible, click into your notes on the other screen and ask “Click the Play button”. Opensky checks the button and its window again before pressing it. If it needs focus, click the editor and choose **Carry on**. The setting also controls screenshots, live sharing and recordings. Changing it stops the current session. The next launch starts on the main screen.
+**Using two screens.** On Mac, Windows and X11, Opensky works on the display with the window you’re using. Live video can switch screens as you change windows between requests. Moving your pointer alone leaves it where it is.
+
+To let it work on one screen while you type on the other, or to keep your notes private, place the video editor in the middle of the display you want Opensky to work on. In **Settings → More → Screen to share until you quit**, choose that display. Leave the editor visible, click into your notes on the other screen and ask “Click the Play button”. Opensky checks the button and its window again before pressing it. If it needs focus, click the editor and choose **Carry on**. The setting also controls screenshots, live sharing and recordings. Changing it stops the current session. Choose **The screen I’m using** or quit and reopen Opensky to follow your windows again.
 
 To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
 
 ### Linux
 
-On Linux, Opensky drives your real pointer, so moving the mouse pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
+On Linux, Opensky drives your real pointer. You can move the mouse while it thinks or types. Before a click or a scroll it waits up to 5 seconds until the pointer has rested for a quarter of a second. Moving the mouse during the click pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
 
 | Setting | When to use it |
 | --- | --- |
-| Easily | The default. Pauses beyond 5 logical pixels during actions or 6 while waiting for a model. |
-| Normal | Allows up to 10 logical pixels of movement. |
-| Less | Allows up to 16 logical pixels during an action. While waiting for a model, it also follows slow drift up to 25 pixels per second, with a hard stop beyond 64 pixels from the starting point. |
+| Easily | The default. Pauses beyond 5 logical pixels during a click. Before it, 6 pixels count as movement. |
+| Normal | Allows up to 10 logical pixels in both cases. |
+| Less | Allows up to 16 logical pixels in both cases. Before a click, slow drift up to 25 pixels per second doesn’t count as movement either, up to 64 pixels. |
 
 ## Capture the screen
 

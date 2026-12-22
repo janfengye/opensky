@@ -36,6 +36,63 @@ test("null or non-JSON gateway responses report clean provider errors", async ()
   assert.equal(errors[1], "Invalid response from Custom gateway.");
 });
 
+test("a correction arrives with the request it interrupts", async () => {
+  const errors = [],
+    answers = [],
+    sent = [];
+  const held = Promise.withResolvers();
+  const client = makeClient(async (_, { body }) => {
+    sent.push(JSON.parse(body).messages);
+    if (sent.length === 1) return held.promise;
+    return Response.json({
+      choices: [{ message: { content: "It’s green now." } }],
+    });
+  }, errors);
+  client.done = (text) => answers.push(text);
+  const first = client.ask("Make the chart red");
+  await new Promise(setImmediate);
+  client.interrupt();
+  held.reject(new DOMException("stopped", "AbortError"));
+  await first;
+  await client.ask("No, make it green");
+  const words = ({ content }) => content[0]?.text ?? content;
+  assert.deepEqual(sent[1].slice(1).map(words), [
+    "Make the chart red",
+    "The user interrupted this before it was finished. Some of it may be done. Continue it only if the next request is about it.",
+    "No, make it green",
+  ]);
+  // Nothing is under way now, so another interruption adds nothing.
+  const { length } = client.history;
+  client.interrupt();
+  assert.equal(client.history.length, length);
+  assert.deepEqual(answers, ["It’s green now."]);
+  assert.deepEqual(errors, []);
+});
+
+test("a correction of an interrupted request can still act on the screen", async () => {
+  const sent = [];
+  const held = Promise.withResolvers();
+  const client = makeClient(async (_, { body }) => {
+    sent.push(JSON.parse(body));
+    if (sent.length === 1) return held.promise;
+    return Response.json({
+      choices: [{ message: { content: "It’s green now." } }],
+    });
+  }, []);
+  client.done = () => {};
+  const first = client.ask("Make the chart red");
+  await new Promise(setImmediate);
+  client.interrupt();
+  held.reject(new DOMException("stopped", "AbortError"));
+  await first;
+  await client.ask("No, I meant green");
+  assert.ok(sent[1].tools);
+  assert.ok(sent[1].messages.at(-1).content.some((c) => c.image_url));
+  // After an answer the same words are about the conversation again.
+  await client.ask("No, I meant green");
+  assert.equal(sent[2].tools, undefined);
+});
+
 test("truncated JSON text never reaches the final answer or history", async () => {
   const errors = [],
     answers = [];
@@ -336,4 +393,22 @@ test("a stream that outlasts the request deadline reports a timeout", async () =
   client.tr = (text, values) => translate("zh-Hans", text, values);
   await client.ask("What is on screen?");
   assert.deepEqual(errors, ["Custom gateway 响应超时。请重试。"]);
+});
+
+test("a server's own error never blames the model", async () => {
+  for (const [status, message] of [
+    [500, "Custom gateway returned 500."],
+    [503, "Custom gateway returned 503."],
+    [404, "Custom gateway returned 404. Check model availability."],
+  ]) {
+    const errors = [];
+    let calls = 0;
+    const client = makeClient(async () => {
+      calls++;
+      const error = { message: "private tool arguments" };
+      return Response.json({ error }, { status });
+    }, errors);
+    await client.ask("What is on screen?");
+    assert.deepEqual([calls, errors], [1, [message]]);
+  }
 });

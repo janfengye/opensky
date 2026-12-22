@@ -185,7 +185,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Nearly every click needed approval, so people would stop reading | Asks only when a mistake would cost something |
 | While waiting for approval, Opensky stopped listening | Say “Allow” or the other button |
 | “No” at a system prompt left people stuck | Every refusal has its own way back |
-| A 360 by 62 bar covered what people were working on | 240 by 42, wider only when you point at it |
+| A 360 by 62 bar covered what people were working on | 240 by 42, wider when you type. Pointing at the microphone keeps it in place |
 | On Windows, only in the tray. On a Mac, always in two places | People choose |
 | 18 text sizes and 26 corner sizes | 7 and 7, from the tokens |
 | White text on two blues that were too light to read | One darker `accent` for anything with words |

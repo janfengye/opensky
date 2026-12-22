@@ -76,7 +76,7 @@ Open Opensky and follow setup. It tries your microphone, helps you choose an AI,
 
 Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) or choose **Ask Opensky** from the menu bar or tray. If Opensky isn’t listening yet, press the microphone. Typing in the bar stops listening. Drag the bar to move it. Point at it to see the settings button. If another app already uses the shortcut, press a new one under **Settings → Shortcut**.
 
-On Mac and Windows, choose **Settings → More → Screen to share until you quit** to use a second display. You can [keep typing in another app](docs/commands.md#your-mouse-and-opensky) while Opensky reads the screen or presses a supported button.
+With several displays, Opensky works on the one you’re using. To keep it on one, choose **Settings → More → Screen to share until you quit**. You can [keep typing in another app](docs/commands.md#your-mouse-and-opensky) while Opensky reads the screen or presses a supported button.
 
 To have Opensky ready when you sign in, turn on **Settings → Open at login**. It starts quietly and waits for the shortcut. Starting at login doesn’t turn on the microphone or screen sharing, and Opensky doesn’t listen until you open the bar. To close it completely, choose **Quit Opensky** in the menu bar or tray.
 

@@ -460,16 +460,19 @@ function openHelper(start) {
   );
 }
 
+const maxStartupFailures = 3;
+
 function createAdapter(
   start = process.platform === "win32" && spawn,
-  { timeout = 1850, reader, names } = {},
+  { timeout = 1850, reader, names, startup = { failures: 0 } } = {},
 ) {
   function run(method, options) {
     const { window, control, signal, check } = options ?? {};
     const reading = method === "snapshot",
       press = method === "press";
     const failure = reading ? null : false;
-    if (!start || signal?.aborted) return Promise.resolve(failure);
+    if (!start || signal?.aborted || startup.failures >= maxStartupFailures)
+      return Promise.resolve(failure);
     const request = { self: process.pid };
     if (reading && options?.named === true) {
       // Keep long local walks off the keyboard helper. A separate display
@@ -513,9 +516,12 @@ function createAdapter(
         confirmed = false,
         result,
         done = false;
-      const finish = (value) => {
+      const finish = (value, failed = false) => {
         if (done) return;
         done = true;
+        // The same failure can close both pipes and the process. Count it
+        // once. Cancelling a request or reaching its deadline doesn't count.
+        if (failed && !ready && !signal?.aborted) startup.failures++;
         clearTimeout(timer);
         clearTimeout(ready);
         signal?.removeEventListener("abort", cancel);
@@ -523,6 +529,7 @@ function createAdapter(
         resolve(value);
       };
       const cancel = () => finish(failure);
+      const broken = () => finish(failure, true);
       // Starting PowerShell takes about a second, and longer on a slow computer.
       // If it wasn't ready in time, that doesn't mean the control changed, so
       // the caller is told: "late" for a check, "unsent" for a press. That's
@@ -530,23 +537,23 @@ function createAdapter(
       // that keeps it waiting is a different matter and counts as a no.
       const unknown = reading ? null : press ? "unsent" : "late";
       let ready, stuck;
-      const late = () =>
-        finish(confirmed || checking || stuck ? failure : unknown);
+      const late = (error) => {
+        if (error?.code === "EACCES" || error?.code === "EPERM")
+          return broken();
+        finish(confirmed || checking || stuck ? failure : unknown, !!error);
+      };
       const deadline = performance.now() + timeout;
       const timer = setTimeout(late, timeout);
       try {
         child = openHelper(start);
         signal?.addEventListener("abort", cancel, { once: true });
         child.once("error", late);
-        child.stdin.once("error", cancel);
-        child.stdout.once("error", cancel);
-        child.once("close", (code) =>
-          finish(
-            code === 0 && result !== undefined && !buffer && !signal?.aborted
-              ? result
-              : failure,
-          ),
-        );
+        child.stdin.once("error", broken);
+        child.stdout.once("error", broken);
+        child.once("close", (code) => {
+          if (code !== 0 || result === undefined || buffer) return broken();
+          finish(signal?.aborted ? failure : result);
+        });
         child.stdout.setEncoding("utf8").on("data", async (chunk) => {
           if (done) return;
           buffer += chunk;
@@ -557,6 +564,7 @@ function createAdapter(
           )
             return cancel();
           if (!ready && /^"ready"\r?\n/.test(buffer)) {
+            startup.failures = 0;
             buffer = buffer.replace(/^"ready"\r?\n/, "");
             ready = setTimeout(() => (stuck = true), 600);
           }
@@ -596,7 +604,7 @@ function createAdapter(
         if (press) child.stdin.write(line);
         else child.stdin.end(line);
       } catch {
-        cancel();
+        broken();
       }
     });
   }
@@ -639,12 +647,10 @@ function windowsFocus(value) {
 function createKeys(
   start = process.platform === "win32" && spawn,
   idle = 600_000,
+  startup = { failures: 0 },
 ) {
   let helper,
-    count = 0,
-    // How often it left without a single answer, such as where PowerShell isn't
-    // allowed. Starting it again and again wouldn't help.
-    failures = 0;
+    count = 0;
   function close(old = helper) {
     if (!old) return;
     if (helper === old) helper = undefined;
@@ -655,14 +661,13 @@ function createKeys(
   }
   function open() {
     if (helper) return helper;
-    if (failures >= 3) throw Error("The keyboard helper doesn’t start.");
     const current = (helper = {
       child: openHelper(start),
       waiting: new Map(),
       buffer: "",
     });
     const gone = () => {
-      if (helper === current && !current.ready) failures++;
+      if (helper === current && !current.ready) startup.failures++;
       close(current);
     };
     current.gone = gone;
@@ -671,6 +676,7 @@ function createKeys(
     child.stdin.once("error", gone);
     child.stdout.once("error", gone);
     child.stdout.setEncoding("utf8").on("data", (chunk) => {
+      if (helper !== current) return;
       current.buffer += chunk;
       const lines = current.buffer.split("\n");
       current.buffer = lines.pop();
@@ -683,8 +689,10 @@ function createKeys(
       for (const line of lines)
         try {
           const reply = JSON.parse(line);
-          current.ready = true;
-          failures = 0;
+          if (!current.ready && current.waiting.has(reply.id)) {
+            current.ready = true;
+            startup.failures = 0;
+          }
           current.waiting.get(reply.id)?.(reply);
         } catch {
           return gone();
@@ -694,12 +702,18 @@ function createKeys(
     return current;
   }
   function ask(request, signal) {
-    if (!start || signal?.aborted) return Promise.resolve(null);
+    if (
+      !start ||
+      signal?.aborted ||
+      (!helper && startup.failures >= maxStartupFailures)
+    )
+      return Promise.resolve(null);
     return new Promise((resolve) => {
       let current;
       try {
         current = open();
       } catch {
+        startup.failures++;
         helper = undefined;
         return resolve(null);
       }

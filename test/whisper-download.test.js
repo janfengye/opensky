@@ -5,7 +5,7 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { compileFunction } = require("node:vm");
 const { model } = require("../app/whisper");
-const { digest } = require("../scripts/native-build");
+const { digest, serverBuilds } = require("../scripts/native-build");
 
 // Run the Windows build entry point with a fixture model and no network,
 // clock delays or compiler. Resolve only when the build reaches compilation.
@@ -40,6 +40,7 @@ function build(t, replies, cached) {
         os: "win",
         folder: () => output,
         digest,
+        serverBuilds: (target) => serverBuilds(target, "win32", "x64"),
         compile: resolve,
       },
       "node:timers/promises": { setTimeout: async (ms) => waits.push(ms) },

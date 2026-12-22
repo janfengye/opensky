@@ -571,14 +571,15 @@ test("a maximized Windows window can have invisible borders outside the shared d
     for (const [answer, expected] of [
       [maximized, false],
       [{ ...focus, frame: display }, false],
-      // Missing evidence, different outer bounds, an outlying field or a
-      // visible window straddling displays still mean an ambiguous target.
-      [{ ...focus, frame: outer }, null],
-      [{ ...maximized, visible: null }, null],
-      [{ ...maximized, outer: { ...outer, x: -19 } }, null],
+      // A window can hang over the edge a little, as on a single display. The
+      // box with the keys can't, and neither can half of the window.
+      [{ ...focus, frame: outer }, false],
+      [{ ...maximized, visible: null }, false],
+      [{ ...maximized, outer: { ...outer, x: -19 } }, false],
+      [{ ...maximized, visible: { ...visible, x: -1 } }, false],
       [{ ...maximized, field: { ...focus.field, x: -1 } }, null],
-      [{ ...maximized, visible: { ...visible, x: -1 } }, null],
-      [{ ...maximized, visible: { ...visible, width: 0 } }, null],
+      [{ ...focus, frame: { ...visible, x: 2000 }, field: null }, null],
+      [{ ...focus, frame: { ...visible, x: 1900 }, field: null }, false],
       [{ ...maximized, frame: null }, null],
       [null, null],
       [{ ...focus, frame: { ...display, x: 3840 }, field: null }, true],
@@ -817,6 +818,70 @@ test("Windows stops starting a helper that never answers", async () => {
   }
   assert.equal(children.length, 3);
   adapter.dispose();
+});
+
+test("Windows limits repeated early failures across focus, search and one-shot checks", async () => {
+  for (const reason of ["exit", "throw", "denied"]) {
+    let attempts = 0;
+    const startup = { failures: 0 };
+    const start = () => {
+      attempts++;
+      if (reason === "throw") throw Error("Could not start");
+      const child = bridge();
+      queueMicrotask(() => {
+        if (reason === "denied")
+          child.emit("error", Object.assign(Error(), { code: "EACCES" }));
+        child.close(1);
+      });
+      return child;
+    };
+    const reader = createKeys(start, undefined, startup);
+    const adapter = createAdapter(start, {
+      startup,
+      reader,
+      names: createKeys(start, 30_000, startup),
+    });
+    assert.equal(await reader.warm(), false);
+    assert.equal(await adapter.snapshot({ named: true }), null);
+    assert.equal(await adapter.snapshot(), null);
+    assert.equal(await adapter.matches(target), false);
+    assert.equal(await adapter.press(target), false);
+    assert.equal(await reader.warm(), false);
+    assert.equal(attempts, 3, reason);
+  }
+});
+
+test("Windows counts failed starts once and excludes Stop and an unavailable target", async () => {
+  const children = [];
+  const adapter = createAdapter(() => {
+    const child = bridge();
+    children.push(child);
+    return child;
+  });
+  for (const result of ["fail", "fail", "cancel", "ready", "fail", "ready"]) {
+    const stop = new AbortController();
+    const before = children.length;
+    const request = adapter.snapshot({ signal: stop.signal });
+    assert.equal(children.length, before + 1, result);
+    const child = children.at(-1);
+    if (result === "cancel") stop.abort();
+    if (result === "ready") child.stdout.write('"ready"\r\n');
+    if (result === "fail") child.stdin.emit("error", Error("pipe closed"));
+    child.close(1);
+    assert.equal(await request, null);
+  }
+});
+
+test("a denied Windows helper launch never authorizes a pointer fallback", async () => {
+  for (const code of ["EACCES", "EPERM"]) {
+    for (const method of ["matches", "press"]) {
+      const child = bridge();
+      const result = child.adapter[method](target);
+      child.emit("error", Object.assign(Error(), { code }));
+      assert.equal(await result, false);
+      assert.equal(child.lines.length, 1);
+    }
+  }
 });
 
 test("Windows reuses its named search helper but reads a fresh window for every workflow check", async () => {

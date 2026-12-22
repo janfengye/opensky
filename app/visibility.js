@@ -227,6 +227,19 @@ function letGo(win, target, focus, platform = process.platform) {
   return true;
 }
 
+// Windows can refuse to give the bar the keyboard, such as while Start is open.
+// Electron says it has it all the same. Nobody can type in it then, so it's no
+// takeover. Without any window in front, it's too early to say.
+function trueFocus(win, active) {
+  const handle = win.getNativeWindowHandle().readBigUInt64LE();
+  const says = win.isFocused.bind(win);
+  win.isFocused = () => {
+    if (!says()) return false;
+    const front = active();
+    return !front || front === handle;
+  };
+}
+
 // A window can be painted, and shown, before its scripts run. What the app says
 // until then waits here, or it would be lost.
 function mail(page) {
@@ -246,5 +259,6 @@ module.exports = {
   letGo,
   mail,
   onTop,
+  trueFocus,
   watchActiveWindow,
 };

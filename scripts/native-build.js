@@ -40,18 +40,46 @@ const mac = [
   "-DGGML_METAL_EMBED_LIBRARY=ON",
 ];
 // A clean Windows install has no Visual C++ runtime, so link it in.
-const windows = [
-  "-A",
-  arch === "arm64" ? "ARM64" : "x64",
-  "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
-  "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
-];
+function windowsOptions(cpu) {
+  // With GGML_NATIVE off, ggml's ARM backend requires Clang. Do not enable
+  // host-specific instructions just to let MSVC build it.
+  if (cpu !== "x64" && cpu !== "arm64") throw Error("Unsupported Windows CPU.");
+  return [
+    "-A",
+    cpu === "arm64" ? "ARM64" : "x64",
+    ...(cpu === "arm64" ? ["-T", "ClangCL"] : []),
+    "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
+  ];
+}
+
+function serverBuilds(target, system = platform, cpu = arch) {
+  if (system !== "win32") return { [target]: [] };
+  const file = target + ".exe";
+  if (cpu === "arm64") return { [file]: [] };
+  const builds = { [file]: ["-DGGML_AVX2=ON"] };
+  if (target === "whisper-server") {
+    // Older x64 PCs can fall back after an unsupported instruction.
+    builds["whisper-server-compat.exe"] = [
+      "-DGGML_AVX=OFF",
+      "-DGGML_AVX2=OFF",
+      "-DGGML_BMI2=OFF",
+      "-DGGML_FMA=OFF",
+      "-DGGML_F16C=OFF",
+    ];
+  }
+  return builds;
+}
 
 // builds: what to call each program and the flags it needs.
 function compile({ name, source, target, flags, builds, output }) {
   const options = [
     ...shared,
-    ...(platform === "win32" ? windows : platform === "darwin" ? mac : []),
+    ...(platform === "win32"
+      ? windowsOptions(arch)
+      : platform === "darwin"
+        ? mac
+        : []),
     "-DOPENSKY_TARGET=" + target,
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
@@ -121,4 +149,12 @@ function folder(name) {
   fs.mkdirSync(output, { recursive: true });
   return output;
 }
-module.exports = { compile, folder, digest, os, platform };
+module.exports = {
+  compile,
+  folder,
+  digest,
+  os,
+  platform,
+  windowsOptions,
+  serverBuilds,
+};

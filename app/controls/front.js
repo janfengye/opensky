@@ -140,11 +140,16 @@ function frontApp(platform = process.platform) {
   }
 }
 // macOS brings Opensky forward when somebody clicks in one of its windows, even
-// in one that can't take the keyboard. After “Allow”, the keys would then go to
-// the bar. Give them back to the app the person was in. Opensky still checks
-// that it's the app from the question before it does anything.
-function bringForward(pid) {
+// in one that can't take the keyboard, and when it starts. It stays there after
+// the bar lets go of the keyboard, so typed text would go nowhere. Give the keys
+// back to the app the person was in. Opensky still checks where they would go
+// before it does anything.
+//
+// macOS only lets the app in front pass that on. After two quick clicks it can
+// take Opensky for another one, so `insist` asks the way a screen reader does.
+function bringForward(pid, insist) {
   const ffi = require("koffi");
+  if (insist) return insistForward(ffi, pid);
   const lib = ffi.load("/usr/lib/libobjc.A.dylib");
   const find = lib.func("void *objc_getClass(const char *)");
   const name = lib.func("void *sel_registerName(const char *)");
@@ -159,36 +164,87 @@ function bringForward(pid) {
     name("runningApplicationWithProcessIdentifier:"),
     pid,
   );
-  if (app) activate(app, name("activateWithOptions:"), 0);
+  return !!app && activate(app, name("activateWithOptions:"), 0);
 }
-function keepFront({
-  read = frontApp,
-  activate = bringForward,
-  own = process.pid,
-  delay = wait,
-} = {}) {
-  let last = null;
-  const look = () => {
-    const app = read();
-    if (app?.pid && app.pid !== own) last = app.pid;
-  };
-  look();
-  const timer = setInterval(look, 100);
+function insistForward(ffi, pid) {
+  const lib = ffi.load(
+    "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
+  );
+  const create = lib.func("void *AXUIElementCreateApplication(int)");
+  const limit = lib.func("int AXUIElementSetMessagingTimeout(void *, float)");
+  const set = lib.func(
+    "int AXUIElementSetAttributeValue(void *, void *, void *)",
+  );
+  const release = lib.func("void CFRelease(void *)");
+  const text = lib.func(
+    "void *CFStringCreateWithCString(void *, const char *, uint32_t)",
+  );
+  const yes = ffi.decode(lib.symbol("kCFBooleanTrue", "void *"), "void *");
+  const app = create(pid);
+  if (!app) return false;
+  const key = text(null, "AXFrontmost", 0x08000100);
+  try {
+    limit(app, 0.25);
+    return set(app, key, yes) === 0;
+  } finally {
+    release(key);
+    release(app);
+  }
+}
+class LastApp {
+  // `top` finds the app whose window is on top. It's asked only if the last app
+  // is unknown, as right after a start, or gone.
+  constructor({
+    read = frontApp,
+    top = () => null,
+    activate = bringForward,
+    own = process.pid,
+    delay = wait,
+  } = {}) {
+    Object.assign(this, { read, top, activate, own, delay });
+    this.look();
+  }
+  get forward() {
+    return this.read()?.pid === this.own;
+  }
+  look() {
+    const app = this.read();
+    if (app?.pid && app.pid !== this.own) this.pid = app.pid;
+  }
+  // Resolves to whether another app has been in front for a while. macOS can
+  // bring Opensky forward a moment after the click, so look `quiet` times.
+  async restore(signal, quiet) {
+    for (let i = 0, calm = 0, asked = 0; i < 40 && !signal.aborted; i++) {
+      calm = this.forward ? 0 : calm + 1;
+      if (calm >= quiet) return true;
+      const insist = !calm && asked++ > 2;
+      if (!calm && !(this.pid && this.activate(this.pid, insist))) {
+        this.pid = this.top();
+        if (!this.pid) return false;
+        this.activate(this.pid, insist);
+      }
+      await this.delay(20);
+    }
+    return false;
+  }
+}
+// The same for a question. Whatever is in front while it's open counts.
+function keepFront(options) {
+  const last = new LastApp(options);
+  const timer = setInterval(() => last.look(), 100);
   const stop = () => clearInterval(timer);
   return {
     stop,
     async restore(signal) {
       stop();
-      // The click arrives a moment before macOS brings Opensky forward, so
-      // wait until it hasn't happened for a while.
-      for (let i = 0, calm = 0; i < 40 && calm < 8; i++) {
-        if (signal.aborted) return;
-        const forward = read()?.pid === own;
-        calm = forward ? 0 : calm + 1;
-        if (forward && last) activate(last);
-        await delay(20);
-      }
+      await last.restore(signal, 8);
     },
   };
 }
-module.exports = { keepFront, frontApp, frontWindow, settledWindow };
+module.exports = {
+  keepFront,
+  LastApp,
+  frontApp,
+  frontWindow,
+  settledWindow,
+};

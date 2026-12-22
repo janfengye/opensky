@@ -5,15 +5,25 @@ const assert = require("node:assert/strict");
 // in its own process, so the platform override stays here.
 Object.defineProperty(process, "platform", { value: "win32" });
 const sent = [];
-const geometry = {};
+const geometry = {
+  GetSystemMetrics: (index) => [-2560, -720, 4480, 2160][index - 76],
+  ClipCursor: () => 1,
+  GetWindowRect: () => 0,
+  DwmGetWindowAttribute: () => 1,
+  IsWindowVisible: () => 1,
+  IsIconic: () => 0,
+  GetClassNameW: () => 1,
+};
 const user32 = {
   func: (signature) =>
-    /GetCursorPos|MonitorFromRect|GetMonitorInfoW/.test(signature)
+    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId/.test(
+      signature,
+    )
       ? (...args) => geometry[signature.match(/\w+(?=\()/)[0]](...args)
       : signature.includes("SendInput")
         ? (count, input) => {
             sent.push(Buffer.from(input));
-            return count;
+            return geometry.sent ?? count;
           }
         : () => 1,
 };
@@ -29,6 +39,176 @@ const events = () =>
   sent
     .splice(0)
     .map((b) => ({ vk: b.readUInt16LE(8), flags: b.readUInt32LE(12) }));
+
+test("the taskbar and its icons are never a window to go back to, nor one that closed", (t) => {
+  let name = "";
+  t.mock.method(geometry, "GetClassNameW", (window, out, size) => {
+    assert(out.length >= size * 2);
+    // Windows cuts off a longer name and leaves room for the end.
+    const text = window ? name.slice(0, size - 1) : "";
+    out.write(text + "\0", "utf16le");
+    return text.length;
+  });
+  for (const [className, passes] of [
+    ["Shell_TrayWnd", true],
+    ["Shell_SecondaryTrayWnd", true],
+    ["NotifyIconOverflowWindow", true],
+    ["TopLevelWindowForOverflowXamlIsland", true],
+    ["Notepad", false],
+    ["Chrome_WidgetWin_1", false],
+    ["Progman", false],
+  ]) {
+    name = className;
+    assert.equal(driver.passing(1n), passes, className);
+  }
+  assert.equal(driver.passing(null), false);
+  for (const [visible, minimized, standing] of [
+    [1, 0, true],
+    [0, 0, false],
+    [1, 1, false],
+  ]) {
+    t.mock.method(geometry, "IsWindowVisible", () => visible);
+    t.mock.method(geometry, "IsIconic", () => minimized);
+    assert.equal(driver.standing(1n), standing);
+    assert.equal(driver.standing(null), false);
+  }
+  // Start and Windows Search stay around while nobody can see them.
+  t.mock.method(geometry, "IsWindowVisible", () => 1);
+  t.mock.method(geometry, "IsIconic", () => 0);
+  t.mock.method(geometry, "DwmGetWindowAttribute", (_, kind, out, size) => {
+    assert.deepEqual([kind, size], [14, 4]);
+    out.writeUInt32LE(2);
+    return 0;
+  });
+  assert.equal(driver.cloaked(1n), true);
+  assert.equal(driver.standing(1n), false);
+  assert.equal(driver.cloaked(null), false);
+});
+
+test("without a window to go back to, it's the one people see on top", (t) => {
+  const tool = 0x80,
+    noActivate = 0x08000000,
+    topmost = 8;
+  // From the front to the back.
+  const windows = [
+    { name: "Shell_TrayWnd", style: topmost },
+    { name: "Chrome_WidgetWin_1", pid: process.pid },
+    { name: "Overlay", style: topmost | tool },
+    { name: "Windows.UI.Core.CoreWindow" },
+    { name: "Hidden", visible: 0 },
+    { name: "Minimized", minimized: 1 },
+    { name: "OtherDesktop", cloaked: 2 },
+    { name: "Palette", style: tool },
+    { name: "Keyboard", style: noActivate },
+    { name: "Notepad" },
+    { name: "Explorer" },
+    { name: "Progman" },
+  ];
+  const at = (window) => windows[Number(window) - 1];
+  const next = (i) => (windows[i] ? BigInt(i + 1) : null);
+  const mock = (name, run) => t.mock.method(geometry, name, run);
+  geometry.GetTopWindow =
+    geometry.GetWindow =
+    geometry.GetWindowLongW =
+    geometry.GetWindowThreadProcessId =
+      () => 0;
+  mock("GetTopWindow", (parent) => (assert.equal(parent, null), next(0)));
+  mock("GetWindow", (window, which) => {
+    assert.equal(which, 2);
+    return next(Number(window));
+  });
+  mock("GetWindowLongW", (window, index) => {
+    assert.equal(index, -20);
+    return at(window).style ?? 0;
+  });
+  mock("GetWindowThreadProcessId", (window, out) => {
+    out.writeUInt32LE(at(window).pid ?? 1);
+    return 1;
+  });
+  mock("IsWindowVisible", (window) => at(window).visible ?? 1);
+  mock("IsIconic", (window) => at(window).minimized ?? 0);
+  mock("DwmGetWindowAttribute", (window, _, out) => {
+    out.writeUInt32LE(at(window).cloaked ?? 0);
+    return 0;
+  });
+  mock("GetClassNameW", (window, out) => {
+    out.write(at(window).name + "\0", "utf16le");
+    return at(window).name.length;
+  });
+  assert.equal(driver.latest(), 10n);
+  // Only the desktop is left.
+  windows.splice(9, 2);
+  assert.equal(driver.latest(), null);
+});
+
+test("Windows input failure hands back control without assuming the app is elevated", (t) => {
+  const { trouble } = require("../app/trouble");
+  t.after(() => {
+    delete geometry.sent;
+    sent.length = 0;
+  });
+  for (const [count, act] of [
+    [0, () => driver.press("enter")],
+    [1, () => driver.click({ x: 1, y: 1 }, "left", 1)],
+  ]) {
+    geometry.sent = count;
+    assert.throws(act, (error) => {
+      const page = trouble(error.message, {
+        connection: "chatgpt",
+        platform: "win32",
+        tr: (text) => text,
+      });
+      assert.equal(page.title, "Windows blocked this step");
+      assert.match(page.text, /Check the result/);
+      assert.equal(page.left.act, "dismiss");
+      assert.equal(page.right.act, "carry");
+      return true;
+    });
+    assert.equal(sent.splice(0).length, 1);
+  }
+});
+
+test("a Windows click on a second display needs the borrowed pointer held on the target", (t) => {
+  const target = { x: -1280, y: -100 };
+  const clips = [];
+  let allowed = false;
+  t.mock.method(geometry, "ClipCursor", (area) => {
+    clips.push(area && [0, 4, 8, 12].map((i) => area.readInt32LE(i)));
+    return Number(allowed);
+  });
+  let actual = { x: 20, y: 40 };
+  geometry.GetCursorPos = (point) => {
+    point.writeInt32LE(actual.x);
+    point.writeInt32LE(actual.y, 4);
+    return 1;
+  };
+  const attempt = () => {
+    try {
+      driver.pin(target);
+      driver.click(target, "left", 1);
+    } finally {
+      driver.unpin();
+    }
+  };
+  assert.throws(attempt, /target changed/);
+  assert.equal(clips.length, 1);
+  allowed = true;
+  assert.throws(attempt, /target changed/);
+  assert.equal(sent.length, 0);
+  actual = target;
+  attempt();
+  assert.deepEqual(clips.slice(-2), [[-1280, -100, -1279, -99], null]);
+  assert.equal(sent.length, 1);
+  const event = sent.pop();
+  assert.equal(
+    Math.floor((event.readInt32LE(8) * 4480) / 65536) - 2560,
+    target.x,
+  );
+  assert.equal(
+    Math.floor((event.readInt32LE(12) * 2160) / 65536) - 720,
+    target.y,
+  );
+});
 
 test("the monitor and cursor use signed pixel coordinates and reject stale display bounds", () => {
   const estimate = { x: -2561, y: 0, width: 2561, height: 1440 };
@@ -70,6 +250,34 @@ test("the monitor and cursor use signed pixel coordinates and reject stale displ
   assert.throws(() => driver.monitorPixels(estimate, 1.5), /Display changed/);
   geometry.GetCursorPos = () => 0;
   assert.throws(() => driver.cursorPixels(), /pointer|target/i);
+});
+
+test("a maximized window ends at the edge of its display", (t) => {
+  const write = (rect, sides) => {
+    sides.forEach((side, i) => rect.writeInt32LE(side, i * 4));
+    return 1;
+  };
+  t.after(() => {
+    geometry.GetWindowRect = () => 0;
+    geometry.DwmGetWindowAttribute = () => 1;
+  });
+  // Windows adds an invisible border that reaches the next display.
+  geometry.GetWindowRect = (_, rect) => write(rect, [-8, -8, 1928, 1048]);
+  geometry.DwmGetWindowAttribute = (_, attribute, rect, size) => {
+    assert.deepEqual([attribute, size], [9, 16]);
+    write(rect, [0, 0, 1920, 1040]);
+    return 0;
+  };
+  const seen = { x: 0, y: 0, width: 1920, height: 1040 };
+  assert.deepEqual(driver.frameOf({}), seen);
+  // Without a sensible answer, the outer frame still says which display it is.
+  const outer = { x: -8, y: -8, width: 1936, height: 1056 };
+  geometry.DwmGetWindowAttribute = () => 0;
+  assert.deepEqual(driver.frameOf({}), outer);
+  geometry.DwmGetWindowAttribute = () => -2147024809;
+  assert.deepEqual(driver.frameOf({}), outer);
+  geometry.GetWindowRect = () => 0;
+  assert.equal(driver.frameOf({}), null);
 });
 
 test("arrow key events carry their scan codes and Unicode keeps its characters", () => {

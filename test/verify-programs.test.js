@@ -10,18 +10,19 @@ const { program } = require("../app/on-device");
 const { build } = require("../package.json");
 
 const digest = createHash("sha256").update("model").digest("hex");
-for (const [platform, key] of [
-  ["darwin", "mac"],
-  ["win32", "win"],
+for (const [platform, key, arch] of [
+  ["darwin", "mac", "arm64"],
+  ["win32", "win", "x64"],
+  ["win32", "win", "arm64"],
 ]) {
   const folders = {
-    whisper: files(platform),
+    whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
   };
-  test(`${key} packages only the expected speech and model files`, (t) => {
+  test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
     const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const check = () => verifyPrograms(root, platform, digest);
+    const check = () => verifyPrograms(root, platform, arch, digest);
     for (const [name, expected] of Object.entries(folders)) {
       fs.mkdirSync(join(root, name));
       for (const file of expected)
@@ -31,6 +32,12 @@ for (const [platform, key] of [
         );
     }
     check();
+    if (key === "win" && arch === "arm64") {
+      const extra = join(root, "whisper", "whisper-server-compat.exe");
+      fs.writeFileSync(extra, "x64");
+      assert.throws(check, /Unexpected file/);
+      fs.unlinkSync(extra);
+    }
     for (const [name, expected] of Object.entries(folders)) {
       const stale = join(root, name, "old-server");
       fs.writeFileSync(stale, "fixture");
@@ -44,8 +51,30 @@ for (const [platform, key] of [
     fs.writeFileSync(join(root, "whisper", model), "other");
     assert.throws(check, /does not match its checksum/);
   });
-  test(`${key} copies nothing else from the build folders`, () => {
-    for (const { to, filter } of build[key].extraResources)
-      assert.deepEqual([...filter].sort(), [...folders[to]].sort());
+  test(`${key} ${arch} has a package rule for every native file`, () => {
+    for (const { to, filter } of build[key].extraResources) {
+      const allowed =
+        key === "win" && arch === "arm64"
+          ? filter.filter((name) => name !== "whisper-server-compat.exe")
+          : filter;
+      assert.deepEqual([...allowed].sort(), [...folders[to]].sort());
+    }
   });
 }
+
+test("Windows rejects an emulated helper even if its filename is correct", () => {
+  const { verifyMachine } = require("../scripts/verify-programs");
+  const header = Buffer.alloc(256);
+  header.write("MZ");
+  header.writeUInt32LE(128, 0x3c);
+  header.write("PE\0\0", 128);
+  header.writeUInt16LE(0x8664, 132);
+  assert.throws(() => verifyMachine(header, "arm64"), /arm64/);
+  verifyMachine(header, "x64");
+  header.writeUInt16LE(0xaa64, 132);
+  verifyMachine(header, "arm64");
+  assert.throws(() => verifyMachine(header, "x64"), /x64/);
+  assert.throws(() => verifyMachine(header.subarray(0, 133), "arm64"), /arm64/);
+  header.writeUInt32LE(0xffffffff, 0x3c);
+  assert.throws(() => verifyMachine(header, "arm64"), /arm64/);
+});

@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.9 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.9.9 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -66,6 +66,10 @@ Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --pri
 
 If Opensky is outside your `PATH`, use the absolute path in both bindings. Try the stop shortcut before asking a model to control your desktop.
 
+**Check the screen on Hyprland or X11.** When setup offers **Check screen**, press it to test one picture locally. Opensky discards the picture. You can also use **Settings → Access → Check my computer**. On Hyprland, use one active display and make sure `hyprctl` and `grim` are available.
+
+**Type in a native Wayland app on Hyprland.** In an app running through XWayland, `wtype` can enter different characters. Open the target app in Wayland mode or type that step yourself. Leave Opensky’s own bar on XWayland. While a native Wayland app has focus, click **Allow** to approve a step. The X11 approval shortcut won’t reach that window.
+
 ## GNOME on Wayland
 
 Open the AppImage or run `opensky` from the extracted archive. Install the portal dependencies listed above first.
@@ -78,7 +82,7 @@ Opensky asks GNOME for permission through the desktop portal. It doesn’t need 
 
 **Set a shortcut.** GNOME doesn’t let Opensky register Ctrl + Space. In GNOME **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add one that runs `opensky`, and another that runs `opensky --stop`. Use the full path if it isn’t in your `PATH`.
 
-**Take back control.** Move the mouse, click or press any key while Opensky works.
+**Take back control.** Click or press any key while Opensky works. Moving the mouse doesn’t interrupt it, except during a click.
 
 Opensky waits for GNOME to confirm the pointer position before clicking. Recording requires an exact match between the selected display and the source Electron offers. If the match is missing or ambiguous, recording stops.
 
@@ -141,11 +145,13 @@ For niri or Sway, use the four commands [above](#niri-and-sway). On other suppor
 | `type Hello` | The word “Hello” appears in the document when focus returns. |
 | `scroll down` | Point at a scrollable page and check that it moves. |
 
-If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Opensky can detect pointer movement during a task but can’t reliably detect when you start typing.
+If you use display scaling, check that the pointer lands where you expect. **Stop if a click is off target.** On Linux, Opensky can’t reliably detect when you start typing. Press **Stop** or click the bar first.
 
 ## If something doesn’t work
 
 - **The AppImage prints `dlopen(): error loading libfuse.so.2`.** It couldn’t load the FUSE library. You can [verify the Linux archive](#2-install-opensky) and [run the tar.gz version](#targz-with-manual-updates) without mounting an AppImage.
+
+- **Opensky starts but no window opens on Hyprland.** Try starting it with `opensky --ozone-platform=x11` (or pass the same flag to the AppImage). Opensky normally selects X11 before opening windows. This flag makes the choice at launch. Keep the Chromium sandbox enabled.
 
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, Opensky reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.

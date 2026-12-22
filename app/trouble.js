@@ -98,8 +98,9 @@ function trouble(message, { connection, platform, tr, original = message }) {
       right: { label: "Turn on", act: "setup:access" },
     },
     protected: {
-      title: "Windows protects this window",
-      text: "It’s running as administrator, so Opensky can’t click here. You can do this step, then carry on.",
+      // SendInput reports how many events went through, not why it stopped.
+      title: "Windows blocked this step",
+      text: "This can happen in apps running as administrator. Check the result and finish this step before you carry on.",
       left: dismiss("Stop"),
       right: { label: "Carry on", act: "carry" },
     },

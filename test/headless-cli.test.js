@@ -1570,7 +1570,15 @@ function linuxDesk(backend, { onFocus = () => {}, onType = () => {} } = {}) {
         id = state.ids.terminal;
       } else await onFocus(++state.reads, state);
       if (state.raw !== undefined) id = state.raw;
-      return out(hypr ? JSON.stringify({ address: id }) : id + "\n");
+      return out(
+        hypr
+          ? JSON.stringify({
+              address: id,
+              pid: process.pid + 42,
+              xwayland: false,
+            })
+          : id + "\n",
+      );
     }
     if (command === "wtype -" || command.startsWith("xdotool type")) {
       state.typed.push([String(stdin), state.focus]);

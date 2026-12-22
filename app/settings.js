@@ -1,6 +1,8 @@
 // Settings, one page at a time inside the bar. Changes apply at once. If one
 // can't be saved, the control goes back and the page says why.
 let page = "";
+const followsWindow = () =>
+  prefs.screens?.some((s) => s.id === "auto" && s.selected);
 const here = () =>
   tr(
     prefs.platform === "darwin"
@@ -297,9 +299,14 @@ const pages = {
         toggles(
           tr("Live conversation"),
           live
-            ? tr("Your voice and screen go to {service} while you talk", {
-                service: name,
-              })
+            ? followsWindow()
+              ? tr(
+                  "Your voice and the screen with the active window go to {service} until you stop.",
+                  { service: name },
+                )
+              : tr("Your voice and screen go to {service} while you talk", {
+                  service: name,
+                })
             : tr("Follows along as you talk. Costs more."),
           live,
           attempt((on) => {
@@ -405,10 +412,15 @@ const pages = {
         toggles(
           tr("Start listening when Opensky opens"),
           prefs.hears === "ai" &&
-            tr(
-              "Your voice and screen go to {service} until you stop. This can cost money.",
-              { service: tr(serviceName(prefs.provider)) },
-            ),
+            (followsWindow()
+              ? tr(
+                  "Your voice and the screen with the active window go to {service} until you stop. This can cost money.",
+                  { service: tr(serviceName(prefs.provider)) },
+                )
+              : tr(
+                  "Your voice and screen go to {service} until you stop. This can cost money.",
+                  { service: tr(serviceName(prefs.provider)) },
+                )),
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
@@ -562,13 +574,24 @@ const pages = {
       prefs.screens?.length > 0 &&
         choices(
           tr("Screen to share until you quit"),
-          prefs.screens.map(({ id, main, label, width, height }, i) => ({
-            value: id,
-            title: main
-              ? tr("Main screen")
-              : tr("Screen {number}", { number: i + 1 }),
-            detail: [label, width + " × " + height].filter(Boolean).join(" · "),
-          })),
+          prefs.screens.map(({ id, main, label, width, height }, i) =>
+            id === "auto"
+              ? {
+                  value: id,
+                  title: tr("The screen I’m using"),
+                  detail: tr("Follows the window you work in"),
+                }
+              : {
+                  value: id,
+                  // The first one in the list is the choice above.
+                  title: main
+                    ? tr("Main screen")
+                    : tr("Screen {number}", { number: i }),
+                  detail: [label, width + " × " + height]
+                    .filter(Boolean)
+                    .join(" · "),
+                },
+          ),
           prefs.screens.find((s) => s.selected)?.id,
           attempt((id) => set("workScreen", id)),
         ),
