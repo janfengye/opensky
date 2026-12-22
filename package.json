@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.9.9",
+  "version": "0.9.10",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -12,12 +12,13 @@
     "test": "node --test",
     "pack": "npm run servers && electron-builder --dir --config.appId=app.opensky.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Opensky Dev\"",
     "dist": "npm run servers && electron-builder",
-    "servers": "node scripts/whisper.js && node scripts/llama.js",
+    "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
     "whisper": "node scripts/whisper.js",
     "test:whisper": "node scripts/check-whisper.js",
     "test:llama": "node scripts/check-llama.js",
     "bench:desktop": "node scripts/desktop-bench.js",
     "bench:desktop:window": "node scripts/run-window.js desktop-bench-window",
+    "bench:scroll": "node scripts/run-window.js check-scroll-pictures",
     "smoke:browser": "node scripts/run-window.js browser-smoke",
     "smoke": "node scripts/start.js scripts/smoke.js",
     "check": "prettier --check app scripts test design/*.html design/*.json package.json && node --test",
@@ -114,6 +115,13 @@
           "filter": [
             "llama-server.exe",
             "LICENSE"
+          ]
+        },
+        {
+          "from": "vendor/controls/win-${arch}",
+          "to": "controls",
+          "filter": [
+            "opensky-controls.exe"
           ]
         }
       ],

@@ -22,13 +22,13 @@
 
 ## Buufadhaa
 
-[Opensky 0.9.9](https://github.com/saadkamal/opensky/releases/tag/v0.9.9) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.9/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.10](https://github.com/saadkamal/opensky/releases/tag/v0.9.10) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.10/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sirna | Buufadhaa | Fe’uu |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.9 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-mac-arm64.zip) | DMG banaatii Opensky gara **Applications** harkisaa. |
-| Windows · x64 · 0.9.9 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-win-x64.zip) | `Setup.exe` kaasaa. ZIP yoo filattan, galmee guutuu baasuun `Opensky.exe` banaa. |
-| Linux · x64 · 0.9.9 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.9/Opensky-0.9.9-linux-x64.tar.gz) | [Meeshaalee deeskitooppii](../linux.md) fe’aa, faayila hiikaatii `./opensky` kaasaa. AppImage kaasuuf (`chmod +x Opensky-0.9.9-linux-x64.AppImage && ./Opensky-0.9.9-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.10 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-mac-arm64.zip) | DMG banaatii Opensky gara **Applications** harkisaa. |
+| Windows · x64 · 0.9.10 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-win-x64.zip) | `Setup.exe` kaasaa. ZIP yoo filattan, galmee guutuu baasuun `Opensky.exe` banaa. |
+| Linux · x64 · 0.9.10 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.10/Opensky-0.9.10-linux-x64.tar.gz) | [Meeshaalee deeskitooppii](../linux.md) fe’aa, faayila hiikaatii `./opensky` kaasaa. AppImage kaasuuf (`chmod +x Opensky-0.9.10-linux-x64.AppImage && ./Opensky-0.9.10-linux-x64.AppImage`). |
 
 Paakeejjiin Mac fi Windows mallatteeffaman. Apple sagantaa Mac fi fakkii diskii mirkaneesse. X11 `xdotool` fayyadama. Omarchy irratti qajeelfama Hyprland hordofaa, barruu ol kaasuuf fi furtuu gabaabaa qindeessuuf. Hyprland iskiriinii hojii irra jiru tokko barbaada.
 

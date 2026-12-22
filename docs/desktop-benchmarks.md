@@ -77,3 +77,13 @@ These runs were on 22 December 2026 on one Mac, so a task or two can go either w
 The commands print one JSON line per case and a summary. The window test then reports the daily report and inventory cases separately. Any mismatch fails the run. A wrong action is an unexpected click or a click on a different control at that point in the sequence. A missing click also fails its case. A false pause is an interruption in a case expected to complete. The gate requires every case to pass, zero wrong actions and zero false pauses.
 
 The timing fields are in milliseconds. They cover replay after setup, including control lookups, simulated approval, and result verification. The summary gives the median and 95th percentile across scenarios. Compare repeated runs on the same machine and with the same runner. Timing is diagnostic and has no pass threshold.
+
+## Scrolling
+
+After a scroll, Opensky compares two pictures to see whether the content moved. This check draws made-up pages in a hidden window, scrolls them and compresses the pictures the way the app does. The pages include pale text, dark pages, code, a chat list, a spreadsheet and pictures.
+
+```sh
+npm run bench:scroll
+```
+
+At least 90% of the scrolls must be noticed. Nothing else may count as one. That covers the opposite direction, a page that dims, selected or replaced text, a menu, and another pane that scrolls while the one under the pointer stays still. A page where every row looks the same stays unconfirmed, because it could have moved either way.

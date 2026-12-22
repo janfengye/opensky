@@ -62,6 +62,17 @@ class BarBounds {
     return this.last;
   }
 }
+// Windows makes no window lower than a title bar on the main display, also on a
+// display with a smaller scale. The bar would get a strip below it there that
+// nobody sees and that still takes clicks. Electron rounds up by one.
+function trim(bar, { width, height }, scaleFactor, resize) {
+  if (bar.getBounds().height <= height + 1) return;
+  resize(
+    bar.getNativeWindowHandle(),
+    Math.ceil(width * scaleFactor),
+    Math.ceil(height * scaleFactor),
+  );
+}
 // The Dock or the taskbar took or gave back some room, for example for the icon
 // of an app that just opened. Nothing on the display moved, so clicks still
 // land where they should.
@@ -130,4 +141,4 @@ function watchDisplays(screen, mac) {
     return true;
   };
 }
-module.exports = { compact, BarBounds, onlyRoom, watchDisplays };
+module.exports = { compact, BarBounds, trim, onlyRoom, watchDisplays };

@@ -390,15 +390,17 @@ class Guard {
     const bounds = this.access.focus && this.bounds();
     const hands = this.hands();
     const at =
-      bounds && ((await this.access.focus()) ?? (await this.windowAt?.()));
-    if (!at) return null;
+      (bounds && (await this.access.focus())) ?? (await this.windowAt?.());
+    // Hyprland measures a window on its own display.
+    const screen = at?.bounds ?? bounds;
+    if (!at || !screen) return null;
     const { window, source, field } = at;
     return {
       window,
       source,
       ...hands,
-      frame: place(at.frame, bounds),
-      field: field && { id: field.id, ...place(field, bounds) },
+      frame: place(at.frame, screen),
+      field: field && { id: field.id, ...place(field, screen) },
     };
   }
   // The same, for a picture that was just taken.

@@ -138,9 +138,13 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
         },
         listen() { voice = true; },
         release,
-        see() {
+        show,
+        here() {
           config.provider = "here";
-          return connect().frame();
+          return connect();
+        },
+        see() {
+          return this.here().frame();
         },
         barFocused,
         typeInBar: () => barTyped({ type: "keyDown" }),
@@ -241,9 +245,9 @@ function hyprland() {
         address: desk.focus === "editor" ? "0x11" : "0x33",
       };
     },
-    release(signal) {
+    release(signal, window) {
       const next = Promise.withResolvers();
-      releases.push({ ...next, signal });
+      releases.push({ ...next, signal, window });
       return next.promise;
     },
   });
@@ -263,6 +267,7 @@ function hyprland() {
     isFocused: () => focused,
     isVisible: () => visible,
     isDestroyed: () => false,
+    getBounds: () => ({ x: 400, y: 480, width: 200, height: 40 }),
     hide() {
       visible = false;
     },
@@ -271,6 +276,7 @@ function hyprland() {
       queueMicrotask(focus);
     },
   });
+  win.on("focus", desk.barFocused);
   const visibility = desk.remap(win);
   const remap = async (review = false) => {
     assert.equal(visibility.park(), true);
@@ -491,7 +497,129 @@ test("Hyprland never sends a key after a failed or interrupted handoff", async (
     await pending;
     assert.deepEqual(desk.keys, [], reason);
     assert.equal(win.listenerCount("blur"), 0);
-    assert.equal(win.listenerCount("focus"), 0);
+    assert.equal(win.listenerCount("focus"), 1);
+  }
+});
+
+test("a bar that Hyprland gave the keyboard isn’t taken for a click", async () => {
+  for (const then of ["answer", "early answer", "click", "refusal", "Stop"]) {
+    const { desk, releases, focus, blur } = hyprland();
+    const client = desk.here();
+    await client.act([{ action: "press", text: "down" }], true);
+    client.prepare();
+    // The bar comes back so people can press Stop, and Hyprland focuses it.
+    const answered = client.showStop();
+    await turn();
+    assert.deepEqual(
+      releases.map(({ window }) => window.address),
+      ["0x11"],
+    );
+    const early = then === "early answer" && answered();
+    await turn();
+    if (then === "Stop") desk.stop();
+    if (then === "refusal") releases[0].reject(Error("refused"));
+    blur();
+    releases[0].resolve();
+    await turn();
+    if (then === "click") focus();
+    if (then === "Stop") await assert.rejects(answered(), /Cancelled/);
+    else if (then === "click" || then === "refusal")
+      await assert.rejects(answered(), /took control/);
+    else await (early || answered());
+    desk.disarm();
+    desk.cancel();
+  }
+});
+
+test("Hyprland may bring their window back by itself, but no other one", async () => {
+  for (const back of ["editor", "chat"]) {
+    const { desk, releases, blur, remap, down } = hyprland();
+    const { activeWindow } = desk.driver;
+    await down();
+    // The answer about the bar is from before the mouse moved.
+    const late = Promise.withResolvers();
+    let calls = 0;
+    desk.driver.activeWindow = () =>
+      ++calls === 2 ? late.promise : activeWindow();
+    await remap();
+    desk.focus = back;
+    blur();
+    late.resolve({ pid: process.pid, address: "0x22" });
+    if (back === "editor") await down();
+    else await assert.rejects(down(), /took control/);
+    // Another request to change the focus would give it to the bar again.
+    assert.deepEqual(releases, []);
+    assert.equal(desk.keys.length, back === "editor" ? 2 : 1);
+  }
+});
+
+test("a picture waits until the bar has let go of the keyboard on Hyprland", async () => {
+  const { desk, win, releases, focus, blur } = hyprland();
+  let waits = 0;
+  desk.wait = () => ++waits === 3 && blur();
+  focus();
+  const released = desk.release();
+  await turn();
+  releases[0].resolve();
+  await released;
+  assert.equal(waits, 3);
+  // Otherwise, the bar would stay in front of what it should show.
+  assert.equal(win.isFocused(), false);
+  // It can't wait forever.
+  desk.wait = () => ++waits;
+  focus();
+  const stuck = desk.release();
+  await turn();
+  releases[1].resolve();
+  await stuck;
+  assert.ok(waits < 40);
+});
+
+test("a picture waits until the name of a button has faded on Hyprland", async () => {
+  for (const [x, wait] of [
+    [500, 200],
+    [700, 55],
+  ]) {
+    const { desk } = hyprland();
+    const waits = [];
+    desk.x = x;
+    desk.wait = (ms) => waits.push(ms);
+    desk.here().prepare();
+    await turn();
+    assert.deepEqual(waits, [wait]);
+    desk.cancel();
+  }
+});
+
+test("opening a visible bar on Hyprland gives it the keyboard", async () => {
+  const { desk, win, focus } = hyprland();
+  const order = [];
+  Object.assign(win, {
+    hide: () => order.push("hide"),
+    show: () => (order.push("show"), focus()),
+    focus: () => order.push("focus"),
+  });
+  await desk.show();
+  assert.deepEqual(order.splice(0), ["hide", "show", "focus"]);
+  // It already has it.
+  await desk.show();
+  assert.deepEqual(order, ["show", "focus"]);
+});
+
+test("Hyprland hears that the bar comes back quietly before it does", async () => {
+  for (const works of [true, false]) {
+    const { desk, win, remap } = hyprland();
+    const order = [];
+    const quiet = Promise.withResolvers();
+    desk.driver.quiet = () => (order.push("quiet"), quiet.promise);
+    win.showInactive = () => order.push("bar");
+    await remap();
+    assert.deepEqual(order, ["quiet"]);
+    if (works) quiet.resolve();
+    else quiet.reject(Error("An older Hyprland"));
+    await turn();
+    assert.deepEqual(order, ["quiet", "bar"]);
+    desk.stop();
   }
 });
 

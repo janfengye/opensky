@@ -196,6 +196,120 @@ class FrameTest(unittest.TestCase):
             self.desktop.frame({})
 
 
+class LeavingTest(unittest.TestCase):
+    """The bar covers the middle of a 40 x 20 picture until GNOME draws without it."""
+
+    BAR, PAGE = (40, 28, 20, 255), (250, 250, 250, 255)
+
+    def setUp(self):
+        self.desktop = d = portal["Desktop"](Mock(), Mock())
+        d.origin, d.size, d.cursor = (0, 0), (40, 20), None
+        self.time = 5
+        clock = patch("time.monotonic", side_effect=lambda: self.time)
+        clock.start()
+        self.addCleanup(clock.stop)
+        portal["GLib"].timeout_add.reset_mock()
+        self.done, self.fail = Mock(), Mock()
+
+    def push(self, bar, page=PAGE, spinner=None):
+        pixels = bytearray()
+        for y in range(20):
+            for x in range(40):
+                inside = 10 <= x < 30 and 5 <= y < 15
+                color = bar if bar and inside else page
+                if spinner and inside and x > 25:
+                    color = spinner
+                pixels += bytes(color)
+        sample = Mock()
+        caps = sample.get_caps().get_structure()
+        caps.get_value.side_effect = {"width": 40, "height": 20}.get
+        data = sample.get_buffer()
+        data.get_size.return_value = len(pixels)
+        data.extract_dup.side_effect = lambda at, size: bytes(pixels[at : at + size])
+        portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = None
+        self.desktop.update(sample, self.time)
+
+    def ask(self):
+        self.desktop.picture(self.done, self.fail)
+
+    def later(self, seconds):
+        self.time += seconds
+        return portal["GLib"].timeout_add.call_args.args[1]()
+
+    def seen(self):
+        return bytes(self.done.call_args.args[0][1][4 * (10 * 40 + 20) :][:4])
+
+    def leave(self, area=(0.25, 0.25, 0.5, 0.5)):
+        self.desktop.leaving({"area": area})
+
+    def test_a_picture_waits_until_the_bar_has_left_it(self):
+        self.push(self.BAR)
+        self.leave()
+        self.time += 0.055
+        self.ask()
+        self.done.assert_not_called()
+        # This one was already on its way. The spinner in the bar moved.
+        self.push(self.BAR, spinner=(255, 255, 255, 255))
+        self.assertTrue(self.later(0.008))
+        self.done.assert_not_called()
+        self.push(None)
+        self.assertFalse(self.later(0.008))
+        self.assertEqual(self.seen(), bytes(self.PAGE))
+        # The next one doesn't wait again.
+        self.done.reset_mock()
+        self.ask()
+        self.done.assert_called_once()
+
+    def test_a_picture_without_the_bar_is_sent_at_once(self):
+        self.push(self.BAR)
+        self.leave()
+        self.push(None)
+        self.ask()
+        self.assertEqual(self.seen(), bytes(self.PAGE))
+        portal["GLib"].timeout_add.assert_not_called()
+
+    def test_a_page_in_the_same_color_waits_only_for_a_moment(self):
+        self.push(self.BAR, page=self.BAR)
+        self.leave()
+        self.push(None, page=self.BAR)
+        self.ask()
+        self.assertTrue(self.later(0.3))
+        self.assertFalse(self.later(0.11))
+        self.done.assert_called_once()
+
+    def test_a_bar_that_just_appeared_may_not_be_in_the_last_picture_yet(self):
+        self.push(None)
+        self.leave(None)
+        self.push(self.BAR)
+        self.ask()
+        self.assertTrue(self.later(0.1))
+        self.done.assert_not_called()
+        self.push(None)
+        self.assertFalse(self.later(0.06))
+        self.assertEqual(self.seen(), bytes(self.PAGE))
+
+    def test_stop_ends_the_wait(self):
+        self.push(self.BAR)
+        self.leave()
+        self.ask()
+        self.desktop.stopping = True
+        self.assertFalse(self.later(1))
+        self.done.assert_not_called()
+        self.fail.assert_not_called()
+
+    def test_a_broken_picture_after_the_wait_is_reported(self):
+        self.push(self.BAR)
+        self.leave()
+        self.ask()
+        self.push(None)
+        self.desktop.sample.get_buffer().extract_dup.side_effect = None
+        self.desktop.sample.get_buffer().extract_dup.return_value = b"abc"
+        with patch.object(portal["GLib"], "Error", OSError):
+            self.assertFalse(self.later(0.5))
+        self.done.assert_not_called()
+        self.fail.assert_called_once_with("Invalid GNOME screen frame.")
+
+
 class PointerCase(unittest.TestCase):
     def setUp(self):
         self.desktop = d = portal["Desktop"](Mock(), Mock())

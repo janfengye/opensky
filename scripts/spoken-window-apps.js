@@ -86,15 +86,18 @@ app.whenReady().then(async () => {
     restore: () => (editor.win.restore(), editor.win.focus()),
     quit: () => app.exit(0),
   };
+  // The file stays, because an order written while it's being removed is lost.
+  let read = 0;
   setInterval(async () => {
     let lines;
     try {
       lines = fs.readFileSync(orders, "utf8");
-      fs.rmSync(orders);
     } catch {
       return;
     }
-    for (const line of lines.split("\n")) {
+    const from = read;
+    read = lines.lastIndexOf("\n") + 1;
+    for (const line of lines.slice(from, read).split("\n")) {
       const [order, ...values] = line.split(" ");
       await work[order]?.(...values);
     }

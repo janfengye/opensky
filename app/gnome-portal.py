@@ -28,6 +28,9 @@ REQUIRED_DEVICES = KEYBOARD | POINTER
 MONITOR = 1
 CURSOR_METADATA = 4
 POINTER_TIMEOUT = 0.35
+# How long a picture may wait until Opensky's bar has left it.
+BAR_TIMEOUT = 0.4
+BAR_UNSEEN = 0.15
 KEEP_UNTIL_REVOKED = 2
 BUTTONS = {"left": 0x110, "right": 0x111}
 CONTROL = {"\n": 0xFF0D, "\t": 0xFF09}
@@ -227,7 +230,7 @@ class Desktop:
         self.cursor = self.target = self.pending_move = None
         self.observed = self.requested = 0
         self.count = 0
-        self.waiting = None
+        self.waiting = self.bar = None
         self.stopping = False
 
     def call(self, interface, method, args, fds=False):
@@ -506,6 +509,75 @@ class Desktop:
 
     # Commands
 
+    def leaving(self, message):
+        """Opensky is about to hide its bar, which covers this part of the display.
+
+        GNOME sends a picture only when something changed, and at most 30 a second.
+        The newest one can still show the bar after it's gone, so remember what is
+        there now. Without a place, only wait for a moment.
+        """
+        area = message.get("area")
+        self.bar = (
+            area,
+            area and self.spots(area),
+            time.monotonic() + (BAR_TIMEOUT if area else BAR_UNSEEN),
+        )
+
+    def spots(self, area):
+        """Colors from the middle of an area, spread over a few rows."""
+        x, y, width, height = area
+        caps = self.sample.get_caps().get_structure(0)
+        across, down = caps.get_value("width"), caps.get_value("height")
+        data = self.sample.get_buffer()
+        stride = data.get_size() // down
+        return [
+            bytes(
+                data.extract_dup(
+                    int((y + height * (0.3 + row / 10)) * down) * stride
+                    + int((x + width * (0.25 + column / 48)) * across) * 4,
+                    3,
+                )
+            )
+            for row in range(5)
+            for column in range(24)
+        ]
+
+    def bar_shows(self):
+        """Whether the newest picture can still have the hidden bar in it."""
+        if not self.bar:
+            return False
+        area, before, until = self.bar
+        if time.monotonic() < until:
+            if not area:
+                return True
+            # A spinner or a word may have moved. The rest of the bar has not.
+            changed = sum(
+                sum(abs(a - b) for a, b in zip(*pair)) > 24
+                for pair in zip(before, self.spots(area))
+            )
+            if changed * 2 <= len(before):
+                return True
+        self.bar = None
+        return False
+
+    def picture(self, done, fail):
+        """Send the newest picture, once Opensky's bar has left it."""
+
+        def ready():
+            if self.stopping:
+                return False
+            try:
+                if self.bar_shows():
+                    return True
+                done(self.frame({}))
+            except Exception as error:
+                fail(describe(error))
+            return False
+
+        # Keep the GLib loop free for Stop and the next picture.
+        if ready():
+            GLib.timeout_add(8, ready)
+
     def frame(self, _message):
         caps = self.sample.get_caps().get_structure(0)
         width, height = caps.get_value("width"), caps.get_value("height")
@@ -674,6 +746,7 @@ class Desktop:
 
 COMMANDS = (
     "frame",
+    "leaving",
     "pointer",
     "settle",
     "move",
@@ -728,11 +801,13 @@ def main():
             if name == "move":
                 desktop.after_move(message, lambda: emit({"id": number}), fail)
                 return
+            if name == "frame":
+                desktop.picture(
+                    lambda result: emit({"id": number, **result[0]}, result[1]), fail
+                )
+                return
             result = getattr(desktop, name)(message)
-            payload = b""
-            if isinstance(result, tuple):
-                result, payload = result
-            emit({"id": number, **(result or {})}, payload)
+            emit({"id": number, **(result or {})})
         except Exception as error:
             fail(describe(error))
 

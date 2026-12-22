@@ -3,6 +3,7 @@ const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { files, model, modelDigest } = require("../app/whisper");
 const { program } = require("../app/on-device");
+const { helperFile } = require("../app/controls/windows");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
 // nothing left over from an earlier build can ship.
@@ -10,6 +11,7 @@ function verifyPrograms(root, platform, arch, digest = modelDigest) {
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
+    ...(platform === "win32" && { controls: [helperFile] }),
   };
   for (const [name, expected] of Object.entries(folders)) {
     const dir = join(root, name);

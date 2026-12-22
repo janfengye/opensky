@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.9.9](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.10](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">
@@ -97,14 +97,14 @@ On a Mac, [this test](../scripts/check-voice.js) streams 16 spoken requests in t
 npm run test:voice -- /Applications/Opensky.app/Contents/Resources/whisper
 ```
 
-| Room | 0.9.9, requests that ended | Now, requests that ended | Now, every word right | From the end of speech |
+| Room | 0.9.9, requests that ended | 0.9.10, requests that ended | 0.9.10, every word right | From the end of speech |
 | --- | ---: | ---: | ---: | ---: |
 | Quiet | 32 of 32 | 32 of 32 | 25 | 0.91 s |
 | Fan | 0 of 32 | 32 of 32 | 21 | 0.80 s |
 | Loud fan | 0 of 32 | 32 of 32 | 15 | 0.69 s |
 | Hum | 0 of 32 | 32 of 32 | 25 | 0.72 s |
 
-While Opensky worked on a request, 12 of 15 doors, coughs and similar noises stopped it in 0.9.9. Now 1 or 2 of 15 do, when Whisper hears a word in one. All 32 spoken corrections still interrupted. These are synthetic voices and noises on one Mac, measured on 22 December 2026. The Mac was busy with other work during the last run. A wrong word doesn’t always matter, because the AI is told that words can be misheard.
+While Opensky worked on a request, 12 of 15 doors, coughs and similar noises stopped it in 0.9.9. In 0.9.10, 1 or 2 of 15 do, when Whisper hears a word in one. All 32 spoken corrections still interrupted. These are synthetic voices and noises on one Mac, measured on 22 December 2026. The Mac was busy with other work during the last run. A wrong word doesn’t always matter, because the AI is told that words can be misheard.
 
 ## Run the test
 

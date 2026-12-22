@@ -241,7 +241,8 @@ app
     secondLaunch([], true);
     assert(!bar.isVisible());
     secondLaunch([], false);
-    assert(bar.isVisible());
+    // With several displays, it first finds out which one is in use.
+    await until(() => bar.isVisible(), "the bar after a second launch");
     await require("./smoke-controls")(bar);
     const prefs = () => run('sky.invoke("settings")');
     const saved = () =>

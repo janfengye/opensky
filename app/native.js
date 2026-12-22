@@ -166,6 +166,9 @@ function windows() {
   const affinity = lib.func(
     "int GetWindowDisplayAffinity(void *, _Out_ uint32_t *)",
   );
+  const place = lib.func(
+    "int SetWindowPos(void *, void *, int, int, int, int, uint32_t)",
+  );
   const device = lib.func(
     "int EnumDisplayDevicesW(const void *, uint32_t, void *, uint32_t)",
   );
@@ -341,6 +344,11 @@ function windows() {
         !!affinity(ffi.decode(handle, "void *"), value) && value[0] === 0x11
       );
     },
+    // Exactly this many pixels. Without SWP_NOSENDCHANGING (0x400), Windows
+    // applies its smallest size. It moves (2), raises (4) and activates (16)
+    // nothing.
+    resize: (handle, width, height) =>
+      place(ffi.decode(handle, "void *"), null, 0, 0, width, height, 0x416),
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),
     move: (p) => {

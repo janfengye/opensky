@@ -27,6 +27,7 @@ if (waylandOnly && !wayland) {
 }
 const {
   portalDisplay,
+  portalPoint,
   portalSource,
   needsX11Relaunch,
   relaunchX11,
@@ -108,10 +109,11 @@ const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
 const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
-const { compact, BarBounds, watchDisplays } = require("./bar-bounds");
+const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
   Visibility,
   MarkVisibility,
+  coverage,
   everywhere,
   letGo,
   mail,
@@ -1276,11 +1278,13 @@ setupHandler("testAccess", async (event) => {
           await testSharing(async () => {
             // These facts disappear when we release the portal. Either
             // check can fail without discarding a successful test image.
-            portalMonitor = portalDisplay(
-              screen.getAllDisplays(),
-              driver.portal.bounds,
+            const { bounds } = driver.portal;
+            portalMonitor = portalDisplay(screen.getAllDisplays(), bounds);
+            portalPointer = portalPoint(
+              await driver.cursor().catch(() => null),
+              bounds,
+              portalMonitor,
             );
-            portalPointer = await driver.cursor().catch(() => null);
           });
           return true;
         }
@@ -1316,11 +1320,18 @@ setupHandler("testAccess", async (event) => {
   }
 });
 const layout = new BarBounds();
+const trimBar = () => {
+  if (!windows || !layout.last) return;
+  const { scaleFactor } = screen.getDisplayMatching(bar.getBounds());
+  trim(bar, layout.last, scaleFactor, driver.resize);
+};
 function position(size) {
   const bounds = bar.getBounds();
   const next = layout.fit(screen, bounds, size);
-  if (Object.keys(next).some((key) => next[key] !== bounds[key]))
+  if (Object.keys(next).some((key) => next[key] !== bounds[key])) {
     bar.setBounds(next);
+    trimBar();
+  }
   // macOS draws the shadow from the shape of the window's contents.
   if (mac) bar.invalidateShadow();
 }
@@ -1412,6 +1423,8 @@ async function show({ listen = true } = {}) {
   // With one display there's nothing to find out, so it shows at once.
   if (away && manyScreens && workScreen.all().length > 1) await bringBar();
   if (bar.isDestroyed()) return;
+  // Hyprland gives the keyboard to a window that appears, not to one that asks.
+  if (driver.hypr && bar.isVisible() && !bar.isFocused()) bar.hide();
   bar.show();
   bar.focus();
   guard.access.warm?.();
@@ -1457,6 +1470,7 @@ async function bringBar() {
     bar.setBounds(place);
     // Between displays with another scale, Windows sizes it for the old one.
     if (windows) bar.setBounds(place);
+    trimBar();
   } catch {
     // It opens where it was.
   }
@@ -1587,6 +1601,8 @@ async function hyprlandReleased(version, signal) {
 // they typed in it, such as in Settings, it stays there. Their next letters must
 // not end up in another app, so the request pauses instead.
 function barFocused() {
+  // Hyprland did this while the bar came back, and it's being undone.
+  if (visibility?.handoff?.expected) return;
   barFocusVersion++;
   // Refocusing during work must pause it. Remember the click for the
   // *next* spoken request only, if the person hasn't started typing.
@@ -1619,6 +1635,10 @@ async function release() {
   handedBack = performance.now();
   if (driver.hypr) {
     await driver.release();
+    // The bar hears about it a little later. Until then, it wouldn't hide, and
+    // it would be in the picture.
+    for (let i = 0; i < 25 && !bar.isDestroyed() && bar.isFocused(); i++)
+      await delay(10);
     return;
   }
   if (linux) {
@@ -2042,6 +2062,17 @@ function arm() {
     },
     driver.hypr ? 140 : 45,
   ));
+}
+// GNOME's latest picture can still show the bar after it's gone.
+function barLeaves(seen) {
+  let area = null;
+  try {
+    area = coverage(bar.getBounds(), shared());
+    if (!area) return; // It's on another display.
+  } catch {
+    // Without its place, the next picture only waits for a moment.
+  }
+  driver.leaving(seen ? area : null);
 }
 let requestId = 0;
 const requests = new Map();
@@ -2985,7 +3016,11 @@ function connect() {
   function prepare() {
     if (!reviewing() && visibility.park()) {
       presence?.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
-      settled = delay(55);
+      // A button's name shows below it, in a window of its own. Hyprland fades
+      // that out for 0.15 seconds after the bar is gone.
+      const named =
+        driver.hypr && contains(bar.getBounds(), screen.getCursorScreenPoint());
+      settled = delay(named ? 200 : 55);
     }
   }
   // The image stays bound to its original target while the bar is visible.
@@ -2995,11 +3030,14 @@ function connect() {
     const token = epoch;
     const version = barFocusVersion;
     visibility.restore();
+    const { handoff } = visibility;
     return async () => {
+      // The bar can have the keyboard for a moment until Hyprland returns it.
+      const returned = !handoff || (await handoff.promise);
       const check = () => {
         if (token !== epoch || bar.isDestroyed() || reviewing())
           throw Error("Cancelled");
-        if (bar.isFocused() || version !== barFocusVersion)
+        if (!returned || bar.isFocused() || version !== barFocusVersion)
           throw Error("Paused · You took control");
       };
       check();
@@ -3995,14 +4033,17 @@ else
     bar = windowFor("bar", compact);
     if (windows) trueFocus(bar, () => driver.active());
     toBar = mail(bar.webContents);
-    visibility = new Visibility(bar, driver);
+    visibility = new Visibility(bar, driver, driver.leaving && barLeaves);
     if (waylandOnly)
       bar.on("blur", () => {
         previous = undefined;
       });
     bar.on("focus", barFocused);
+    // Dragged to another display, Windows sizes it again.
+    if (windows) bar.on("moved", trimBar);
     bar.webContents.on("before-input-event", (_, input) => barTyped(input));
     bar.setBounds(layout.place(primary().workArea, null));
+    driver.steady?.().catch(() => {});
     if (mac)
       systemPreferences.subscribeWorkspaceNotification(
         "NSWorkspaceDidActivateApplicationNotification",

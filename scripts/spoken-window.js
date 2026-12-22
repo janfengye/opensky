@@ -416,6 +416,23 @@ async function verify() {
       await until(() => ended.length, "an end", 15000);
       shows(second);
     });
+    // The bar opens there too, at its own size. A higher window would take
+    // clicks below the bar.
+    await scenario("the bar on the other screen", {}, async () => {
+      await quiet();
+      await person.click(editor);
+      await wait(300);
+      bar.hide();
+      app.emit("second-instance", {}, ["opensky"], profile, {
+        waylandOnly: false,
+      });
+      await until(() => bar.isVisible(), "the bar again");
+      await wait(300);
+      const { x, height } = bar.getBounds();
+      assert(x >= bounds.x && x < bounds.x + bounds.width, "It's elsewhere");
+      assert(height <= 43, `It's ${height} high`);
+      await type("Fill in the greeting");
+    });
     answer = undefined;
     tell("where");
     const at = await until(() => answer, "the button");

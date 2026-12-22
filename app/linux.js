@@ -114,6 +114,41 @@ function launch(name, list = apps) {
     });
   });
 }
+// Hyprland gives every new window the keyboard, fades windows out and lets the
+// mouse pick the one that gets the keys. The bar comes back during a request,
+// so it would take the keys, end up in the next picture and pause the request
+// when the mouse passes over it. These rules cover Opensky's own windows only.
+// They live in the running compositor, never in a file, and a reload drops them.
+const barRules = `
+if not opensky_quiet then
+  local function rule(name, effects)
+    effects.name = name
+    effects.match = { title = "^Opensky$", xwayland = true }
+    return hl.window_rule(effects)
+  end
+  rule("opensky-steady", {
+    no_anim = true,
+    no_follow_mouse = true,
+    focus_on_activate = true,
+    no_initial_focus = false,
+  })
+  opensky_quiet = rule("opensky-quiet", { enabled = false, no_initial_focus = true })
+end`;
+// The bar still gets the keyboard when somebody opens it, so this ends by itself.
+const quietBar = `${barRules}
+opensky_quiet:set_enabled(true)
+hl.timer(function() opensky_quiet:set_enabled(false) end, { timeout = 400, type = "oneshot" })`;
+// Changing the focus moves the pointer to the middle of the window. Put it back
+// if it was over that window. Elsewhere, it would take the keyboard along.
+const giveBack = (window) => `
+local at = hl.get_cursor_pos()
+hl.dispatch(hl.dsp.focus({ ${window} }))
+local now = hl.get_active_window()
+if at and now and at.x >= now.at.x and at.y >= now.at.y
+  and at.x < now.at.x + now.size.x and at.y < now.at.y + now.size.y then
+  hl.dispatch(hl.dsp.cursor.move({ x = at.x, y = at.y }))
+end`;
+
 function linux(env = process.env, exec = run) {
   if (isGnomeWayland(env)) {
     const driver = gnome();
@@ -143,6 +178,13 @@ function linux(env = process.env, exec = run) {
     if (output.toString().trim() !== "ok")
       throw Error("Hyprland rejected the action. Check your Hyprland version.");
   }
+  // Runs in one go, so nothing can come in between. Never put text in it that
+  // came from a window or a model.
+  async function script(lua, signal) {
+    const output = await exec("hyprctl", ["eval", lua], undefined, signal);
+    if (output.toString().trim() !== "ok")
+      throw Error("Hyprland rejected the action. Check your Hyprland version.");
+  }
   async function hyprWindow(signal) {
     const data = await exec(
       "hyprctl",
@@ -159,16 +201,52 @@ function linux(env = process.env, exec = run) {
       return null;
     }
     const { pid, address, xwayland } = window ?? {};
+    const [x, y, width, height] = [window?.at, window?.size].flat();
     return Number.isSafeInteger(pid) &&
       pid > 0 &&
       typeof address === "string" &&
       /^0x[1-9a-f][0-9a-f]{0,15}$/i.test(address)
-      ? { pid, address, xwayland }
+      ? { pid, address, xwayland, frame: { x, y, width, height } }
       : null;
   }
   function target(window) {
     return window && window.pid !== process.pid
       ? window.pid + ":" + window.address
+      : null;
+  }
+  async function hyprMonitor(signal) {
+    const data = await exec("hyprctl", ["-j", "monitors"], undefined, signal);
+    let monitors;
+    try {
+      monitors = JSON.parse(data);
+    } catch {
+      throw Error("Cannot read the Wayland session.");
+    }
+    if (!Array.isArray(monitors) || monitors.length !== 1 || !monitors[0]?.name)
+      throw Error(
+        "Hyprland control currently requires a single active output.",
+      );
+    const { x, y, width, height, scale, transform, name } = monitors[0];
+    const rotated = transform % 2 === 1;
+    return {
+      name,
+      x,
+      y,
+      width: Math.round((rotated ? height : width) / scale),
+      height: Math.round((rotated ? width : height) / scale),
+    };
+  }
+  // Which window has the keyboard and where. Hyprland measures it on its own
+  // display, and Electron can count in other units there.
+  async function hyprWindowAt(signal) {
+    const [window, bounds] = await Promise.all([
+      hyprWindow(signal),
+      hyprMonitor(signal),
+    ]);
+    const source = target(window);
+    const { x, y, width, height } = window?.frame ?? {};
+    return source && [x, y].every(Number.isInteger) && width > 0 && height > 0
+      ? { source, frame: window.frame, bounds }
       : null;
   }
   async function x11Focus(signal) {
@@ -235,6 +313,7 @@ function linux(env = process.env, exec = run) {
       : env.WAYLAND_DISPLAY
         ? undefined
         : x11Focus,
+    ...(hypr && { windowAt: hyprWindowAt }),
     ...(x11 && {
       windowAt,
       frame: async (signal) => {
@@ -251,42 +330,28 @@ function linux(env = process.env, exec = run) {
       const window = await hyprWindow(signal);
       return window && { pid: window.pid, address: window.address };
     },
-    async release(signal) {
+    // Without a window, the one before Opensky's gets the keyboard. A window
+    // comes from activeWindow, which checks its address.
+    async release(signal, window) {
       if (hypr)
-        await dispatch("hl.dsp.focus({ last = true })", undefined, signal);
+        await script(
+          giveBack(
+            window ? `window = "address:${window.address}"` : "last = true",
+          ),
+          signal,
+        );
     },
+    ...(hypr && {
+      steady: () => script(barRules),
+      quiet: (signal) => script(quietBar, signal),
+    }),
     async cursor() {
       const { x, y } = JSON.parse(await exec("hyprctl", ["-j", "cursorpos"]));
       if (!Number.isFinite(x) || !Number.isFinite(y))
         throw Error("Cannot read the Hyprland pointer.");
       return { x, y };
     },
-    async monitor(signal) {
-      const data = await exec("hyprctl", ["-j", "monitors"], undefined, signal);
-      let monitors;
-      try {
-        monitors = JSON.parse(data);
-      } catch {
-        throw Error("Cannot read the Wayland session.");
-      }
-      if (
-        !Array.isArray(monitors) ||
-        monitors.length !== 1 ||
-        !monitors[0]?.name
-      )
-        throw Error(
-          "Hyprland control currently requires a single active output.",
-        );
-      const { x, y, width, height, scale, transform, name } = monitors[0];
-      const rotated = transform % 2 === 1;
-      return {
-        name,
-        x,
-        y,
-        width: Math.round((rotated ? height : width) / scale),
-        height: Math.round((rotated ? width : height) / scale),
-      };
-    },
+    monitor: hyprMonitor,
     async screenshot(output, signal) {
       return exec(
         "grim",

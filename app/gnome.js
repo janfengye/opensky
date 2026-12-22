@@ -86,16 +86,48 @@ function relaunchX11(
   });
 }
 
-// Match the portal's logical monitor rectangle exactly. Electron can expose
-// only one screen even if the user selected another in the system dialog.
+// Match the portal's logical monitor rectangle. Electron can expose only one
+// screen even if the user selected another in the system dialog.
+// With larger text, Electron divides the rectangle by the text scale and rounds
+// it outward. Its scale factor is the text scale times the whole number GNOME
+// draws X11 windows at. Compare with what it would report, give or take one.
 function portalDisplay(displays, selected) {
   if (!selected || selected.positioned === false) return null;
-  const matches = displays.filter(({ bounds }) =>
-    ["x", "y", "width", "height"].every(
-      (key) => Number.isFinite(selected[key]) && bounds[key] === selected[key],
-    ),
-  );
+  const { x, y, width, height } = selected;
+  if (![x, y, width, height].every(Number.isFinite)) return null;
+  const matches = displays.filter(({ bounds, scaleFactor }) => {
+    const near = (left, top, right, bottom, by) =>
+      Math.abs(bounds.x - left) <= by &&
+      Math.abs(bounds.y - top) <= by &&
+      Math.abs(bounds.width - (right - left)) <= by &&
+      Math.abs(bounds.height - (bottom - top)) <= by;
+    if (near(x, y, x + width, y + height, 0)) return true;
+    return [1, 2, 3, 4].some((drawn) => {
+      const text = scaleFactor / drawn;
+      return (
+        text > 0.5 &&
+        text <= 3 &&
+        text !== 1 &&
+        near(
+          Math.floor(x / text),
+          Math.floor(y / text),
+          Math.ceil((x + width) / text),
+          Math.ceil((y + height) / text),
+          1,
+        )
+      );
+    });
+  });
   return matches.length === 1 ? matches[0] : null;
+}
+// Where the portal's pointer is in Electron's units.
+function portalPoint(point, selected, display) {
+  if (!point || !selected || !display) return null;
+  const { bounds } = display;
+  return {
+    x: bounds.x + ((point.x - selected.x) * bounds.width) / selected.width,
+    y: bounds.y + ((point.y - selected.y) * bounds.height) / selected.height,
+  };
 }
 
 function portalSource(sources, displays, selected) {
@@ -355,6 +387,11 @@ function gnome(options) {
       await portal.resume();
       return portal.bounds;
     },
+    // Opensky hides its bar right after this. The next picture waits until the
+    // bar has left it. Never start sharing for this.
+    leaving(area) {
+      if (portal.bounds) portal.send("leaving", { area }).catch(() => {});
+    },
     // Raw BGRA pixels. There is no image to compress or decode on the way.
     screenshot: () => portal.call("frame"),
     async move({ x, y }) {
@@ -391,6 +428,7 @@ module.exports = {
   usesX11Overlay,
   needsX11Relaunch,
   portalDisplay,
+  portalPoint,
   portalSource,
   Portal,
   relaunchX11,

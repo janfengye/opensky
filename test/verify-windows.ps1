@@ -87,10 +87,12 @@ try {
   [IO.Directory]::CreateDirectory((Split-Path $koffi)) | Out-Null
   [IO.Directory]::CreateDirectory((Join-Path $fixture (Split-Path $speech))) | Out-Null
   [IO.Directory]::CreateDirectory((Join-Path $fixture 'resources\llama')) | Out-Null
+  [IO.Directory]::CreateDirectory((Join-Path $fixture 'resources\controls')) | Out-Null
   foreach ($name in 'Opensky.exe', 'dxcompiler.dll', 'ffmpeg.dll', 'Opensky_wer.dll',
                      'vk_swiftshader.dll', 'vulkan-1.dll', $speech,
                      'resources\whisper\whisper-server-compat.exe',
-                     'resources\llama\llama-server.exe', $native) {
+                     'resources\llama\llama-server.exe',
+                     'resources\controls\opensky-controls.exe', $native) {
     Set-Content -LiteralPath (Join-Path $fixture $name) -Value 'Valid'
   }
   Set-Content -LiteralPath (Join-Path $fixture 'd3dcompiler_47.dll') -Value 'Vendor'

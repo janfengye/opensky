@@ -7,6 +7,7 @@ const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
 const { files, model } = require("../app/whisper");
 const { program } = require("../app/on-device");
+const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
 
 const digest = createHash("sha256").update("model").digest("hex");
@@ -18,6 +19,7 @@ for (const [platform, key, arch] of [
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
+    ...(key === "win" && { controls: [helperFile] }),
   };
   test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
     const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
@@ -45,7 +47,7 @@ for (const [platform, key, arch] of [
       fs.unlinkSync(stale);
       const needed = join(root, name, expected[0]);
       fs.unlinkSync(needed);
-      assert.throws(check, /Missing (?:whisper|llama) component/);
+      assert.throws(check, /Missing (?:whisper|llama|controls) component/);
       fs.writeFileSync(needed, "fixture");
     }
     fs.writeFileSync(join(root, "whisper", model), "other");

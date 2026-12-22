@@ -65,6 +65,8 @@ const places = {
   search: box(900, 400, 300, 32),
   words: box(210, 66, 120, 20),
   browser: box(0, 30, 1200, 860),
+  // In another window, right beside the browser.
+  terminal: box(1220, 300, 200, 200),
 };
 const address = { id: "address", ...places.address };
 const search = { id: "search", ...places.search };
@@ -110,7 +112,8 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     },
   };
   const guard = new Guard({
-    bounds: () => bounds,
+    // Positions of controls mean nothing on Hyprland.
+    bounds: () => (desk.window?.bounds ? null : bounds),
     access: {
       close() {},
       run: async () => null,
@@ -569,8 +572,9 @@ test("an unknown control falls back to its window, and then to the screen", asyn
   }
 });
 
-// On X11, an app without accessibility names no box. X still knows its window.
-test("when an app doesn't answer on X11, its window still has to look the same", async () => {
+// On Linux, an app without accessibility names no box. X11 and Hyprland still know
+// its window.
+test("when an app doesn't answer on Linux, its window still has to look the same", async () => {
   const window = { source: "42", frame: places.browser };
   const other = { source: "43", frame: places.browser };
   for (const [now, place, stops] of [
@@ -588,6 +592,25 @@ test("when an app doesn't answer on X11, its window still has to look the same",
     desk.window = now;
     desk.draw(place, 20);
     const keys = desk.guard.before(enter, fine);
+    if (stops) await assert.rejects(keys, changed, place);
+    else await keys;
+  }
+  // Hyprland measures the window on its own display, in other units.
+  const twice = ({ x, y, width, height }) =>
+    box(2 * x, 2 * y, 2 * width, 2 * height);
+  for (const [place, stops] of [
+    ["terminal", false],
+    ["video", true],
+  ]) {
+    const desk = desktop({ focus: null });
+    desk.window = {
+      ...window,
+      frame: twice(window.frame),
+      bounds: twice(bounds),
+    };
+    await desk.look();
+    desk.draw(place, 20);
+    const keys = desk.guard.before(type, fine);
     if (stops) await assert.rejects(keys, changed, place);
     else await keys;
   }

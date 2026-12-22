@@ -33,6 +33,101 @@ test("verify vertical movement in the requested direction around the wheel targe
   assert.equal(scrollMoved(a, { ...a, width: 180 }, at), false);
   assert.equal(scrollMoved(a, frame(18), { ...at, x: -100 }), false);
 });
+// A made-up page: lines of words that all differ, on a plain background.
+// `left` and `right` bound the text, so there can be empty space beside it.
+const sheet = ({
+  shift = 0,
+  ink = 40,
+  paper = 255,
+  left = 60,
+  right = 540,
+  period = Infinity,
+  still = 0,
+  light = 1,
+} = {}) => {
+  const width = 600,
+    height = 400;
+  const bytes = Buffer.alloc(width * height * 4, 255);
+  const chance = (n) => {
+    const value = Math.sin(n) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const row = y + (x >= still ? shift : 0);
+      const line = Math.floor(row / 20) % period;
+      // Letters are 10 pixels tall with 10 pixels between the lines.
+      const letter =
+        row % 20 < 10 &&
+        x >= left &&
+        x < right &&
+        chance(line * 71 + Math.floor(x / 25) * 13) > 0.2 &&
+        chance(line * 311 + (row % 20) * 37 + (x >> 1) * 7) > 0.5;
+      const at = (y * width + x) * 4;
+      bytes.fill(Math.round((letter ? ink : paper) * light), at, at + 3);
+    }
+  return { width, height, bytes };
+};
+test("a scroll is noticed on pale text, dark pages and beside empty space", () => {
+  const at = { x: 500, y: 500, dy: 300 };
+  for (const [name, look, where] of [
+    ["black on white", {}, at],
+    ["pale gray on white", { ink: 225 }, at],
+    ["dark gray on black", { ink: 58, paper: 30 }, at],
+    ["empty space beside the text", { left: 330 }, { ...at, x: 200 }],
+  ]) {
+    const before = sheet(look);
+    for (const shift of [33, 90, 230]) {
+      const after = sheet({ ...look, shift });
+      assert.equal(scrollMoved(before, after, where), true, `${name} ${shift}`);
+      assert.equal(
+        scrollMoved(before, after, { ...where, dy: -300 }),
+        false,
+        `${name} ${shift}, the other way`,
+      );
+      assert.equal(
+        scrollMoved(after, before, { ...where, dy: -300 }),
+        true,
+        `${name} ${shift}, back up`,
+      );
+    }
+  }
+});
+test("a change that isn't a scroll under the pointer is never confirmed", () => {
+  const at = { x: 500, y: 500, dy: 300 };
+  const both = (a, b, where, why) => {
+    for (const dy of [300, -300])
+      assert.equal(scrollMoved(a, b, { ...where, dy }), false, why);
+  };
+  const page = sheet();
+  both(page, sheet(), at, "nothing changed");
+  both(page, sheet({ light: 0.88 }), at, "the screen got darker");
+  both(page, sheet({ ink: 225 }), at, "the text got paler");
+  both(page, sheet({ shift: 5000 }), at, "another page opened");
+  // The list on the left stays while the page on the right scrolls. This also
+  // holds for a pointer between the lines of the list, or close to its edge.
+  for (const ink of [40, 225]) {
+    const parts = { left: 0, right: 600, still: 300, ink };
+    for (const shift of [40, 90, 230])
+      for (const x of [100, 250, 420])
+        for (const y of [480, 500, 512])
+          both(
+            sheet(parts),
+            sheet({ ...parts, shift }),
+            { x, y },
+            `another pane moved ${shift}, pointer at ${x}, ${y}`,
+          );
+    assert.equal(
+      scrollMoved(sheet(parts), sheet({ ...parts, shift: 90 }), {
+        ...at,
+        x: 800,
+      }),
+      true,
+    );
+  }
+  // Every line is the same, so it could have moved either way.
+  both(sheet({ period: 1 }), sheet({ period: 1, shift: 10 }), at, "a pattern");
+});
 function desk(read, extra = {}) {
   return new Guard({
     access: { close() {}, run: async () => null },
