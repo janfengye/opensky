@@ -22,13 +22,13 @@
 
 ## Ukulanda
 
-[Opensky 0.9.11](https://github.com/saadkamal/opensky/releases/tag/v0.9.11) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.11/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.12](https://github.com/saadkamal/opensky/releases/tag/v0.9.12) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.12/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Uhlelo | Ukulanda | Ukufaka |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.11 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-mac-arm64.zip) | Vula i-DMG bese uhudulela i-Opensky ku-**Applications**. |
-| Windows · x64 · 0.9.11 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-win-x64.zip) | Qalisa i-`Setup.exe`. Nge-ZIP, khipha yonke ifolda bese uvula i-`Opensky.exe`. |
-| Linux · x64 · 0.9.11 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-linux-x64.tar.gz) | Faka [amathuluzi edeskithophu](../linux.md), khipha amafayela bese usebenzisa `./opensky`. Ukuqalisa i-AppImage (`chmod +x Opensky-0.9.11-linux-x64.AppImage && ./Opensky-0.9.11-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.12 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-mac-arm64.zip) | Vula i-DMG bese uhudulela i-Opensky ku-**Applications**. |
+| Windows · x64 · 0.9.12 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-win-x64.zip) | Qalisa i-`Setup.exe`. Nge-ZIP, khipha yonke ifolda bese uvula i-`Opensky.exe`. |
+| Linux · x64 · 0.9.12 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-linux-x64.tar.gz) | Faka [amathuluzi edeskithophu](../linux.md), khipha amafayela bese usebenzisa `./opensky`. Ukuqalisa i-AppImage (`chmod +x Opensky-0.9.12-linux-x64.AppImage && ./Opensky-0.9.12-linux-x64.AppImage`). |
 
 Amaphakheji e-Mac ne-Windows asayiniwe. I-Apple iqinisekise uhlelo lwe-Mac nesithombe sediski. I-X11 isebenzisa `xdotool`. Ku-Omarchy, landela umhlahlandlela we-Hyprland ukuze ibha intante futhi usethe izinqamuleli. I-Hyprland idinga isikrini esisodwa esisebenzayo.
 

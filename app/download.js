@@ -1,20 +1,50 @@
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+const { setTimeout: wait } = require("node:timers/promises");
 
 class DownloadError extends Error {
-  constructor(kind) {
+  // `passing` is trouble that can be over in a moment.
+  constructor(kind, passing = kind === "stopped") {
     super("Download " + kind);
     this.kind = kind;
+    this.passing = passing;
   }
 }
-// Fetch one pinned file. Nothing is used until its checksum matches, and a
-// stopped download continues from the bytes already on disk.
-async function download(
-  item,
-  file,
-  { signal, progress, request = fetch } = {},
-) {
+// Fetch one pinned file. A large one takes long enough for the Wi-Fi to drop or
+// the computer to sleep, so carry on by itself while more keeps arriving. If
+// nothing arrived at all, say so at once.
+const pauses = [1000, 3000, 10000, 30000];
+async function download(item, file, { delay = wait, ...options } = {}) {
+  const { signal } = options;
+  const saved = () =>
+    fs.statSync(file + ".part", { throwIfNoEntry: false })?.size ?? 0;
+  let from = saved(),
+    arrived = false,
+    tries = 0;
+  for (;;) {
+    try {
+      return await attempt(item, file, options);
+    } catch (error) {
+      const now = saved();
+      arrived ||= now > from;
+      // A connection that brings next to nothing doesn't count as working.
+      if (now - from > item.size / 1000) {
+        from = now;
+        tries = 0;
+      }
+      if (!error.passing || !arrived || tries === pauses.length) throw error;
+    }
+    try {
+      await delay(pauses[tries++], undefined, { signal });
+    } catch {
+      throw new DownloadError("cancelled");
+    }
+  }
+}
+// Nothing is used until its checksum matches, and a stopped download continues
+// from the bytes already on disk.
+async function attempt(item, file, { signal, progress, request = fetch } = {}) {
   if (signal?.aborted) throw new DownloadError("cancelled");
   const { url, size, algorithm = "sha256", digest, encoding = "hex" } = item;
   const part = file + ".part";
@@ -54,7 +84,10 @@ async function download(
         await handle.truncate(0);
         have = 0;
       } else if (response.status !== (have ? 206 : 200))
-        throw new DownloadError("failed");
+        throw new DownloadError(
+          "failed",
+          response.status >= 500 || response.status === 429,
+        );
       progress?.(have, size);
       for await (const chunk of response.body) {
         alive();

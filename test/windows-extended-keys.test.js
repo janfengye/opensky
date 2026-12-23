@@ -13,10 +13,14 @@ const geometry = {
   IsWindowVisible: () => 1,
   IsIconic: () => 0,
   GetClassNameW: () => 1,
+  GetWindowThreadProcessId: () => 1,
+  GetKeyboardLayout: () => "US",
+  MapVirtualKeyExW: (key) => codes[key] ?? 0,
+  GetGUIThreadInfo: () => 0,
 };
 const user32 = {
   func: (signature) =>
-    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId/.test(
+    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId|GetKeyboardLayout|MapVirtualKeyExW|GetGUIThreadInfo/.test(
       signature,
     )
       ? (...args) => geometry[signature.match(/\w+(?=\()/)[0]](...args)
@@ -280,32 +284,128 @@ test("a maximized window ends at the edge of its display", (t) => {
   assert.equal(driver.frameOf({}), null);
 });
 
-test("arrow key events carry their scan codes and Unicode keeps its characters", () => {
-  const take = () =>
-    sent.splice(0).map((event) => ({
-      key: event.readUInt16LE(8),
-      scan: event.readUInt16LE(10),
-      flags: event.readUInt32LE(12),
-    }));
-  for (const [arrow, key, scan] of [
-    ["up", 38, 0x48],
-    ["left", 37, 0x4b],
-    ["right", 39, 0x4d],
-    ["down", 40, 0x50],
+// What Windows answers for a US keyboard, without the keys that share a code.
+const codes = {
+  8: 0x0e,
+  9: 0x0f,
+  13: 0x1c,
+  16: 0x2a,
+  17: 0x1d,
+  33: 0x49,
+  37: 0x4b,
+  38: 0x48,
+  39: 0x4d,
+  40: 0x50,
+  65: 0x1e,
+  75: 0x25,
+  91: 0x5b,
+};
+const take = () =>
+  sent.splice(0).map((event) => ({
+    key: event.readUInt16LE(8),
+    scan: event.readUInt16LE(10),
+    flags: event.readUInt32LE(12),
+  }));
+test("every key event says which key it is, and Unicode keeps its characters", () => {
+  for (const [name, key, extended] of [
+    ["up", 38, 1],
+    ["left", 37, 1],
+    ["right", 39, 1],
+    ["down", 40, 1],
+    ["pageup", 33, 1],
+    ["meta", 91, 1],
+    ["enter", 13, 0],
+    ["tab", 9, 0],
+    ["backspace", 8, 0],
+    ["k", 75, 0],
   ]) {
-    driver.press("shift+" + arrow);
-    assert.deepEqual(take(), [
-      { key: 16, scan: 0, flags: 0 },
-      { key, scan, flags: 1 },
-      { key, scan, flags: 3 },
-      { key: 16, scan: 0, flags: 2 },
-    ]);
-    // These four code points have the same values as the arrow virtual keys.
+    driver.press("shift+" + name);
+    const scan = codes[key];
+    assert.deepEqual(
+      take(),
+      [
+        { key: 16, scan: 0x2a, flags: 0 },
+        { key, scan, flags: extended },
+        { key, scan, flags: extended | 2 },
+        { key: 16, scan: 0x2a, flags: 2 },
+      ],
+      name,
+    );
+    // The character with the same number as this key.
     driver.type(String.fromCharCode(key));
     assert.deepEqual(take(), [
       { key: 0, scan: key, flags: 4 },
       { key: 0, scan: key, flags: 6 },
     ]);
+  }
+});
+
+test("a key is named by the keyboard of the window in front", (t) => {
+  t.mock.method(geometry, "GetWindowThreadProcessId", () => 7);
+  t.mock.method(geometry, "GetKeyboardLayout", (thread) =>
+    thread === 7 ? "French" : "US",
+  );
+  // A is where Q is on a US keyboard.
+  t.mock.method(geometry, "MapVirtualKeyExW", (key, kind, layout) =>
+    kind === 0 && layout === "French" && key === 65 ? 0x10 : codes[key],
+  );
+  driver.press("ctrl+a");
+  assert.deepEqual(
+    take().map(({ key, scan }) => [key, scan]),
+    [
+      [17, 0x1d],
+      [65, 0x10],
+      [65, 0x10],
+      [17, 0x1d],
+    ],
+  );
+});
+
+test("a line break in typed text reaches a browser, and never presses Return alone", (t) => {
+  // A browser drops the character. The box with the keyboard can belong to a
+  // browser inside another app's window.
+  const front = 1n,
+    box = 2n;
+  let classes, focused;
+  t.mock.method(geometry, "GetClassNameW", (window, out) => {
+    const name = window === box ? classes.box : classes.front;
+    out.write(name, "utf16le");
+    return name.length;
+  });
+  t.mock.method(geometry, "GetGUIThreadInfo", (thread, out) => {
+    assert.equal(thread, 0);
+    assert.equal(out.readUInt32LE(0), 72);
+    out.writeBigUInt64LE(front, 8);
+    out.writeBigUInt64LE(focused ? box : 0n, 16);
+    return focused === null ? 0 : 1;
+  });
+  const shiftReturn = [
+    { key: 16, scan: 0x2a, flags: 0 },
+    { key: 13, scan: 0x1c, flags: 0 },
+    { key: 13, scan: 0x1c, flags: 2 },
+    { key: 16, scan: 0x2a, flags: 2 },
+  ];
+  const character = [
+    { key: 0, scan: 10, flags: 4 },
+    { key: 0, scan: 10, flags: 6 },
+  ];
+  for (const [name, inside, focus, expected] of [
+    ["Chrome_WidgetWin_1", "Chrome_WidgetWin_1", true, shiftReturn],
+    ["MozillaWindowClass", "MozillaWindowClass", true, shiftReturn],
+    ["TeamsWebView", "Chrome_WidgetWin_1", true, shiftReturn],
+    // Windows doesn't always say which box it is.
+    ["Chrome_WidgetWin_1", "", false, shiftReturn],
+    ["Chrome_WidgetWin_1", "", null, shiftReturn],
+    ["Notepad", "Edit", true, character],
+    ["XLMAIN", "EXCEL7", true, character],
+    ["Notepad", "", null, character],
+  ]) {
+    classes = { front: name, box: inside };
+    focused = focus;
+    driver.type("\n");
+    assert.deepEqual(take(), expected, name);
+    driver.type("a");
+    assert.equal(take().length, 2);
   }
 });
 

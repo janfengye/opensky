@@ -63,10 +63,11 @@ class OnDevice {
     folder,
     changed = () => {},
     request,
+    delay,
     memory = os.totalmem(),
     server,
   }) {
-    Object.assign(this, { folder, changed, request, memory });
+    Object.assign(this, { folder, changed, request, delay, memory });
     this.server = server || new ModelServer(programs, folder);
     this.phase = "idle";
   }
@@ -146,6 +147,7 @@ class OnDevice {
           {
             signal: controller.signal,
             request: this.request,
+            delay: this.delay,
             progress: (done, size) => {
               this.done = before + done;
               if (done === size) return this.report("checking");

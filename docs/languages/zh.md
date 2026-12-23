@@ -22,17 +22,17 @@
 
 ## 下载
 
-[Opensky 0.9.11](https://github.com/saadkamal/opensky/releases/tag/v0.9.11) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.11/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.12](https://github.com/saadkamal/opensky/releases/tag/v0.9.12) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.12/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.9.11 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
+0.9.12 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
 
 在系统托盘或 **设置 → 更多 → 更新**（Settings → More → Updates）检查更新。首次检查前，Opensky 会提示你可以关闭自动更新。支持自动更新的版本默认每天检查一次 GitHub，发现新版本后会在后台下载，退出时安装。`tar.gz` 版请自行更新。
 
 | OS | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.11 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
-| Windows · x64 · 0.9.11 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
-| Linux · x64 · 0.9.11 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.11/Opensky-0.9.11-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.11-linux-x64.AppImage && ./Opensky-0.9.11-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
+| macOS · Apple Silicon · 0.9.12 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
+| Windows · x64 · 0.9.12 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
+| Linux · x64 · 0.9.12 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.12/Opensky-0.9.12-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.12-linux-x64.AppImage && ./Opensky-0.9.12-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
 
 Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映像完成公证。X11 使用 `xdotool`。使用 Omarchy / Hyprland 时，请只启用一台显示器。
 

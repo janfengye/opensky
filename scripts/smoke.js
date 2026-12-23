@@ -20,6 +20,8 @@ const {
   systemPreferences,
 } = require("electron");
 const { setTimeout: wait } = require("node:timers/promises");
+const { getDefaultAutoSelectFamilyAttemptTimeout } = require("node:net");
+const { getCACertificates } = require("node:tls");
 const assert = require("node:assert/strict");
 const { twoScreens } = require("./screen-fixture");
 const { translate } = require("../app/i18n");
@@ -192,9 +194,16 @@ app
       );
       return bar;
     }, "the bar");
+    // On a slow line, a server can take this long to answer.
+    assert(getDefaultAutoSelectFamilyAttemptTimeout() >= 1000);
+    // Antivirus programs sign connections with a certificate of their own.
+    const trusted = new Set(getCACertificates("default"));
+    assert(getCACertificates("system").every((one) => trusted.has(one)));
     const run = (code) => bar.webContents.executeJavaScript(code, true);
     const check = async (code) => {
-      for (let i = 0; i < 160; i++) {
+      // The first question of a busy hosted Mac took longer than 4 seconds.
+      const until = performance.now() + 15000;
+      while (performance.now() < until) {
         if (await run(code)) return;
         await wait(25);
       }

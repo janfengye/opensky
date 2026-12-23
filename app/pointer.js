@@ -4,6 +4,10 @@
 // the hand would have left it.
 const { setTimeout: wait } = require("node:timers/promises");
 
+// On Windows, Chrome and apps built like it can count a scroll twice when the
+// pointer got there less than about 45 milliseconds before.
+const wheelRest = 100;
+
 class Pointer {
   constructor({ driver, cursor, toScreen = (p) => p, delay = wait }) {
     Object.assign(this, { driver, cursor, toScreen, delay });
@@ -18,7 +22,8 @@ class Pointer {
     throw Error("Paused · You took control");
   }
   // `act` sends the input. It runs at most once, right after the last check.
-  async borrow(target, check, act) {
+  // `rest` is how long the pointer stays there first.
+  async borrow(target, check, act, rest = 15) {
     await this.free(check);
     const home = this.cursor();
     const place = this.toScreen(target);
@@ -33,7 +38,7 @@ class Pointer {
       // Windows can keep it there, whatever the hand does.
       this.driver.pin?.(place);
       // Apps need a moment to notice what is under the pointer.
-      await this.delay(15);
+      await this.delay(rest);
       await ready();
       // A hand on the mouse may have moved it meanwhile. Moving again is safe.
       // The click itself says where it belongs.
@@ -98,4 +103,4 @@ function gridPoint(bounds, { x, y }) {
   };
 }
 
-module.exports = { Pointer, Unseen, gridPoint };
+module.exports = { Pointer, Unseen, gridPoint, wheelRest };

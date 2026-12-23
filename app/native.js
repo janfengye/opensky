@@ -59,8 +59,10 @@ function quartz() {
     point,
     "int",
   ]);
+  // The first distance has a place of its own. Apple silicon reads it from
+  // somewhere else than the optional ones after it.
   const wheel = lib.func(
-    "void *CGEventCreateScrollWheelEvent(void *, int, uint32_t, ...)",
+    "void *CGEventCreateScrollWheelEvent(void *, int, uint32_t, int32_t, ...)",
   );
   const keyboard = lib.func(
     "void *CGEventCreateKeyboardEvent(void *, uint16_t, bool)",
@@ -102,7 +104,7 @@ function quartz() {
           emit(e);
         }
     },
-    scroll: (dy) => emit(wheel(null, 0, 1, "int", -dy)),
+    scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
@@ -138,6 +140,11 @@ function windows() {
   const below = lib.func("void *GetWindow(void *, uint32_t)");
   const long = lib.func("int32_t GetWindowLongW(void *, int)");
   const owner = lib.func("uint32_t GetWindowThreadProcessId(void *, void *)");
+  const keyboardWindow = lib.func("int GetGUIThreadInfo(uint32_t, void *)");
+  const layout = lib.func("void *GetKeyboardLayout(uint32_t)");
+  const scanCode = lib.func(
+    "uint32_t MapVirtualKeyExW(uint32_t, uint32_t, void *)",
+  );
   const visible = lib.func("int IsWindowVisible(void *)");
   const minimized = lib.func("int IsIconic(void *)");
   const classOf = lib.func("int GetClassNameW(void *, void *, int)");
@@ -192,16 +199,26 @@ function windows() {
     data.writeUInt32LE(data.length);
     if (handle && info(handle, data)) return data;
   }
+  // Is it a web page that gets the text? It can be inside another app's window.
+  const inBrowser = () => {
+    const state = Buffer.alloc(72); // GUITHREADINFO
+    state.writeUInt32LE(state.length);
+    const box = keyboardWindow(0, state) && state.readBigUInt64LE(16);
+    return /^(?:Chrome_|Mozilla)/.test(className(box || active()));
+  };
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
-  const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
-  // Browser apps use these extended scan codes to identify the arrow keys.
-  const arrows = { 37: 0x4b, 38: 0x48, 39: 0x4d, 40: 0x50 };
+  // The Windows key has only an extended code.
+  const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46, 91]);
+  // Web apps, games and remote desktops tell keys apart by their scan code. It
+  // depends on the keyboard of the window that gets the key.
+  const scan = (code) =>
+    scanCode(code, 0, layout(owner(active(), null))) & 0xff;
   function key(code, down, unicode = false) {
     const b = Buffer.alloc(40);
     b.writeUInt32LE(1);
     b.writeUInt16LE(unicode ? 0 : code, 8);
-    b.writeUInt16LE(unicode ? code : (arrows[code] ?? 0), 10);
+    b.writeUInt16LE(unicode ? code : scan(code), 10);
     b.writeUInt32LE(
       (unicode ? 4 : extended.has(code) ? 1 : 0) | (down ? 0 : 2),
       12,
@@ -386,7 +403,12 @@ function windows() {
     key: (code, down) => key(code, down),
     type(value) {
       for (let i = 0; i < value.length; i++)
-        for (const down of [true, false]) key(value.charCodeAt(i), down, true);
+        // Browsers and apps built like one ignore this character. Return alone
+        // could send a message before the rest of it is there.
+        if (value[i] === "\n" && inBrowser()) driver.press("shift+enter");
+        else
+          for (const down of [true, false])
+            key(value.charCodeAt(i), down, true);
     },
   };
 }

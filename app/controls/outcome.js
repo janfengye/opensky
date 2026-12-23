@@ -7,10 +7,18 @@
 // blank piece fits nearly everywhere, so it says nothing, and one that fits in
 // a few places has a smaller vote. The size of a change decides what fits, so
 // pale text counts as much as black.
+//
+// A list can be much smaller than the screen. Looking up and down from the
+// pointer, it ends where something clearly stayed.
 const common = 40; // A piece that fits in more places than this is ignored.
 const enough = 100; // This many pieces are plenty to decide.
+const still = 2; // This many pieces that stayed are where a pane ends.
+// The mouse pointer can be in the picture. It stays where it is, on top of what
+// moves. An arrow points at the spot from below, and a text cursor is around it.
+// `mouse` is where the person's own rests, if that isn't where Opensky scrolled.
+const cursor = { left: 12, right: 24, above: 16, below: 28 };
 
-function scrollMoved(a, b, { x, y, dy }) {
+function scrollMoved(a, b, { x, y, dy, mouse }) {
   if (!a || !b || !(x >= 0 && y >= 0 && x <= 1000 && y <= 1000) || !dy)
     return false;
   const { width, height } = a;
@@ -23,8 +31,12 @@ function scrollMoved(a, b, { x, y, dy }) {
     b.bytes.length !== a.bytes.length
   )
     return false;
-  const cx = Math.round((x * (width - 1)) / 1000),
-    cy = Math.round((y * (height - 1)) / 1000);
+  const pixel = (at) => [
+    Math.round((at.x * (width - 1)) / 1000),
+    Math.round((at.y * (height - 1)) / 1000),
+  ];
+  const [cx, cy] = pixel({ x, y });
+  const arrows = [[cx, cy], ...(mouse ? [pixel(mouse)] : [])];
   const wide = Math.max(8, Math.floor(width / 34));
   const gap = Math.max(1, Math.floor(wide / 16));
   const points = Math.floor(wide / gap);
@@ -49,101 +61,178 @@ function scrollMoved(a, b, { x, y, dy }) {
       sum += Math.abs(from[row * points + p] - to[other * points + p]);
     return sum;
   };
+  // One color all along, such as a line between two rows of a list.
+  const flat = (from, row) => {
+    for (let p = row * points + 3; p < (row + 1) * points; p++)
+      if (Math.abs(from[p] - from[p - 3]) > 6) return false;
+    return true;
+  };
   const farthest = Math.floor(height * 0.88);
   const votes = new Float64Array(2 * farthest + 1);
   const columns = new Uint32Array(2 * farthest + 1);
+  const parts = new Uint32Array(2 * farthest + 1);
   // How much each row could vote, for what's near the pointer now and for what
   // was there before a long scroll took it away.
   const now = new Float64Array(height),
     then = new Float64Array(height);
   const radius = Math.ceil(height * 0.38);
   const pace = Math.max(1, Math.round(height / 270));
+  const band = pace * 4;
+  // The rows of the pane. What stayed above and below the pointer ends it.
+  let top = 0,
+    bottom = height;
+  // The rows that changed, which end sooner when there's nothing around it.
+  let low = height,
+    high = 0;
   let total = 0;
-  // Collect the votes of one column. Returns whether it stayed where it was.
+  // Where else in the pane a piece of a row fits. Too many places say nothing.
+  function places(from, to, row, change) {
+    const moved = change >= points * 2.2;
+    const limit = Math.max(points * 1.3, moved ? change * 0.4 : 0);
+    const fits = [];
+    for (
+      let other = Math.max(top, row - farthest);
+      other < Math.min(bottom, row + farthest + 1) && fits.length <= common;
+      other++
+    )
+      if (
+        Math.abs(other - row) >= (moved ? 2 : 4) &&
+        difference(from, row, to, other, limit) <= limit
+      )
+        fits.push(other - row);
+    return fits.length > common ? null : fits;
+  }
+  // Lines between rows all look alike. Many of them must not outvote the text.
+  const worth = (from, row, fits) =>
+    (flat(from, row) ? 0.1 : 1) / Math.max(1, fits.length);
+  // Compare one column, up and down from the pointer. Until something moved, each
+  // one can show that the pane is less high. Returns whether it stayed.
   function look(left, bit) {
     const before = column(a, left),
       after = column(b, left);
+    const changed = [],
+      ends = [top, bottom];
+    const covers = arrows.filter(
+      ([at]) => left <= at + cursor.right && left + wide > at - cursor.left,
+    );
     let stayed = 0,
+      around = 0,
       went = 0;
-    for (const [from, to, sign, weights] of [
-      [after, before, 1, now],
-      [before, after, -1, then],
-    ])
+    for (const [side, way] of [-1, 1].entries()) {
+      let quiet = 0,
+        edge = null;
       for (
-        let row = Math.max(0, cy - radius), i = 0;
-        row < Math.min(height, cy + radius);
-        row += pace, i++
+        let row = side ? cy : cy - pace, i = 0;
+        Math.abs(row - cy) <= radius && row >= top && row < bottom;
+        row += way * pace, i++
       ) {
-        const change = difference(from, row, to, row, Infinity);
-        const moved = change >= points * 2.2;
-        // A few rows are enough to tell that something stayed.
-        if (!moved && i % 4) continue;
-        const limit = Math.max(points * 1.3, moved ? change * 0.4 : 0);
-        const fits = [];
-        for (
-          let other = Math.max(0, row - farthest);
-          other <= Math.min(height - 1, row + farthest) &&
-          fits.length <= common;
-          other++
-        )
-          if (
-            Math.abs(other - row) >= (moved ? 2 : 4) &&
-            difference(from, row, to, other, limit) <= limit
+        if (
+          covers.some(
+            ([, at]) => row >= at - cursor.above && row <= at + cursor.below,
           )
-            fits.push((other - row) * sign);
-        if (fits.length > common) continue;
-        const weight = 1 / Math.max(1, fits.length);
-        if (!moved) {
-          stayed += 4 * weight;
+        )
+          continue;
+        const change = difference(after, row, before, row, Infinity);
+        if (change >= points * 2.2) {
+          stayed += quiet;
+          quiet = 0;
+          edge = null;
+          changed.push([row, change]);
+          low = Math.min(low, row);
+          high = Math.max(high, row + pace);
           continue;
         }
+        // A few rows are enough to tell that something stayed.
+        const fits = i % 2 ? null : places(after, before, row, change);
+        if (!fits) continue;
+        edge ??= row;
+        quiet += worth(after, row, fits);
+        if (quiet < still) continue;
+        ends[side] = side ? edge : edge + 1;
+        break;
+      }
+      around += quiet;
+    }
+    // Beside the short words of a small list, what's around it shows the most.
+    // There the pointer has some room. On something that stayed, it has none.
+    if (!total && ends[1] - ends[0] >= height * 0.1) [top, bottom] = ends;
+    else stayed += around;
+    for (const [row, change] of changed)
+      for (const [from, to, sign, weights] of [
+        [after, before, 1, now],
+        [before, after, -1, then],
+      ]) {
+        const fits = places(from, to, row, change);
+        if (!fits) continue;
+        const weight = worth(from, row, fits);
         went += weight;
         total += weight;
         weights[row] += weight;
         for (const shift of fits) {
-          votes[shift + farthest] += weight;
-          columns[shift + farthest] |= bit;
+          votes[shift * sign + farthest] += weight;
+          columns[shift * sign + farthest] |= bit;
+          // Where it was before. A thin line stays within one or two parts.
+          const was = sign > 0 ? row + shift : row;
+          parts[shift * sign + farthest] |= 1 << (Math.floor(was / band) % 31);
         }
       }
-    return stayed > went;
+    return stayed >= 1 && stayed > went;
   }
   // Start at the pointer and look outward, also across blank space. Whatever
   // stayed belongs to another pane, or to one that didn't scroll. Stop there.
   const start = Math.min(width - wide, Math.max(0, cx - (wide >> 1)));
   if (look(start, 1)) return false;
   const open = [true, true];
+  // Another pane beside this one can have a text where this one is blank.
+  const rooms = [
+    [top, bottom],
+    [top, bottom],
+  ];
   for (let i = 1; open.includes(true) && (i <= 2 || total < enough); i++)
     for (const side of [0, 1]) {
       const left = start + (side ? i : -i) * wide;
+      if (!total) [top, bottom] = rooms[side];
       open[side] &&=
         left >= 0 &&
         left + wide <= width &&
         !look(left, 1 << (1 + ((2 * i + side) % 30)));
+      if (!total) rooms[side] = [top, bottom];
     }
+  // Close to where the search ended, it could still go on after a blank line.
+  if (low < cy - radius * 0.7) low = top;
+  if (high > cy + radius * 0.7) high = bottom;
+  const several = (bits, least) => {
+    for (; bits && least; least--) bits &= bits - 1;
+    return !least;
+  };
   const sum = (weights, first, last) => {
     let result = 0;
     for (let row = Math.max(0, first); row < Math.min(height, last); row++)
       result += weights[row];
     return result;
   };
-  // Text and images must reappear together in several rows and columns. Two
+  // Text and images must reappear together in several parts and columns. Two
   // neighbors share the votes when something moved by half a pixel.
   function best(direction) {
     let score = 0,
       distance = 0;
-    for (let shift = 2; shift <= farthest; shift++) {
+    const most = Math.min(farthest, Math.floor((high - low) * 0.88));
+    for (let shift = 2; shift <= most; shift++) {
       const i = farthest + shift * direction;
       const near = votes[i] + (votes[i + direction] || 0);
-      const seen = columns[i] | columns[i + direction];
-      if (seen & (seen - 1) && near > score) {
+      if (
+        near > score &&
+        several(columns[i] | columns[i + direction], 2) &&
+        several(parts[i] | parts[i + direction], 3)
+      ) {
         score = near;
         distance = shift * direction;
       }
     }
     // Leave out what the scroll moved past the edge.
     const possible =
-      sum(now, -distance, height - distance) +
-      sum(then, distance, height + distance);
+      sum(now, low - distance, high - distance) +
+      sum(then, low + distance, high + distance);
     return { score, share: score / possible };
   }
   // Reject ambiguous periodic patterns and motion in the opposite direction.
@@ -152,7 +241,7 @@ function scrollMoved(a, b, { x, y, dy }) {
     back = best(-Math.sign(dy));
   return (
     forward.score >= 5 &&
-    forward.share >= 0.6 &&
+    forward.share >= 0.4 &&
     forward.score * forward.share > back.score * back.share * 3
   );
 }

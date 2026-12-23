@@ -60,6 +60,33 @@ const pages = {
     `<div style="position:fixed;inset:0 60% 0 0;padding:20px;background:#f4f4f8">${text(300)}</div>${article()}`,
   ),
 };
+// Lists that scroll by themselves while everything around them stays.
+const names = () => list(90, () => `<div>${text(2)}</div>`);
+const small = (style, items) =>
+  page(
+    "color:#222",
+    `${article()}<div id="list" style="position:fixed;overflow:hidden;background:#fff;border:1px solid #bbb;${style}">${items}</div>`,
+  );
+const lists = {
+  "a menu with a list": small(
+    "left:480px;top:220px;width:240px;height:210px",
+    names(),
+  ),
+  "a small chat": small(
+    "left:420px;top:180px;width:330px;height:300px;font-size:14px",
+    list(60, () => `<p style="margin:12px">${text(4 + some(14))}</p>`),
+  ),
+  "a dark list": small(
+    "left:440px;top:240px;width:300px;height:180px;background:#1e1e1e;color:#aaa;font-size:13px",
+    names(),
+  ),
+  // Nothing around it tells where it ends.
+  "a list on a plain desktop": page(
+    "color:#222;background:#246",
+    `<div id="list" style="position:fixed;overflow:hidden;background:#fff;left:430px;top:200px;width:380px;height:210px;font-size:15px">${list(90, (_, i) => `<div>${i} ${text(3)}of the list</div>`)}</div>`,
+  ),
+  "a wide list": small("left:60px;top:230px;width:900px;height:190px", names()),
+};
 // Changes on a page that stays where it is.
 const changes = {
   nothing: "",
@@ -109,7 +136,29 @@ async function main() {
     { x: 700, y: 650 },
   ];
   const seen = { noticed: 0, scrolls: 0, wrong: 0, others: 0 };
+  // The mouse pointer rests in both pictures, or it isn't in them.
+  const pointed = (picture, { x, y }) => {
+    const { width, height } = picture;
+    const bytes = Buffer.from(picture.bytes);
+    const left = Math.round((x * (width - 1)) / 1000),
+      top = Math.round((y * (height - 1)) / 1000);
+    for (let row = 0; row < 18; row++)
+      for (let i = 0; i <= Math.min(row, 12, 28 - row); i++) {
+        const at = ((top + row) * width + left + i) * 4;
+        if (top + row < height && left + i < width)
+          bytes.fill(i && i < row && row < 16 ? 0 : 255, at, at + 3);
+      }
+    return { width, height, bytes };
+  };
   const check = (before, after, at, expected, name) => {
+    judge(before, after, at, expected, name);
+    judge(pointed(before, at), pointed(after, at), at, expected, name);
+    // The person's own mouse is close to where Opensky scrolled.
+    const mouse = { x: at.x - 60, y: at.y - 15 };
+    const both = [pointed(before, mouse), pointed(after, mouse)];
+    judge(...both, { ...at, mouse }, expected, name);
+  };
+  const judge = (before, after, at, expected, name) => {
     const said = scrollMoved(before, after, at);
     count(name, said, expected);
     if (expected) {
@@ -147,6 +196,54 @@ async function main() {
       for (const at of points)
         for (const dy of [300, -300])
           check(before, after, { ...at, dy }, false, change);
+    }
+  }
+  for (const [name, html] of Object.entries(lists)) {
+    const load = () =>
+      win.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+    await load();
+    // Windows makes this window smaller when the screen is, so ask the page
+    // where the list is.
+    const box = await win.webContents.executeJavaScript(
+      `(({ x, y, width, height }) => ({ x: x / innerWidth, y: y / innerHeight,
+        w: width / innerWidth, h: height / innerHeight }))(list.getBoundingClientRect())`,
+    );
+    const inside = (right, down) => ({
+      x: 1000 * (box.x + right * box.w),
+      y: 1000 * (box.y + down * box.h),
+    });
+    for (const dy of [40, 90, 130, -90]) {
+      await run("scrollTo(0, 900); list.scrollTop = 600");
+      const before = await picture();
+      await run(`list.scrollTop = ${600 + dy}`);
+      const after = await picture();
+      for (const at of [inside(0.3, 0.5), inside(0.5, 0.3)]) {
+        check(before, after, { ...at, dy }, true, name);
+        check(before, after, { ...at, dy: -dy }, false, "the other direction");
+      }
+      // The pointer is on the page, above or below the list.
+      for (const down of name.includes("desktop") ? [] : [-0.5, 1.4])
+        check(
+          before,
+          after,
+          { ...inside(0.4, down), dy },
+          false,
+          "another pane",
+        );
+    }
+    // The list shows something else, without a scroll.
+    for (const [change, code] of Object.entries({
+      "another choice": `list.children[32].style.background = "#cde"`,
+      "a filtered list": `[...list.children].forEach((item, i) => (item.hidden = i % 3 > 0)); list.scrollTop = 200`,
+      "a closed list": "list.remove()",
+    })) {
+      await load();
+      await run("scrollTo(0, 900); list.scrollTop = 600");
+      const before = await picture();
+      await run(code);
+      const after = await picture();
+      for (const dy of [120, -120])
+        check(before, after, { ...inside(0.4, 0.5), dy }, false, change);
     }
   }
   for (const [name, { right, of }] of Object.entries(result))

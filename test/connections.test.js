@@ -213,6 +213,36 @@ test("browsing a local server never loads a model, including over the LAN", asyn
   }
 });
 
+test("one listed model that refuses the key doesn't hide the others", async () => {
+  const root = "https://gateway.example.com/v1";
+  const listed = ["a-vl", "b-vl", "c-text"];
+  const inspect = (refusing) =>
+    inspectServer(root, "synthetic", async (url, init) => {
+      if (url.endsWith("/models"))
+        return Response.json({ data: listed.map((id) => ({ id })) });
+      const { model } = JSON.parse(init.body);
+      if (refusing.includes(model)) return new Response("", { status: 403 });
+      return Response.json({
+        choices: [
+          { message: { content: model === "b-vl" ? "Red, blue" : "No idea" } },
+        ],
+      });
+    });
+  for (const refusing of [["a-vl"], ["a-vl", "c-text"]]) {
+    const { models } = await inspect(refusing);
+    assert.deepEqual(
+      models.map(({ id, sees }) => [id, sees]),
+      [
+        ["b-vl", true],
+        ["a-vl", false],
+        ["c-text", false],
+      ],
+    );
+  }
+  // Anyone may read the list on some servers. Then only the models can tell
+  // that the key is wrong.
+  await assert.rejects(inspect(listed), /needs a key, or didn’t accept/);
+});
 test("a public server’s likely models are checked with a test picture", async () => {
   const asked = [];
   const result = await inspectServer(

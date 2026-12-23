@@ -290,6 +290,35 @@ test("Check now joins a download that already started", async () => {
   await check;
   assert.deepEqual(events, [address, "Restart", "stop", "install"]);
 });
+test("Check now preserves progress when joining an in-progress download", async () => {
+  const shown = [];
+  const file = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  let onProgress;
+  const { client, events, engine } = await daily([true], {
+    progress: (text, percent) => shown.push([text, percent]),
+  });
+  engine.on = (event, listener) => {
+    if (event === "download-progress") onProgress = listener;
+  };
+  engine.downloadUpdate = () => {
+    started.resolve();
+    return file.promise;
+  };
+  const check = client.check(false);
+  await started.promise;
+  onProgress({ percent: 65 });
+  shown.length = 0;
+  await client.check();
+  assert.equal(client.percent, 65);
+  assert.deepEqual(shown, [
+    ["Getting Opensky 0.10.1", 0],
+    ["Getting Opensky 0.10.1", 65],
+  ]);
+  file.resolve();
+  await check;
+  assert.deepEqual(events, [address, "Restart", "stop", "install"]);
+});
 test("a rejected update takes its offer back", async () => {
   let fail;
   const { client, engine, events, offers } = await daily();

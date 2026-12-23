@@ -206,14 +206,6 @@ function answer(reply) {
     throw new Unusable();
   return text;
 }
-async function sees(root, model, key, request) {
-  try {
-    return await look(root, model, key, request);
-  } catch (error) {
-    if (error instanceof Refused) throw error;
-    return false;
-  }
-}
 function localServer(root) {
   const { hostname } = new URL(root);
   return isLoopback(hostname) || isPrivateHost(hostname);
@@ -285,8 +277,16 @@ async function inspectServer(address, key, request = fetch, name = "") {
   // A hosted catalogue can have hundreds. Test a few and leave the rest open.
   const test = ids.slice(0, 4);
   const models = [];
-  for (const id of test)
-    models.push({ id, sees: await sees(root, id, key, request) });
+  const refused = [];
+  for (const id of test) {
+    const sees = await look(root, id, key, request).catch((error) => {
+      if (error instanceof Refused) refused.push(error);
+      return false;
+    });
+    models.push({ id, sees });
+  }
+  // One model can need another plan. If all of them refuse, it's the key.
+  if (refused.length === test.length) throw refused[0];
   for (const id of ids.slice(4, 200)) models.push({ id, sees: null });
   models.sort(
     (a, b) =>

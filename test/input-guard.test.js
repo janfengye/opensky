@@ -68,6 +68,14 @@ test("Windows types one Unicode code point per turn with a fresh check", async (
   );
 });
 
+test("Windows types one line break for each, however the text writes it", async () => {
+  const typed = [];
+  const driver = { active: () => 1n, type: (value) => typed.push(value) };
+  const nothing = async () => {};
+  await typeWindowsText("a\r\nb\rc\n\nd", driver, nothing, nothing, 1n);
+  assert.equal(typed.join(""), "a\nb\nc\n\nd");
+});
+
 test("Stop or takeover during a Windows typing pause prevents further input", async () => {
   for (const reason of ["Cancelled", "You took control"]) {
     const typed = [];

@@ -29,8 +29,13 @@ try {
   const result = spawnSync(require("electron"), args, {
     env,
     stdio: "inherit",
+    // The scroll check compares over a thousand pictures.
     timeout:
-      name === "desktop-bench-window" && process.argv[3] ? 120000 : 75000,
+      name === "check-scroll-pictures"
+        ? 240000
+        : name === "desktop-bench-window" && process.argv[3]
+          ? 120000
+          : 75000,
     killSignal: "SIGKILL",
   });
   if (result.error) throw result.error;

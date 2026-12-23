@@ -44,6 +44,7 @@ const sheet = ({
   period = Infinity,
   still = 0,
   light = 1,
+  list = null,
 } = {}) => {
   const width = 600,
     height = 400;
@@ -54,7 +55,16 @@ const sheet = ({
   };
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
-      const row = y + (x >= still ? shift : 0);
+      // A list on top of the page has words of its own and scrolls alone.
+      const inside =
+        list &&
+        x >= list.x &&
+        x < list.x + list.w &&
+        y >= list.y &&
+        y < list.y + list.h;
+      if (inside && x >= list.x + list.words) continue;
+      const row =
+        y + (inside ? 7000 + list.shift : x >= still && !list ? shift : 0);
       const line = Math.floor(row / 20) % period;
       // Letters are 10 pixels tall with 10 pixels between the lines.
       const letter =
@@ -90,6 +100,82 @@ test("a scroll is noticed on pale text, dark pages and beside empty space", () =
         true,
         `${name} ${shift}, back up`,
       );
+    }
+  }
+});
+test("a scroll is noticed in a small list with other text all around it", () => {
+  const box = { x: 200, y: 140, w: 240, h: 120, words: 240 };
+  const page = (list) => sheet({ left: 0, right: 600, list });
+  for (const words of [240, 90]) {
+    const before = page({ ...box, words, shift: 0 });
+    for (const shift of [24, 50, 70]) {
+      const after = page({ ...box, words, shift });
+      // On the words, or on the empty space beside them.
+      for (const x of [400, 600]) {
+        const at = { x, y: 500, dy: 60 };
+        const why = `${words} ${shift} ${x}`;
+        assert.equal(scrollMoved(before, after, at), true, why);
+        assert.equal(scrollMoved(after, before, at), false, why);
+        assert.equal(scrollMoved(before, after, { ...at, dy: -60 }), false);
+        assert.equal(scrollMoved(after, before, { ...at, dy: -60 }), true, why);
+      }
+      // The pointer is on the page around it, which didn't move.
+      for (const [x, y] of [
+        [500, 200],
+        [500, 800],
+        [150, 500],
+        [900, 500],
+      ])
+        assert.equal(scrollMoved(before, after, { x, y, dy: 60 }), false);
+    }
+    // It shows other words, or it closed.
+    for (const after of [page({ ...box, words, shift: 5000 }), page(null)])
+      for (const dy of [60, -60])
+        assert.equal(scrollMoved(before, after, { x: 400, y: 500, dy }), false);
+  }
+});
+// An arrow that is the same in both pictures.
+function pointed(picture, at) {
+  const left = Math.round((at.x * 599) / 1000),
+    top = Math.round((at.y * 399) / 1000);
+  for (let row = 0; row < 16; row++)
+    for (let i = 0; i <= Math.min(row, 10); i++) {
+      const offset = ((top + row) * 600 + left + i) * 4;
+      picture.bytes.fill(i * 20, offset, offset + 3);
+    }
+  return picture;
+}
+test("the mouse pointer in the picture doesn't hide a scroll", () => {
+  // It rests on the empty side of a page.
+  const at = { x: 200, y: 500, dy: 90 };
+  const page = (shift) => sheet({ left: 330, shift });
+  for (const draw of [(picture) => picture, (p) => pointed(p, at)]) {
+    const before = draw(page(0)),
+      after = draw(page(60));
+    assert.equal(scrollMoved(before, after, at), true);
+    assert.equal(scrollMoved(after, before, at), false);
+    assert.equal(scrollMoved(before, before, at), false);
+  }
+});
+test("a scroll is noticed with the person's mouse resting nearby", () => {
+  // Opensky borrows the mouse for the scroll and puts it back. In the pictures
+  // it's between the words of a small list and where Opensky scrolled.
+  const list = { x: 200, y: 140, w: 240, h: 120, words: 90 };
+  const at = { x: 620, y: 500, dy: 60 };
+  for (const mouse of [
+    { x: 520, y: 500 },
+    { x: 540, y: 460 },
+    { x: 480, y: 540 },
+  ]) {
+    const page = (shift) =>
+      pointed(sheet({ left: 0, right: 600, list: { ...list, shift } }), mouse);
+    const why = JSON.stringify(mouse);
+    for (const shift of [24, 50]) {
+      const before = page(0),
+        after = page(shift);
+      assert.equal(scrollMoved(before, after, { ...at, mouse }), true, why);
+      assert.equal(scrollMoved(after, before, { ...at, mouse }), false, why);
+      assert.equal(scrollMoved(before, before, { ...at, mouse }), false, why);
     }
   }
 });
@@ -169,6 +255,21 @@ test("a late scroll is verified with reads only", async () => {
   await guard.after(down, null, { hand: { scroll: { x: 500, y: 500 } } });
   assert.equal(reads, 2);
   assert.equal(guard.unverified, false);
+});
+test("the scroll check knows where the person's mouse is in each picture", async () => {
+  const seen = [];
+  const guard = desk(async () => "clock", {
+    scrollChanged: (_a, _b, at) => void seen.push(at),
+  });
+  await guard.observe("first");
+  await guard.before(down, noop);
+  let x = 100;
+  const scroll = { x: 500, y: 500, mouse: () => ({ x: (x += 50), y: 300 }) };
+  await guard.after(down, null, { hand: { scroll } });
+  assert.deepEqual(seen.slice(0, 2), [
+    { x: 500, y: 500, dy: 300, mouse: { x: 150, y: 300 } },
+    { x: 500, y: 500, dy: 300, mouse: { x: 200, y: 300 } },
+  ]);
 });
 test("typing cannot be confirmed by a change outside the focused field", async () => {
   const field = { id: "one", x: 30, y: 40, w: 250, h: 35 };
@@ -281,4 +382,108 @@ test("a cancelled result check discards a late change without consuming another 
   assert.equal(reads, 1);
   assert.equal(guard.takeFrame(), null);
   assert.deepEqual(guard.stalled, []);
+});
+test("a slow app still gets credit once its result shows", async () => {
+  const text = { action: "type", text: "sample" };
+  const enter = { action: "press", text: "enter" };
+  const open = { action: "open", text: "notes" };
+  let ready;
+  for (const [name, step, shows, hand = {}] of [
+    ["typing", text, "typed"],
+    ["a key", enter, "sent"],
+    ["a scroll", down, "moved", { scroll: { x: 50, y: 50 } }],
+    ["an app", open, "opened", { atApp: () => ready }],
+  ]) {
+    for (const looks of ["the AI looks again", "the AI has finished"]) {
+      ready = false;
+      let screen = "start";
+      const guard = desk(async () => screen, {
+        scrollChanged: (a, b) => b === "moved",
+      });
+      await guard.observe("start");
+      await guard.before(step, noop);
+      await guard.after(step, false, { settle: true, hand });
+      assert.equal(guard.unverified, true, name);
+      // Something else on the screen doesn't count for a scroll or an app.
+      if (hand.scroll || hand.atApp) {
+        screen = "clock";
+        guard.saw(screen);
+        await guard.observe(screen);
+        assert.equal(guard.unverified, true, name);
+      }
+      screen = shows;
+      ready = true;
+      if (looks === "the AI has finished") await guard.late();
+      else {
+        guard.saw(screen);
+        await guard.observe(screen);
+      }
+      assert.equal(guard.unverified, false, `${name}, ${looks}`);
+      assert.equal(guard.uncertain, false, `${name}, ${looks}`);
+    }
+  }
+});
+test("only a result that is there for sure lets the AI do the same again", async () => {
+  for (const [step, shows, again] of [
+    [down, "moved", true],
+    [{ action: "press", text: "enter" }, "sent", false],
+    [{ action: "click", x: 500, y: 500 }, "changed", false],
+  ]) {
+    let screen = "start";
+    const guard = desk(async () => screen, {
+      scrollChanged: (a, b) => b === "moved",
+    });
+    await guard.observe("start");
+    await guard.before(step, noop);
+    await guard.after(step, false, {
+      settle: true,
+      arrived: true,
+      hand: { scroll: step === down && { x: 50, y: 50 } },
+    });
+    screen = shows;
+    guard.saw(screen);
+    await guard.observe(screen);
+    assert.equal(guard.uncertain, false);
+    if (again) await guard.before(step, noop);
+    else
+      await assert.rejects(
+        guard.before(step, noop),
+        /no visible effect/,
+        shows,
+      );
+  }
+});
+test("a late change the person can have made confirms nothing", async () => {
+  for (const when of ["during the step", "while the AI answers"]) {
+    let clicks = 0;
+    let screen = "start";
+    const guard = desk(async () => screen, { clicks: () => clicks });
+    const step = { action: "press", text: "enter" };
+    await guard.observe("start");
+    await guard.before(step, noop);
+    const hand = { ...guard.hands(), own: {} };
+    if (when === "during the step") clicks++;
+    await guard.after(step, false, { settle: true, hand });
+    if (when !== "during the step") clicks++;
+    screen = "theirs";
+    await guard.late();
+    guard.saw(screen);
+    await guard.observe(screen);
+    assert.equal(guard.unverified, true, when);
+  }
+});
+test("something that passes through one picture isn't a late result", async (t) => {
+  const pictures = ["the bar", "start", "a toast", "start"];
+  let time = 0;
+  const guard = desk(async () => "start");
+  const step = { action: "press", text: "enter" };
+  await guard.observe("start");
+  await guard.before(step, noop);
+  await guard.after(step, false, { settle: true, hand: {} });
+  guard.read = async () => pictures.shift() ?? "start";
+  guard.delay = async (ms) => void (time += ms);
+  t.mock.method(performance, "now", () => time);
+  await guard.late();
+  assert.equal(guard.unverified, true);
+  assert(time >= 1000 && time <= 1300, String(time));
 });

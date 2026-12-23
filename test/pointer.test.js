@@ -32,6 +32,22 @@ test("a click borrows the mouse and puts it back", async () => {
   ]);
 });
 
+test("a borrowed mouse can rest on the target for longer before the input", async () => {
+  const d = desk();
+  d.pointer.delay = async (ms) => d.log.push(["wait", ms]);
+  const act = () => d.log.push(["input"]);
+  await d.pointer.borrow(target, fine, act);
+  await d.pointer.borrow(target, fine, act, 100);
+  assert.deepEqual(
+    d.log.filter(([kind]) => kind !== "move"),
+    [["wait", 15], ["input"], ["wait", 30]].concat([
+      ["wait", 100],
+      ["input"],
+      ["wait", 30],
+    ]),
+  );
+});
+
 test("a moving hand doesn't stop the click, and keeps its movement", async () => {
   const d = desk({
     hand: (state) => (state.at = { x: state.at.x + 40, y: state.at.y - 5 }),

@@ -213,8 +213,9 @@ class Updates {
       if (!manual || !this.quiet) return;
       this.quiet = false;
       if (!this.getting) return this.progress(this.tr("Checking for updates…"));
+      const { percent } = this;
       this.report(0);
-      if (this.percent) this.report(this.percent);
+      if (percent) this.report(percent);
       return;
     }
     this.checking = true;

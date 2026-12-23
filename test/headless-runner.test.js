@@ -152,6 +152,22 @@ test("a positioned scroll corrects a small landing error before one wheel event"
   }
 });
 
+test("on Windows the mouse rests before a scroll, so it isn't counted twice", async () => {
+  const before = async (platform, action) => {
+    const d = desk();
+    const delay = async (ms) => d.log.push(["wait", ms]);
+    await runner(d, { platform, delay }).act([
+      { action, x: 500, y: 500, ...(action === "scroll" ? { dy: 300 } : {}) },
+    ]);
+    const sent = d.log.findIndex(([kind]) => kind === action);
+    return d.log.slice(0, sent).filter(([kind]) => kind === "wait");
+  };
+  assert.deepEqual(await before("win32", "scroll"), [["wait", 100]]);
+  assert.deepEqual(await before("win32", "click"), [["wait", 15]]);
+  assert.deepEqual(await before("darwin", "scroll"), []);
+  assert.deepEqual(await before("linux", "scroll"), []);
+});
+
 test("a scroll cannot correct past Stop, a changed target or a large movement", async () => {
   for (const cause of ["stop", "target", "takeover", "stuck"]) {
     const d = desk();
