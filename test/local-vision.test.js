@@ -450,6 +450,34 @@ test("the private model never repeats a click, or claims that it worked", async 
   assert.match(done[0], /can’t tell if it’s finished/);
 });
 
+test("the private model may choose a click again that wasn't sent", async () => {
+  const reply = {
+    steps: [{ action: "click", x: 500, y: 500, effect: "none" }],
+  };
+  const sent = [];
+  let calls = 0;
+  const { client, errors, done } = onDevice(
+    [{ kind: "task" }, reply, reply, reply],
+    {
+      observe: async () => "",
+      bind: () => {
+        const unsent = ++calls === 1;
+        return Object.assign(
+          async (steps) => {
+            if (unsent) return "It was not sent.";
+            sent.push(steps);
+          },
+          { unsent: () => unsent },
+        );
+      },
+    },
+  );
+  await client.ask("Open the Share menu");
+  assert.deepEqual(errors, []);
+  assert.equal(sent.length, 1);
+  assert.match(done[0], /can’t tell if it’s finished/);
+});
+
 test("a rejected plan cannot erase the private model's last click", async () => {
   const step = { action: "click", x: 510, y: 312, effect: "none" };
   const { client, actions, done, errors } = onDevice([

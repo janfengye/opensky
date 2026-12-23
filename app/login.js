@@ -32,6 +32,16 @@ function command(execPath, defaultApp, argv, env) {
   return parts.map(quote).join(" ") + " " + LOGIN_FLAG;
 }
 
+// The program an Exec line of ours starts. Null for a line someone changed.
+function program(line) {
+  const value = line.slice("Exec=".length).replaceAll("\\\\", "\\");
+  const file = /^"((?:[^"\\]|\\.)*)" --login$/
+    .exec(value)?.[1]
+    .replace(/\\(.)/g, "$1")
+    .replaceAll("%%", "%");
+  return file ?? null;
+}
+
 // Sessions honor these two keys when deciding whether to start an entry.
 function disabled(text) {
   return text.split("\n").some((line) => {
@@ -99,6 +109,32 @@ class Login {
     const text = fs.readFileSync(this.file, "utf8");
     return { foreign: !owned(text), disabled: disabled(text) };
   }
+  // An update saves the AppImage under its new name and removes the old one. If
+  // the file our entry starts is gone, let it start this one. Leave the rest of
+  // the entry and anything someone changed as it is.
+  repair(appImage = this.env.APPIMAGE) {
+    if (this.platform !== "linux" || !this.app?.isPackaged) return;
+    try {
+      const entry = this.entry();
+      if (!entry || entry.foreign || entry.disabled) return;
+      const text = fs.readFileSync(this.file, "utf8");
+      const line = text.split("\n").find((l) => l.startsWith("Exec="));
+      const file = line && program(line);
+      if (!file || fs.existsSync(file)) return;
+      fs.writeFileSync(
+        this.file,
+        text.replace(line, () => this.exec(appImage)),
+      );
+    } catch {
+      // Settings shows what’s wrong with it. Opensky still opens.
+    }
+  }
+  exec(APPIMAGE = this.env.APPIMAGE) {
+    const { execPath, defaultApp, argv } = this;
+    return (
+      "Exec=" + entryValue(command(execPath, defaultApp, argv, { APPIMAGE }))
+    );
+  }
   enabled() {
     if (!this.available()) return false;
     if (this.platform === "linux") {
@@ -152,10 +188,7 @@ class Login {
             "Type=Application",
             "Name=Opensky",
             "Comment=Control your desktop by voice or text",
-            "Exec=" +
-              entryValue(
-                command(this.execPath, this.defaultApp, this.argv, this.env),
-              ),
+            this.exec(),
             "Icon=opensky",
             "Terminal=false",
             "X-GNOME-Autostart-enabled=true",

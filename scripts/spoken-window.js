@@ -49,7 +49,7 @@ let apps;
 setTimeout(() => {
   console.error("Timed out");
   stop(1);
-}, 240000).unref();
+}, 300000).unref();
 
 // What the person says, and what the AI does for it. `seen` is the shape of the
 // last picture it got.
@@ -69,8 +69,14 @@ globalThis.fetch = async (address, options) => {
   asked++;
   log("the AI is asked");
   await wait(thinks);
-  const { content } = JSON.parse(options.body).messages.at(-1);
-  const done = content.some?.(({ text }) => text?.startsWith("Updated"));
+  const { messages } = JSON.parse(options.body);
+  const { content } = messages.at(-1);
+  // It decides the same again when nothing was sent, or when the text wasn't.
+  const last = messages.findLast(({ role }) => role === "tool")?.content;
+  const unsent = /was not sent|Click the box/.test(last);
+  if (unsent) log("the AI hears that something wasn't sent");
+  const done =
+    !unsent && content.some?.(({ text }) => text?.startsWith("Updated"));
   const picture = content.find?.(({ image_url }) => image_url)?.image_url.url;
   const { width, height } = nativeImage.createFromDataURL(picture).getSize();
   seen = width / height;
@@ -184,6 +190,19 @@ async function verify() {
   });
   const tell = (order) => fs.appendFileSync(orders, order + "\n");
   await until(() => answer?.ready, "the other app", 20000);
+  // Electron calls a window visible before a slow window manager shows it. A
+  // click before that goes to whatever is there instead.
+  if (linux) {
+    const id = String(bar.getNativeWindowHandle().readUInt32LE());
+    const shown = () => {
+      try {
+        return xdotool("search", "--onlyvisible", "--name", "").split("\n");
+      } catch {
+        return [];
+      }
+    };
+    await until(() => shown().includes(id), "the bar on screen", 20000);
+  }
   await wait(500);
 
   let editor = { x: 200, y: 460 };
@@ -336,6 +355,40 @@ async function verify() {
       await speak();
     },
   );
+  // An AI clicks a box to be sure, also when it's selected already.
+  const { bounds: around } = screen.getPrimaryDisplay();
+  steps = [
+    {
+      action: "click",
+      x: ((editor.x - around.x) * 1000) / around.width,
+      y: ((editor.y - around.y) * 1000) / around.height,
+      effect: "none",
+    },
+    { action: "type", text: words, effect: "none" },
+  ];
+  await scenario("a click into the box that has the keyboard", {}, async () => {
+    await listen();
+    await speak();
+  });
+  // They go on to the button with Tab, and the place of the click looks the same.
+  // The text must not follow them there. The AI looks again and clicks the box
+  // once more.
+  if (linux)
+    await scenario("pressing a key right after such a click", {}, async () => {
+      await listen();
+      await thinking();
+      const first = asked;
+      const there = `x:${editor.x} y:${editor.y} `;
+      await until(
+        () => xdotool("getmouselocation").startsWith(there),
+        "Opensky's click",
+      );
+      await wait(150);
+      xdotool("key", "Tab");
+      await until(() => ended.length, "an end", 20000);
+      assert(asked - first > 1, "It typed without looking again");
+    });
+  steps = undefined;
   tell("move");
   await scenario("something else that keeps moving", {}, async () => {
     await listen();
@@ -393,7 +446,92 @@ async function verify() {
       await person.click(middle());
     },
   );
+  // What the AI saw changes once while it's thinking, and nobody did that.
+  const tint = async () => {
+    thinks = 1200;
+    await listen();
+    await thinking();
+    await wait(300);
+    tell("tint");
+  };
+  await scenario("a text box that changes once during the work", {}, tint);
   const main = screen.getPrimaryDisplay();
+  const clickAt = (at, { bounds }) => [
+    {
+      action: "click",
+      x: ((at.x - bounds.x) * 1000) / bounds.width,
+      y: ((at.y - bounds.y) * 1000) / bounds.height,
+      text: "Count",
+      effect: "none",
+    },
+  ];
+  const count = async () => {
+    answer = undefined;
+    tell("where");
+    return until(() => answer, "the button");
+  };
+  steps = clickAt(await count(), main);
+  await scenario(
+    "a button that changes once during the work",
+    { text: "", count: 1 },
+    tint,
+  );
+  // Where nothing ever stands still, no picture is like the one before.
+  for (const [kind, name] of [
+    ["waves", "on a page that never stands still"],
+    // Without a name, a button that never looks the same isn't clicked.
+    ...(linux
+      ? []
+      : [
+          ["glow", "that glows"],
+          ["glass", "that the page shows through"],
+        ]),
+  ]) {
+    tell("animate " + kind);
+    await wait(300);
+    steps = clickAt(await count(), main);
+    await scenario("a button " + name, { text: "", count: 1 }, async () => {
+      await listen();
+      await speak();
+    });
+    // On Linux, only its own click tells Opensky where the text goes, and Enter
+    // after it.
+    const box = clickAt(editor, main);
+    delete box[0].text;
+    const text = { action: "type", text: words, effect: "none" };
+    const line = { action: "press", text: "enter", effect: "none" };
+    steps = linux ? [...box, text, line] : undefined;
+    const typed = linux ? { text: words + "\n" } : {};
+    if (kind !== "glow")
+      await scenario("a text box " + name, typed, async () => {
+        await listen();
+        await speak();
+      });
+    if (linux) {
+      // They press it once Opensky has looked at its click, during these two
+      // seconds.
+      const pauses = Array(5).fill({ action: "wait", effect: "none" });
+      steps = [...box, ...pauses, text];
+      // Tab goes on to the button, and the page hides that. The text may only
+      // follow after the AI has looked again and clicked the box once more.
+      await scenario("pressing a key before the text " + name, {}, async () => {
+        await listen();
+        await thinking();
+        const first = asked;
+        const there = `x:${editor.x} y:${editor.y} `;
+        await until(
+          () => xdotool("getmouselocation").startsWith(there),
+          "Opensky's click",
+        );
+        await wait(1700);
+        xdotool("key", "Tab");
+        await until(() => ended.length, "an end", 20000);
+        assert(asked - first > 1, "It typed without looking again");
+      });
+    }
+    steps = undefined;
+  }
+  tell("animate");
   const second = screen.getAllDisplays().find((d) => d.id !== main.id);
   if (env.SCREENS === "2") assert(second, "There's no second screen");
   if (second) {
@@ -433,18 +571,7 @@ async function verify() {
       assert(height <= 43, `It's ${height} high`);
       await type("Fill in the greeting");
     });
-    answer = undefined;
-    tell("where");
-    const at = await until(() => answer, "the button");
-    steps = [
-      {
-        action: "click",
-        x: ((at.x - bounds.x) * 1000) / bounds.width,
-        y: ((at.y - bounds.y) * 1000) / bounds.height,
-        text: "Count",
-        effect: "none",
-      },
-    ];
+    steps = clickAt(await count(), second);
     await scenario(
       "a click on the other screen",
       { text: "", count: 1 },
@@ -478,6 +605,17 @@ async function verify() {
         await person.click(other);
       },
     );
+  }
+  // On Mac and Windows, the box that has the keyboard is only the cursor then.
+  if (!second) {
+    steps = undefined;
+    tell("cursor");
+    await wait(300);
+    await scenario("an editor that names only its cursor", {}, async () => {
+      await listen();
+      await speak();
+      await until(() => ended.length, "an end", 15000);
+    });
   }
   tell("quit");
   await wait(200);

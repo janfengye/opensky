@@ -567,6 +567,11 @@ class Gemini {
           ? "This action already ran. The duplicate was skipped. Stop and wait for a new request."
           : await (this.bind ? turn.invoke(input) : this.act(input));
         if (this.turn !== turn) return;
+        if (turn.invoke?.unsent?.()) {
+          // Nothing ran, so it isn't done, and the same call isn't a repeat.
+          if (single) throw Error("Paused · The target changed. Ask again.");
+          turn.previous = null;
+        }
         results.push({
           id: calls[i].id,
           name: "desktop",

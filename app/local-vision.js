@@ -464,6 +464,7 @@ class LocalVision {
         last = comparison;
         const result = await view.act(checked);
         if (signal.aborted) return;
+        if (view.unsent) last = null;
         acted = true;
         if (result) messages.push({ role: "user", content: result });
       }

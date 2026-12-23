@@ -76,6 +76,86 @@ test("Linux writes an XDG autostart entry for the AppImage and removes it", () =
   login.set(false);
 });
 
+// The updater saves an AppImage under the new version's name and removes the old
+// file.
+test("Linux still starts at login after an update renamed the AppImage", () => {
+  const xdg = temp();
+  const apps = path.join(temp(), "My $10 apps 100%");
+  fs.mkdirSync(apps);
+  const file = (version) => path.join(apps, `Opensky-${version}.AppImage`);
+  const login = (APPIMAGE, isPackaged = true) =>
+    new Login({
+      app: { isPackaged },
+      platform: "linux",
+      env: { XDG_CONFIG_HOME: xdg, APPIMAGE },
+    });
+  const starts = () => execArgs(execValue(xdg));
+  fs.writeFileSync(file("0.9.10"), "");
+  login(file("0.9.10")).set(true);
+  // Something they added themselves stays.
+  fs.appendFileSync(desktop(xdg), "X-GNOME-Autostart-Delay=10\n");
+  const old = fs.readFileSync(desktop(xdg), "utf8");
+
+  // Both copies are there. The one they chose keeps starting.
+  fs.writeFileSync(file("0.9.11"), "");
+  login(file("0.9.11")).repair();
+  assert.equal(fs.readFileSync(desktop(xdg), "utf8"), old);
+
+  fs.rmSync(file("0.9.10"));
+  // A copy run from the source code doesn't take over.
+  login(file("0.9.11"), false).repair();
+  assert.equal(fs.readFileSync(desktop(xdg), "utf8"), old);
+  login(file("0.9.11")).repair();
+  assert.deepEqual(starts(), [file("0.9.11"), LOGIN_FLAG]);
+  assert.match(
+    fs.readFileSync(desktop(xdg), "utf8"),
+    /^X-GNOME-Autostart-Delay=10$/m,
+  );
+  assert.equal(login(file("0.9.11")).enabled(), true);
+
+  // An update that installs while the old copy quits already knows the name.
+  fs.renameSync(file("0.9.11"), file("0.9.12"));
+  login(file("0.9.11")).repair(file("0.9.12"));
+  assert.deepEqual(starts(), [file("0.9.12"), LOGIN_FLAG]);
+});
+test("Linux leaves an entry that's off, changed or someone else's alone", (t) => {
+  const xdg = temp();
+  const login = new Login({
+    app: { isPackaged: true },
+    platform: "linux",
+    env: { XDG_CONFIG_HOME: xdg, APPIMAGE: "/gone/Opensky-0.9.11.AppImage" },
+  });
+  // Nobody turned it on.
+  login.repair();
+  assert.equal(fs.existsSync(desktop(xdg)), false);
+  login.set(true);
+  const own = fs
+    .readFileSync(desktop(xdg), "utf8")
+    .replace(/0\.9\.11/, "0.9.10");
+  for (const text of [
+    own.replace("enabled=true", "enabled=false"),
+    own.replace("X-Opensky-Managed=true\n", ""),
+    own.replace("Exec=", "Exec=env LANG=C "),
+    own.replace(LOGIN_FLAG, LOGIN_FLAG + " --verbose"),
+    own.replace(/^Exec=.*\n/m, ""),
+  ]) {
+    assert.notEqual(text, own);
+    fs.writeFileSync(desktop(xdg), text);
+    login.repair();
+    assert.equal(fs.readFileSync(desktop(xdg), "utf8"), text);
+  }
+  fs.writeFileSync(desktop(xdg), own);
+  login.repair();
+  assert.deepEqual(execArgs(execValue(xdg)), [
+    "/gone/Opensky-0.9.11.AppImage",
+    LOGIN_FLAG,
+  ]);
+  // A broken path must not stop Opensky from opening.
+  fs.rmSync(path.dirname(desktop(xdg)), { recursive: true });
+  fs.writeFileSync(path.dirname(desktop(xdg)), "");
+  login.repair();
+});
+
 test("Linux resolves unpackaged Electron, quoting and default XDG home", () => {
   const home = temp();
   const login = new Login({

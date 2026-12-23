@@ -157,7 +157,11 @@ test("Stop, review, a replacement observation or a changed target during capture
     const state = setup();
     await state.guard.observe(frame);
     state.during = () => change(state);
-    await assert.rejects(state.bind(frame).zoom(box));
+    await assert.rejects(state.bind(frame).zoom(box), (error) => {
+      // Only a picture that differs lets the AI have the whole screen instead.
+      assert.equal(!!error.outdated, !state.same);
+      return true;
+    });
     assert.equal(state.captures, 1);
     assert.notEqual(state.guard.newest, state.shot.frame);
     assert.deepEqual(state.actions, []);

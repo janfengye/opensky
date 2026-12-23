@@ -15,39 +15,52 @@ const { everywhere, onTop } = require("../visibility");
 // `area` is the place that gets the keys, in thousandths of the screen like a
 // step. Its edge is included, where a ring or a warning would be drawn.
 const edge = 4;
-function region(frame, step, marker, area) {
-  const image = nativeImage.createFromDataURL(frame);
-  const { width, height } = image.getSize();
-  if (!width || !height) throw Error("Cannot check the current screen.");
+function placeOf({ width, height }, step, area) {
   if (area) {
     const left = Math.max(0, Math.floor((area.x * width) / 1000) - edge),
       top = Math.max(0, Math.floor((area.y * height) / 1000) - edge);
     const right = Math.ceil(((area.x + area.w) * width) / 1000) + edge,
       bottom = Math.ceil(((area.y + area.h) * height) / 1000) + edge;
-    return image.crop({
+    return {
       x: left,
       y: top,
       width: Math.min(width, right) - left,
       height: Math.min(height, bottom) - top,
-    });
+    };
   }
-  if (!step.action.includes("click")) return image;
-  const w = Math.min(clickPatch.width, width),
-    h = Math.min(clickPatch.height, height);
-  const x = Math.min(
-    width - w,
-    Math.max(0, Math.round((step.x * width) / 1000 - w / 2)),
-  );
-  const y = Math.min(
-    height - h,
-    Math.max(0, Math.round((step.y * height) / 1000 - h / 2)),
-  );
-  if (marker) {
-    marker.x = Math.min(width - 1, Math.round((step.x * width) / 1000)) - x;
-    marker.y = Math.min(height - 1, Math.round((step.y * height) / 1000)) - y;
-  }
-  return image.crop({ x, y, width: w, height: h });
+  return step.action.includes("click")
+    ? around({ width, height }, step, clickPatch)
+    : null;
 }
+// A patch of this size with the point in its middle, as far as the edges allow.
+function around({ width, height }, { x, y }, patch) {
+  const w = Math.min(patch.width, width),
+    h = Math.min(patch.height, height);
+  const at = (middle, length, most) =>
+    Math.min(most - length, Math.max(0, Math.round(middle - length / 2)));
+  return {
+    x: at((x * width) / 1000, w, width),
+    y: at((y * height) / 1000, h, height),
+    width: w,
+    height: h,
+  };
+}
+function region(frame, step, marker, area) {
+  const image = nativeImage.createFromDataURL(frame);
+  const { width, height } = image.getSize();
+  if (!width || !height) throw Error("Cannot check the current screen.");
+  const place = placeOf({ width, height }, step, area);
+  if (!place) return image;
+  if (marker) {
+    marker.x =
+      Math.min(width - 1, Math.round((step.x * width) / 1000)) - place.x;
+    marker.y =
+      Math.min(height - 1, Math.round((step.y * height) / 1000)) - place.y;
+  }
+  return image.crop(place);
+}
+// A text box is small, so it gets what a click's patch gets.
+const few = 78;
 function patchMatches(old, current, step, area) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
@@ -60,40 +73,159 @@ function patchMatches(old, current, step, area) {
     second = b.toBitmap();
   if (!first.length || first.length !== second.length) return false;
   // Ignore small JPEG fluctuations and a blinking caret, not a new button.
-  // A text box is small, so it gets what a click's patch gets: 78 pixels.
   let different = 0;
   const limit = Math.min(
     320,
-    Math.max(area ? 78 : 0, Math.ceil((first.length / 4) * 0.003)),
+    Math.max(area ? few : 0, Math.ceil((first.length / 4) * 0.003)),
   );
   for (let i = 0; i < first.length; i += 4)
     if (differs(first, second, i) && ++different > limit) return false;
   return true;
 }
-const differs = (a, b, i) =>
+const apart = (a, b, i) =>
   Math.abs(a[i] - b[i]) +
-    Math.abs(a[i + 1] - b[i + 1]) +
-    Math.abs(a[i + 2] - b[i + 2]) >
-  84;
+  Math.abs(a[i + 1] - b[i + 1]) +
+  Math.abs(a[i + 2] - b[i + 2]);
+const differs = (a, b, i) => apart(a, b, i) > 84;
+
+// A game, a video or a lively page never stands still, so its picture can't stay
+// the same. Give the returned function one picture after the other. It answers
+// null if the place came to rest, as it does after a notification slid in, and
+// undefined if it needs another picture. Otherwise it tells what can still be
+// compared:
+// `spot` is the inside of the control or text box. Without one, it's what is
+// right at the pointer. `rest` is everything that stood still meanwhile.
+// `itself` means that the spot moves too, such as a button that glows.
+const small = { width: 32, height: 16 };
+const block = 8;
+function movement(step, area, box) {
+  let size, place, inSpot, limit, first, second;
+  let rounds = 0,
+    lively = 0,
+    itself = false;
+  const moved = new Set();
+  const pixels = (frame) => {
+    if (!frame) return null;
+    const image = nativeImage.createFromDataURL(frame);
+    const { width, height } = image.getSize();
+    if (!width || !height) return null;
+    if (!size) {
+      size = { width, height };
+      place = placeOf(size, step, area);
+      if (!place) return null;
+      const spot = box ? inside(size, box) : around(size, step, small);
+      const right = spot.x + spot.width,
+        bottom = spot.y + spot.height;
+      inSpot = (i) => {
+        const x = place.x + (i % place.width),
+          y = place.y + Math.floor(i / place.width);
+        return x >= spot.x && x < right && y >= spot.y && y < bottom;
+      };
+      let own = 0;
+      for (let i = 0; i < place.width * place.height; i++) if (inSpot(i)) own++;
+      if (!own) return null;
+      // A cursor can blink in a text box, but not on a button.
+      limit = area ? few : Math.min(few, Math.ceil(own * 0.05));
+    }
+    if (!place || width !== size.width || height !== size.height) return null;
+    return image.crop(place).toBitmap();
+  };
+  const blockOf = (i) =>
+    Math.floor(i / place.width / block) * place.width +
+    Math.floor((i % place.width) / block);
+  const same = (old, now, counts, most) => {
+    const [a, b] = [pixels(old), pixels(now)];
+    if (!a || !b) return false;
+    let different = 0;
+    for (let i = 0; i < a.length / 4; i++)
+      if (counts(i) && differs(a, b, i * 4) && ++different > most) return false;
+    return true;
+  };
+  return (frame) => {
+    const now = pixels(frame);
+    if (!now) return null;
+    // Three pictures make a round, and the last one starts the next.
+    if (!first || !second) {
+      if (first) second = now;
+      else first = now;
+      return undefined;
+    }
+    let any = 0,
+      all = 0,
+      own = 0;
+    for (let i = 0; i < now.length / 4; i++) {
+      const gap = Math.max(
+        apart(first, second, i * 4),
+        apart(second, now, i * 4),
+      );
+      if (gap) any++;
+      if (gap <= 8) continue;
+      moved.add(blockOf(i));
+      all++;
+      if (inSpot(i)) own++;
+    }
+    first = now;
+    second = null;
+    rounds++;
+    if (!any) return null;
+    if (all > few) lively++;
+    itself ||= own > limit;
+    // Something that swings back looks almost the same for a moment, so one calm
+    // round is fine.
+    if (rounds - lively > 1) return null;
+    if (lively < 3) return undefined;
+    return {
+      itself,
+      spot: (old, now) => same(old, now, inSpot, limit),
+      rest: (old, now) => same(old, now, (i) => !moved.has(blockOf(i)), few),
+    };
+  };
+}
+// Without its edge and its round corners, where the page behind it shows.
+function inside(size, { x, y, w, h }) {
+  const width = (w * size.width) / 1000,
+    height = (h * size.height) / 1000;
+  const trim = Math.min(width, height) * 0.15;
+  return {
+    x: (x * size.width) / 1000 + trim,
+    y: (y * size.height) / 1000 + trim,
+    width: width - 2 * trim,
+    height: height - 2 * trim,
+  };
+}
 // Whether typing left something in this box. In a large one, a short sentence
 // changes fewer pixels than patchMatches lets through. It's always wider than
-// the blinking cursor though, by at least 1.5 pixels for each letter.
+// the blinking cursor though, by at least 1.5 pixels for each letter. It's also
+// at least two pixels high, even on a large screen, and never right at the upper
+// or lower edge. A line or a ring is drawn there when a box gets the keyboard.
 function leftText(old, current, area, text) {
   if (!old || !current || old === current) return false;
-  const a = region(old, { action: "type" }, null, area),
-    b = region(current, { action: "type" }, null, area);
+  const step = { action: "type" };
+  // Signs such as a dash can be as thin as a line.
+  const thin = !/[\p{L}\p{N}]/u.test(text);
+  if (thin && !patchMatches(old, current, step, area)) return true;
+  const a = region(old, step, null, area),
+    b = region(current, step, null, area);
   const { width, height } = a.getSize(),
     other = b.getSize();
   if (width !== other.width || height !== other.height) return false;
+  const full = nativeImage.createFromDataURL(old).getSize();
+  const y = (area.y * full.height) / 1000 - placeOf(full, step, area).y,
+    h = (area.h * full.height) / 1000;
+  const trim = thin ? -edge : Math.min(3, Math.floor(h * 0.15));
+  const top = Math.max(0, Math.floor(y) + trim),
+    bottom = Math.min(height, Math.ceil(y + h) - trim);
   const first = a.toBitmap(),
     second = b.toBitmap();
   const letters = [...text.replace(/\s/g, "")].length;
-  const wide = Math.max(4, Math.min(40, letters * 1.5));
-  const columns = new Set();
-  for (let i = 0; i < first.length; i += 4)
+  const wide = Math.max(4, Math.min(40, letters * 1.5, width / 2));
+  const columns = new Set(),
+    rows = new Set();
+  for (let i = top * width * 4; i < bottom * width * 4; i += 4)
     if (differs(first, second, i)) {
       columns.add((i / 4) % width);
-      if (columns.size >= wide) return true;
+      rows.add(Math.floor(i / 4 / width));
+      if (columns.size >= wide && (thin || rows.size > 1)) return true;
     }
   return false;
 }
@@ -301,6 +433,7 @@ module.exports = {
   approve,
   patchMatches,
   leftText,
+  movement,
   reviewing: () => !!pending,
   reviewCount: () => counter,
 };

@@ -42,6 +42,18 @@ module.exports = async function checkControls(bar) {
       AbortSignal.timeout(10000),
     ]);
     const painted = once(ipcMain, "opensky:painted", { signal });
+    const press = ({ sender }) =>
+      ipcMain.emit(
+        "opensky:review",
+        { sender, senderFrame: sender.mainFrame },
+        true,
+      );
+    // A click already on its way when the question appeared doesn't count. Send
+    // it as soon as the question can be answered. A slow machine can take longer
+    // than that to get to the end of these checks.
+    const early =
+      allow &&
+      once(ipcMain, "opensky:read", { signal }).then(([event]) => press(event));
     const visibility = [];
     const approval = approve(
       { ...request, signal: controller.signal },
@@ -128,20 +140,10 @@ module.exports = async function checkControls(bar) {
       await wait(30);
       assert(reviewing());
       if (allow) {
-        const press = () =>
-          ipcMain.emit(
-            "opensky:review",
-            {
-              sender: panel.webContents,
-              senderFrame: panel.webContents.mainFrame,
-            },
-            true,
-          );
-        // A click already on its way when the question appeared doesn't count.
-        press();
+        await early;
         assert(reviewing());
         await wait(400);
-        press();
+        press({ sender: panel.webContents });
       } else controller.abort();
       assert.equal(await approval, allow);
       assert.equal(reviewing(), false);

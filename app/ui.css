@@ -63,6 +63,11 @@ svg.i {
   stroke-linejoin: round;
   stroke-width: 1.8;
 }
+/* Icons are drawn again when something changes, also while a button is down.
+   A click that started on an old icon would be lost. */
+button svg {
+  pointer-events: none;
+}
 .surface {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--color-line);

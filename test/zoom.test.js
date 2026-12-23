@@ -315,6 +315,49 @@ test("a missing, stale or misaligned close-up ends the turn before sending any m
   }
 });
 
+test("the AI gets the whole screen again if a close-up is out of date", async () => {
+  const { callbacks, log } = setup();
+  callbacks.zoom = async () => {
+    throw Object.assign(Error("Paused · The target changed. Ask again."), {
+      outdated: true,
+    });
+  };
+  const requests = [];
+  const client = new CustomGateway("", callbacks, async (_, init) => {
+    requests.push(JSON.parse(init.body));
+    return chat([[zoom], [click]][requests.length - 1], requests.length);
+  });
+  await client.ask("Check the small icon");
+  assert.deepEqual(log.errors, []);
+  assert.deepEqual(log.done, ["Finished"]);
+  assert.equal(log.frames, 3);
+  const { content } = requests[1].messages.at(-1);
+  assert.match(content[0].text, /no close-up.*full-screen coordinates/is);
+  assert.equal(content.at(-1).image_url.url, full);
+  // Positions are on the whole screen again.
+  assert.deepEqual(log.actions, [{ frame: full, steps: [click] }]);
+  client.close();
+});
+
+test("Stop during a close-up that is out of date takes no other picture", async () => {
+  const { callbacks, log } = setup();
+  const client = new CustomGateway(
+    "",
+    {
+      ...callbacks,
+      zoom: async () => {
+        client.interrupt();
+        throw Object.assign(Error("Changed"), { outdated: true });
+      },
+    },
+    async () => chat([zoom], 1),
+  );
+  await client.ask("Check the small icon");
+  assert.equal(log.frames, 1);
+  assert.deepEqual([log.done, log.errors, log.actions], [[], [], []]);
+  client.close();
+});
+
 test("Stop during capture or inspection discards the crop and the pending action", async () => {
   for (const phase of ["zoom", "observe", "reply"]) {
     const { callbacks, log } = setup();

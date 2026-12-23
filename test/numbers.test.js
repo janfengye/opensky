@@ -85,6 +85,38 @@ test("numbers accept exact commands, digits and spoken numbers, never model step
   assert.throws(() => validate([{ action: "numbers" }]), /Unsupported action/);
 });
 
+test("an ordinary request that starts with a number isn't a selection", () => {
+  for (const text of [
+    "Click three dots.",
+    "click 3 dots menu",
+    "click one of the results",
+    "click one more time",
+    "click 5 stars",
+    "click twenty-four hours",
+    "click 100 results",
+    "click 2-factor authentication",
+    "click 3D view",
+    "click 2nd result",
+  ]) {
+    assert.equal(numberCommand(text), undefined, text);
+    // With numbers on the screen, it could be a misheard one.
+    assert.equal(numberCommand(text, true), 0, text);
+  }
+  // These still sound like a choice, so they never reach an AI.
+  for (const text of [
+    "click 7 then scroll",
+    "click seven and nine",
+    "click 5 or 6",
+    "click seven twice",
+    "click 7 again",
+    "click 7 button",
+    "click number three dots",
+    "click 7, 8",
+    "click seventy one",
+  ])
+    assert.equal(numberCommand(text), 0, text);
+});
+
 test("Chinese number commands require a precise selection in either script", () => {
   for (const language of ["auto", "zh", "zh-Hans", "zh-Hant"]) {
     const parse = (text) => numberCommand(text, false, language);

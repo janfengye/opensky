@@ -11,6 +11,18 @@ app.on("window-all-closed", () => {});
 const tell = (message) =>
   process.stdout.write("APPS " + JSON.stringify(message) + "\n");
 
+// Pages that never stand still, as in games and advertisements. The text box is
+// smaller, because Opensky compares the whole window for a very large one.
+const waves =
+  "body { background: repeating-linear-gradient(60deg, #036 0 14px, #6cf 14px 28px); background-size: 200px 200px; animation: waves 3s linear infinite } @keyframes waves { to { background-position: 400px 200px } } textarea { height: 130px !important }";
+const lively = {
+  waves,
+  // The page shows through.
+  glass: waves + "textarea, button { background: #fff9 }",
+  // The button lights up and dims.
+  glow: "button { animation: glow .9s ease-in-out infinite alternate } @keyframes glow { from { background: #fc6; box-shadow: 0 0 0 #f60 } to { background: #f60; box-shadow: 0 0 26px #f60 } }",
+};
+
 async function open(title, x) {
   const win = new BrowserWindow({
     width: 400,
@@ -53,10 +65,47 @@ app.whenReady().then(async () => {
       other.run(
         `clearInterval(window.moving); document.body.style.background = "#fff";`,
       ),
+    // One change that stays.
+    tint: () =>
+      editor.run(
+        `window.tinted = !window.tinted;
+        for (const el of [box, document.querySelector("button")])
+          el.style.background = window.tinted ? "#fc6" : "#6cf";`,
+      ),
+    animate: (kind) =>
+      editor.run(`document.getElementById("lively")?.remove();
+        const css = ${JSON.stringify(lively[kind] ?? "")};
+        if (css) {
+          const style = document.createElement("style");
+          style.id = "lively";
+          style.textContent = css;
+          document.head.append(style);
+        }`),
+    // Code editors and web terminals draw the text themselves. Their text box is
+    // as small as the cursor and moves along with it.
+    cursor: () =>
+      editor.run(`box.style = "position:absolute;left:12px;top:12px;width:2px;" +
+          "height:18px;padding:0;border:0;opacity:0;overflow:hidden;resize:none";
+        const text = document.createElement("pre");
+        text.style = "margin:4px;height:200px;font:15px monospace";
+        document.body.prepend(text);
+        const draw = () => {
+          text.textContent = box.value;
+          const end = document.createRange();
+          end.selectNodeContents(text);
+          const { right } = end.getBoundingClientRect();
+          box.style.left = (box.value ? right : 12) + "px";
+        };
+        box.oninput = window.draw = draw;
+        document.onmousedown = (event) => {
+          if (event.target.localName === "button") return;
+          event.preventDefault();
+          box.focus();
+        };`),
     clear: () =>
       Promise.all(
         [other, editor].map((w) =>
-          w.run(`box.value = ""; window.count = 0;
+          w.run(`box.value = ""; window.count = 0; window.draw?.();
             document.querySelector("button").textContent = "Count";`),
         ),
       ),

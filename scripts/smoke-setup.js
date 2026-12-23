@@ -266,7 +266,8 @@ module.exports = async function checkSetup({
     true,
     "Setup counts as finished once the practice starts",
   );
-  await next();
+  // This closes the window, which can happen before the click has answered.
+  await run('setTimeout(() => $("next").click()); 0');
   await until(() => !find("setup"), "setup to close");
   await until(() => bar.isVisible(), "the bar");
   assert.equal(shell.opened.length, 0, "Setup must not open a page by itself");

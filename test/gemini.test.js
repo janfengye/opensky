@@ -1062,6 +1062,58 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
   assert.equal(actions.length, 2);
 });
 
+test("an input that wasn't sent can follow again, and a built-in one is never called done", async (t) => {
+  const { bot, actions, answers, errors } = setup(t);
+  let sent = false;
+  bot.bind = () =>
+    Object.assign(
+      async (steps) => {
+        actions.push(steps);
+        return sent ? "" : "It was not sent.";
+      },
+      { unsent: () => !sent },
+    );
+  bot.observe = async () => "";
+  const ws = await start(bot);
+  const call = async (id, step) => {
+    ws.message({
+      toolCall: {
+        functionCalls: [{ id, name: "desktop", args: { steps: [step] } }],
+      },
+    });
+    await flush();
+  };
+  const output = () =>
+    ws.sent.at(-1).toolResponse.functionResponses[0].response.output;
+  await bot.ask("Open the second result");
+  const click = { action: "click", effect: "none", x: 500, y: 500 };
+  await call("a", click);
+  assert.match(output(), /was not sent/);
+  sent = true;
+  await call("b", click);
+  assert.equal(actions.length, 2);
+  // It ran now, so the same one again is a duplicate.
+  await call("c", click);
+  assert.equal(actions.length, 2);
+  assert.match(output(), /duplicate was skipped/);
+  // The first one closes the turn that sent the call.
+  for (let i = 0; i < 2; i++)
+    ws.message({ serverContent: { turnComplete: true } });
+
+  sent = false;
+  answers.length = 0;
+  bot.audio(Buffer.alloc(640));
+  await flush();
+  ws.message({
+    serverContent: { inputTranscription: { text: "Scroll up." } },
+  });
+  ws.message({ voiceActivity: { type: "ACTIVITY_END" } });
+  await call("d", { action: "scroll", effect: "none", dy: -600 });
+  assert.equal(actions.length, 3);
+  assert.deepEqual(answers, []);
+  assert.match(errors.at(-1), /target changed/);
+});
+
 test("a final scroll transcript corrects direction, then closes the turn without a second input", async (t) => {
   const { bot, actions, answers } = setup(t);
   const ws = await start(bot);

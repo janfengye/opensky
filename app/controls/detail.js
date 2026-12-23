@@ -57,11 +57,10 @@ function bindScreen(
     const hands = guard.hands();
     const shot = await media("zoom", box);
     check();
-    if (
-      !shot?.image ||
-      !patchMatches(frame, shot.frame, { action: "wait" }, box)
-    )
-      throw Error(changed);
+    if (!shot?.image) throw Error(changed);
+    // Something else is there now. The AI decides from the whole screen again.
+    if (!patchMatches(frame, shot.frame, { action: "wait" }, box))
+      throw Object.assign(Error(changed), { outdated: true });
     guard.saw(shot.frame, hands);
     const { width, height } = display.bounds;
     return { ...shot, bounds: { width, height } };
