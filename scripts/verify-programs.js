@@ -1,13 +1,15 @@
 const { createHash } = require("node:crypto");
 const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { files, model, modelDigest } = require("../app/whisper");
+const { files, model, modelDigest, forArm } = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { helperFile } = require("../app/controls/windows");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
-// nothing left over from an earlier build can ship.
+// nothing left over from an earlier build can ship. Returns the ones for Windows
+// on ARM, which a package for testing can leave out.
 function verifyPrograms(root, platform, arch, digest = modelDigest) {
+  const ported = [];
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
@@ -21,12 +23,19 @@ function verifyPrograms(root, platform, arch, digest = modelDigest) {
       throw Error(
         `Missing ${name} component ${missing}. Run npm run servers on the target platform before packaging.`,
       );
+    const own = forArm(expected[0]);
+    const local = name !== "controls" && platform === "win32";
+    if (local && arch === "x64" && found.includes(own)) {
+      expected.push(own);
+      ported.push(join(name, own));
+    }
     const extra = found.find((file) => !expected.includes(file));
     if (extra) throw Error(`Unexpected file in ${name}: ${extra}`);
   }
   const data = readFileSync(join(root, "whisper", model));
   if (createHash("sha256").update(data).digest("hex") !== digest)
     throw Error("The packaged speech model does not match its checksum.");
+  return ported;
 }
 // ARM Windows can launch x64 programs under emulation. A successful launch
 // alone cannot tell us that the local inference engines are native.

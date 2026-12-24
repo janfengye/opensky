@@ -2100,8 +2100,7 @@ async function localReply(t, { hidden = false, question = false } = {}) {
   client.server = async () => "unused";
   let calls = 0;
   client.complete = async () => {
-    if (!calls++)
-      return JSON.stringify({ kind: question ? "question" : "task" });
+    if (!calls++) return JSON.stringify({ kind: question ? "answer" : "do" });
     return calls === 2 ? pending.promise : '{"answer":"Done"}';
   };
   const turn = client.ask(

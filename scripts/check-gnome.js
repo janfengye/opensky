@@ -21,6 +21,11 @@ if (!isGnomeWayland(process.env))
   fail(Error("Run this in a GNOME session on Wayland."));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-gnome-"));
 app.setPath("userData", dir);
+// Without this a new profile opens setup instead of the bar.
+fs.writeFileSync(
+  path.join(dir, "preferences.json"),
+  JSON.stringify({ onboarded: true, autoListen: false }),
+);
 process.on("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
 setTimeout(() => fail(Error("GNOME check timed out.")), 120000).unref();
 require("../app/codex").Server = class {
@@ -67,8 +72,18 @@ app.whenReady().then(async () => {
     10000,
   );
   const run = (code) => bar.webContents.executeJavaScript(code);
-  const answer = () => run('document.getElementById("answer").textContent');
-  const label = () => run('sky.send("command", "label Hello")');
+  // The last message that ended a request.
+  let answer;
+  const send = bar.webContents.send.bind(bar.webContents);
+  bar.webContents.send = (channel, name, data) => {
+    if (name === "end") answer = data.text ?? data.notice.text;
+    return send(channel, name, data);
+  };
+  const command = (text) => {
+    answer = undefined;
+    return run(`sky.send("command", ${JSON.stringify(text)})`);
+  };
+  const label = () => command("label Hello");
   const stop = () => run('sky.send("stop")');
 
   // Numbering needs a local control map, which Wayland doesn't provide.
@@ -79,8 +94,9 @@ app.whenReady().then(async () => {
     locale,
     "No supported controls found in the active window.",
   );
-  await run('sky.send("command", "show numbers")');
-  await until(async () => (await answer()) === unavailable, "a local response");
+  await until(() => run('typeof prefs === "object" && !!prefs'), "settings");
+  await command("show numbers");
+  await until(() => answer === unavailable, "a local response");
   assert(!sharing(), "Numbering started a screen-sharing session");
 
   console.log("Choose a display, allow remote interaction and click Share.");
@@ -91,7 +107,7 @@ app.whenReady().then(async () => {
   for (const round of ["first", "fresh"]) {
     await label();
     await until(
-      async () => (await answer()) === "Done",
+      () => answer === "Done",
       "a label in the " + round + " session",
       30000,
     );
@@ -115,11 +131,7 @@ app.whenReady().then(async () => {
   // Stopping at the wrong millisecond can use up the saved permission.
   console.log("If GNOME asks again, click Share once more.");
   await label();
-  await until(
-    async () => (await answer()) === "Done",
-    "a working session",
-    30000,
-  );
+  await until(() => answer === "Done", "a working session", 30000);
   await stop();
   await until(() => !sharing(), "no sharing at the end");
   console.log("The next command started a fresh session");

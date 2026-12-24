@@ -189,10 +189,11 @@ class Portal {
     const file = path
       .join(__dirname, "gnome-portal.py")
       .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
-    const child = (this.child = this.spawn("/usr/bin/python3", ["-I", file], {
-      env,
-      stdio: ["pipe", "pipe", "pipe"],
-    }));
+    const child = (this.child = this.spawn(
+      "/usr/bin/python3",
+      ["-I", "-B", file],
+      { env, stdio: ["pipe", "pipe", "pipe"] },
+    ));
     this.gone = new Promise((resolve) => {
       child.once("close", resolve);
       child.once("error", resolve);
@@ -221,8 +222,8 @@ class Portal {
     );
     child.on("close", () =>
       ended(
-        /No module named|Namespace .* not available|no element/.test(problem)
-          ? "Install python3-gi, gir1.2-gst-plugins-base-1.0 and gstreamer1.0-pipewire."
+        /No module named|Namespace .* not available/.test(problem)
+          ? "Install python3-gi to control GNOME on Wayland."
           : ENDED,
       ),
     );

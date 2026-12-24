@@ -30,6 +30,16 @@ const builds = {
     157676187,
     "Jjm78BUZa0emHO1MzFsmj/8M+rsmyUWcBvBJwILosu0CIqCZ894YyxEAI7Z/8a7Eebd1RgUgLJ8yNPoKOhfxCA==",
   ],
+  "linux-x64": [
+    "x86_64-unknown-linux-musl",
+    159961158,
+    "B/+rnXGqC65TJO29PE38R2W/q+fdUe3l/+EMtStML5l2+0RHWO++8U2nOYMz26CYIeXO4b/m6eQluGbi9Upb+g==",
+  ],
+  "linux-arm64": [
+    "aarch64-unknown-linux-musl",
+    162098182,
+    "gWK0bE5DGVbjihSwp/gC60ihEdEx+Sdyth1mR8xojzFkLIjG24qP+5wKHPCm18/yYvudQKiey0z9KxC+ZsY5kQ==",
+  ],
 };
 const extension = process.platform === "win32" ? ".exe" : "";
 const program = "codex" + extension;
@@ -118,6 +128,9 @@ async function extract(archive, name, output) {
     await pipeline(fs.createReadStream(archive), createGunzip(), file);
     if (!file.found) throw new DownloadError("changed");
     fs.renameSync(file.output, output);
+  } catch (error) {
+    // Unpacked, it needs more room than the download that just fitted.
+    throw error.code === "ENOSPC" ? new DownloadError("space") : error;
   } finally {
     fs.rmSync(file.output, { force: true });
   }

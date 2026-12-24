@@ -4,7 +4,7 @@ Everything Opensky does, in one place: what each feature is for, how it behaves,
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide describes **Opensky 0.9.12**.
+This guide describes **Opensky 0.9.13**.
 
 **On this page**
 
@@ -72,8 +72,8 @@ Some topics have their own document, and this guide links to it instead of repea
 | Feature | Mac | Windows | Linux | Good to know |
 | --- | :-: | :-: | :-: | --- |
 | [Setup](#setup) | ✅ | 🟡 | 🟡 | The 0.9 look still needs a try on real Windows and Linux desktops |
-| [ChatGPT](#your-ai) | ✅ | 🟡 | 🟡 | Mac and Windows get the connector installed for them. On Linux, people install Codex themselves |
-| [Private AI on this computer](#your-ai) | ✅ | 🟡 | ➖ | Not measured yet on a PC without a graphics card. Linux can use [its own server](docs/local.md) |
+| [ChatGPT](#your-ai) | ✅ | 🟡 | 🟡 | Opensky gets the connector for people who don’t have Codex |
+| [Private AI on this computer](#your-ai) | ✅ | 🟡 | ➖ | On Windows it doesn’t use a graphics card yet, so it’s slow on a small PC. Linux can use [its own server](docs/local.md) |
 | [API keys and your own server](#your-ai) | ✅ | ✅ | ✅ | |
 | [Live conversation](#your-ai) | ✅ | ✅ | ✅ | Google, OpenAI and OpenRouter keys |
 | [Speech included in the app](#voice) | ✅ | 🟡 | ➖ | On Linux, [add Whisper](docs/local.md#add-voice-with-whisper) or let the AI hear you |
@@ -139,17 +139,17 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Opensky ask more often, never less.
 
-If DeepSeek omits the action list, sends it as text or gives too few or too many steps, Opensky can ask once for a fresh list. ChatGPT gets one chance per request to correct an oversized list, invalid screen coordinates, missing image bounds or a step that doesn’t say what it causes. On the first call only, it can also use that chance for an unsupported app name or shortcut. Opensky discards the entire rejected call before any action runs. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply.
+An AI behind an API key or your own server gets one chance per request to correct a plan that Opensky can’t run, such as one with an app that isn’t on the list, a missing effect or too many steps. Opensky tells it what was wrong. ChatGPT gets one chance per request to correct an oversized list, invalid screen coordinates, missing image bounds or a step that doesn’t say what it causes. On the first call only, it can also use that chance for an unsupported app name or shortcut. Opensky discards the entire rejected call before any action runs. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply.
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
 | **RUN-1** | Built-in commands, numbers and workflows are recognized before any AI is asked. They never need one. |
-| **RUN-2** | An AI can ask for 1 to 8 steps at a time. All of them are checked before the first one runs. If one is wrong, none of them run. Each step must say what it does, even if it has no lasting effect. An unknown or missing effect stops the whole group. ChatGPT may send a corrected group once. |
+| **RUN-2** | An AI can ask for 1 to 8 steps at a time. All of them are checked before the first one runs. If one is wrong, none of them run. Each step must say what it does, even if it has no lasting effect. An unknown or missing effect stops the whole group. Except in a live conversation, the AI may send a corrected group once. A click needs a picture from after the last change. If a group has a click that comes too early for that, the steps before it run, and the AI looks again before it decides about the rest. If an AI sends several groups at once, only the first one runs. It has to look at the new picture before it sends the others again. |
 | **RUN-3** | Only one task controls the desktop at a time. |
 | **RUN-4** | What’s on the screen, and what an AI says, is never treated as an instruction from you. |
-| **RUN-5** | With an API key or your own server, Opensky pauses after 20 rounds with the AI, so it can’t go on forever. |
+| **RUN-5** | With an API key or your own server, Opensky pauses after 20 rounds with the AI, so it can’t go on forever. If the AI wants the same clicks or words a sixth time in one request, Opensky stops and says that it can’t tell if the task is finished. Two things can come 12 times in a row: a click on one button, for example to go a year ahead in a calendar, and the same value typed into one cell after another. The private AI takes one step at a time. With that one, Opensky stops when it wants to repeat the last click or text, presses the same key or scrolls the same way for the sixth time in a row, or goes back and forth between the same two steps. |
 | **RUN-6** | When it isn’t listening, Opensky closes the connection to the AI 90 seconds after your last request. |
 
 **Code and tests.** [main.js](app/main.js) decides what happens and carries out each step. [commands.js](app/commands.js) recognizes commands and checks every batch. Tests: [core](test/core.test.js), [typed command](test/typed-command.test.js), [chat completions](test/chat-completions.test.js). [check-understanding.js](scripts/check-understanding.js) gives a real AI everyday tasks in stand-in apps.
@@ -243,6 +243,8 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 
 **Two ways to talk to an AI.** Normally, your AI gets text and a picture of your screen only when you ask for something. In a **live conversation** it hears you directly and follows along until you stop. That feels quicker and costs more, and your voice goes to that company.
 
+**What the private AI does with a request.** It first decides from your words alone whether you want an answer or want something done. Then it either explains what it sees, or acts step by step. It’s a small model. It finds single buttons well and often loses its way in longer tasks. [The results](docs/desktop-benchmarks.md#the-private-ai-on-this-computer) show how often.
+
 **Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
@@ -260,9 +262,11 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 | **AI-7** | A broken entry in ChatGPT’s list doesn’t hide the other models. On your own server, neither does one that refuses your key, unless all the models Opensky tests refuse it. When you change ChatGPT models in Settings, Opensky checks that your account offers the new model for pictures. If the check fails, you keep the current model. For loopback, private IP and `.local` addresses, browsing the list makes no model requests. **Continue** in setup and a new selection in **More models** check just the chosen model. For other addresses, Opensky checks up to four models while fetching the list. Checks use a tiny test picture, never your screen. Setup disables listed models that fail the picture test. If the server doesn’t support listing models, you can enter a name. That model must return a usable answer. If it answers but vision is uncertain, Opensky warns you before you choose it. A refused key or network failure still needs to be resolved first. |
 | **AI-8** | HTTP works only for loopback addresses, private network IP addresses and device names such as `studio.local`. Opensky warns before using unencrypted HTTP on the network. Other hostnames require HTTPS even if they resolve to private addresses. |
 | **AI-9** | You can continue setup or press **Cancel** while the local model downloads or is checked. **Resume** keeps the bytes already downloaded. If the connection drops, the download carries on by itself where it was. It stops and says so when nothing more arrives after four more tries within a minute or so, or right away if nothing arrived at all. If a download exceeds the expected size, Opensky discards the partial file and starts from the beginning next time. Only completed files reduce the space required. Opensky checks each file against a built-in fingerprint before use and deletes a file that doesn’t match. If you press **Stop** while the model starts, Opensky discards the pending request. |
-| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. On a Mac, an npm installation of Codex can use Node from Homebrew when Opensky starts from Finder. If Node is missing, Opensky looks for another installation or offers setup. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
+| **AI-10** | ChatGPT signs in through OpenAI’s own program, Codex. Opensky starts it read-only, so it can’t change files. If you use Codex yourself, Opensky shares its sign-in and nothing else that can act: your own servers, plugins, skills and hooks stay off here, so the AI only has Opensky’s desktop tool. The speed is the one you choose in Opensky, even if Codex is set to Fast. If Codex can’t say which servers you have, Opensky doesn’t connect. On a Mac, an npm installation of Codex can use Node from Homebrew when Opensky starts from Finder. If Node is missing, Opensky looks for another installation or offers setup. Replies and desktop requests must belong to the active turn, even when they arrive together with its start confirmation. |
 | **AI-11** | Downloads and cloud connections work behind an antivirus program or a company network that checks secure connections. Opensky trusts the certificates your system trusts as well as its own list. Every other certificate is refused. |
 | **AI-12** | A slow or busy internet connection can still download the private model and reach the online services. Opensky gives each address of a server up to a second to answer before it tries the next one. |
+| **AI-13** | If the private AI needs more than 30 seconds for a picture of your screen, it gets smaller ones until you restart Opensky. That takes less than half the time, but small print is harder for it to read. |
+| **AI-14** | Downloads and online services use the proxy that’s set on your computer, as your browser does. That includes programs such as V2Ray in “system proxy” mode. Opensky notices when you turn them on or off. A server on this computer is always reached directly, and so is one on your network without a secure connection. |
 
 ### Screens
 
@@ -298,7 +302,7 @@ Opensky doesn’t have an AI of its own. You choose one, and you can change it w
 </tr>
 </table>
 
-**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts. [conversation.js](app/conversation.js) spots follow-up questions. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js).
+**Code and tests.** [ai.js](app/ai.js) lists the services and first models. [providers.js](app/providers.js) keeps the settings and keys, and [connections.js](app/connections.js) checks a key or server before it’s saved. [connector.js](app/connector.js) gets the ChatGPT program, and [on-device.js](app/on-device.js) runs the private model. Both use [download.js](app/download.js). [certificates.js](app/certificates.js) adds the certificates your system trusts, and [proxy.js](app/proxy.js) follows its proxy setting. [conversation.js](app/conversation.js) spots follow-up questions. Each service has [its own client](#the-files). Tests: [connections](test/connections.test.js), [certificates](test/certificates.test.js), [proxy](test/proxy.test.js), [provider environment](test/provider-environment.test.js), [custom gateway](test/custom-gateway.test.js), [subscription](test/subscription.test.js), [Gemini](test/gemini.test.js), [local vision](test/local-vision.test.js), [conversation](test/conversation.test.js).
 
 More: [what each one costs](docs/costs.md) · [running it all locally](docs/local.md) · [how fast they are](docs/latency.md)
 
@@ -425,6 +429,8 @@ On Linux, setup checks for Whisper on this computer. It checks again when you re
 
 When detecting the start of a local request, Opensky limits how much a short noise like a key tap counts. The audio itself stays the same. If the bundled Whisper takes 300 ms or more to warm up or transcribe a clip, Opensky skips word previews until it sees a faster result. A preview still running when you pause gives way to your final words. On a slow warm-up, slow reading or timeout, the bundled recognizer processes less padding on the next short command. It still receives the whole clip. Opensky never resends a timed-out clip.
 
+**Which language you speak.** On **Automatic**, Opensky expects the language you spoke last, and at first the language of your computer. If a sentence sounds like another one, Opensky reads it again in that language. A short request can sound like almost any language: the small speech model takes “Abre Chrome” for Polish. So the languages your computer is set to count for more. Words that are common on a computer, such as “tab” and “browser”, help in English, Arabic, Hindi, Japanese and Korean, each only in its own language. [The results](docs/fast-voice.md#how-well-it-hears) are in the voice guide.
+
 **Stopping by voice.** When Whisper turns your speech into text locally, say “Stop” or “Stop listening” on its own. Opensky waits for the end of the sentence so you can still say “Stop the video”. During a spoken approval, “Stop” declines that action. Press **Stop** to end the session immediately, including when the AI hears you directly or speech recognition misses a word.
 
 ### Rules
@@ -444,6 +450,7 @@ When detecting the start of a local request, Opensky limits how much a short noi
 | **VOICE-11** | Releasing the screen after a request leaves the microphone alone, even if it’s still starting. If the cancelled request was still opening the screen, the next request can start immediately. A late screen belongs only to the cancelled request and is released. Stop releases both the screen and the microphone. |
 | **VOICE-12** | A final, standalone local voice command to stop ends the current session without a new picture, model request or desktop action. A partial transcript, typed message or late result from an older turn cannot trigger it. |
 | **VOICE-13** | When speech is turned into text on your computer, only recognized words interrupt a request that’s under way. No new step starts until it’s clear whether a sound was speech. If that can’t be found out, the request stops and the bar says why. **Stop** and Esc never wait for that. |
+| **VOICE-14** | On **Automatic**, you can change languages from one request to the next. The languages your computer is set to only decide when it isn’t clear which one you spoke. A language chosen in Settings is always the one that’s used. |
 
 ### Screens
 
@@ -488,7 +495,7 @@ Opensky understands many short requests by itself. They run at once, don’t nee
 | **CMD-3** | Built-in commands that you say or type run without a question, because you asked for exactly that. |
 | **CMD-4** | What comes after `type` is typed as it is, even if it looks like a command. |
 | **CMD-5** | “A little more” only works within 15 seconds of scrolling, and it scrolls the same way. |
-| **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. A local launch says **Done** only if Opensky can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
+| **CMD-6** | `open` only starts apps on a fixed list. Opensky never searches for a program by a name it was given. For an unlisted app, the AI can use a clearly identified icon on the screen or explain the limit. On Windows, `open chrome` checks Chrome’s standard system folders first, then the current user’s installation. On Linux it starts Google Chrome, or Chromium if Chrome isn’t installed, and `open settings` follows the desktop in use. A local launch says **Done** only if Opensky can identify the requested app in front. Otherwise it asks **Did that work?** without taking a picture or trying again. |
 | **CMD-7** | “Press Command A” and “Press Command+A” mean the same local shortcut. A shortcut must end with exactly one key, which can have a name like “Page Down”. |
 | **CMD-8** | Sentence endings such as 。, ！ and ？ work on complete commands. A period that names a key, as in `press primary+.`, stays part of the shortcut. In Chinese, “往上滑” and “往下滑” scroll up and down locally. Spanish “Desplázate hacia abajo” and “Desplázate hacia arriba” stay local when Whisper writes the verb as “desplazate” or “desplásate”. Only complete commands match. |
 
@@ -523,6 +530,8 @@ Your AI needs to see the screen to help with it. Opensky takes a picture of the 
 On Windows, a shared monitor can still show an earlier video frame just after a scroll. If Gemini Live saw rapid updates while listening, the first picture for a request can wait for two more video frames or 120 ms, whichever comes first. If the screen stays still, Opensky draws the current picture when the wait ends.
 
 On GNOME with Wayland, the latest picture can still show Opensky’s bar just after it hides. Opensky waits until the bar has gone from that spot, for up to 0.4 seconds. Otherwise its own bar could look like a change on your screen and pause the request.
+
+GNOME only sends a picture when something changes, and with several monitors it can hold one back for seconds. If nothing arrives when sharing starts, or only the pointer’s place keeps coming, Opensky asks GNOME to draw the screen again.
 
 On ChatGPT, OpenAI Responses, compatible gateways and local vision connections that use desktop tools, the model can request a close-up for a small target. Opensky crops the original pixels before reducing the size. A close-up can reveal finer text and cost another model request. Live video keeps its usual framing.
 
@@ -562,7 +571,9 @@ On Windows, the pointer tip, label and click use the same physical pixel, even a
 
 On Linux there’s only one pointer, so Opensky moves yours. You can keep using the mouse while it thinks or types. Before a click or a scroll it waits until the pointer has rested for a quarter of a second, because you could be dragging something. If your hand moves the mouse during the click itself, it pauses. With **Slower mouse** on, it checks the target before the last move onto a button. That way the button can light up under the pointer without interrupting the click.
 
-On a scaled GNOME screen, Opensky works out how far to move from a recent pointer position reported by GNOME. If GNOME has just confirmed the pointer is already on the target, Opensky skips the move. It still checks the position before clicking. If the reading is missing, too old or off target, it pauses.
+On a scaled GNOME screen, Opensky works out how far to move from a recent pointer position reported by GNOME. If that reading is missing or too old, Opensky asks for a new one first. A pointer on another monitor first moves onto the shared one. If GNOME has just confirmed the pointer is already on the target, Opensky skips the move.
+
+On any GNOME screen, Opensky clicks only once GNOME has confirmed the pointer on the target. If GNOME says nothing after a move, Opensky asks again. Without an answer in about a third of a second, it pauses.
 
 If GNOME can’t identify the current keyboard layout, Opensky pauses before typing, pasting or sending a shortcut that depends on the layout.
 
@@ -614,7 +625,7 @@ The Windows helper that checks where keys go stays ready between requests. **Sto
 | **ACT-10** | If a shortcut fails, Opensky tries to release every key it pressed, in reverse order. One failed release can’t skip the rest. |
 | **ACT-11** | When the app reports a clear state before a single click, the same checkbox or switch must toggle, tab or radio button must be selected, or submenu must open or close. If Opensky can’t confirm that, it skips the remaining steps. After clicking an unselected tab as the last step, Opensky waits briefly for the document to appear before showing the AI the new view. |
 | **ACT-12** | When Opensky knows which Mac or Windows app a launch will bring forward, it waits for that app and checks again before the next input. A different app coming forward can’t release the input. |
-| **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view. Reject the whole invalid batch before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. |
+| **ACT-13** | Each model response can use its screen once. A newer observation or Stop invalidates the previous one, even if the pixels match. A click after a click, typing, shortcut, scroll or app launch needs a new view, so a batch with one runs only up to it (RUN-2). Reject any other invalid batch as a whole before input. For the first spoken action in Gemini Live, compare the target with the picture available when the request began, even if newer video has arrived. |
 | **ACT-14** | With **Share button names** on, a full view can include up to 48 one-use references. A click by reference must be the only step, with no coordinates. Recheck the original control after approval and just before input. A missing, ambiguous, changed or unsupported target stops the action. Never retry it as a click at a point. |
 | **ACT-15** | After an AI scroll, look for movement in the requested direction near the pointer. On Linux, check for Stop and a change of window before and after each result capture. Where the mouse goes after the scroll doesn’t matter. After typing, check the field when its location is known. An unrelated change elsewhere cannot confirm either action. Check late results without sending the input again. |
 | **ACT-16** | Repeated or alternating ineffective actions pause the request. Give a specific next step. An app can react late. If its result shows in a later picture, it counts. If the AI finishes and nothing shows for its last step yet, Opensky looks again for up to a second before it asks **Did that work?**. That sends no input and no picture. Where Opensky can count your own clicks and keys, a change after one of them doesn’t count, unless it’s the typed text or the scroll itself. A control that didn’t confirm its state, a workflow and a lesson keep their stricter check. **Look again** can inspect the result of a model request but cannot replay input. A local workflow or number stays local. |
@@ -1122,7 +1133,9 @@ Opensky keeps these in its own folder.
 
 On Windows, a small signed program inside Opensky reads and presses other apps’ buttons. It’s ready when the app is, so nothing has to be put together on the person’s computer first.
 
-The published Windows download is x64. The [Windows ARM check](.github/workflows/windows-arm.yml) builds a separate development package on Windows 11 ARM. It checks the processor type of the app, input library and both local servers before testing speech and a question about a sample picture. It does not publish an installer. The x64 package keeps its second speech program for older PCs.
+The published Windows download is x64, and Windows on ARM runs it too. Speech and the private AI would be several times slower that way, so the download carries both programs for ARM as well. If a processor can’t run them, Opensky uses the x64 ones. The x64 package also keeps its second speech program for older PCs.
+
+The [Windows ARM check](.github/workflows/windows-arm.yml) builds a separate development package on Windows 11 ARM. It checks the processor type of the app, input library and both local servers before testing speech and a question about a sample picture. It does not publish an installer.
 
 **Linux isn’t one system.** What works depends on the desktop:
 
@@ -1130,12 +1143,12 @@ The published Windows download is x64. The [Windows ARM check](.github/workflows
 | --- | --- |
 | X11 | Everything that Linux has |
 | Hyprland and Omarchy | Opensky starts its windows on X11, while native Wayland tools handle input and capture. One display. No numbers, and people set their own shortcuts |
-| GNOME with Wayland | Opensky starts its windows on X11 and uses the system portal for sharing. The AppImage starts its replacement before exiting so the app can open after the first mount goes away. GNOME asks before sharing and shows an indicator. No numbers |
+| GNOME with Wayland | Opensky starts its windows on X11 and uses the system portal for sharing. It reads the picture and the pointer’s place straight from PipeWire, which GNOME shares them with. The AppImage starts its replacement before exiting so the app can open after the first mount goes away. GNOME asks before sharing and shows an indicator. No numbers |
 | niri and Sway | An experiment with four commands: `scroll`, `screenshot`, `open` and `label` |
 
 [How to set up each Linux desktop](docs/linux.md)
 
-**Code and tests.** [native.js](app/native.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js) with [its helper](app/gnome-portal.py), and [wayland.js](app/wayland.js) for niri and Sway. Tests: [Linux](test/linux.test.js), [GNOME](test/gnome.test.js), [Wayland](test/wayland.test.js), [Windows keys](test/windows-extended-keys.test.js).
+**Code and tests.** [native.js](app/native.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js) with [its helper](app/gnome-portal.py) and [the screen it reads](app/pipewire.py), and [wayland.js](app/wayland.js) for niri and Sway. Tests: [Linux](test/linux.test.js), [GNOME](test/gnome.test.js), [Wayland](test/wayland.test.js), [Windows keys](test/windows-extended-keys.test.js).
 
 ## How the app is put together
 
@@ -1186,7 +1199,7 @@ flowchart LR
 | Checks, questions and numbers | Everything in [app/controls](app/controls) |
 | Mouse, keyboard and screen | [native.js](app/native.js), [pointer.js](app/pointer.js), [input-guard.js](app/input-guard.js), [paste.js](app/paste.js), [share.js](app/share.js), [linux.js](app/linux.js), [gnome.js](app/gnome.js), [wayland.js](app/wayland.js), [windows-apps.js](app/windows-apps.js) |
 | Voice | [audio.js](app/audio.js), [speech.js](app/speech.js), [whisper.js](app/whisper.js), [local-services.js](app/local-services.js) |
-| Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [gateway-url.js](app/gateway-url.js) |
+| Choosing an AI | [ai.js](app/ai.js), [providers.js](app/providers.js), [connections.js](app/connections.js), [connector.js](app/connector.js), [on-device.js](app/on-device.js), [download.js](app/download.js), [certificates.js](app/certificates.js), [proxy.js](app/proxy.js), [gateway-url.js](app/gateway-url.js) |
 | ChatGPT | [codex.js](app/codex.js) |
 | API keys and your own server | [chat-completions.js](app/chat-completions.js) and [chat-stream.js](app/chat-stream.js) are shared. Then [openai.js](app/openai.js), also for Google without live, [openrouter.js](app/openrouter.js), [vercel.js](app/vercel.js), also for your own server, [deepseek.js](app/deepseek.js), [trustedrouter.js](app/trustedrouter.js) |
 | Live conversations | [gemini.js](app/gemini.js), [gemini-wire.js](app/gemini-wire.js), [realtime.js](app/realtime.js), [minicpm.js](app/minicpm.js) |
@@ -1231,8 +1244,8 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 | Speech isn’t in the Linux download | [Voice](#voice) |
 | The 0.9 look needs a try on real Windows and Linux desktops | [Setup](#setup) |
 | We need a result from Windows 11 with Smart App Control on | [Windows](#windows-mac-and-linux) |
-| The private AI hasn’t been measured on a PC without a graphics card | [Your AI](#your-ai) |
-| The ChatGPT connector needs a try on a computer that never had it | [Your AI](#your-ai) |
+| On Windows, the private AI runs on the processor only. With two processor cores, an answer takes about 70 seconds, or 30 with a smaller picture | [Your AI](#your-ai) |
+| On Windows and Linux, the ChatGPT connector arrives on a new computer and starts. Signing in with it needs a try there | [Your AI](#your-ai) |
 | The tile you drag into System Settings stays at the bottom of the screen. It should follow the window | [Permissions](#permissions) |
 | The cursor and highlight ring from the design aren’t built. The pointer mark does both jobs | [Pointing things out](#pointing-things-out) |
 | Numbers, and finding a button by its name, don’t work on Wayland | [Numbers](#numbers) |

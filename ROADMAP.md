@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.12 and reliability
+## Now · 0.9.13 and reliability
+
+[Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13) finishes more requests. ChatGPT and other AIs can plan several steps at once, correct a wrong app name, and no longer repeat the same step over and over. If you use Codex yourself, your own Codex tools and speed setting stay out of Opensky. Clicks arrive on GNOME, short requests are understood in the right language, and Opensky connects on networks that need a proxy. On Windows PCs with an ARM processor, speech and the private AI are two to three times faster.
 
 [Opensky 0.9.12](https://github.com/saadkamal/opensky/releases/tag/v0.9.12) scrolls again on Macs with Apple silicon, and asks “Did that work?” far less often after a scroll, a click or typing. On Windows, one scroll no longer goes twice as far, line breaks arrive in browsers, and apps recognize shortcuts and Return. Downloads and connections work on slow or dropping internet connections and behind antivirus programs that check secure connections.
 

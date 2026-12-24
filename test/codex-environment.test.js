@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("Codex starts without any provider API key in its environment", (t) => {
+test("Codex starts without provider keys or the person's own Codex extras", (t) => {
   // Let command() find a placeholder CLI. spawn is replaced, so nothing runs.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-codex-"));
   const cli = path.join(
@@ -28,10 +28,11 @@ test("Codex starts without any provider API key in its environment", (t) => {
   const saved = { ...process.env };
   for (const key of keys) process.env[key] = "sample-" + key;
   process.env.PATH = dir + path.delimiter + (saved.PATH || "");
-  let env;
+  let env, args;
   const spawn = childProcess.spawn;
-  childProcess.spawn = (_program, _args, options) => {
+  childProcess.spawn = (_program, given, options) => {
     env = options.env;
+    args = given;
     const child = new EventEmitter();
     child.stdin = new PassThrough();
     child.stdout = new PassThrough();
@@ -49,4 +50,22 @@ test("Codex starts without any provider API key in its environment", (t) => {
   new Server().close();
   assert.ok(env);
   for (const key of keys) assert.equal(env[key], undefined, key);
+  const settings = args.filter((_, i) => args[i - 1] === "-c");
+  for (const name of [
+    "features.apps",
+    "features.goals",
+    "features.hooks",
+    "features.image_generation",
+    "features.memories",
+    "features.multi_agent",
+    "features.plugins",
+    "features.shell_tool",
+    "features.sleep_tool",
+    "features.view_image",
+    "include_permissions_instructions",
+    "skills.include_instructions",
+    "tools.experimental_request_user_input.enabled",
+  ])
+    assert(settings.includes(name + "=false"), name);
+  assert(settings.includes("notify=[]"));
 });

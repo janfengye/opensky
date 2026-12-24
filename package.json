@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.9.12",
+  "version": "0.9.13",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -13,6 +13,7 @@
     "pack": "npm run servers && electron-builder --dir --config.appId=app.opensky.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Opensky Dev\"",
     "dist": "npm run servers && electron-builder",
     "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
+    "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
     "whisper": "node scripts/whisper.js",
     "test:whisper": "node scripts/check-whisper.js",
     "test:llama": "node scripts/check-llama.js",
@@ -105,6 +106,7 @@
           "filter": [
             "whisper-server.exe",
             "whisper-server-compat.exe",
+            "whisper-server-arm64.exe",
             "ggml-base-q5_1.bin",
             "LICENSE"
           ]
@@ -114,6 +116,7 @@
           "to": "llama",
           "filter": [
             "llama-server.exe",
+            "llama-server-arm64.exe",
             "LICENSE"
           ]
         },
@@ -149,7 +152,8 @@
     "afterPack": "./scripts/verify-package.js",
     "linux": {
       "asarUnpack": [
-        "app/gnome-portal.py"
+        "app/gnome-portal.py",
+        "app/pipewire.py"
       ],
       "target": [
         "AppImage",

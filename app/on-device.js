@@ -65,10 +65,11 @@ class OnDevice {
     request,
     delay,
     memory = os.totalmem(),
+    translated,
     server,
   }) {
     Object.assign(this, { folder, changed, request, delay, memory });
-    this.server = server || new ModelServer(programs, folder);
+    this.server = server || new ModelServer(programs, folder, { translated });
     this.phase = "idle";
   }
   file(name) {

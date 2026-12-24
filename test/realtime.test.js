@@ -363,7 +363,7 @@ test("Realtime connection failures use fixed messages without upstream text", ()
 test("Realtime validates the completed response before spending one screen", async () => {
   const sent = [];
   const { client, ws, acted } = setup({
-    bind: (frame) => async (steps) => sent.push({ frame, steps }),
+    bind: (frame) => async (steps) => void sent.push({ frame, steps }),
   });
   ws.open();
   await client.ask("move down");
@@ -384,14 +384,19 @@ test("Realtime validates the completed response before spending one screen", asy
     item: call,
   });
   assert.deepEqual(sent, []);
-  await assert.rejects(
-    client.receive({
-      type: "response.done",
-      response: { ...response, output: [call, { ...call, call_id: "b" }] },
-    }),
-    /new screen/,
-  );
-  assert.deepEqual(sent, []);
+  const frame = "data:image/jpeg;base64,AA==";
+  await client.receive({
+    type: "response.done",
+    response: { ...response, output: [call, { ...call, call_id: "b" }] },
+  });
+  assert.deepEqual(sent.splice(0), [{ frame, steps }]);
+  const outputs = ws.sent
+    .map((m) => (typeof m === "string" ? JSON.parse(m) : m))
+    .filter((m) => m.item?.type === "function_call_output")
+    .map(({ item }) => [item.call_id, item.output]);
+  assert.deepEqual(outputs[0], ["a", "Executed"]);
+  assert.equal(outputs[1][0], "b");
+  assert.match(outputs[1][1], /^Not sent\./);
   await client.ask("move down");
   await client.receive({
     type: "response.done",

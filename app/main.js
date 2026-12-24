@@ -68,6 +68,7 @@ const {
   transcribe,
   endpoint,
   usePackagedWhisper,
+  expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
 const { WhisperServer } = require("./whisper");
@@ -159,6 +160,7 @@ const { paste } = require("./paste");
 const { createShare, WorkScreen } = require("./share");
 const { Login, LOGIN_FLAG } = require("./login");
 const { trustSystem } = require("./certificates");
+const { followSystemProxy, followProxy } = require("./proxy");
 const {
   pointerMode,
   movedDuringAction,
@@ -262,7 +264,9 @@ const packagedPrograms = (name) =>
       );
 function packagedWhisper() {
   if (linux || process.env.OPENSKY_WHISPER_PORT) return;
-  const server = new WhisperServer(packagedPrograms("whisper"));
+  const server = new WhisperServer(packagedPrograms("whisper"), {
+    translated: windows && app.runningUnderARM64Translation,
+  });
   server.incomplete = !server.available();
   // From source, people may not have built it. An installed app always has it.
   if (server.incomplete && !app.isPackaged) return;
@@ -3079,6 +3083,9 @@ let chosen = "";
 function configured() {
   return Boolean(config.provider || availableKey(config, providerEnv));
 }
+// Whether the private AI needs long for a picture on this computer. It stays
+// true when the connection closes and opens again.
+const privatePace = { slow: false };
 function connect() {
   if (waylandOnly) throw Error(tr(localOnlyMessage));
   if (!configured())
@@ -3169,7 +3176,14 @@ function connect() {
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
-    ...(mode === "here" ? { server: () => onDevice.start() } : {}),
+    ...(mode === "here"
+      ? {
+          server: () => onDevice.start(),
+          pace: privatePace,
+          smaller: (frame) =>
+            jpeg(nativeImage.createFromDataURL(frame), 78, 1024),
+        }
+      : {}),
     speed: config.speed,
     selected: (model) => {
       chosen = model;
@@ -4101,7 +4115,9 @@ else
   app.whenReady().then(() => {
     startedAtLogin = login.launchedAtLogin();
     if (!waylandOnly) login.repair();
-    locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
+    const systemLanguages = app.getPreferredSystemLanguages();
+    locale = language(systemLanguages[0] || app.getLocale());
+    expectLanguages(systemLanguages);
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
@@ -4181,8 +4197,15 @@ else
     if (!waylandOnly) {
       // Before the first connection, while the windows load.
       trustSystem();
+      followSystemProxy(session.defaultSession);
+      // Somebody who comes back from their VPN program may have just turned it
+      // on or off. ChatGPT and live conversations don't ask before they connect.
+      const refresh = () => followProxy(provider());
+      refresh();
+      app.on("browser-window-focus", refresh);
       onDevice = new OnDevice({
         programs: packagedPrograms("llama"),
+        translated: windows && app.runningUnderARM64Translation,
         folder: path.join(app.getPath("userData"), "models"),
         changed: (state) => setup?.send("onDevice", state),
       });

@@ -16,6 +16,8 @@ function programs(platform, arch = process.arch) {
     ? ["whisper-server.exe"]
     : ["whisper-server.exe", "whisper-server-compat.exe"];
 }
+// What the x64 package calls the same program built for Windows on ARM.
+const forArm = (program) => program.replace(/\.exe$/, "-arm64.exe");
 const files = (platform, arch) => [
   ...programs(platform, arch),
   model,
@@ -46,10 +48,15 @@ class PackagedServer {
       spawn = childProcess.spawn,
       request = fetch,
       timeout = 60000,
+      // Windows on ARM is running the x64 app.
+      translated = false,
     } = {},
   ) {
     Object.assign(this, { dir, platform, arch, spawn, request, timeout });
-    this.programs = list;
+    // It would run these programs too, but several times slower than its own.
+    const own = forArm(list[0]);
+    this.programs =
+      translated && existsSync(join(dir, own)) ? [own, ...list] : list;
   }
   // The folder it runs in.
   folder() {
@@ -194,6 +201,7 @@ module.exports = {
   WhisperServer,
   files,
   programs,
+  forArm,
   model,
   modelDigest,
 };

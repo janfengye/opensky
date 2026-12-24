@@ -48,7 +48,14 @@ test("Windows ARM builds use the portable Clang toolset and no x86 instructions"
   assert(flags.includes("-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"));
   for (const target of ["llama-server", "whisper-server"]) {
     const arm = serverBuilds(target, "win32", "arm64");
-    assert.deepEqual(arm, { [target + ".exe"]: [] });
+    assert.deepEqual(arm, {
+      [target + ".exe"]: ["-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16"],
+    });
+    // The x64 package keeps it beside its own programs.
+    assert.deepEqual(
+      Object.keys(serverBuilds(target, "win32", "arm64", true)),
+      [target + "-arm64.exe"],
+    );
     const x64 = serverBuilds(target, "win32", "x64");
     assert.deepEqual(x64[target + ".exe"], ["-DGGML_AVX2=ON"]);
     if (target === "whisper-server") {

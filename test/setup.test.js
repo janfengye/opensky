@@ -494,15 +494,27 @@ test("only the expected program leaves the ChatGPT connector's package", async (
   assert.equal(fs.existsSync(path.join(dir, "../outside")), false);
   fs.writeFileSync(archive, tar([["package/other", Buffer.from("x")]]));
   await assert.rejects(extract(archive, wanted, output), { kind: "changed" });
+  // A full disk is no trouble with the connection. Nothing half-written stays.
+  fs.writeFileSync(archive, tar([[wanted, Buffer.from("program")]]));
+  fs.rmSync(output, { force: true });
+  t.mock.method(fs, "writeSync", () => {
+    throw Object.assign(Error("no space left on device"), { code: "ENOSPC" });
+  });
+  await assert.rejects(extract(archive, wanted, output), { kind: "space" });
+  assert.deepEqual(fs.readdirSync(path.dirname(output)), [
+    path.basename(archive),
+  ]);
 });
 
-// Only the network is replaced. Exercise the installer on both package layouts.
+// Only the network is replaced. Exercise the installer on every package layout.
 for (const [platform, arch, target, ext] of [
   ["win32", "x64", "x86_64-pc-windows-msvc", ".exe"],
   ["darwin", "arm64", "aarch64-apple-darwin", ""],
+  ["linux", "x64", "x86_64-unknown-linux-musl", ""],
+  ["linux", "arm64", "aarch64-unknown-linux-musl", ""],
 ])
   test(
-    platform + " connector installs and repairs the desktop host",
+    platform + "-" + arch + " connector installs and repairs the desktop host",
     async (t) => {
       const dir = folder(t);
       const cli = "codex" + ext,

@@ -51,6 +51,22 @@ function needsReview(step) {
 const mutates = (s) =>
   s.action.includes("click") ||
   ["type", "press", "scroll", "open"].includes(s.action);
+// The result of a click, scroll or app change cannot be the picture used to
+// choose a subsequent point. So a plan runs up to that click, and the AI looks
+// again before it decides about the rest.
+function upToNextLook(steps) {
+  let changes = false;
+  const end = steps.findIndex((step) => {
+    if (changes && step.action.includes("click")) return true;
+    changes ||= mutates(step);
+    return false;
+  });
+  if (end < 0) return { steps };
+  return {
+    steps: steps.slice(0, end),
+    note: `Step ${end + 1} and later were not sent. A click needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
+  };
+}
 function signature({ action, x, y, dy, text }, item) {
   if (action.includes("click")) {
     if (!item) {
@@ -613,15 +629,9 @@ class Guard {
           capture.goal = null;
         }
       }
-      // The result of a click, scroll or app change cannot be the picture
-      // used to choose a subsequent point. Reject the entire plan up front.
-      let changed = false;
-      for (const step of steps) {
-        if (changed && step.action.includes("click"))
-          throw Error("Paused · Waiting for a new screen.");
-        changed ||= mutates(step);
-      }
-      return dispatch(steps, check, region);
+      const { steps: now, note } = upToNextLook(steps);
+      const result = await dispatch(now, check, region);
+      return note ? [result, note].filter(Boolean).join(" ") : result;
     };
     // The same click has a different ref on every image. Compare its point
     // locally for providers that suppress repeats, but dispatch the ref.
@@ -1631,4 +1641,4 @@ class Guard {
       : changed;
   }
 }
-module.exports = { Guard, needsReview, mutates, needsFocus };
+module.exports = { Guard, needsReview, mutates, needsFocus, upToNextLook };

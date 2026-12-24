@@ -59,10 +59,50 @@ for (const [platform, key, arch] of [
         key === "win" && arch === "arm64"
           ? filter.filter((name) => name !== "whisper-server-compat.exe")
           : filter;
-      assert.deepEqual([...allowed].sort(), [...folders[to]].sort());
+      const own = (name) => name.endsWith("-arm64.exe");
+      assert.deepEqual(
+        allowed.filter((name) => !own(name)).sort(),
+        [...folders[to]].sort(),
+      );
+      assert.deepEqual(
+        allowed.filter(own),
+        key === "win" && to !== "controls" ? [to + "-server-arm64.exe"] : [],
+      );
     }
   });
 }
+
+test("the Windows package can carry programs for Windows on ARM", (t) => {
+  const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const put = (folder, file) => {
+    fs.mkdirSync(join(root, folder), { recursive: true });
+    fs.writeFileSync(
+      join(root, folder, file),
+      file === model ? "model" : "fixture",
+    );
+  };
+  for (const file of files("win32", "x64")) put("whisper", file);
+  for (const file of [program("win32"), "LICENSE"]) put("llama", file);
+  put("controls", helperFile);
+  const check = (arch) => verifyPrograms(root, "win32", arch, digest);
+  assert.deepEqual(check("x64"), []);
+  put("whisper", "whisper-server-arm64.exe");
+  put("llama", "llama-server-arm64.exe");
+  assert.deepEqual(check("x64"), [
+    join("whisper", "whisper-server-arm64.exe"),
+    join("llama", "llama-server-arm64.exe"),
+  ]);
+  // An ARM package has them in the usual place.
+  fs.unlinkSync(join(root, "whisper", "whisper-server-compat.exe"));
+  assert.throws(
+    () => check("arm64"),
+    /Unexpected file in whisper: whisper-server-arm64\.exe/,
+  );
+  put("whisper", "whisper-server-compat.exe");
+  put("controls", "opensky-controls-arm64.exe");
+  assert.throws(() => check("x64"), /Unexpected file in controls/);
+});
 
 test("Windows rejects an emulated helper even if its filename is correct", () => {
   const { verifyMachine } = require("../scripts/verify-programs");

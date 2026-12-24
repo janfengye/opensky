@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { local, validate, tool } = require("../app/commands");
+const { local, validate, tool, programs } = require("../app/commands");
 const { openWindowsApp } = require("../app/windows-apps");
 
 test("only Windows advertises and accepts these installed apps", () => {
@@ -85,6 +85,14 @@ test("Chrome remains a single known app on every desktop", () => {
       action: "open",
       text: "chrome",
     });
+});
+
+test("Discord is a known app on every desktop", () => {
+  const step = { action: "open", text: "discord" };
+  for (const platform of ["win32", "darwin", "linux"])
+    assert.deepEqual(local("Open Discord", "en", platform), step);
+  assert.deepEqual(validate([{ action: "open", text: "Discord" }]), [step]);
+  assert.deepEqual(programs.discord, ["Discord", "discord:"]);
 });
 
 for (const key of [

@@ -14,12 +14,13 @@ const speech = endpoint("whisper");
 const json = (data) => Response.json(data);
 const reply = (message) => json({ choices: [{ message }] });
 const clip = "data:audio/wav;base64,YXVkaW8=";
+let calls = 0;
 const tool = (steps) =>
   reply({
     role: "assistant",
     tool_calls: [
       {
-        id: "test-call",
+        id: "test-call-" + ++calls,
         type: "function",
         function: { name: "desktop", arguments: JSON.stringify({ steps }) },
       },
@@ -151,7 +152,7 @@ test("Whisper gets the audio, the gateway gets text and one fresh image after ea
         assert.equal(messages.at(-1).content[0].text, "Next page please");
         return tool([{ action: "scroll", effect: "none", dy: 600 }]);
       }
-      assert.equal(messages.at(-2).tool_call_id, "test-call");
+      assert.equal(messages.at(-2).tool_call_id, "test-call-" + calls);
       assert(!options.body.includes("screen1"));
       return reply({ content: "Done" });
     },

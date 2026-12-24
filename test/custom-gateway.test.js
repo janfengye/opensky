@@ -220,3 +220,125 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
   assert.equal(requests.length, 3);
   assert.equal(requests.at(-1).path, "/redirect/chat/completions");
 });
+
+const chat = (message) => Response.json({ choices: [{ message }] });
+const desktop = (id, steps) =>
+  chat({
+    tool_calls: [
+      {
+        id,
+        function: { name: "desktop", arguments: JSON.stringify({ steps }) },
+      },
+    ],
+  });
+const gateway = (request, callbacks) =>
+  new CustomGateway(
+    "",
+    {
+      baseUrl: root,
+      model: "vision/model",
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "frame",
+      act: assert.fail,
+      done: assert.fail,
+      error: assert.fail,
+      ...callbacks,
+    },
+    request,
+  );
+const press = { action: "click", x: 30, y: 300 };
+const open = { ...press, action: "double_click", effect: "none" };
+
+test("your own server can correct a plan once on the original screen", async () => {
+  for (const [invalid, hint] of [
+    [
+      [{ action: "open", text: "YouTube", effect: "none" }],
+      /Unsupported app\. Use open only for listed.*For a website, open browser/,
+    ],
+    [[press], /every step an effect/],
+    // The valid first step must not run on its own.
+    [[open, { action: "open", effect: "none" }], /Invalid text\. open, type/],
+    [[{ ...open, x: 4000 }], /Invalid position\. Give x and y from 0 to 1000/],
+    [[{ action: "left_click", effect: "none" }], /only the actions/],
+    [[], /last call\. Do not repeat.*1 to 8/],
+  ]) {
+    const requests = [],
+      actions = [],
+      answers = [];
+    let frames = 0,
+      arms = 0;
+    await gateway(
+      async (_, init) => {
+        requests.push(JSON.parse(init.body).messages.at(-1).content);
+        if (requests.length === 1) return desktop("bad", invalid);
+        if (requests.length === 2) return desktop("fixed", [open]);
+        return chat({ content: "YouTube is open." });
+      },
+      {
+        arm: () => ++arms,
+        frame: async () => "frame-" + ++frames,
+        bind: (frame) => (steps) => void actions.push({ frame, steps }),
+        done: (answer) => answers.push(answer),
+      },
+    ).ask("Open a YouTube");
+    assert.deepEqual(actions, [{ frame: "frame-1", steps: [open] }]);
+    assert.deepEqual(answers, ["YouTube is open."]);
+    assert.equal(arms, 2);
+    assert.deepEqual(requests[1].slice(0, -1), requests[0]);
+    assert.match(requests[1].at(-1).text, /^Nothing ran in your last call\./);
+    assert.match(requests[1].at(-1).text, hint);
+    assert.equal(requests[2].at(-1).image_url.url, "frame-2");
+  }
+});
+
+test("your own server gets no second correction, and none for a control it can’t name", async () => {
+  const app = { action: "open", text: "YouTube", effect: "none" };
+  for (const [steps, id, expected, count] of [
+    [[app], "new", /Unsupported app/, 2],
+    [[app], "first", /Duplicate tool request/, 2],
+    [
+      [{ action: "click_control", ref: "c1", effect: "none" }],
+      "new",
+      /Unsupported action/,
+      1,
+    ],
+  ]) {
+    const errors = [];
+    let calls = 0;
+    await gateway(async () => desktop(calls++ ? id : "first", steps), {
+      error: (message) => errors.push(message),
+    }).ask("Open a YouTube");
+    assert.equal(calls, count);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], expected);
+  }
+});
+
+test("Stop or a changed target discards your own server’s correction", async () => {
+  for (const stop of [true, false]) {
+    let calls = 0;
+    const errors = [];
+    const bot = gateway(
+      async () => {
+        if (++calls === 1) return desktop("bad", [press]);
+        if (stop) bot.interrupt();
+        return desktop("late", [open]);
+      },
+      {
+        bind: () => () => {
+          throw Error("Paused · The target changed. Ask again.");
+        },
+        error: (message) => errors.push(message),
+      },
+    );
+    await bot.ask("Open a YouTube");
+    assert.equal(calls, 2);
+    assert.deepEqual(
+      errors,
+      stop ? [] : ["Paused · The target changed. Ask again."],
+    );
+  }
+});

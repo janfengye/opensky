@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { getEventListeners } = require("node:events");
 const { PassThrough } = require("node:stream");
 const {
   terminalApprover,
@@ -65,6 +66,59 @@ test("cancelling while the prompt waits stops it", async () => {
   controller.abort();
   await assert.rejects(asked, /Cancelled/);
   assert.equal(waiting.input.destroyed, true);
+});
+
+test("approval prompt removes signal listeners on every settlement path", async () => {
+  const controller = new AbortController();
+  let current;
+  const approve = terminalApprover({
+    open: () => current.open(),
+    code: () => "4821",
+  });
+  const count = () => getEventListeners(controller.signal, "abort").length;
+
+  current = terminal();
+  const accepted = approve(steps, controller.signal);
+  assert.equal(count(), 1);
+  current.input.write("4821\n");
+  await accepted;
+  assert.equal(count(), 0);
+
+  current = terminal();
+  const rejected = approve(steps, controller.signal);
+  current.input.write("no\n");
+  await assert.rejects(rejected, /Action cancelled/);
+  assert.equal(count(), 0);
+
+  current = terminal();
+  const closed = approve(steps, controller.signal);
+  current.input.end();
+  await assert.rejects(closed, /Action cancelled/);
+  assert.equal(count(), 0);
+
+  current = terminal();
+  const cancelled = approve(steps, controller.signal);
+  controller.abort();
+  await assert.rejects(cancelled, /Cancelled/);
+  assert.equal(count(), 0);
+
+  const alreadyAborted = new AbortController();
+  alreadyAborted.abort();
+  current = terminal();
+  await assert.rejects(approve(steps, alreadyAborted.signal), /Cancelled/);
+  assert.equal(getEventListeners(alreadyAborted.signal, "abort").length, 0);
+  assert.equal(current.input.destroyed, false);
+
+  const shared = new AbortController();
+  for (let i = 0; i < 12; i++) {
+    current = terminal();
+    const settled = approve(steps, shared.signal);
+    current.input.write("4821\n");
+    await settled;
+    assert.equal(getEventListeners(shared.signal, "abort").length, 0);
+  }
+  shared.abort();
+  assert.equal(getEventListeners(shared.signal, "abort").length, 0);
 });
 
 test("a step can't hide escape sequences in the prompt", () => {

@@ -183,3 +183,13 @@ test("the English hint has no commands in it and never affects another language"
     "",
   );
 });
+
+test("a request that Whisper splits into lines stays one line", async () => {
+  const text = await transcribe(
+    wav,
+    async () => ok({ text: " Relabel the axes to\n month and signups.\n" }),
+    new AbortController().signal,
+    "en",
+  );
+  assert.equal(text, "Relabel the axes to month and signups");
+});

@@ -1,5 +1,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { setTimeout: delay } = require("node:timers/promises");
 const { linux, chord } = require("../app/linux");
 const hypr = {
   HYPRLAND_INSTANCE_SIGNATURE: "test",
@@ -322,7 +326,7 @@ test("X11 keeps approval modifiers out of clicks and wheel events", async () => 
   await driver.scroll(0);
   assert.deepEqual(calls, [
     ["click", "--clearmodifiers", "--repeat", "2", "1"],
-    ["click", "--clearmodifiers", "--repeat", "1", "3"],
+    ["click", "--clearmodifiers", "--repeat", "1", "--delay", "12", "3"],
     ["click", "--clearmodifiers", "--repeat", "3", "--delay", "12", "4"],
     ["click", "--clearmodifiers", "--repeat", "1", "--delay", "12", "5"],
   ]);
@@ -395,4 +399,84 @@ test("Hyprland rechecks the native target after a slow final guard", async () =>
     /target changed/,
   );
   assert.deepEqual(sent, []);
+});
+// Put harmless stand-ins on an otherwise empty PATH, so no real app opens.
+async function opened(t, name, installed, env, mode = 0o755) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-apps-"));
+  const before = process.env.PATH;
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const bin of installed)
+    fs.writeFileSync(
+      path.join(dir, bin),
+      `#!/bin/sh\necho ${bin} >> "${dir}/log"\n`,
+      { mode },
+    );
+  process.env.PATH = dir;
+  try {
+    await linux(env).launch(name);
+  } finally {
+    process.env.PATH = before;
+  }
+  const log = path.join(dir, "log");
+  for (let i = 0; i < 100 && !fs.existsSync(log); i++) await delay(20);
+  await delay(50);
+  return fs.readFileSync(log, "utf8").trim().split("\n");
+}
+const posix = { skip: process.platform === "win32" };
+const x11 = { DISPLAY: ":1", XDG_SESSION_TYPE: "x11" };
+test(
+  "Linux opens the Chrome or Chromium that is installed, once",
+  posix,
+  async (t) => {
+    for (const [installed, expected] of [
+      [["google-chrome-stable", "google-chrome"], "google-chrome-stable"],
+      [["google-chrome"], "google-chrome"],
+      [["chromium"], "chromium"],
+      [["chromium-browser"], "chromium-browser"],
+      [["chromium", "google-chrome-stable"], "google-chrome-stable"],
+    ])
+      for (const env of [x11, hypr])
+        assert.deepEqual(await opened(t, "chrome", installed, env), [expected]);
+  },
+);
+test(
+  "Linux never opens another app when Chrome is missing or can't start",
+  posix,
+  async (t) => {
+    await assert.rejects(opened(t, "chrome", ["firefox"], x11), {
+      message: "Could not open chromium. Is it installed?",
+    });
+    // A program that exists but fails isn't a reason to start a different one.
+    await assert.rejects(
+      opened(t, "chrome", ["google-chrome-stable"], x11, 0o644),
+      { message: "Could not open google-chrome-stable. Is it installed?" },
+    );
+  },
+);
+test("Linux opens the settings of the desktop in use", posix, async (t) => {
+  const all = [
+    "gnome-control-center",
+    "systemsettings",
+    "cinnamon-settings",
+    "xfce4-settings-manager",
+    "mate-control-center",
+    "omarchy-menu",
+  ];
+  for (const [desktop, expected] of [
+    ["ubuntu:GNOME", "gnome-control-center"],
+    ["KDE", "systemsettings"],
+    ["X-Cinnamon", "cinnamon-settings"],
+    ["XFCE", "xfce4-settings-manager"],
+    ["MATE", "mate-control-center"],
+    [undefined, "gnome-control-center"],
+    ["constructor", "gnome-control-center"],
+  ])
+    assert.deepEqual(
+      await opened(t, "settings", all, {
+        ...x11,
+        XDG_CURRENT_DESKTOP: desktop,
+      }),
+      [expected],
+    );
+  assert.deepEqual(await opened(t, "settings", all, hypr), ["omarchy-menu"]);
 });

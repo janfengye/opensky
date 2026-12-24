@@ -110,6 +110,7 @@ test("truncated JSON text never reaches the final answer or history", async () =
   assert.deepEqual(errors, ["The model sent an invalid response."]);
 });
 
+let calls = 0;
 function toolResponse(args, finish_reason) {
   return Response.json({
     choices: [
@@ -119,7 +120,7 @@ function toolResponse(args, finish_reason) {
           role: "assistant",
           tool_calls: [
             {
-              id: "call-1",
+              id: "call-" + ++calls,
               type: "function",
               function: { name: "desktop", arguments: args },
             },
@@ -411,4 +412,151 @@ test("a server's own error never blames the model", async () => {
     await client.ask("What is on screen?");
     assert.deepEqual([calls, errors], [1, [message]]);
   }
+});
+
+test("only the first of several calls runs, and the others wait for a new screen", async () => {
+  const errors = [],
+    actions = [],
+    answers = [],
+    sent = [];
+  const step = (x) => ({ action: "click", effect: "none", x, y: 200 });
+  const calls = [1, 2, 3].map((n) => ({
+    id: "call-" + n,
+    type: "function",
+    function: {
+      name: "desktop",
+      arguments: JSON.stringify({ steps: [step(n * 100)] }),
+    },
+  }));
+  const client = makeClient(async (_, { body }) => {
+    sent.push(JSON.parse(body).messages);
+    return Response.json({
+      choices: [
+        {
+          message:
+            sent.length === 1
+              ? { role: "assistant", tool_calls: calls }
+              : { content: "The first box is checked." },
+        },
+      ],
+    });
+  }, errors);
+  client.act = async (steps) => void actions.push(steps);
+  client.done = (text) => answers.push(text);
+  await client.ask("Check these three boxes");
+  assert.deepEqual(actions, [[step(100)]]);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(answers, ["The first box is checked."]);
+  // Services refuse a history in which a call has no result.
+  const results = sent[1].filter(({ role }) => role === "tool");
+  assert.deepEqual(
+    results.map((m) => m.tool_call_id),
+    ["call-1", "call-2", "call-3"],
+  );
+  assert.equal(results[0].content, "Executed");
+  for (const { content } of results.slice(1))
+    assert.match(content, /^Not sent\./);
+});
+
+test("an unknown tool or a repeated call stops all calls that came with it", async () => {
+  const good = toolCall("a", "desktop");
+  for (const [others, expected] of [
+    [[toolCall("b", "shell")], /Unsupported tool request/],
+    [[toolCall("a", "desktop")], /Duplicate tool request/],
+    [[toolCall("", "desktop")], /Unsupported tool request/],
+    [[null], /Unsupported tool request/],
+  ]) {
+    const errors = [];
+    await makeClient(
+      async () =>
+        Response.json({
+          choices: [{ message: { tool_calls: [good, ...others] } }],
+        }),
+      errors,
+    ).ask("Scroll down");
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], expected);
+  }
+});
+function toolCall(id, name) {
+  const steps = [{ action: "scroll", effect: "none", dy: 90 }];
+  return {
+    id,
+    type: "function",
+    function: { name, arguments: JSON.stringify({ steps }) },
+  };
+}
+
+test("an AI that does the same thing over and over is stopped", async () => {
+  const click = (x) => ({ action: "click", x, y: 257, effect: "none" });
+  const down = { action: "scroll", dy: 600, effect: "none" };
+  const type = { action: "type", text: "The draft is ready.", effect: "none" };
+  const press = (text) => ({ action: "press", text, effect: "none" });
+  const unsure = /can’t tell if it’s finished/;
+  const loop = (plans) => (round) => plans[round % plans.length];
+  for (const [plan, runs] of [
+    // One more bottle of milk every time, in nearly the same place.
+    [(round) => [click(57 + (round % 3))], 12],
+    // Something else came in between.
+    [(round) => [round === 2 ? type : click(57)], 6],
+    // Typing the same again and again is never what somebody wants.
+    [loop([[type]]), 5],
+    // The same two in turns: ten rounds, then the first one a sixth time.
+    [loop([[type], [click(970)]]), 10],
+    [loop([[click(57), click(480)]]), 5],
+    // The same value in one cell after another.
+    [loop([[type, press("tab")]]), 12],
+    [loop([[type, press("down")]]), 12],
+    // Enter can send it, so that isn't the next cell.
+    [loop([[type, press("enter")]]), 5],
+    // Reading a long page is no loop, and neither is a list of different things.
+    [loop([[down]]), 20],
+    [(round) => [click(40 * round)], 20],
+  ]) {
+    const errors = [],
+      acted = [],
+      done = [];
+    let calls = 0;
+    const client = makeClient(async () => {
+      const steps = plan(calls);
+      const reply = await toolResponse(JSON.stringify({ steps })).json();
+      reply.choices[0].message.tool_calls[0].id = "call-" + calls++;
+      return Response.json(reply);
+    }, errors);
+    client.act = async (steps) => void acted.push(steps);
+    client.done = (text) => done.push(text);
+    await client.ask("Add milk and bananas to my cart");
+    assert.equal(acted.length, runs);
+    if (runs === 20) assert.deepEqual(errors, ["Paused after 20 steps."]);
+    else {
+      assert.deepEqual(errors, []);
+      assert.match(done[0], unsure);
+      // The next request can continue from here.
+      assert.match(client.history.at(-1).content, unsure);
+    }
+  }
+});
+
+test("steps that weren’t sent don’t count as repeated", async () => {
+  const steps = [{ action: "click", x: 57, y: 257, effect: "none" }];
+  let calls = 0,
+    ran = 0;
+  const client = makeClient(async () => {
+    if (calls === 9)
+      return Response.json({ choices: [{ message: { content: "Done." } }] });
+    const reply = await toolResponse(JSON.stringify({ steps })).json();
+    reply.choices[0].message.tool_calls[0].id = "call-" + calls++;
+    return Response.json(reply);
+  }, []);
+  const done = [];
+  client.done = (text) => done.push(text);
+  client.bind = () => {
+    const unsent = calls % 2 === 0;
+    return Object.assign(async () => void (unsent || ran++), {
+      unsent: () => unsent,
+    });
+  };
+  await client.ask("Skip four songs");
+  assert.equal(ran, 4);
+  assert.deepEqual(done, ["Done."]);
 });

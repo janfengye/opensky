@@ -1,4 +1,5 @@
 """Exercise the actual portal callbacks without a desktop session or physical input."""
+import ctypes
 import runpy
 import unittest
 from pathlib import Path
@@ -7,6 +8,11 @@ from unittest.mock import Mock, patch
 gi = Mock()
 with patch.dict("sys.modules", {"gi": gi, "gi.repository": gi.repository}):
     portal = runpy.run_path(str(Path(__file__).parents[1] / "app/gnome-portal.py"))
+pw = portal["pipewire"]
+
+
+def picture(width, height, pixels, stride=None):
+    return pw.Picture(width, height, stride or width * 4, pixels)
 
 
 class KeyboardTest(unittest.TestCase):
@@ -114,6 +120,37 @@ class GrantTest(unittest.TestCase):
                 response(None, None, None, None, None, params)
         return d, done, fail
 
+    def test_a_missing_portal_says_what_to_install(self):
+        class Failed(Exception):
+            message = "GDBus.Error:org.freedesktop.DBus.Error.Any_1: No such: interface"
+
+            def matches(self, _quark, code):
+                return code == self.args[0]
+
+        codes, describe = portal["Gio"].DBusError, portal["describe"]
+        d = portal["Desktop"](Mock(), Mock())
+        d.bus.get_unique_name.return_value = ":1.2"
+        with patch.object(portal["GLib"], "Error", Failed):
+            for code, text in (
+                (codes.UNKNOWN_METHOD, "Install xdg-desktop-portal-gnome"),
+                (codes.SERVICE_UNKNOWN, "Install xdg-desktop-portal-gnome"),
+                (codes.TIMEOUT, "^No such: interface$"),
+            ):
+                with patch.object(d, "call", side_effect=Failed(code)):
+                    with self.assertRaises(Exception) as raised:
+                        d.start(None, Mock(), Mock())
+                    self.assertRegex(describe(raised.exception), text)
+                    d.bus.signal_unsubscribe.assert_called_once()
+                    d.bus.signal_unsubscribe.reset_mock()
+                # Later on it's the session that's gone, not the package.
+                with patch.object(d, "call", side_effect=Failed(code)):
+                    with self.assertRaises(Failed) as raised:
+                        d.request("x", "Start", "(oa{sv})", (), {}, Mock(), Mock())
+                    self.assertEqual(
+                        describe(raised.exception), "No such: interface"
+                    )
+                    d.bus.signal_unsubscribe.reset_mock()
+
     def test_incomplete_grants_cannot_be_remembered(self):
         streams = [(7, {"size": (800, 600)})]
         for devices, screens in (
@@ -169,21 +206,15 @@ class FrameTest(unittest.TestCase):
         self.desktop.size = (2, 1)
         self.desktop.cursor = (1, 0)
 
-    def push(self, pixels, meta=None):
-        sample = Mock()
-        caps = sample.get_caps().get_structure()
-        caps.get_value.side_effect = {"width": 2, "height": 1}.get
-        data = sample.get_buffer()
-        data.get_size.return_value = len(pixels)
-        data.extract_dup.return_value = pixels
-        portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = meta
-        self.desktop.update(sample, 3)
+    def push(self, pixels, point=None):
+        shown = picture(2, 1, pixels) if pixels else None
+        self.desktop.update(shown, (2, 1), point, 3)
 
     def test_cursor_only_update_preserves_pixels(self):
         self.push(b"")
-        self.assertIsNone(self.desktop.sample)
+        self.assertIsNone(self.desktop.shown)
         self.push(b"abcdefgh")
-        self.push(b"", Mock(x=1, y=0))
+        self.push(b"", (1, 0))
         self.assertEqual(self.desktop.observed, 3)
         self.assertEqual(self.desktop.cursor, (1, 0))
         self.assertEqual(self.desktop.frame({})[1], b"abcdefgh")
@@ -194,6 +225,134 @@ class FrameTest(unittest.TestCase):
         self.push(b"abc")
         with self.assertRaises(RuntimeError):
             self.desktop.frame({})
+
+    def test_padded_rows_are_sent_without_the_padding(self):
+        self.desktop.size = (1, 2)
+        padded = picture(1, 2, b"abcd----efgh----", stride=8)
+        self.desktop.update(padded, (1, 2), None, 3)
+        header, pixels = self.desktop.frame({})
+        self.assertEqual(header, {"width": 1, "height": 2, "format": "BGRA"})
+        self.assertEqual(pixels, b"abcdefgh")
+
+
+class StreamTest(unittest.TestCase):
+    """Real PipeWire structures in memory, with a stand-in for its library."""
+
+    def setUp(self):
+        self.pipewire = Mock()
+        self.pipewire.pw_stream_connect.return_value = 0
+        self.received, self.ended = Mock(), Mock()
+        self.kept = []
+        self.stream = pw.Stream(9, 7, self.received, self.ended, self.pipewire)
+
+    def buffer(self, pixels=b"", point=None, flags=0):
+        data = ctypes.create_string_buffer(pixels, 8)
+        chunk = pw.Chunk(0, len(pixels), 8, flags)
+        cursor = pw.Cursor(id=1 if point else 0)
+        cursor.x, cursor.y = point or (0, 0)
+        meta = pw.Meta(pw.CURSOR, ctypes.sizeof(cursor), ctypes.addressof(cursor))
+        plane = pw.Data(
+            type=pw.MEMORY_FILE,
+            maxsize=8,
+            data=ctypes.addressof(data),
+            chunk=ctypes.pointer(chunk),
+        )
+        contents = pw.Contents(1, 1, ctypes.pointer(meta), ctypes.pointer(plane))
+        buffer = ctypes.pointer(pw.Buffer(ctypes.pointer(contents)))
+        self.kept.append((data, chunk, cursor, meta, plane, contents))
+        return buffer
+
+    def process(self, *buffers):
+        self.received.reset_mock()
+        self.pipewire.pw_stream_queue_buffer.reset_mock()
+        self.pipewire.pw_stream_dequeue_buffer.side_effect = [*buffers, None]
+        self.stream.process(None)
+        back = [c.args[1] for c in self.pipewire.pw_stream_queue_buffer.call_args_list]
+        self.assertCountEqual(
+            [ctypes.addressof(b.contents) for b in back],
+            [ctypes.addressof(b.contents) for b in buffers],
+        )
+
+    def agree(self):
+        size = pw.pair(pw.RECTANGLE, 2, 1)
+        for agreed in (size, pw.choice(0, size), pw.choice(pw.RANGE, size, size)):
+            self.stream.size = None
+            fields = {pw.MEDIA_TYPE: pw.number(pw.VIDEO, pw.ID), pw.VIDEO_SIZE: agreed}
+            answer = pw.pointers([pw.table(pw.FORMAT_OBJECT, pw.FORMAT, fields)])
+            self.stream.agreed(None, pw.FORMAT, answer[0])
+            self.assertEqual(self.stream.size, (2, 1))
+
+    def test_a_gone_screen_never_becomes_another_source(self):
+        _stream, _direction, node, flags = self.pipewire.pw_stream_connect.call_args.args[:4]
+        self.assertEqual(node, 7)
+        self.assertTrue(flags & pw.DONT_RECONNECT)
+        self.stream.changed(None, 0, pw.UNCONNECTED, None)
+        self.ended.assert_not_called()
+        self.stream.changed(None, 2, pw.STREAMING, None)
+        self.stream.changed(None, 3, pw.UNCONNECTED, None)
+        self.ended.assert_called_once()
+        self.stream.changed(None, 0, pw.FAILED, b"gone")
+        self.assertEqual(self.ended.call_count, 2)
+
+    def test_asking_again_needs_a_running_stream(self):
+        active = self.pipewire.pw_stream_set_active
+        self.stream.refresh()
+        active.assert_not_called()
+        self.stream.changed(None, 2, pw.STREAMING, None)
+        self.stream.refresh()
+        self.assertEqual([c.args[1] for c in active.call_args_list], [False, True])
+        self.stream.close()
+        self.stream.refresh()
+        self.assertEqual(active.call_count, 2)
+        # Closing is not the screen going away.
+        self.stream.changed(None, 3, pw.UNCONNECTED, None)
+        self.ended.assert_not_called()
+
+    def test_the_agreed_size_is_read_and_the_pointer_requested(self):
+        self.agree()
+        wanted, count = self.pipewire.pw_stream_update_params.call_args.args[1:]
+        self.assertEqual(count, 2)
+        self.assertEqual(
+            pw.read_table(wanted[1])[pw.META_TYPE], pw.number(pw.CURSOR)[8:12]
+        )
+        self.stream.size = None
+        self.stream.agreed(None, pw.FORMAT, None)
+        self.assertIsNone(self.stream.size)
+
+    def test_a_pointer_only_update_arrives_without_a_picture(self):
+        self.agree()
+        # What GNOME sends when the graphics card draws the pointer.
+        self.process(self.buffer(point=(320, 100), flags=pw.CORRUPTED))
+        picture, size, point, _time = self.received.call_args.args
+        self.assertEqual((picture, size, point), (None, (2, 1), (320, 100)))
+        self.process(self.buffer(b"abcdefgh"))
+        picture, _size, point, _time = self.received.call_args.args
+        self.assertEqual((picture.pixels, point), (b"abcdefgh", None))
+        self.process(self.buffer(b"abcdefgh", (1, 1), pw.CORRUPTED))
+        self.assertIsNone(self.received.call_args.args[0])
+
+    def test_the_newest_picture_and_place_win_and_every_buffer_goes_back(self):
+        self.agree()
+        self.process(
+            self.buffer(b"11111111", (1, 1)),
+            self.buffer(point=(2, 2)),
+            self.buffer(b"22222222", (3, 3)),
+            self.buffer(point=(4, 4)),
+        )
+        self.received.assert_called_once()
+        picture, _size, point, _time = self.received.call_args.args
+        self.assertEqual((picture.pixels, picture.stride), (b"22222222", 8))
+        self.assertEqual(point, (4, 4))
+        self.process()
+        self.received.assert_not_called()
+
+    def test_a_picture_never_reads_past_its_memory(self):
+        self.agree()
+        buffer = self.buffer(b"abcdefgh")
+        chunk = buffer.contents.contents.contents.datas[0].chunk.contents
+        chunk.offset, chunk.size = 6, 4096
+        self.process(buffer)
+        self.assertEqual(self.received.call_args.args[0].pixels, b"gh")
 
 
 class LeavingTest(unittest.TestCase):
@@ -220,14 +379,7 @@ class LeavingTest(unittest.TestCase):
                 if spinner and inside and x > 25:
                     color = spinner
                 pixels += bytes(color)
-        sample = Mock()
-        caps = sample.get_caps().get_structure()
-        caps.get_value.side_effect = {"width": 40, "height": 20}.get
-        data = sample.get_buffer()
-        data.get_size.return_value = len(pixels)
-        data.extract_dup.side_effect = lambda at, size: bytes(pixels[at : at + size])
-        portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = None
-        self.desktop.update(sample, self.time)
+        self.desktop.update(picture(40, 20, bytes(pixels)), (40, 20), None, self.time)
 
     def ask(self):
         self.desktop.picture(self.done, self.fail)
@@ -302,8 +454,7 @@ class LeavingTest(unittest.TestCase):
         self.leave()
         self.ask()
         self.push(None)
-        self.desktop.sample.get_buffer().extract_dup.side_effect = None
-        self.desktop.sample.get_buffer().extract_dup.return_value = b"abc"
+        self.desktop.shown.pixels = b"abc"
         with patch.object(portal["GLib"], "Error", OSError):
             self.assertFalse(self.later(0.5))
         self.done.assert_not_called()
@@ -317,6 +468,7 @@ class PointerCase(unittest.TestCase):
         self.pixels = d.size
         d.node = 1
         d.notify = Mock()
+        d.stream = Mock()
         self.done, self.fail = Mock(), Mock()
         self.request = dict(x=320, y=100, button="left", count=1)
         self.time = 2
@@ -327,14 +479,7 @@ class PointerCase(unittest.TestCase):
 
     def frame(self, point, received):
         self.time = max(self.time, received)
-        sample = Mock()
-        sample.get_caps().get_structure().get_value.side_effect = {
-            "width": self.pixels[0],
-            "height": self.pixels[1],
-        }.get
-        meta = Mock(x=point[0], y=point[1]) if point else None
-        portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = meta
-        self.desktop.update(sample, received)
+        self.desktop.update(picture(1, 1, b"1234"), self.pixels, point, received)
 
     def move(self):
         self.desktop.after_move(self.request, self.done, self.fail)
@@ -373,6 +518,67 @@ class InitialPointerTest(PointerCase):
         self.frame((320, 100), 1.9)
         self.desktop.click(self.request)
         self.assertEqual(self.desktop.notify.call_count, 2)
+
+
+class SilentScreenTest(PointerCase):
+    """GNOME only sends something when the screen or the pointer changes."""
+
+    def setUp(self):
+        super().setUp()
+        self.frame((1, 1), 1)
+
+    def test_an_answer_can_arrive_before_the_request_returns(self):
+        def notify(*_args):
+            self.frame((320, 100), 2.001)
+            self.time = 2.002
+
+        self.desktop.notify.side_effect = notify
+        check = self.move()
+        self.assertFalse(check())
+        self.done.assert_called_once()
+        self.fail.assert_not_called()
+
+    def test_silence_after_a_move_is_asked_about_once(self):
+        check = self.move()
+        refresh = self.desktop.stream.refresh
+        self.time = 2.1
+        self.assertTrue(check())
+        refresh.assert_not_called()
+        for self.time in (2.13, 2.2):
+            self.assertTrue(check())
+        refresh.assert_called_once()
+        self.frame((320, 100), 2.21)
+        self.assertFalse(check())
+        self.done.assert_called_once()
+        # Asking never moves the pointer again.
+        self.desktop.notify.assert_called_once()
+
+    def test_a_withheld_picture_is_asked_for(self):
+        d = self.desktop
+        d.update(picture(1, 1, b"1234"), self.pixels, (5, 5), 2.1)
+        for i in range(2):
+            d.update(None, self.pixels, (5, 5), 2.2 + i / 10)
+        d.update(None, self.pixels, (6, 5), 2.4)
+        d.stream.refresh.assert_not_called()
+        for i in range(3):
+            d.update(None, self.pixels, (6, 5), 2.5 + i / 10)
+        d.stream.refresh.assert_called_once()
+        d.update(picture(1, 1, b"5678"), self.pixels, (6, 5), 3)
+        d.update(None, self.pixels, (6, 5), 3.1)
+        d.stream.refresh.assert_called_once()
+
+    def test_the_first_picture_is_asked_for_again_until_the_limit(self):
+        d = self.desktop
+        d.shown = None
+        d.first_frame(7, self.done, self.fail)
+        ready = portal["GLib"].timeout_add.call_args.args[1]
+        for self.time, asked in ((2.1, 0), (2.2, 1), (2.3, 1), (2.4, 2)):
+            self.assertTrue(ready())
+            self.assertEqual(d.stream.refresh.call_count, asked)
+        self.time = 7.1
+        self.assertFalse(ready())
+        self.fail.assert_called_once()
+        self.done.assert_not_called()
 
 
 class PointerTest(PointerCase):
@@ -527,15 +733,71 @@ class ScaledPointerTest(PointerCase):
         self.assertFalse(check())
         self.done.assert_called_once()
 
-    def test_no_relative_move_from_unknown_old_or_outside_cursor(self):
-        for point, received in [((35, 40), 1), (None, 1.8), ((2884, 0), 1.9)]:
+    def test_an_old_place_is_asked_for_again_before_a_relative_move(self):
+        # Nothing on the screen has changed for a while, so GNOME said nothing.
+        self.frame((1442, 901), 1)
+        check = self.move()
+        d = self.desktop
+        d.stream.refresh.assert_called_once()
+        self.assertTrue(check())
+        d.notify.assert_not_called()
+        # Someone moved the mouse since then. Start from there.
+        self.frame((1050, 700), 2.02)
+        self.assertTrue(check())
+        method, signature, dx, dy = d.notify.call_args.args
+        self.assertEqual((method, signature), ("NotifyPointerMotion", "(oa{sv}dd)"))
+        self.assertAlmostEqual(dx, 710 - 1050 * 1648 / 2884)
+        self.assertAlmostEqual(dy, 460 - 700 * 1030 / 1802)
+        self.frame((1243, 805), 2.1)
+        self.assertFalse(check())
+        self.done.assert_called_once()
+
+    def test_a_pointer_on_another_monitor_is_brought_over_first(self):
+        d = self.desktop
+        self.frame(None, 1.9)
+        check = self.move()
+        d.stream.refresh.assert_called_once()
+        self.frame(None, 2.01)
+        self.assertTrue(check())
+        # GNOME 46 lands somewhere else on the monitor, which is enough to start.
+        d.notify.assert_called_once_with(
+            "NotifyPointerMotionAbsolute", "(oa{sv}udd)", 1, 710.0, 460.0
+        )
+        self.time = 2.02
+        self.assertTrue(check())
+        d.notify.reset_mock()
+        self.frame((710, 460), 2.03)
+        with self.assertRaises(RuntimeError):
+            d.click(self.request)
+        self.assertTrue(check())
+        self.assertEqual(d.notify.call_args.args[0], "NotifyPointerMotion")
+        self.frame((1243, 805), 2.05)
+        self.assertFalse(check())
+        self.done.assert_called_once()
+        self.fail.assert_not_called()
+
+    def test_no_relative_move_without_a_place_to_start_from(self):
+        for point, received in [((35, 40), 1), (None, 1), ((2884, 0), 1.9)]:
             with self.subTest(point=point):
+                self.time = 2
                 self.frame(point, received)
-                self.desktop.after_move(self.request, self.done, self.fail)
+                check = self.move()
+                self.time = 2.4
+                self.assertFalse(check())
                 self.fail.assert_called_once()
                 self.fail.reset_mock()
                 self.done.assert_not_called()
                 self.desktop.notify.assert_not_called()
+
+    def test_a_refused_move_is_reported(self):
+        self.frame((1442, 901), 1)
+        check = self.move()
+        self.frame((1050, 700), 2.02)
+        self.desktop.notify.side_effect = RuntimeError("Invalid position")
+        with patch.object(portal["GLib"], "Error", OSError):
+            self.assertFalse(check())
+        self.fail.assert_called_once_with("Invalid position")
+        self.done.assert_not_called()
 
     def test_old_matching_frame_cannot_reverse_a_move_away(self):
         self.frame((1442, 901), 1.9)

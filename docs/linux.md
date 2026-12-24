@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.12 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.9.13 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -13,17 +13,17 @@ yay -S --needed wlrctl
 
 **On X11**, install `xdotool` instead. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
 
-**On GNOME with Wayland**, install the portal dependencies if your Ubuntu installation lacks them.
+**On GNOME with Wayland**, Ubuntu usually has everything already. If yours lacks something, install the portal and its Python library, then log out and back in.
 
 ```sh
-sudo apt install python3-gi gir1.2-gst-plugins-base-1.0 gstreamer1.0-pipewire
+sudo apt install python3-gi xdg-desktop-portal-gnome
 ```
 
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.12](https://github.com/saadkamal/opensky/releases/tag/v0.9.12). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,8 +36,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.9.12-linux-x64.AppImage
-./Opensky-0.9.12-linux-x64.AppImage
+chmod +x Opensky-0.9.13-linux-x64.AppImage
+./Opensky-0.9.13-linux-x64.AppImage
 ```
 
 The AppImage keeps itself up to date if it’s in a folder you can write to. Once a day, it gets new versions from GitHub and installs them when you quit. A message tells you before the first check. You can turn it off under **Settings → More → Updates**, or choose **Check for updates** there or in the tray. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -48,8 +48,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.9.12-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.9.12-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.13-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.13-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
@@ -159,4 +159,4 @@ If you use display scaling, check that the pointer lands where you expect. **Sto
 
 - **The bar or pointer is misplaced.** The bar uses XWayland for positioning. On Hyprland, Opensky reads the display size and cursor position with `hyprctl` and moves the pointer with the Lua dispatcher. See [Omarchy bindings](https://github.com/basecamp/omarchy/blob/master/config/hypr/bindings.lua) and [Hyprland dispatchers](https://wiki.hypr.land/configuring/core/dispatchers/).
 - **Typing, clicking or capture fails.** On Hyprland, `wtype` sends keystrokes, `wlrctl` handles clicks and scrolling, and `grim` captures screenshots. Screen recording uses Electron and may require desktop portal support.
-- **An app won’t open.** Check the [app mappings](../app/linux.js). For example, `open files` uses `xdg-open`, `open calculator` needs `gnome-calculator` and `open notes` needs Obsidian.
+- **An app won’t open.** Check the [app mappings](../app/linux.js). For example, `open files` uses `xdg-open`, `open calculator` needs `gnome-calculator` and `open notes` needs Obsidian. `open chrome` tries Google Chrome, then Chromium. `open settings` opens the settings of GNOME, KDE Plasma, Cinnamon, Xfce or MATE, and the Omarchy menu on Hyprland.

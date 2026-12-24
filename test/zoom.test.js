@@ -75,12 +75,14 @@ function chat(steps, id) {
 test("model tools need a known effect on every step before the first action", async () => {
   for (const effect of [undefined, null, "unknown", 0]) {
     const { callbacks, log } = setup();
+    let calls = 0;
     const client = new CustomGateway("", callbacks, async () =>
-      chat([click, { action: "press", text: "Enter", effect }], "bad"),
+      chat([click, { action: "press", text: "Enter", effect }], ++calls),
     );
     await client.ask("Select the item and continue");
     assert.deepEqual(log.actions, []);
     assert.deepEqual(log.errors, ["The model sent an invalid response."]);
+    assert.equal(calls, 2);
     client.close();
   }
   // A built-in command does not come from the model's tool protocol.
@@ -447,3 +449,27 @@ for (const provider of ["here", "studio", "ollama"]) {
     },
   );
 }
+
+test("a corrected plan keeps the close-up and the screen it came from", async () => {
+  const { callbacks, log } = setup();
+  const requests = [];
+  const { effect: _, ...unfinished } = click;
+  const plans = [[zoom], [unfinished], [{ ...click, effect: "send" }]];
+  const client = new CustomGateway("", callbacks, async (_url, init) => {
+    requests.push(JSON.parse(init.body));
+    return chat(plans[requests.length - 1], requests.length);
+  });
+  await client.ask("Check the small icon");
+  assert.equal(requests.length, 4);
+  assert.equal(log.zooms.length, 1, "It looks closely only once");
+  // The first screen and the one after the click. The correction needs none.
+  assert.equal(log.frames, 2);
+  assert.deepEqual(log.actions, [
+    { frame: updated, steps: [{ ...mapped, effect: "send" }] },
+  ]);
+  const before = requests[1].messages.at(-1).content;
+  const corrected = requests[2].messages.at(-1).content;
+  assert.deepEqual(corrected.slice(0, -1), before);
+  assert.match(corrected.at(-1).text, /Nothing ran.*one step/s);
+  assert.deepEqual([log.errors, log.done], [[], ["Finished"]]);
+});

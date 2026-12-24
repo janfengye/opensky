@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.9.12](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.13](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">
@@ -105,6 +105,28 @@ npm run test:voice -- /Applications/Opensky.app/Contents/Resources/whisper
 | Hum | 0 of 32 | 32 of 32 | 25 | 0.72 s |
 
 While Opensky worked on a request, 12 of 15 doors, coughs and similar noises stopped it in 0.9.9. In 0.9.10, 1 or 2 of 15 do, when Whisper hears a word in one. All 32 spoken corrections still interrupted. These are synthetic voices and noises on one Mac, measured on 22 December 2026. The Mac was busy with other work during the last run. A wrong word doesn’t always matter, because the AI is told that words can be misheard.
+
+### Which language you speak
+
+On **Automatic**, the small speech model has to find out the language first. For a short request it often gets that wrong: it took “Abre Chrome” for Polish and “Baja un poco” for Korean. After 0.9.13, Opensky expects the languages your computer is set to, and gives the model common computer words in five languages.
+
+I had 40 macOS voices say four built-in examples each, or up to nine in English, once in a quiet room and once with a fan. The table shows how many letters were wrong in the text, on a computer set to that language.
+
+| Language | 0.9.13 | After 0.9.13 |
+| --- | ---: | ---: |
+| Spanish | 22% | 14% |
+| Portuguese | 32% | 22% |
+| German | 48% | 34% |
+| Hungarian | 50% | 22% |
+| Japanese | 16% | 7% |
+| Korean | 67% | 37% |
+| Hindi | 100% | 46% |
+| All 26 languages without English | 42% | 32% |
+| English | 11% | 8% |
+
+French, Arabic and Turkish got 2 to 4 points worse, and Bengali stayed unusable. On an English computer the other languages came to 41%. English requests with a fan in five accents had 12% wrong words instead of 18%, and 6% instead of 8% in a quiet room. English took no longer than before. Another language takes one more reading when you switch to it.
+
+These are synthetic voices on one Mac on 24 December 2026. If Opensky often mishears you, choose your language under **Settings → Voice → Language**.
 
 ## Run the test
 

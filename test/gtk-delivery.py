@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 display = os.environ.get("DISPLAY", "")
 auth = os.environ.get("XAUTHORITY", "")
@@ -43,9 +43,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 app = runpy.run_path(str(Path(__file__).parents[1] / "app/gnome-portal.py"))
-from gi.repository import Gdk, GLib, Gst, GstVideo, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
-Gst.init(None)
 Gtk.Settings.get_default().set_property("gtk-enable-animations", False)
 screen = Gdk.Display.get_default()
 pointer = screen.get_default_seat().get_pointer()
@@ -78,17 +77,12 @@ def wait_for(condition):
     raise AssertionError((sent, position(), target.get_value(), other.get_value()))
 
 
-# Use the same cursor ROI as pipewiresrc on a scaled stream. The coordinates
-# come from Xvfb, independent of the requested target. No pixels are captured.
+# What PipeWire reports on a scaled screen when only the pointer moved. The
+# coordinates come from Xvfb, independent of the requested target.
 def observe(cursor=True):
-    buf = Gst.Buffer.new()
-    if cursor:
-        x, y = position()
-        GstVideo.buffer_add_video_region_of_interest_meta(
-            buf, "cursor", round(x * 2884 / 1648), round(y * 1802 / 1030), 0, 0
-        )
-    caps = Gst.Caps.from_string("video/x-raw,format=BGRA,width=2884,height=1802")
-    desktop.update(Gst.Sample.new(buf, caps, None, None), time.monotonic())
+    x, y = position()
+    point = (round(x * 2884 / 1648), round(y * 1802 / 1030)) if cursor else None
+    desktop.update(None, (2884, 1802), point, time.monotonic())
 
 
 sent = []
@@ -135,6 +129,7 @@ with patch.object(app["Gio"], "bus_get_sync", return_value=None):
     desktop = app["Desktop"](None, None)
 desktop.call = adapter
 desktop.session = "/test"
+desktop.stream = Mock()
 desktop.node, monitor = reply["streams"][0]
 desktop.origin, desktop.size = monitor["position"], monitor["size"]
 move, down, up = json.load(sys.stdin)

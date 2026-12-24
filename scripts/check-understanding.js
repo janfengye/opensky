@@ -9,6 +9,9 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { Subscription } = require("../app/codex");
+const LocalVision = require("../app/local-vision");
+const { OnDevice, model } = require("../app/on-device");
+const { upToNextLook } = require("../app/controls/guard");
 const { jpeg, compositorDetail } = require("../app/controls/detail");
 const { apps, tasks, style } = require("./understanding-apps");
 
@@ -17,6 +20,13 @@ app.setPath("userData", profile);
 app.dock?.hide();
 app.commandLine.appendSwitch("force-device-scale-factor", "1");
 const [width, height] = [1440, 900];
+// The private AI on this computer instead of ChatGPT. It downloads the model
+// once, into a folder that you choose.
+const [programs, folder] = [
+  process.env.OPENSKY_LLAMA,
+  process.env.OPENSKY_MODELS,
+];
+const device = programs && new OnDevice({ programs, folder });
 const deadline = 90000;
 const codes = {
   enter: ["Enter", 13, "\r"],
@@ -63,6 +73,8 @@ async function perform(web, step, at) {
     }
   } else if (action === "press") await press(send, text);
   else if (action === "wait") await wait(300);
+  else if (action === "open")
+    await web.executeJavaScript(`window.launch?.(${JSON.stringify(text)}); 0`);
 }
 async function press(send, chord) {
   const names = chord.split("+");
@@ -117,9 +129,10 @@ async function attempt(win, task) {
   let epoch = 0;
   let turn;
   const started = performance.now();
-  const client = new Subscription(null, {
-    provider: "chatgpt",
-    model: process.env.OPENSKY_MODEL,
+  const client = new (device ? LocalVision : Subscription)(null, {
+    provider: device ? "here" : "chatgpt",
+    model: device ? model.id : process.env.OPENSKY_MODEL,
+    server: () => device.start(),
     language: "auto",
     preferences: process.env.OPENSKY_PREFERENCES || "",
     arm() {},
@@ -136,8 +149,11 @@ async function attempt(win, task) {
       ...compositorDetail(await picture(), box),
       bounds: { width, height },
     }),
-    act: async (steps) => {
+    act: async (plan) => {
       const token = epoch;
+      // The real app never sends a click that was chosen on an older picture.
+      const { steps, note } = upToNextLook(plan);
+      if (note) run.waited = (run.waited ?? 0) + 1;
       run.firstMs ??= Math.round(performance.now() - started);
       run.batches++;
       turn.acting?.();
@@ -153,6 +169,7 @@ async function attempt(win, task) {
           });
         await perform(web, step, at);
       }
+      return note;
     },
   });
   const ask = async (text, during) => {
@@ -189,6 +206,7 @@ async function attempt(win, task) {
     firstMs: run.firstMs ?? ms,
     batches: run.batches,
     steps: run.steps.length,
+    waited: run.waited,
     model: run.model,
     ...(error ? { error } : {}),
     ...(declared ? {} : { missing: task.effect }),
@@ -209,11 +227,17 @@ async function main() {
     ({ id }) => !wanted.length || wanted.includes(id),
   );
   if (!chosen.length) throw Error("Choose from " + tasks.map((t) => t.id));
+  if (device) {
+    if (!folder) throw Error("Choose a folder for the model: OPENSKY_MODELS");
+    await device.download();
+    await device.start();
+  }
   const results = [];
   const queue = chosen.values();
-  // Three hidden windows at once keep a full run to a few minutes.
+  // Three hidden windows at once keep a full run to a few minutes. The private
+  // AI answers one request at a time.
   await Promise.all(
-    [0, 1, 2].map(async () => {
+    (device ? [0] : [0, 1, 2]).map(async () => {
       const win = new BrowserWindow({
         show: false,
         useContentSize: true,
@@ -257,6 +281,7 @@ app
     },
   )
   .then((code) => {
+    device?.close();
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
     app.exit(code);
   });

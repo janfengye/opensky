@@ -420,7 +420,7 @@ test("a question to the private model is answered and can never click", async ()
   // Even a reply that looks like an action stays words on the screen.
   const click = '{"steps":[{"action":"click","x":500,"y":500}]}';
   const { client, errors, done, requests, actions } = onDevice([
-    { kind: "question" },
+    { kind: "answer" },
     click,
   ]);
   await client.ask("Where did I go over budget?");
@@ -435,12 +435,104 @@ test("a question to the private model is answered and can never click", async ()
   assert(requests.every((r) => r.url.startsWith("http://127.0.0.1:1/secret/")));
 });
 
+test("the private model learns from examples what it should do and what it should explain", async () => {
+  const { client, errors, requests, actions } = onDevice([
+    { kind: "do" },
+    { steps: [{ action: "click", x: 155, y: 927, effect: "none" }] },
+    { answer: "Done" },
+  ]);
+  await client.ask("Pause the video");
+  assert.deepEqual(errors, []);
+  assert.equal(actions.length, 1);
+  const [sorting, task] = requests;
+  const { kind } = sorting.response_format.json_schema.schema.properties;
+  // Only the last message is what the person said.
+  const [rules, ...examples] = sorting.messages.slice(0, -1);
+  assert.deepEqual(sorting.messages.at(-1), {
+    role: "user",
+    content: "Pause the video",
+  });
+  assert.equal(rules.role, "system");
+  const shown = examples.filter(({ role }) => role === "assistant");
+  assert.equal(shown.length, examples.length / 2);
+  assert.deepEqual(
+    new Set(shown.map(({ content }) => JSON.parse(content).kind)),
+    new Set(kind.enum),
+  );
+  // The examples must not look like earlier requests once it acts.
+  assert(!JSON.stringify(task.messages).includes(examples[0].content));
+});
+
+test("a computer that reads a picture slowly gets smaller ones from then on", async (t) => {
+  const frame = "data:image/jpeg;base64,b2s=";
+  const less = "data:image/jpeg;base64,bGVzcw==";
+  let clock = 0;
+  let pause;
+  t.mock.method(performance, "now", () => (clock += pause));
+  // The connection closes when nobody uses it. The computer stays the same.
+  const pace = {};
+  const ask = async (seconds, replies, overrides) => {
+    pause = seconds * 1000;
+    const { client, requests, errors } = onDevice(replies, {
+      frame: async () => frame,
+      pace,
+      smaller: (picture) => {
+        assert.equal(picture, frame);
+        return less;
+      },
+      ...overrides,
+    });
+    await client.ask("Where did I go over budget?");
+    client.close();
+    const pictures = requests.flatMap(({ messages }) =>
+      messages.flatMap(({ content }) =>
+        Array.isArray(content) ? [content[0].image_url.url] : [],
+      ),
+    );
+    return { pictures, errors };
+  };
+  const question = [{ kind: "answer" }, "In December."];
+  const scroll = { steps: [{ action: "scroll", dy: 600, effect: "none" }] };
+  const task = [{ kind: "do" }, scroll, { answer: "Done" }];
+  assert.deepEqual((await ask(29, question.slice())).pictures, [frame]);
+  assert.deepEqual((await ask(29, task.slice())).pictures, [frame, frame]);
+  // Sorting the words takes just as long here, but has no picture.
+  assert.deepEqual((await ask(31, question.slice())).pictures, [frame]);
+  assert.deepEqual((await ask(1, question.slice())).pictures, [less]);
+  assert.deepEqual((await ask(1, task.slice())).pictures, [less, less]);
+  delete pace.slow;
+  assert.deepEqual((await ask(31, task.slice())).pictures, [frame, less]);
+});
+
+test("the next picture is smaller after the private model ran out of time", async (t) => {
+  let clock = 0;
+  t.mock.method(performance, "now", () => (clock += 120000));
+  const pace = {};
+  const { client } = setup(
+    {
+      provider: "here",
+      model: "qwen3-vl-2b",
+      server: async () => "http://127.0.0.1:1",
+      pace,
+      smaller: (picture) => picture,
+    },
+    async (_, options) => {
+      if (options.body.includes("image_url"))
+        throw new DOMException("The operation timed out", "TimeoutError");
+      const message = { content: '{"kind":"answer"}' };
+      return ok({ choices: [{ finish_reason: "stop", message }] });
+    },
+  );
+  await client.ask("Where did I go over budget?");
+  assert.equal(pace.slow, true);
+});
+
 test("the private model never repeats a click, or claims that it worked", async () => {
   const step = {
     steps: [{ action: "click", x: 500, y: 500, effect: "none" }],
   };
   const { client, errors, done, actions } = onDevice([
-    { kind: "task" },
+    { kind: "do" },
     step,
     { steps: [{ ...step.steps[0], x: 510, y: 495 }] },
   ]);
@@ -450,6 +542,89 @@ test("the private model never repeats a click, or claims that it worked", async 
   assert.match(done[0], /can’t tell if it’s finished/);
 });
 
+test("the private model looks again after every step", async () => {
+  const add = { action: "click", x: 64, y: 252, effect: "none" };
+  const { client, requests } = onDevice([
+    { kind: "task" },
+    { steps: [add] },
+    { answer: "Done" },
+  ]);
+  await client.ask("Add bananas to my cart");
+  // Its server only accepts one step, so a list can't hold the same click twice.
+  const [, steps] = requests[1].response_format.json_schema.schema.anyOf;
+  assert.equal(steps.properties.steps.maxItems, 1);
+});
+
+test("the private model stops when it goes back and forth", async () => {
+  const click = (x) => ({ action: "click", x, y: 225, effect: "none" });
+  const say = { action: "type", text: "The draft is ready.", effect: "none" };
+  for (const [one, two] of [
+    [click(938), click(905)],
+    [say, click(957)],
+  ]) {
+    const near = two.x ? { ...two, x: two.x + 9 } : two;
+    const { client, errors, done, actions } = onDevice([
+      { kind: "task" },
+      ...[one, two, one, near].map((step) => ({ steps: [step] })),
+    ]);
+    await client.ask("Make Chrome my default browser");
+    assert.deepEqual(errors, []);
+    assert.deepEqual(actions, [one, two, one]);
+    assert.match(done[0], /can’t tell if it’s finished/);
+  }
+});
+
+test("the private model can press a key or scroll a few times", async () => {
+  const tab = { action: "press", text: "tab", effect: "none" };
+  const down = { action: "scroll", dy: 600, effect: "none" };
+  for (const step of [tab, down])
+    for (const [times, end] of [
+      [3, /^Done$/],
+      [5, /^Done$/],
+      [6, /can’t tell if it’s finished/],
+    ]) {
+      const { client, errors, done, actions } = onDevice([
+        { kind: "task" },
+        ...Array(times).fill({ steps: [step] }),
+        { answer: "Done" },
+      ]);
+      await client.ask("Go on");
+      assert.deepEqual(errors, []);
+      assert.deepEqual(actions, Array(Math.min(times, 5)).fill(step));
+      assert.match(done[0], end);
+    }
+});
+
+test("waiting doesn't let the private model repeat a click", async () => {
+  const add = { action: "click", x: 64, y: 252, effect: "none" };
+  const wait = { action: "wait", effect: "none" };
+  const { client, errors, done, actions } = onDevice([
+    { kind: "task" },
+    ...[add, wait, wait, add].map((step) => ({ steps: [step] })),
+  ]);
+  await client.ask("Add bananas to my cart");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    actions.map(({ action }) => action),
+    ["click", "wait", "wait"],
+  );
+  assert.match(done[0], /can’t tell if it’s finished/);
+});
+
+test("the private model may come back to a button when something else changed", async () => {
+  const step = (x) => ({ action: "click", x, y: 225, effect: "none" });
+  const path = [100, 500, 100, 800].map(step);
+  const { client, errors, done, actions } = onDevice([
+    { kind: "task" },
+    ...path.map((step) => ({ steps: [step] })),
+    { answer: "Done" },
+  ]);
+  await client.ask("Turn on both options");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(actions, path);
+  assert.deepEqual(done, ["Done"]);
+});
+
 test("the private model may choose a click again that wasn't sent", async () => {
   const reply = {
     steps: [{ action: "click", x: 500, y: 500, effect: "none" }],
@@ -457,7 +632,7 @@ test("the private model may choose a click again that wasn't sent", async () => 
   const sent = [];
   let calls = 0;
   const { client, errors, done } = onDevice(
-    [{ kind: "task" }, reply, reply, reply],
+    [{ kind: "do" }, reply, reply, reply],
     {
       observe: async () => "",
       bind: () => {
@@ -481,7 +656,7 @@ test("the private model may choose a click again that wasn't sent", async () => 
 test("a rejected plan cannot erase the private model's last click", async () => {
   const step = { action: "click", x: 510, y: 312, effect: "none" };
   const { client, actions, done, errors } = onDevice([
-    { kind: "task" },
+    { kind: "do" },
     { steps: [step] },
     { steps: [{ action: "open", text: "unlisted-app", effect: "none" }] },
     { steps: [step] },
@@ -494,7 +669,7 @@ test("a rejected plan cannot erase the private model's last click", async () => 
 
 test("the private model finishes when it says so", async () => {
   const { client, done, actions } = onDevice([
-    { kind: "task" },
+    { kind: "do" },
     { steps: [{ action: "scroll", dy: 600, effect: "none" }] },
     { answer: "Done" },
   ]);
@@ -507,7 +682,7 @@ test("Stop during private model startup skips sorting and leaves the next turn a
   const startup = Promise.withResolvers();
   let starts = 0;
   const { client, requests, actions, done, errors } = onDevice(
-    [{ kind: "question" }, "A blank editor."],
+    [{ kind: "answer" }, "A blank editor."],
     {
       server: () => {
         starts++;
@@ -529,7 +704,7 @@ test("Stop during private model startup skips sorting and leaves the next turn a
 
 test("stopping the private model while it sorts prevents everything after it", async () => {
   const { client, requests, actions, done, errors } = onDevice([
-    { kind: "task" },
+    { kind: "do" },
   ]);
   const request = client.request;
   client.request = (...args) => {
@@ -550,7 +725,7 @@ test("the on-device schema allows references only with sharing, and compares fre
     const sent = [];
     const { client, requests, actions, done, errors } = onDevice(
       [
-        { kind: "task" },
+        { kind: "do" },
         { steps: select("c111111111111-1") },
         { steps: select("c222222222222-1") },
       ],

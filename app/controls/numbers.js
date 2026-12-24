@@ -152,11 +152,10 @@ class Numbers {
       const { signal } = guard;
       const items = await guard.map();
       if (signal.aborted || this.revision !== revision) return;
-      const { points, targets } = layout(
-        items,
-        this.size(),
-        guard.scope?.active,
-      );
+      // On GNOME there's nothing to number, and no display until it's shared.
+      const { points, targets } = items.length
+        ? layout(items, this.size(), guard.scope?.active)
+        : { targets: [] };
       if (!targets.length)
         return "No supported controls found in the active window.";
       this.targets = targets;

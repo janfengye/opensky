@@ -376,14 +376,12 @@ async function verify() {
   if (linux)
     await scenario("pressing a key right after such a click", {}, async () => {
       await listen();
+      tell("clicked");
       await thinking();
       const first = asked;
-      const there = `x:${editor.x} y:${editor.y} `;
-      await until(
-        () => xdotool("getmouselocation").startsWith(there),
-        "Opensky's click",
-      );
-      await wait(150);
+      await until(() => answer?.clicked, "Opensky's click");
+      answer = undefined;
+      await wait(80);
       xdotool("key", "Tab");
       await until(() => ended.length, "an end", 20000);
       assert(asked - first > 1, "It typed without looking again");

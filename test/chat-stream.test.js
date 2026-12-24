@@ -188,6 +188,30 @@ test("streams accumulated display text across UTF-8 and CRLF boundaries", async 
   assert.equal(stream.cancelled, 1);
 });
 
+test("a blank call ID after the first piece keeps the original", async () => {
+  // Qwen repeats the ID and name as empty strings on every later piece.
+  const later = (text, id = "") =>
+    delta(calls({ index: 0, id, function: { name: "", arguments: text } }));
+  const first = delta(calls(tool(args.slice(0, 8))));
+  const { index: _index, ...whole } = tool(args);
+  const message = await readMessage(
+    response(first + later(args.slice(8, 20)) + later(args.slice(20)) + finish),
+  );
+  assert.deepEqual(message.tool_calls, [whole]);
+
+  // A blank piece doesn't let another ID in, and a call still needs one.
+  const rest = args.slice(8);
+  for (const data of [
+    first + later("") + later(rest, "call-2") + finish,
+    first + later(rest, " ") + finish,
+    first + later(rest, 1) + finish,
+    delta(calls({ ...tool(args.slice(0, 8)), id: "" })) + later(rest) + finish,
+  ])
+    await assert.rejects(readMessage(response(data)), {
+      message: "Unsupported tool request.",
+    });
+});
+
 test("a tool may finish with its final fragment in the same event", async () => {
   const data =
     event({ choices: [], usage: {} }) +
@@ -195,6 +219,28 @@ test("a tool may finish with its final fragment in the same event", async () => 
     "data: [DONE]\n\n";
   const message = await readMessage(response(data));
   assert.equal(message.tool_calls[0].function.arguments, args);
+});
+
+test("several calls in one reply stay apart", async () => {
+  const second = { ...tool(args), index: 1, id: "call-2" };
+  const { index: _first, ...one } = tool(args);
+  const { index: _second, ...two } = second;
+  for (const data of [
+    delta(calls(tool(args), second), "tool_calls"),
+    delta(calls(tool(args))) + delta(calls(second)) + finish,
+    delta(calls(tool(args.slice(0, 8)))) +
+      delta(calls({ ...second, function: { name: "desktop" } })) +
+      delta(
+        calls(
+          { index: 1, function: { arguments: args } },
+          { index: 0, function: { arguments: args.slice(8) } },
+        ),
+      ) +
+      finish,
+  ]) {
+    const message = await readMessage(response(data));
+    assert.deepEqual(message.tool_calls, [one, two]);
+  }
 });
 
 test("refuses partial, conflicting and failed tool streams", async () => {
@@ -217,6 +263,10 @@ test("refuses partial, conflicting and failed tool streams", async () => {
     pending + "event: error\ndata: {}\n\n" + finish,
     pending + "data: private\n\n" + finish,
     pending + delta(calls({ index: 1 })) + finish,
+    pending + delta(calls({ ...tool("[]"), index: 1, id: "b" })) + finish,
+    delta(calls({ ...tool(args), index: 1 })) + finish,
+    delta(calls({ ...tool(args), index: -1 })) + finish,
+    delta(calls({ ...tool(args), index: "0" })) + finish,
     pending + delta(calls({ id: "call-2", index: 0 })) + finish,
     delta(calls(tool(args), tool(args))) + finish,
     delta(calls({ ...tool(args), type: "command" })) + finish,

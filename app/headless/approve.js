@@ -57,11 +57,25 @@ function describe({ action, x, y, dy, text }) {
 
 function answer(lines, signal) {
   return new Promise((resolve, reject) => {
-    const abort = () => reject(Error("Cancelled"));
+    let settled = false;
+    const cleanup = () => {
+      signal?.removeEventListener("abort", abort);
+      lines.removeListener("line", onLine);
+      lines.removeListener("close", onClose);
+    };
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      fn(value);
+    };
+    const onLine = (line) => finish(resolve, line);
+    const onClose = () => finish(resolve, "");
+    const abort = () => finish(reject, Error("Cancelled"));
     if (signal?.aborted) return abort();
     signal?.addEventListener("abort", abort, { once: true });
-    lines.once("line", resolve);
-    lines.once("close", () => resolve(""));
+    lines.once("line", onLine);
+    lines.once("close", onClose);
   });
 }
 

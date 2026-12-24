@@ -363,6 +363,10 @@ test("Stop while capturing a numbered review cannot open a late prompt", async (
 
 test("an empty or unsupported window never starts a session", async (t) => {
   const { numbers, events } = setup(t, []);
+  // GNOME has no display to measure until it shares one.
+  numbers.size = () => {
+    throw Error("Can't verify the display selected in GNOME.");
+  };
   assert.match(await numbers.run("show"), /No supported controls/);
   assert(!numbers.active);
   assert.deepEqual(events, []);

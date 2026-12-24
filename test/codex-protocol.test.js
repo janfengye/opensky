@@ -74,6 +74,7 @@ test("Subscription guards malformed delta, completed item, and missing turn payl
         return {
           data: [{ model: "mock", inputModalities: ["audio", "image"] }],
         };
+      if (method === "config/read") return { config: {} };
       if (method === "thread/start") return { thread: { id: "t1" } };
       if (method === "turn/start") return { turn: { id: "turn1" } };
     }
@@ -173,6 +174,7 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
     {},
     { account: { type: "chatgpt" } },
     { data: [{ model: "mock", inputModalities: ["image"] }] },
+    { config: {} },
     { thread: { id: "t" } },
   ].entries()) {
     send({ id: i + 1, result });
@@ -196,12 +198,12 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
   let asking = bot.ask("First sample");
   await tick();
   send(
-    start(5),
+    start(6),
     {
       method: "item/agentMessage/delta",
-      params: { threadId: "t", turnId: "5", delta: "Hello" },
+      params: { threadId: "t", turnId: "6", delta: "Hello" },
     },
-    done("5"),
+    done("6"),
   );
   await asking;
   await tick();
@@ -209,7 +211,7 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
   assert.equal(bot.current, null);
   asking = bot.ask("Second sample");
   await tick();
-  send(start(6), call(11, "5"), call(12, "6"));
+  send(start(7), call(11, "6"), call(12, "7"));
   await asking;
   await tick();
   assert.deepEqual(actions, [[{ action: "wait", effect: "none" }]]);
@@ -220,11 +222,11 @@ test("Codex can start and finish a turn or call the desktop in one read", async 
       [12, true],
     ],
   );
-  send(done("6"));
+  send(done("7"));
   await tick();
   asking = bot.ask("Cancelled sample");
   await tick();
-  send(start(7), call(13, "7"), done("7"));
+  send(start(8), call(13, "8"), done("8"));
   bot.interrupt();
   await asking;
   await tick();
@@ -246,6 +248,7 @@ test("closed Subscription ignores late ask and audio calls", async () => {
         return {
           data: [{ model: "mock", inputModalities: ["audio", "image"] }],
         };
+      if (method === "config/read") return { config: {} };
       if (method === "thread/start") return { thread: { id: "t1" } };
       if (method === "turn/start") return { turn: { id: "turn1" } };
     }

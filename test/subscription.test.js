@@ -12,6 +12,7 @@ class Mock {
     return true;
   }
   async request(method, p) {
+    if (method === "config/read") return { config: {} };
     this.messages.push({ method, p });
     if (method === "model/list")
       return { data: [{ model: "mock", inputModalities: ["audio", "image"] }] };
@@ -83,6 +84,74 @@ function catalog(data) {
     }
   };
 }
+test("the person's own Codex servers and instructions stay out of Opensky", async () => {
+  const mcp_servers = { notes: { command: "notes" }, "with.dot": {} };
+  let asked;
+  const { bot } = client(
+    class extends Mock {
+      async request(method, p) {
+        if (method !== "config/read") return super.request(method, p);
+        asked = p;
+        return { config: { mcp_servers } };
+      }
+    },
+  );
+  await bot.ready;
+  const { p } = bot.server.messages.find((m) => m.method === "thread/start");
+  // The same folder, so both see the same settings.
+  assert.equal(asked.cwd, p.cwd);
+  assert.deepEqual(p.config, {
+    agents: { enabled: false },
+    mcp_servers: { notes: { enabled: false }, "with.dot": { enabled: false } },
+  });
+  // null would bring back the ones in their settings.
+  assert.equal(p.developerInstructions, "");
+  bot.close();
+});
+test("an older Codex starts without the setting it doesn't know", async () => {
+  const { bot } = client(
+    class extends Mock {
+      async request(method, p) {
+        const result = await super.request(method, p);
+        if (method === "thread/start" && p.config.agents)
+          throw Error("invalid type: boolean `false`");
+        return result;
+      }
+    },
+  );
+  await bot.ready;
+  const starts = bot.server.messages.filter((m) => m.method === "thread/start");
+  assert.deepEqual(
+    starts.map(({ p }) => p.config),
+    [{ agents: { enabled: false }, mcp_servers: {} }, { mcp_servers: {} }],
+  );
+  assert.deepEqual(
+    { ...starts[0].p, config: 0 },
+    { ...starts[1].p, config: 0 },
+  );
+  assert.equal(bot.threadId, "test");
+  bot.close();
+});
+test("ChatGPT doesn't start while the person's own servers are unknown", async () => {
+  for (const reply of [
+    async () => undefined,
+    async () => {
+      throw Error("Unknown method");
+    },
+  ]) {
+    const { bot, events } = client(
+      class extends Mock {
+        request(method, p) {
+          return method === "config/read" ? reply() : super.request(method, p);
+        }
+      },
+    );
+    await assert.rejects(bot.ask("hello"), /Update the Codex CLI/);
+    assert(!bot.server.messages.some((m) => m.method === "thread/start"));
+    assert(!events.includes("frame"));
+    assert(bot.closed);
+  }
+});
 test("a malformed ChatGPT entry cannot hide a usable vision model", async () => {
   const vision = { model: "vision", inputModalities: ["image"] };
   for (const [serviceTiers, expected] of [
@@ -360,7 +429,7 @@ test("ChatGPT never deduplicates remote URLs or malformed data URLs", async () =
   }
 });
 
-test("ChatGPT drops interrupted control lookups and blocks overlapping tool calls", async () => {
+test("ChatGPT drops interrupted control lookups and sends no overlapping tool calls", async () => {
   for (const postAction of [false, true]) {
     const late = Promise.withResolvers();
     let observations = 0;
@@ -374,7 +443,11 @@ test("ChatGPT drops interrupted control lookups and blocks overlapping tool call
     await tick();
     assert.equal(observations, postAction ? 2 : 1);
     if (postAction) {
-      await assert.rejects(bot.receive({ ...tool, id: 2 }), /overlapping/);
+      await bot.receive({ ...tool, id: 2 });
+      const { id, result } = bot.server.messages.at(-1);
+      assert.deepEqual([id, result.success], [2, false]);
+      assert.match(result.contentItems[0].text, /^Not sent\. /);
+      await assert.rejects(bot.receive({ ...tool, id: 2 }), /Duplicate/);
       assert.deepEqual(events.filter(Array.isArray), [
         tool.params.arguments.steps,
       ]);
@@ -870,7 +943,11 @@ test("a failed correction keeps overlapping ChatGPT actions blocked", async () =
     desktopCall(3, { action: "click", effect: "none", x: 10, y: 10 }),
   );
   await assert.rejects(failed, /Invalid position/);
-  await assert.rejects(overlap, /overlapping/);
+  await overlap;
+  assert.match(
+    bot.server.messages.at(-1).result.contentItems[0].text,
+    /^Not sent\. /,
+  );
   assert.deepEqual(events, ["frame"]);
 });
 test("a corrected text copy leaves earlier steps alone", async () => {
@@ -1015,13 +1092,14 @@ test("local speech segmentation rejects short noises and sends a WAV after pause
 test("Fast requires an advertised tier and explicit selection", async () => {
   for (const [transport, speed, expected] of [
     [Fast, "priority", "priority"],
-    [Mock, "priority", undefined],
-    [Fast, "", undefined],
+    // Without a tier, Codex would use the one in the person's own settings.
+    [Mock, "priority", "default"],
+    [Fast, "", "default"],
   ]) {
     const { bot } = client(transport, { speed });
     await bot.ask("test");
     assert.equal(bot.server.messages.at(-1).p.serviceTierForTurn, expected);
-    assert.equal(bot.speech.pauseBlocks, expected ? 45 : 60);
+    assert.equal(bot.speech.pauseBlocks, expected === "priority" ? 45 : 60);
   }
 });
 

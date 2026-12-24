@@ -2,10 +2,10 @@ const { validRegion } = require("../zoom");
 const { detailRect } = require("../screen-sample");
 const changed = "Paused · The target changed. Ask again.";
 
-function jpeg(img, quality = 78) {
+function jpeg(img, quality = 78, edge = 1440) {
   const { width, height } = img.getSize();
-  if (Math.max(width, height) > 1440)
-    img = img.resize(width >= height ? { width: 1440 } : { height: 1440 });
+  if (Math.max(width, height) > edge)
+    img = img.resize(width >= height ? { width: edge } : { height: edge });
   return "data:image/jpeg;base64," + img.toJPEG(quality).toString("base64");
 }
 

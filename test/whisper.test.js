@@ -4,12 +4,14 @@ const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { WhisperServer, files } = require("../app/whisper");
+const { WhisperServer, files, programs } = require("../app/whisper");
+const { ModelServer } = require("../app/on-device");
 const LocalVision = require("../app/local-vision");
 const {
   ready,
   transcribe,
   usePackagedWhisper,
+  expectLanguages,
   WhisperUnavailable,
 } = require("../app/local-services");
 
@@ -20,7 +22,11 @@ const ok = (data) => ({
   arrayBuffer: async () => new ArrayBuffer(0),
 });
 const healthy = async (url) =>
-  ok(url.endsWith("/health") ? { status: "ok" } : { text: " Scroll down." });
+  ok(
+    url.endsWith("/health")
+      ? { status: "ok" }
+      : { text: " Scroll down.", language_probabilities: { en: 0.9 } },
+  );
 
 function fixture(options = {}) {
   const launched = [];
@@ -146,6 +152,51 @@ test("a processor without AVX moves to the compatible build and stays there", as
   launched.at(-1).emit("exit", 1);
   await server.start();
   assert.equal(launched.at(-1).program, "whisper-server-compat.exe");
+});
+
+test("Windows on ARM uses its own program and falls back to the x64 ones", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-arm-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const own = "whisper-server-arm64.exe";
+  const x64 = programs("win32", "x64");
+  const list = (options) =>
+    new WhisperServer(dir, { platform: "win32", arch: "x64", ...options })
+      .programs;
+  // A build from source can come without it.
+  assert.deepEqual(list({ translated: true }), x64);
+  fs.writeFileSync(path.join(dir, own), "");
+  assert.deepEqual(list({}), x64);
+  assert.deepEqual(list({ translated: true }), [own, ...x64]);
+  assert.deepEqual(
+    new ModelServer(dir, dir, { platform: "win32", translated: true }).programs,
+    ["llama-server.exe"],
+  );
+  fs.writeFileSync(path.join(dir, "llama-server-arm64.exe"), "");
+  assert.deepEqual(
+    new ModelServer(dir, dir, { platform: "win32", translated: true }).programs,
+    ["llama-server-arm64.exe", "llama-server.exe"],
+  );
+  const { server, launched } = fixture({
+    list: list({ translated: true }),
+    launched: (child) => {
+      if (child.program === own)
+        setImmediate(() => child.emit("exit", 0xc000001d));
+    },
+    request: async (url, options) => {
+      if (launched.at(-1).program === own)
+        return new Promise((_, reject) =>
+          options.signal.addEventListener("abort", () =>
+            reject(options.signal.reason),
+          ),
+        );
+      return healthy(url);
+    },
+  });
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    [own, "whisper-server.exe"],
+  );
 });
 
 test("a connection lost just before the crash still picks the compatible build", async () => {
@@ -389,4 +440,139 @@ test("a timeout changes only the next request on the same server and never resen
   usePackagedWhisper(other);
   await transcribe(data, read, new AbortController().signal, "en");
   assert.deepEqual(sizes, [null, null, "1024", null]);
+});
+
+// Answers like the packaged server: the words, and with `verbose_json` how
+// likely each language is, whichever one it was told to write.
+const spoken = (odds, texts) => {
+  const passes = [];
+  const request = async (_, { body }) => {
+    const language = body.get("language");
+    const report = body.get("response_format") === "verbose_json";
+    passes.push({ language, hint: body.get("prompt"), report });
+    return ok({
+      text: texts[language] ?? "?",
+      ...(report ? { language_probabilities: odds } : {}),
+    });
+  };
+  return { passes, request };
+};
+
+test("Automatic starts with the likely language and listens again only if it was another", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const { server } = fixture();
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  expectLanguages(["en-US"]);
+  const hear = async (odds, texts, language = "auto") => {
+    const { passes, request } = spoken(odds, texts);
+    const { signal } = new AbortController();
+    const text = await transcribe(wav, request, signal, language);
+    return { text, languages: passes.map((p) => p.language), passes };
+  };
+
+  // English gets its words, in one pass.
+  const english = await hear({ en: 0.9, de: 0.02 }, { en: "New tab" });
+  assert.equal(english.text, "New tab");
+  assert.deepEqual(english.languages, ["en"]);
+  assert.match(english.passes[0].hint, /Chrome.*tab, window/);
+
+  // English words never touch what's said in another language.
+  const texts = {
+    en: "Oven Chrome",
+    es: "Abre Chrome",
+    ja: "クロームを開いて",
+  };
+  const spanish = await hear({ es: 0.97, en: 0.002 }, texts);
+  assert.equal(spanish.text, "Abre Chrome");
+  assert.deepEqual(spanish.languages, ["en", "es"]);
+  assert.equal(spanish.passes[1].hint, null);
+  // It keeps to that language from then on.
+  assert.deepEqual((await hear({ es: 0.9 }, texts)).languages, ["es"]);
+  // Japanese has its own words.
+  const japanese = await hear({ ja: 0.97 }, texts);
+  assert.deepEqual(japanese.languages, ["es", "ja"]);
+  assert.match(japanese.passes[1].hint, /ブラウザ/);
+  // A noise isn't a language.
+  await hear({ nn: 0.4, en: 0.1 }, { nn: "[BLANK_AUDIO]" });
+  assert.deepEqual((await hear({ ja: 0.9 }, texts)).languages, ["ja"]);
+  // A language chosen in Settings is never questioned.
+  const chosen = await hear({ es: 0.97 }, texts, "en");
+  assert.deepEqual(chosen.languages, ["en"]);
+  assert.equal(chosen.passes[0].report, false);
+});
+
+test("Automatic takes a short request for the computer’s own language before a rare one", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  const texts = { es: "Abre Chrome", pl: "A w rekrym", en: "Scroll down" };
+  for (const [languages, odds, expected] of [
+    // “Abre Chrome” sounds Polish to the small speech model.
+    [["es-ES", "en-GB"], { pl: 0.41, es: 0.2, en: 0.05 }, "es"],
+    // Without Spanish on this computer, nothing speaks for it.
+    [["en-US"], { pl: 0.41, es: 0.2, en: 0.05 }, "pl"],
+    // Clear speech in a third language stays what it is.
+    [["es-ES"], { pl: 0.95, es: 0.01, en: 0.002 }, "pl"],
+    // Clear English stays English on a Spanish computer.
+    [["es-MX"], { en: 0.6, es: 0.05 }, "en"],
+    // A tag that the speech model doesn’t know is left out.
+    [["tlh", "xx-YY", ""], { pl: 0.41, en: 0.05 }, "pl"],
+  ]) {
+    const { server } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    expectLanguages(languages);
+    const { passes, request } = spoken(odds, texts);
+    const { signal } = new AbortController();
+    const text = await transcribe(wav, request, signal, "auto");
+    assert.equal(text, texts[expected], languages.join());
+    assert.equal(passes.at(-1).language, expected);
+    assert.ok(passes.length <= 2);
+  }
+});
+
+test("Stop between the two readings ends the request", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const { server } = fixture();
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  const turn = new AbortController();
+  const { passes, request } = spoken({ es: 0.97 }, { es: "Abre Chrome" });
+  await assert.rejects(
+    transcribe(
+      wav,
+      async (...sent) => {
+        const reply = await request(...sent);
+        return { ...reply, json: async () => (turn.abort(), reply.json()) };
+      },
+      turn.signal,
+      "auto",
+    ),
+  );
+  assert.equal(passes.length, 1);
+});
+
+test("an answer without language figures falls back to automatic, without hints", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  for (const odds of [undefined, null, {}, "es", { es: "high" }]) {
+    const { server } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    const { passes, request } = spoken(odds, { auto: "Baja un poco" });
+    const { signal } = new AbortController();
+    assert.equal(
+      await transcribe(wav, request, signal, "auto"),
+      "Baja un poco",
+    );
+    assert.deepEqual(passes.at(-1), {
+      language: "auto",
+      hint: null,
+      report: false,
+    });
+  }
 });

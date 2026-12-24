@@ -6,9 +6,15 @@ const fs = require("node:fs");
 const { availableParallelism, tmpdir } = require("node:os");
 const { join } = require("node:path");
 
+const { forArm } = require("../app/whisper");
+
 const project = join(__dirname, "..");
 const recipe = join(project, "packaging", "servers");
-const { platform, arch } = process;
+const { platform } = process;
+// The Windows app is x64. It also carries programs for Windows on ARM, which
+// `npm run servers:arm64` builds on the same x64 machine.
+const ported = platform === "win32" && process.argv.includes("--arm64");
+const arch = ported ? "arm64" : process.arch;
 // These match electron-builder's ${os} and ${arch}.
 const os = { darwin: "mac", win32: "win" }[platform];
 const digest = (data) => createHash("sha256").update(data).digest("hex");
@@ -53,10 +59,13 @@ function windowsOptions(cpu) {
   ];
 }
 
-function serverBuilds(target, system = platform, cpu = arch) {
+function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
   if (system !== "win32") return { [target]: [] };
-  const file = target + ".exe";
-  if (cpu === "arm64") return { [file]: [] };
+  const file = beside ? forArm(target + ".exe") : target + ".exe";
+  // Without these the private model needs about 60% longer. An older processor
+  // that lacks them moves on to the x64 programs.
+  if (cpu === "arm64")
+    return { [file]: ["-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16"] };
   const builds = { [file]: ["-DGGML_AVX2=ON"] };
   if (target === "whisper-server") {
     // Older x64 PCs can fall back after an unsupported instruction.
@@ -84,7 +93,7 @@ function compile({ name, source, target, flags, builds, output }) {
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
   ];
-  const stamp = join(output, ".build");
+  const stamp = join(output, ported ? ".build-arm64" : ".build");
   const id = digest(
     JSON.stringify([source, options.slice(0, -1 - flags.length), flags]) +
       JSON.stringify(builds) +
@@ -145,7 +154,8 @@ function compile({ name, source, target, flags, builds, output }) {
   console.log(name + " built in " + output);
 }
 function folder(name) {
-  const output = join(project, "vendor", name, (os || platform) + "-" + arch);
+  const cpu = ported ? "x64" : arch;
+  const output = join(project, "vendor", name, (os || platform) + "-" + cpu);
   fs.mkdirSync(output, { recursive: true });
   return output;
 }
@@ -155,6 +165,7 @@ module.exports = {
   digest,
   os,
   platform,
+  ported,
   windowsOptions,
   serverBuilds,
 };

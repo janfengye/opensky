@@ -499,10 +499,7 @@ test("missing system packages name what to install", async () => {
   const fake = helper({
     boot: (child) =>
       setImmediate(() => {
-        child.stderr.emit(
-          "data",
-          "ValueError: Namespace GstVideo not available",
-        );
+        child.stderr.emit("data", "ModuleNotFoundError: No module named 'gi'");
         child.emit("close");
       }),
   });
@@ -739,12 +736,17 @@ assert run([(1.1, "settle"), (1.15, "key")]) is None
 assert run([(1.09, "key"), (1.1, "reviewed")]) is None
 assert 1.15 < run([(1.1, "reviewed"), (1.15, "key")]) < 1.35
 assert portal.layout_keys("us")["A"] == (65, 30)
+GLib, Gio = portal.GLib, portal.Gio
+for code, missing in ((Gio.DBusError.UNKNOWN_METHOD, True), (Gio.DBusError.TIMEOUT, False)):
+    error = GLib.Error.new_literal(Gio.dbus_error_quark(), "GDBus.Error:org.example.Any: No such interface", code)
+    assert portal.unanswered(error) is missing
+    assert portal.describe(error) == "No such interface"
 assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
 `;
   const file = path.join(__dirname, "../app/gnome-portal.py");
   const ready = spawnSync("/usr/bin/python3", [
     "-c",
-    'import gi; gi.require_version("Gst", "1.0"); gi.require_version("GstVideo", "1.0"); from gi.repository import GstVideo; import ctypes; ctypes.CDLL("libxkbcommon.so.0")',
+    'from gi.repository import Gio; import ctypes; ctypes.CDLL("libxkbcommon.so.0")',
   ]);
   if (process.env.OPENSKY_TEST_XVFB === "1")
     assert.equal(
@@ -752,7 +754,7 @@ assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
       0,
       "The Linux VM must have the GNOME test libraries",
     );
-  else if (ready.status !== 0) return t.skip("needs PyGObject and GStreamer");
+  else if (ready.status !== 0) return t.skip("needs PyGObject");
   const result = spawnSync("/usr/bin/python3", ["-c", code, file]);
   assert.equal(result.status, 0, String(result.stderr));
 });

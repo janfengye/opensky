@@ -63,22 +63,46 @@ test("a new capture with identical pixels, a mismatched frame and Stop invalidat
   await assert.rejects(pending([click]));
   assert.equal(sent.length, 0);
 });
-test("a second coordinate click needs another image before any part of a batch can run", async () => {
-  for (const prior of [
-    click,
-    { action: "open", text: "browser" },
-    { action: "scroll", dy: 2 },
-    { action: "press", text: "tab" },
+test("a second click in one plan waits for another image, and the steps before it still run", async () => {
+  const type = { action: "type", text: "hello" };
+  const wait = { action: "wait" };
+  const later = { ...click, x: 700 };
+  for (const [first, rest] of [
+    [[click], [later]],
+    [[{ action: "open", text: "browser" }], [click, type]],
+    [[{ action: "scroll", dy: 2 }, wait], [click]],
+    [
+      [click, { action: "press", text: "tab" }, type],
+      [later, later],
+    ],
   ]) {
     const { guard, bind, sent } = setup();
     await guard.observe("same pixels");
-    await assert.rejects(bind()([prior, click]), /new screen/);
-    assert.deepEqual(sent, []);
+    const run = bind();
+    assert.match(
+      await run([...first, ...rest]),
+      new RegExp(`^Step ${first.length + 1} and later were not sent\\.`),
+    );
+    assert.deepEqual(sent, [first]);
+    // The picture is spent. Only a new one lets the rest follow.
+    await assert.rejects(run(rest), /target changed/);
+    await guard.observe("same pixels");
+    await bind()(rest.slice(0, 1));
+    assert.deepEqual(sent, [first, rest.slice(0, 1)]);
   }
   const { guard, bind, sent } = setup();
   await guard.observe("same pixels");
-  await bind()([click, { action: "type", text: "hello" }]);
-  assert.equal(sent.length, 1);
+  assert.equal(await bind()([wait, click, type]), undefined);
+  assert.deepEqual(sent, [[wait, click, type]]);
+});
+test("what happened to the first steps is still said when a later click waits", async () => {
+  const { guard } = setup();
+  await guard.observe("same pixels");
+  const run = guard.bind("same pixels", async () => "No visible change.");
+  assert.match(
+    await run([click, { ...click, x: 700 }]),
+    /^No visible change\. Step 2 and later were not sent\./,
+  );
 });
 test("a stored check runs again at delivery and never transfers to a newer observation", async () => {
   const { guard } = setup();

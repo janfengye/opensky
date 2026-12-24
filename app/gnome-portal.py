@@ -7,16 +7,22 @@ open. Nothing here needs root, a uinput device or a shell extension.
 """
 
 import ctypes
+import importlib.util
 import json
 import os
+import re
 import sys
 import time
 
-import gi
+from gi.repository import Gio, GLib
 
-gi.require_version("Gst", "1.0")
-gi.require_version("GstVideo", "1.0")
-from gi.repository import Gio, GLib, Gst, GstVideo  # noqa: E402
+# Python runs this file on its own, so it can't look for others next to it.
+spec = importlib.util.spec_from_file_location(
+    "opensky_pipewire",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "pipewire.py"),
+)
+pipewire = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pipewire)
 
 PORTAL = "org.freedesktop.portal.Desktop"
 PATH = "/org/freedesktop/portal/desktop"
@@ -28,6 +34,12 @@ REQUIRED_DEVICES = KEYBOARD | POINTER
 MONITOR = 1
 CURSOR_METADATA = 4
 POINTER_TIMEOUT = 0.35
+# How long GNOME may say nothing after a move before Opensky asks.
+QUIET = 0.12
+# How long to wait for the first picture before asking for it again.
+AGAIN = 0.15
+# Updates in a row that say the same as the one before, without a picture.
+REPEATS = 3
 # How long a picture may wait until Opensky's bar has left it.
 BAR_TIMEOUT = 0.4
 BAR_UNSEEN = 0.15
@@ -37,6 +49,7 @@ CONTROL = {"\n": 0xFF0D, "\t": 0xFF09}
 SHIFT, INSERT = 0xFFE1, 0xFF63
 INPUT_SOURCES = "org.gnome.desktop.input-sources"
 LAYOUT_ERROR = "Unknown keyboard layout"
+NO_PORTAL = "Install xdg-desktop-portal-gnome, then log out and back in."
 V = GLib.Variant
 
 
@@ -226,9 +239,9 @@ class Desktop:
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.activity = Activity()
         self.keyboard = Keyboard()
-        self.session = self.pipeline = self.sample = None
-        self.cursor = self.target = self.pending_move = None
-        self.observed = self.requested = 0
+        self.session = self.stream = self.shown = None
+        self.cursor = self.point = self.target = self.pending_move = None
+        self.observed = self.requested = self.repeats = 0
         self.count = 0
         self.waiting = self.bar = None
         self.stopping = False
@@ -286,8 +299,10 @@ class Desktop:
         try:
             self.call(interface, method, V(signature, (*args, options)))
             self.waiting = path
-        except GLib.Error:
+        except GLib.Error as error:
             self.bus.signal_unsubscribe(subscription)
+            if method == "CreateSession" and unanswered(error):
+                raise RuntimeError(NO_PORTAL) from error
             raise
 
     def stop(self):
@@ -415,45 +430,39 @@ class Desktop:
         reply, fds = self.call(
             CAST, "OpenPipeWireRemote", V("(oa{sv})", (self.session, {})), fds=True
         )
-        fd = fds.get(reply.unpack()[0])
-        self.pipeline = Gst.parse_launch(
-            "pipewiresrc fd=%d path=%d always-copy=true ! "
-            "video/x-raw,format=(string){BGRx,BGRA},max-framerate=30/1 ! "
-            "appsink name=screen max-buffers=1 drop=true sync=false "
-            "emit-signals=true" % (fd, self.node)
+        self.stream = pipewire.Stream(
+            fds.get(reply.unpack()[0]),
+            self.node,
+            lambda *update: GLib.idle_add(self.update, *update),
+            lambda: GLib.idle_add(self.closed),
         )
-        sink = self.pipeline.get_by_name("screen")
-        sink.connect("new-sample", self.received)
-        bus = self.pipeline.get_bus()
-        bus.add_signal_watch()
-        bus.connect("message::error", lambda *_: self.closed())
-        self.pipeline.set_state(Gst.State.PLAYING)
 
-    def received(self, sink):
-        sample = sink.emit("pull-sample")
-        GLib.idle_add(self.update, sample, time.monotonic())
-        return Gst.FlowReturn.OK
-
-    def update(self, sample, received):
+    def update(self, picture, size, point, received):
         if received < self.observed:
             return False
-        data = sample.get_buffer()
-        # Cursor-only updates must not replace the last screen image.
-        if data.get_size():
-            self.sample = sample
-        caps = sample.get_caps().get_structure(0)
-        width, height = caps.get_value("width"), caps.get_value("height")
-        self.scaled = (width, height) != tuple(self.size)
+        # An update that only moves the pointer must not replace the last picture.
+        if picture:
+            self.shown = picture
+            self.repeats = 0
+        elif point == self.point:
+            # With several monitors GNOME can keep repeating where the pointer is
+            # and never get to the picture. Drawing everything again ends that.
+            self.repeats += 1
+            if self.repeats >= REPEATS:
+                self.repeats = 0
+                self.stream.refresh()
+        self.point = point
+        width, height = size
+        self.scaled = tuple(size) != tuple(self.size)
         self.observed = received
-        meta = GstVideo.buffer_get_video_region_of_interest_meta_id(data, 0)
-        # GNOME can drop the metadata when the pointer leaves this monitor.
-        if not meta or not (0 <= meta.x < width and 0 <= meta.y < height):
+        # GNOME leaves the pointer out while it is on another monitor.
+        if not point or not (0 <= point[0] < width and 0 <= point[1] < height):
             self.cursor = None
             return False
-        # Frames use physical pixels. Input uses logical coordinates.
+        # Pictures use physical pixels. Input uses logical coordinates.
         point = (
-            self.origin[0] + meta.x * self.size[0] / width,
-            self.origin[1] + meta.y * self.size[1] / height,
+            self.origin[0] + point[0] * self.size[0] / width,
+            self.origin[1] + point[1] * self.size[1] / height,
         )
         if point != self.cursor:
             ours = self.target and all(
@@ -465,14 +474,20 @@ class Desktop:
         return False
 
     def first_frame(self, deadline, done, fail):
+        again = time.monotonic() + AGAIN
+
         def ready():
+            nonlocal again
             if self.stopping:
                 return False
-            if self.sample:
+            if self.shown:
                 done()
             elif time.monotonic() > deadline:
                 fail("GNOME didn't send a screen image. Try again.")
             else:
+                if time.monotonic() > again:
+                    again = time.monotonic() + AGAIN
+                    self.stream.refresh()
                 return True
             return False
 
@@ -526,21 +541,14 @@ class Desktop:
     def spots(self, area):
         """Colors from the middle of an area, spread over a few rows."""
         x, y, width, height = area
-        caps = self.sample.get_caps().get_structure(0)
-        across, down = caps.get_value("width"), caps.get_value("height")
-        data = self.sample.get_buffer()
-        stride = data.get_size() // down
-        return [
-            bytes(
-                data.extract_dup(
-                    int((y + height * (0.3 + row / 10)) * down) * stride
-                    + int((x + width * (0.25 + column / 48)) * across) * 4,
-                    3,
-                )
-            )
+        shown = self.shown
+        spots = (
+            int((y + height * (0.3 + row / 10)) * shown.height) * shown.stride
+            + int((x + width * (0.25 + column / 48)) * shown.width) * 4
             for row in range(5)
             for column in range(24)
-        ]
+        )
+        return [shown.pixels[at : at + 3] for at in spots]
 
     def bar_shows(self):
         """Whether the newest picture can still have the hidden bar in it."""
@@ -579,14 +587,12 @@ class Desktop:
             GLib.timeout_add(8, ready)
 
     def frame(self, _message):
-        caps = self.sample.get_caps().get_structure(0)
-        width, height = caps.get_value("width"), caps.get_value("height")
-        data = self.sample.get_buffer()
-        payload = data.extract_dup(0, data.get_size())
-        if len(payload) < width * height * 4 or len(payload) % height:
+        shown = self.shown
+        width, height, stride = shown.width, shown.height, shown.stride
+        payload = shown.pixels
+        if stride < width * 4 or len(payload) < stride * height:
             raise RuntimeError("Invalid GNOME screen frame.")
-        stride = len(payload) // height
-        if stride != width * 4:
+        if stride != width * 4 or len(payload) != stride * height:
             payload = b"".join(
                 payload[y * stride : y * stride + width * 4] for y in range(height)
             )
@@ -619,9 +625,11 @@ class Desktop:
             for value, start, size in zip(target, self.origin, self.size)
         )
 
-    def move(self, target):
+    def move(self, target, exactly=True):
         x, y = target
-        if self.scaled:
+        # GNOME can show the pointer there before it answers the request.
+        self.requested = time.monotonic()
+        if self.scaled and exactly:
             # GNOME 46 divides absolute positions by the monitor scale again.
             # Relative motion stays in logical units, including fractional pixels.
             self.notify(
@@ -639,7 +647,6 @@ class Desktop:
                 float(y - self.origin[1]),
             )
         self.target = target
-        self.requested = time.monotonic()
 
     def confirmed(self, target):
         return (
@@ -662,25 +669,52 @@ class Desktop:
         # frame after failure or a superseded timer cannot do so.
         move = self.pending_move = object()
         problem = "Paused. GNOME could not confirm the pointer position."
-        if not self.inside(target) or (self.scaled and not self.fresh_cursor()):
+        if not self.inside(target):
             fail(problem)
             return
-        self.move(target)
-        deadline = self.requested + POINTER_TIMEOUT
+        # Relative motion starts from where the pointer is now. GNOME says nothing
+        # while the screen is still, so an old answer has to be asked for again.
+        moved = not self.scaled or self.fresh_cursor()
+        asked, entered = not moved, False
+        if moved:
+            self.move(target)
+        else:
+            self.requested = time.monotonic()
+            self.stream.refresh()
 
         def check():
+            # An error here has no other way back to the app.
+            try:
+                return step()
+            except Exception as error:
+                fail(describe(error))
+                return False
+
+        def step():
+            nonlocal moved, asked, entered
             if self.stopping:
                 return False
             if self.pending_move is not move:
                 fail(problem)
                 return False
-            if self.observed <= deadline and self.confirmed(target):
+            deadline = self.requested + POINTER_TIMEOUT
+            if moved and self.observed <= deadline and self.confirmed(target):
                 self.pending_move = None
                 done()
                 return False
             if time.monotonic() >= deadline:
                 fail(problem)
                 return False
+            if not moved and self.fresh_cursor():
+                self.move(target)
+                moved, asked = True, False
+            elif not moved and not entered and self.observed > self.requested:
+                # It's on another monitor. Any place on this one will do first.
+                self.move(target, exactly=False)
+                entered, asked = True, False
+            elif not asked and time.monotonic() >= self.requested + QUIET:
+                self.stream.refresh()
+                asked = True
             return True
 
         # Keep the GLib loop free for Stop and incoming cursor metadata.
@@ -759,15 +793,28 @@ COMMANDS = (
 )
 
 
+def unanswered(error):
+    """Whether nothing on this system can share a screen for GNOME."""
+    codes = Gio.DBusError
+    return any(
+        error.matches(Gio.dbus_error_quark(), code)
+        for code in (
+            codes.SERVICE_UNKNOWN,
+            codes.NAME_HAS_NO_OWNER,
+            codes.UNKNOWN_METHOD,
+            codes.UNKNOWN_INTERFACE,
+        )
+    )
+
+
 def describe(error):
     if isinstance(error, GLib.Error):
-        Gio.DBusError.strip_remote_error(error)
-        return error.message
+        # strip_remote_error() only gets a copy here, so take the name off by hand.
+        return re.sub(r"^GDBus\.Error:[\w.]+: ", "", error.message)
     return str(error)
 
 
 def main():
-    Gst.init(None)
     loop = GLib.MainLoop()
     out = sys.stdout.buffer
 
@@ -796,7 +843,7 @@ def main():
                     fail,
                 )
                 return
-            if name not in COMMANDS or not desktop.sample:
+            if name not in COMMANDS or not desktop.shown:
                 raise RuntimeError("Screen sharing has not started.")
             if name == "move":
                 desktop.after_move(message, lambda: emit({"id": number}), fail)
@@ -831,8 +878,8 @@ def main():
     # Until this arrives, nothing has contacted GNOME and it's safe to kill us.
     emit({"event": "ready"})
     loop.run()
-    if desktop.pipeline:
-        desktop.pipeline.set_state(Gst.State.NULL)
+    if desktop.stream:
+        desktop.stream.close()
 
 
 if __name__ == "__main__":

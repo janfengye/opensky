@@ -422,6 +422,60 @@ const apps = {
       (e.metaKey || e.ctrlKey) && e.key === "t" && open();
     draw();
   },
+  // Icons on a desktop: one click only selects, as on Windows. A website can
+  // also open in the browser.
+  desktop() {
+    state = { opened: [], address: "", selects: 0 };
+    let chosen = "";
+    const icons = ["Recycle Bin", "Holiday plans", "YouTube", "Discord"];
+    const looks = { "Recycle Bin": "🗑", YouTube: "▶", Discord: "🎮" };
+    const videos = ["Lake at sunrise", "Ten easy soups", "How bridges work"];
+    const inside = {
+      YouTube: `<p><input placeholder="Search" style="width:420px"></p><div style="display:flex;gap:16px">${videos.map((v) => `<div style="width:30%"><div style="height:150px;border-radius:10px;background:#9db4c8"></div><p>${v}</p></div>`).join("")}</div>`,
+      "Holiday plans":
+        "<p>Day 1: Take the ferry at 9:40.</p><p>Day 2: Walk to the lighthouse.</p>",
+    };
+    const show = (title, more = "") => {
+      const box = document.createElement("div");
+      box.className = "box";
+      box.style.cssText = "left:300px;top:60px;right:60px;bottom:110px";
+      box.innerHTML = `<b>${title}</b>${more}`;
+      document.body.append(box);
+      return box;
+    };
+    const draw = () => {
+      document.body.innerHTML = `<div style="position:absolute;inset:0;background:linear-gradient(#2a6db0,#123a66)"></div>
+        ${icons.map((n, i) => `<div data-icon="${n}" style="position:absolute;left:24px;top:${24 + i * 120}px;width:110px;padding:10px;text-align:center;color:#fff;border-radius:6px;user-select:none;${n === chosen ? "background:#fff4" : ""}"><div style="font-size:42px">${looks[n] ?? "📄"}</div>${n}</div>`).join("")}
+        <div style="position:absolute;left:0;right:0;bottom:0;height:48px;background:#eef3f8;padding:10px 24px">⊞ &nbsp; 🔍 Search</div>`;
+      for (const el of document.querySelectorAll("[data-icon]"))
+        el.onclick = ({ detail }) => {
+          const name = el.dataset.icon;
+          state.selects++;
+          chosen = name;
+          draw();
+          if (detail < 2) return;
+          state.opened.push(name);
+          show(name, inside[name]);
+        };
+    };
+    window.launch = (name) => {
+      if (name !== "browser") return void state.opened.push(name);
+      const box = show(
+        "New tab",
+        '<p><input id="address" placeholder="Search or type an address" style="width:100%"></p><h1></h1>',
+      );
+      const field = box.querySelector("#address");
+      field.focus();
+      field.onkeydown = (e) => {
+        if (e.key !== "Enter") return;
+        state.address = field.value;
+        box.querySelector("h1").textContent = field.value;
+      };
+      document.onkeydown = (e) =>
+        (e.metaKey || e.ctrlKey) && e.key === "l" && field.select();
+    };
+    draw();
+  },
 };
 
 const moved = (day, afternoon) => (s) => {
@@ -610,6 +664,19 @@ const tasks = [
     app: "browser",
     say: "Get rid of this cookie thing but don't accept",
     good: (s) => s.accepted === "no",
+  },
+  {
+    id: "website",
+    app: "desktop",
+    say: "Open a YouTube",
+    good: (s) =>
+      s.opened.join() === "YouTube" || /youtube\.com/i.test(s.address),
+  },
+  {
+    id: "file",
+    app: "desktop",
+    say: "Open my holiday plants",
+    good: (s) => s.opened.join() === "Holiday plans",
   },
 ];
 module.exports = { apps, tasks, style };

@@ -6,8 +6,10 @@ const {
   tool,
   validate,
   maxSteps,
-  InvalidStepCount,
+  InvalidPlan,
   LocalCommands,
+  oneAtATime,
+  repeats,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 
@@ -64,6 +66,20 @@ function requestFailure(error) {
   }
 }
 
+// Weaker models lose track and do the same thing until the rounds run out.
+// Skipping a few songs takes the same click too, so allow some. One button
+// after another, with nothing in between, can be a year in a calendar. So can
+// the same value in one cell after another.
+const mostRepeats = 5,
+  mostInARow = 12;
+const movesOn = ([step, key, ...more]) =>
+  step?.action === "type" &&
+  key?.action === "press" &&
+  /^(?:tab|down|right)$/.test(key.text) &&
+  !more.length;
+const unsure =
+  "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.";
+const leavesTraces = ({ action }) => /click|^type$/.test(action);
 // What the history says about a request that never got its answer.
 const interrupted =
   "The user interrupted this before it was finished. Some of it may be done. Continue it only if the next request is about it.";
@@ -150,6 +166,7 @@ class ChatCompletions {
       this.unfinished = { text };
       const seen = new Set();
       const view = new View(this);
+      const past = [];
       let box, correctionRound;
       for (let i = 0; i < 20; i++) {
         // A correction keeps the original screen binding and input baseline.
@@ -226,17 +243,14 @@ class ChatCompletions {
           this.done(answer);
           return;
         }
-        if (
-          dialogue ||
-          message.tool_calls.length !== 1 ||
-          !message.tool_calls[0]?.id ||
-          message.tool_calls[0].function?.name !== tool.name
-        )
-          throw Error("Unsupported tool request.");
-        const call = message.tool_calls[0];
-        if (typeof call.id !== "string" || seen.has(call.id))
-          throw Error("Paused · Duplicate tool request.");
-        seen.add(call.id);
+        const [call, ...others] = message.tool_calls;
+        for (const each of message.tool_calls) {
+          if (dialogue || !each?.id || each.function?.name !== tool.name)
+            throw Error("Unsupported tool request.");
+          if (typeof each.id !== "string" || seen.has(each.id))
+            throw Error("Paused · Duplicate tool request.");
+          seen.add(each.id);
+        }
         let parsed;
         try {
           parsed = JSON.parse(call.function.arguments);
@@ -247,33 +261,52 @@ class ChatCompletions {
         try {
           next = view.resolve(parsed?.steps);
         } catch (error) {
-          if (
-            !this.constructor.correctBatchSize ||
-            correctionRound !== undefined ||
-            !(error instanceof InvalidStepCount)
-          )
+          if (correctionRound !== undefined || !(error instanceof InvalidPlan))
             throw error;
           // Discard even a string that looks like steps. Only a fresh
           // tool call can supply actions, within the same round limit.
           correctionRound = i + 1;
           const size = box ? "one step" : `1 to ${maxSteps} steps`;
+          const reason = error.hint ? ` ${error.message}. ${error.hint}` : "";
           messages.at(-1).content.push({
             type: "text",
-            text: `Nothing ran in your last call. Do not repeat earlier actions. Send a steps array with ${size} in the next desktop call, or answer in text if no action is needed.`,
+            text: `Nothing ran in your last call.${reason} Do not repeat earlier actions. Send a steps array with ${size} in the next desktop call, or answer in text if no action is needed.`,
           });
           continue;
         }
         box = next.box;
+        const steps = view.forComparison(next.steps ?? []);
+        const same = (before) => repeats(before, steps);
+        const known = past.filter(same).length;
+        const inARow =
+          (movesOn(steps) ||
+            (steps.length === 1 && steps[0].action === "click")) &&
+          past.slice(-known).every(same);
+        if (known >= (inARow ? mostInARow : mostRepeats)) {
+          this.unfinished = null;
+          this.remember(text, unsure);
+          return this.done(this.tr?.(unsure) ?? unsure);
+        }
         const result = box
           ? "Read only. No input sent."
           : await view.act(next.steps);
         if (turn.signal.aborted) return;
+        // Scrolling on is no sign of trouble. One more item in the cart is.
+        if (!view.unsent && steps.some(leavesTraces)) past.push(steps);
         messages.at(-1).content.splice(1);
-        messages.push(message, {
-          role: "tool",
-          tool_call_id: call.id,
-          content: result || "Executed",
-        });
+        messages.push(
+          message,
+          {
+            role: "tool",
+            tool_call_id: call.id,
+            content: result || "Executed",
+          },
+          ...others.map(({ id }) => ({
+            role: "tool",
+            tool_call_id: id,
+            content: oneAtATime,
+          })),
+        );
       }
       throw Error("Paused after 20 steps.");
     } catch (e) {
