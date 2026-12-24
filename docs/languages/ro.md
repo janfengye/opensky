@@ -22,13 +22,13 @@
 
 ## Descărcare și instalare
 
-[Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.13/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
+[Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.14/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
 
 | Platforma | Descărcați | Instalarea |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.zip) | Pe Mac, deschide fișierul DMG și trage Opensky în **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.13-linux-x64.AppImage` → `./Opensky-0.9.13-linux-x64.AppImage`. **tar.gz** — Pe Linux, instalează instrumentele, dezarhivează fișierul și rulează `./opensky`. [Ghidul Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.zip) | Pe Mac, deschide fișierul DMG și trage Opensky în **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.14-linux-x64.AppImage` → `./Opensky-0.9.14-linux-x64.AppImage`. **tar.gz** — Pe Linux, instalează instrumentele, dezarhivează fișierul și rulează `./opensky`. [Ghidul Linux](../linux.md) |
 
 Caută actualizări în zona de notificare sau în **Settings → More → Updates**. Opensky descarcă versiunile noi de pe GitHub o dată pe zi și le instalează când îl închizi. Arhiva `tar.gz` o actualizezi singur.
 
@@ -193,8 +193,8 @@ Opensky este gratuit. Comenzile integrate și modelele locale nu au costuri API.
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 minute de împărțire pe oră | $0.63 | $3.15 | $5.04 |
-| Gemini Live · 60 de minute de împărțire pe oră | $3.08 | $15.39 | $24.63 |
+| Gemini Live · 10 minute de împărțire pe oră | $0.95 | $4.77 | $7.62 |
+| Gemini Live · 60 de minute de împărțire pe oră | $5.02 | $25.08 | $40.12 |
 
 Ambele rânduri pentru Gemini Live pornesc de la aceleași 30 de comenzi. Costul depinde de cât timp rămâne activă transmiterea sunetului și ecranului între comenzi. [Prețuri și ipoteze](../costs.md)
 

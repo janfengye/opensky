@@ -22,13 +22,13 @@
 
 ## Stažení a instalace
 
-[Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.13/SHA256SUMS) · [Sestavení ze zdrojového kódu](#build-from-source)
+[Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.14/SHA256SUMS) · [Sestavení ze zdrojového kódu](#build-from-source)
 
 | Platforma | Stáhnout | Instalace |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.zip) | Na Macu otevřete soubor DMG a přetáhněte Opensky do složky **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64.zip) | Ve Windows spusťte `Setup.exe`. Pro přenosný ZIP vytáhněte celý složku a spuštějte `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.13-linux-x64.AppImage` → `./Opensky-0.9.13-linux-x64.AppImage`. **tar.gz** — V Linuxu nainstalujte potřebné nástroje, rozbalte archiv a spusťte `./opensky`. [Linuxový průvodce](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.zip) | Na Macu otevřete soubor DMG a přetáhněte Opensky do složky **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64.zip) | Ve Windows spusťte `Setup.exe`. Pro přenosný ZIP vytáhněte celý složku a spuštějte `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.14-linux-x64.AppImage` → `./Opensky-0.9.14-linux-x64.AppImage`. **tar.gz** — V Linuxu nainstalujte potřebné nástroje, rozbalte archiv a spusťte `./opensky`. [Linuxový průvodce](../linux.md) |
 
 Aktualizace najdete v oznamovací oblasti nebo v **Settings → More → Updates**. Opensky jednou denně stáhne z GitHubu nové verze a nainstaluje je, když ho ukončíte. Archiv `tar.gz` si aktualizujete sami.
 
@@ -193,8 +193,8 @@ Opensky je zdarma. Vestavěné příkazy a místní modely nemají poplatky za A
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 minut sdílení na hodinu | $0.63 | $3.15 | $5.04 |
-| Gemini Live · 60 minut sdílení na hodinu | $3.08 | $15.39 | $24.63 |
+| Gemini Live · 10 minut sdílení na hodinu | $0.95 | $4.77 | $7.62 |
+| Gemini Live · 60 minut sdílení na hodinu | $5.02 | $25.08 | $40.12 |
 
 Oba řádky Gemini Live počítají se stejnými 30 příkazy. Účtovaná částka se mění podle toho, jak dlouho zůstává zapnuté sdílení mikrofonu a obrazovky mezi příkazy. [Ceny a předpoklady](../costs.md)
 

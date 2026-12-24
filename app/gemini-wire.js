@@ -20,7 +20,12 @@ function google(key, model, preferences, tool = baseTool) {
     setup: (handle) => ({
       setup: {
         model: "models/" + model,
-        generationConfig: { responseModalities: ["AUDIO"] },
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          // Otherwise a video frame counts for only 70 tokens, which is enough
+          // to follow what happens but too blurry to hit a small button.
+          mediaResolution: "MEDIA_RESOLUTION_HIGH",
+        },
         systemInstruction: { parts: [{ text: prompt(preferences) }] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},

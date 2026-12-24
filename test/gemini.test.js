@@ -104,6 +104,11 @@ test("Google setup blocks media until handshake and typed input starts no backgr
   );
   assert.match(config.systemInstruction.parts[0].text, /test preferences/);
   assert.deepEqual(config.contextWindowCompression, { slidingWindow: {} });
+  // A spoken request starts from these frames alone.
+  assert.deepEqual(config.generationConfig, {
+    responseModalities: ["AUDIO"],
+    mediaResolution: "MEDIA_RESOLUTION_HIGH",
+  });
   ws.message({ setupComplete: {} });
   await asking;
   assert.deepEqual(ws.sent[1].clientContent.turns[0].parts, [

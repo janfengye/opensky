@@ -22,13 +22,13 @@
 
 ## Yebbil Opensky
 
-[Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.13/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.14/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistem | Yebbil Opensky | Samp |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.13 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
-| Windows · x64 · 0.9.13 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
-| Linux · x64 · 0.9.13 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.9.13-linux-x64.AppImage && ./Opensky-0.9.13-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.14 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
+| Windows · x64 · 0.9.14 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
+| Linux · x64 · 0.9.14 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.9.14-linux-x64.AppImage && ./Opensky-0.9.14-linux-x64.AppImage`). |
 
 Ñu xaatim nañu pake Mac ak Windows yi. Apple nangu na porogaraamu Mac ak nataalu disk bi. X11 dafay jëfandikoo `xdotool`. Ci Omarchy toppal tegtalu Hyprland ngir barr bi toog ci kaw te nga tëral gàttal yi. Hyprland soxla na benn seetu buy dox.
 
@@ -189,8 +189,8 @@ Opensky amul pey. Ndigeel ak model yi dox ci ordinatër bi amuñu peyu API. Chat
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 min/h | $0.63 | $3.15 | $5.04 |
-| Gemini Live · 60 min/h | $3.08 | $15.39 | $24.63 |
+| Gemini Live · 10 min/h | $0.95 | $4.77 | $7.62 |
+| Gemini Live · 60 min/h | $5.02 | $25.08 | $40.12 |
 
 [USD](../costs.md) · `npm run costs`
 

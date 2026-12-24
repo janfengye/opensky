@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.9.13](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.14](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">
@@ -108,11 +108,11 @@ While Opensky worked on a request, 12 of 15 doors, coughs and similar noises sto
 
 ### Which language you speak
 
-On **Automatic**, the small speech model has to find out the language first. For a short request it often gets that wrong: it took “Abre Chrome” for Polish and “Baja un poco” for Korean. After 0.9.13, Opensky expects the languages your computer is set to, and gives the model common computer words in five languages.
+On **Automatic**, the small speech model has to find out the language first. For a short request it often gets that wrong: it took “Abre Chrome” for Polish and “Baja un poco” for Korean. Since 0.9.13, Opensky expects the languages your computer is set to, and gives the model common computer words in five languages.
 
 I had 40 macOS voices say four built-in examples each, or up to nine in English, once in a quiet room and once with a fan. The table shows how many letters were wrong in the text, on a computer set to that language.
 
-| Language | 0.9.13 | After 0.9.13 |
+| Language | 0.9.12 | 0.9.13 |
 | --- | ---: | ---: |
 | Spanish | 22% | 14% |
 | Portuguese | 32% | 22% |

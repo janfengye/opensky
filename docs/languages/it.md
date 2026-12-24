@@ -22,13 +22,13 @@
 
 ## Download e installazione
 
-[Opensky 0.9.13](https://github.com/saadkamal/opensky/releases/tag/v0.9.13) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.13/SHA256SUMS) · [Compilazione da codice sorgente](#build-from-source)
+[Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.14/SHA256SUMS) · [Compilazione da codice sorgente](#build-from-source)
 
 | Piattaforma | Scarica | Installazione |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-mac-arm64.zip) | Su Mac, trascina Opensky dal DMG in **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-win-x64.zip) | Su Windows, avvia `Setup.exe`. Per il ZIP portatile, estrarre l'intera cartella e avviare `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.13/Opensky-0.9.13-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.13-linux-x64.AppImage` → `./Opensky-0.9.13-linux-x64.AppImage`. **tar.gz** — Su Linux, installa gli strumenti necessari, estrai l’archivio ed esegui `./opensky`. [Guida Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.zip) | Su Mac, trascina Opensky dal DMG in **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64.zip) | Su Windows, avvia `Setup.exe`. Per il ZIP portatile, estrarre l'intera cartella e avviare `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.14-linux-x64.AppImage` → `./Opensky-0.9.14-linux-x64.AppImage`. **tar.gz** — Su Linux, installa gli strumenti necessari, estrai l’archivio ed esegui `./opensky`. [Guida Linux](../linux.md) |
 
 Cerca gli aggiornamenti dalla barra di sistema o in **Settings → More → Updates**. Opensky scarica le nuove versioni da GitHub una volta al giorno e le installa quando lo chiudi. Il `tar.gz` lo aggiorni tu.
 
@@ -193,8 +193,8 @@ Opensky è gratuito. I comandi integrati e i modelli locali non hanno costi API.
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 minuti di condivisione all'ora | $0.63 | $3.15 | $5.04 |
-| Gemini Live · 60 minuti di condivisione all'ora | $3.08 | $15.39 | $24.63 |
+| Gemini Live · 10 minuti di condivisione all'ora | $0.95 | $4.77 | $7.62 |
+| Gemini Live · 60 minuti di condivisione all'ora | $5.02 | $25.08 | $40.12 |
 
 Entrambe le righe di Gemini Live considerano gli stessi 30 comandi. Il costo cambia in base al tempo in cui lasci attiva la condivisione di microfono e schermo tra un comando e l’altro. [Prezzi e ipotesi](../costs.md)
 

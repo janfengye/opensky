@@ -2,7 +2,7 @@
 
 **Opensky is free.** If you use an API key, your provider charges for usage. I priced out an hour with 30 short voice commands.
 
-With Gemini Live, the same 30 commands came to **$0.63 for 10 minutes of sharing** or **$3.08 with sharing active for the whole hour**. While you’re thinking about what to ask next, Gemini Live still receives audio and changes on your screen.
+With Gemini Live, the same 30 commands came to **$0.95 for 10 minutes of sharing** or **$5.02 with sharing active for the whole hour**. While you’re thinking about what to ask next, Gemini Live still receives audio and changes on your screen.
 
 I used [published rates](#published-rates) checked on December 15, 2026. All figures are estimates in USD. Your provider’s usage dashboard will show what you actually spent.
 
@@ -23,20 +23,20 @@ I used [published rates](#published-rates) checked on December 15, 2026. All fig
 | Light | OpenRouter · Gemini 4 Neon | $0.08 | $0.42 | $0.67 |
 | Light | Vercel AI Gateway · Gemini 4 Neon Fast | $0.14 | $0.71 | $1.13 |
 | Light | DeepSeek · V4.1 Flash off-peak | $0.00 | $0.02 | $0.03 |
-| Light | Gemini Live · 20 s per request | $0.06 | $0.29 | $0.47 |
+| Light | Gemini Live · 20 s per request | $0.09 | $0.43 | $0.69 |
 | Regular | OpenAI Realtime | $1.33 | $6.63 | $10.61 |
 | Regular | OpenAI Realtime mini | $0.22 | $1.10 | $1.76 |
 | Regular | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
 | Regular | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | Regular | DeepSeek · V4.1 Flash off-peak | $0.02 | $0.12 | $0.20 |
-| Regular | Gemini Live · 20 s per request | $0.63 | $3.15 | $5.04 |
+| Regular | Gemini Live · 20 s per request | $0.95 | $4.77 | $7.62 |
 | Heavy | OpenAI Realtime | $5.94 | $29.68 | $47.50 |
 | Heavy | OpenAI Realtime mini | $1.00 | $5.01 | $8.01 |
 | Heavy | OpenRouter · Gemini 4 Neon | $1.80 | $9.01 | $14.41 |
 | Heavy | Vercel AI Gateway · Gemini 4 Neon Fast | $2.95 | $14.77 | $23.64 |
 | Heavy | DeepSeek · V4.1 Flash off-peak | $0.08 | $0.40 | $0.64 |
-| Heavy | Gemini Live · 20 s per request | $2.90 | $14.49 | $23.18 |
-| Regular | Gemini Live · 60 min per hour | $3.08 | $15.39 | $24.63 |
+| Heavy | Gemini Live · 20 s per request | $4.35 | $21.75 | $34.80 |
+| Regular | Gemini Live · 60 min per hour | $5.02 | $25.08 | $40.12 |
 
 I calculated each total before rounding. The five- and eight-hour columns repeat the same pattern of short sessions. Keeping one conversation open for hours can cost more as the model processes the growing history.
 
@@ -52,7 +52,7 @@ For regular use I allowed 20 seconds of sharing per request, or 10 minutes in an
 
 The calculator uses the same published rates for [Gemini 4 Live on Google AI Studio](https://aistudio.google.com/docs/models/gemini-4-live#pricing) and [Gemini 3.8 Live on OpenRouter](https://openrouter.ai/google/gemini-3.8-live). The two services can count image tokens and handle history differently. I used paid rates even where a free quota is available.
 
-- **Mic and screen.** The estimate counts 25 audio tokens per second for the entire session and one new frame every two seconds at 258 tokens per frame. Opensky skips identical frames. Video and scrolling can push uploads closer to one frame per second. Each batch of actions adds a fresh image.
+- **Mic and screen.** The estimate counts 25 audio tokens per second for the entire session and one new frame every two seconds at 527 tokens per frame. Opensky skips identical frames. Video and scrolling can push uploads closer to one frame per second. Each batch of actions adds a fresh image. Google counted 527 tokens per frame when I measured it on December 24, 2026. Without the sharper pictures it was 264, and spoken requests missed small toolbar buttons more often. OpenRouter has no such setting. At 258 tokens per frame, the regular example costs $0.63 there.
 - **Replies.** Gemini Live generates audio even though Opensky shows you the transcript. I allowed two seconds of generated speech per command and 100 text tokens per response for tool arguments, reasoning and transcripts.
 - **History.** The calculator assumes the provider [processes the session history again](https://docs.cloud.google.com/gemini/platform/models/live-api/best-practices) for each response. That includes instructions, earlier frames, audio and the results of desktop actions.
 

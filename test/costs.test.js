@@ -10,7 +10,7 @@ test("published spending examples match the calculator", () => {
   assert.equal(regular.gateway.toFixed(2), "0.92");
   assert.equal(regular.router.toFixed(2), "0.55");
   assert.equal(regular.deepseek.toFixed(2), "0.02");
-  assert.equal(geminiHourly(scenarios[1]).toFixed(2), "0.63");
-  assert.equal(geminiHourly(scenarios[1], 120).toFixed(2), "3.08");
+  assert.equal(geminiHourly(scenarios[1]).toFixed(2), "0.95");
+  assert.equal(geminiHourly(scenarios[1], 120).toFixed(2), "5.02");
   assert.equal(hourly(scenarios[1], 0).realtime.toFixed(2), "2.55");
 });
