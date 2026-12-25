@@ -3419,7 +3419,7 @@
           const row = (id, n, s) =>
             `<div class="ln"><span class="st" id="${id}"></span><div>${n}<small>${s}</small></div><span class="r" id="${id}r"></span></div>`;
           view(
-            `${copy("Connecting ChatGPT", "Opensky handles each of these for you.", "top")}<div class="card glass in d2">${row("a", "Add the ChatGPT connector", "A small helper from OpenAI")}${row("b", "Sign in", "Opens in your browser")}${row("c", "Pick the best model on your plan", "Needs to see the screen and answer quickly")}</div>${foot('<button class="btn pri" id="nx" data-a="next" disabled>Continue</button>')}`,
+            `${copy("Connecting ChatGPT", "Opensky handles each of these for you.", "top")}<div class="card glass in d2">${row("a", "Add the ChatGPT connector", "A small helper from OpenAI")}${row("b", "Sign in", "Opens in your browser")}${row("c", "Pick the best model on your plan", "Needs to see the screen and answer quickly")}</div>${foot('<button class="btn pri" id="nx" data-a="useChatGPT" disabled>Use ChatGPT</button>')}`,
           );
           go(async () => {
             await sleep(500);
@@ -3441,10 +3441,7 @@
           await sleep(1300);
           $("#c").className = "st ok";
           $("#cr").textContent = "GPT-6.1 Terra";
-          S.ai = "ChatGPT";
-          S.model = "GPT-6.1 Terra";
-          S.liveOk = S.live = false;
-          $("#view h1").textContent = "ChatGPT is connected";
+          $("#view h1").textContent = "ChatGPT is ready";
           $("#view .sub").textContent =
             "Opensky picked Terra. If a better fit appears on your plan, you’ll get a suggestion.";
           $("#nx").disabled = false;
@@ -4969,6 +4966,12 @@
           S.voice = false;
           move(1);
         },
+        useChatGPT: () => {
+          S.ai = "ChatGPT";
+          S.model = "GPT-6.1 Terra";
+          S.liveOk = S.live = false;
+          move(1);
+        },
         next: () => move(1),
         back: () => {
           if (S.sv) {
@@ -5448,8 +5451,8 @@
             ],
             [
               "chatgpt-done",
-              "ChatGPT: connected",
-              "The model is chosen for them.",
+              "ChatGPT: ready",
+              "The model is chosen, and waits for confirmation.",
               async () => {
                 at("ai");
                 A.chatgpt();

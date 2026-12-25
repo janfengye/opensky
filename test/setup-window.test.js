@@ -17,11 +17,14 @@ function renderSetup(prefs, invoke) {
   const page = {
     append() {},
     replaceChildren() {},
-    querySelector() {},
+    querySelector() {
+      return context.headingNode;
+    },
     classList: { toggle() {} },
     style: {},
   };
   const context = {
+    headingNode: { focus() {} },
     sent: [],
     document: { getElementById: () => page },
     window: {
@@ -50,7 +53,7 @@ function renderSetup(prefs, invoke) {
       };
     },
     btn(kind, textContent, onclick, props) {
-      return (context.button = { textContent, onclick, ...props });
+      return (context.button = { textContent, onclick, focus() {}, ...props });
     },
     sky: {
       on(fn) {
@@ -67,6 +70,90 @@ function renderSetup(prefs, invoke) {
   context.emit("prefs", prefs);
   return context;
 }
+
+test("viewing a ready ChatGPT step leaves the current AI until Use ChatGPT", async () => {
+  const calls = [];
+  const prefs = { platform: "darwin", onboarded: true, provider: "here" };
+  let provider = prefs.provider;
+  const pending = Promise.withResolvers();
+  const page = renderSetup(prefs, async (name, choice) => {
+    if (name === "connector") return;
+    if (name === "account") return [{ id: "gpt-6.1-terra" }];
+    if (name === "connect") {
+      calls.push(choice);
+      const next = await pending.promise;
+      provider = next.provider;
+      return next;
+    }
+    return new Promise(() => {});
+  });
+  Object.assign(page, require("../app/ai"));
+  page.emit("go", "chatgpt");
+  await new Promise(setImmediate);
+  assert.equal(calls.length, 0);
+  assert.equal(provider, "here");
+  assert.equal(page.button.disabled, false);
+  assert.equal(page.button.textContent, "Use ChatGPT");
+  const confirm = page.button.onclick();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].connection, "chatgpt");
+  assert.equal(calls[0].model, "gpt-6.1-terra");
+  assert.equal(page.button.disabled, true);
+  assert.equal(provider, "here");
+  await page.button.onclick();
+  assert.equal(calls.length, 1);
+  pending.resolve({ ...prefs, provider: "chatgpt" });
+  await confirm;
+  assert.equal(provider, "chatgpt");
+  assert.deepEqual(page.sent, [["step", "chatgpt"], ["close"]]);
+});
+
+test("leaving ChatGPT before readiness cannot change the current AI", async () => {
+  const pending = Promise.withResolvers();
+  const calls = [];
+  const page = renderSetup(
+    { platform: "darwin", onboarded: true, provider: "here", configured: true },
+    async (name) => {
+      if (name === "connector") return;
+      if (name === "account") return pending.promise;
+      if (name === "connect") calls.push(name);
+      return new Promise(() => {});
+    },
+  );
+  Object.assign(page, require("../app/ai"), { way() {} });
+  page.emit("go", "chatgpt");
+  await new Promise(setImmediate);
+  page.emit("go", "ai");
+  pending.resolve([{ id: "gpt-6.1-terra" }]);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(page.sent, [
+    ["step", "chatgpt"],
+    ["step", "ai"],
+  ]);
+});
+
+test("a rejected ChatGPT choice stays in setup and does not advance", async () => {
+  const page = renderSetup(
+    { platform: "darwin", onboarded: true, provider: "here" },
+    async (name) => {
+      if (name === "connector") return;
+      if (name === "account") return [{ id: "gpt-6.1-terra" }];
+      if (name === "connect") throw Error("Not available");
+      return new Promise(() => {});
+    },
+  );
+  Object.assign(page, require("../app/ai"));
+  page.emit("go", "chatgpt");
+  await new Promise(setImmediate);
+  await page.button.onclick();
+  assert.equal(page.heading, "ChatGPT isn’t connected yet");
+  assert.equal(page.button.textContent, "Try again");
+  assert.deepEqual(page.sent, [
+    ["step", "chatgpt"],
+    ["step", "chatgpt"],
+  ]);
+});
 
 test("an older key check cannot clear the new key or advance setup", async () => {
   const checks = [];

@@ -22,15 +22,15 @@
 
 ## Tải xuống
 
-[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.15/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.16](https://github.com/saadkamal/opensky/releases/tag/v0.9.16) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.16/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 Tìm bản cập nhật từ khay hệ thống hoặc trong **Settings → More → Updates**. Opensky tải phiên bản mới từ GitHub mỗi ngày một lần và cài đặt khi bạn thoát. Bạn tự cập nhật tệp `tar.gz`.
 
 | OS | Tải xuống | Cài đặt |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.15 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
-| Windows · x64 · 0.9.15 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
-| Linux · x64 · 0.9.15 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.9.15-linux-x64.AppImage && ./Opensky-0.9.15-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
+| macOS · Apple Silicon · 0.9.16 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.zip) | Mở DMG rồi kéo Opensky vào thư mục **Applications**. |
+| Windows · x64 · 0.9.16 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64.zip) | Chạy trình cài đặt. Nếu dùng ZIP, giải nén toàn bộ thư mục rồi mở `Opensky.exe`. |
+| Linux · x64 · 0.9.16 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.tar.gz) | Với AppImage, chạy `chmod +x Opensky-0.9.16-linux-x64.AppImage && ./Opensky-0.9.16-linux-x64.AppImage`. **tar.gz** · Cài [công cụ màn hình nền](../linux.md), giải nén rồi chạy `./opensky`. |
 
 Gói tải cho Mac và Windows đã được ký số. Apple đã công chứng ứng dụng và ảnh đĩa Mac. Khi dùng Omarchy / Hyprland, chỉ bật một màn hình. X11 dùng `xdotool`.
 
@@ -173,8 +173,8 @@ Opensky miễn phí. Lệnh sẵn có và mô hình cục bộ không mất phí
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 min / h | $0.95 | $4.77 | $7.62 |
-| Gemini Live · 60 min / h | $5.02 | $25.08 | $40.12 |
+| Gemini Live · 10 min / h | $1.03 | $5.14 | $8.23 |
+| Gemini Live · 60 min / h | $5.09 | $25.45 | $40.73 |
 
 [USD](../costs.md)
 

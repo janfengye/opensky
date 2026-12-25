@@ -22,13 +22,13 @@
 
 ## Λήψη και εγκατάσταση
 
-[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.15/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
+[Opensky 0.9.16](https://github.com/saadkamal/opensky/releases/tag/v0.9.16) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.16/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
 
 | Πλατφόρμα | Κατεβάστε | Εγκατάσταση |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.15-linux-x64.AppImage` → `./Opensky-0.9.15-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.16-linux-x64.AppImage` → `./Opensky-0.9.16-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
 
 Βρείτε ενημερώσεις από την περιοχή ειδοποιήσεων ή στο **Settings → More → Updates**. Το Opensky κατεβάζει νέες εκδόσεις από το GitHub μία φορά την ημέρα και τις εγκαθιστά όταν το κλείνετε. Το `tar.gz` το ενημερώνετε εσείς.
 
@@ -193,8 +193,8 @@ npm run opensky -- whisper
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 λεπτά μίσθωσης ανά ώρα | $0.95 | $4.77 | $7.62 |
-| Gemini Live · 60 λεπτά διανομής ανά ώρα | $5.02 | $25.08 | $40.12 |
+| Gemini Live · 10 λεπτά μίσθωσης ανά ώρα | $1.03 | $5.14 | $8.23 |
+| Gemini Live · 60 λεπτά διανομής ανά ώρα | $5.09 | $25.45 | $40.73 |
 
 Και οι δύο γραμμές του Gemini Live υπολογίζουν τις ίδιες 30 εντολές. Η χρέωση εξαρτάται από το πόσο χρόνο παραμένει ενεργή η μετάδοση μικροφώνου και οθόνης μεταξύ των εντολών. [Τιμές και παραδοχές](../costs.md)
 

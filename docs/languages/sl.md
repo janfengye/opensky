@@ -22,13 +22,13 @@
 
 ## Prenos in namestitev
 
-[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.15/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
+[Opensky 0.9.16](https://github.com/saadkamal/opensky/releases/tag/v0.9.16) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.16/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
 
 | Platforma | Prenesite | Vgradnja |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.15-linux-x64.AppImage` → `./Opensky-0.9.15-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.16-linux-x64.AppImage` → `./Opensky-0.9.16-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
 
 Posodobitve poiščite v sistemski vrstici ali v **Settings → More → Updates**. Opensky enkrat na dan prenese nove različice z GitHuba in jih namesti, ko ga zaprete. Arhiv `tar.gz` posodobite sami.
 
@@ -193,8 +193,8 @@ Opensky je brezplačen. Vgrajeni ukazi in lokalni modeli nimajo stroškov API. C
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 minut delitve na uro | $0.95 | $4.77 | $7.62 |
-| Gemini Live · 60 minut delitve na uro | $5.02 | $25.08 | $40.12 |
+| Gemini Live · 10 minut delitve na uro | $1.03 | $5.14 | $8.23 |
+| Gemini Live · 60 minut delitve na uro | $5.09 | $25.45 | $40.73 |
 
 Obe vrstici za Gemini Live vključujeta istih 30 ukazov. Strošek je odvisen od tega, koliko časa med ukazi še deliš mikrofon in zaslon. [Cene in predpostavke](../costs.md)
 

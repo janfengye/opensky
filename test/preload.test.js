@@ -83,7 +83,7 @@ function review(decode, tall = 0) {
     "controls/review-preload.js",
     {
       ipcRenderer: {
-        on: () => {},
+        on: (name, handler) => (handlers[name] = handler),
         once: (name, handler) => (handlers[name] = handler),
         send: (...args) => sent.push(args),
       },
@@ -107,7 +107,7 @@ function review(decode, tall = 0) {
       details: "<b>sample</b>",
     },
   );
-  return { sent, elements, ready };
+  return { sent, elements, ready, page: () => handlers.page() };
 }
 
 test("a broken preview cancels the action without enabling approval", async () => {
@@ -134,9 +134,14 @@ test("approval waits for the preview and ignores synthetic clicks", async () => 
 });
 
 test("long text has to be read to its end before Allow works", async () => {
-  const { sent, elements, ready } = review(async () => {}, 900);
+  const { sent, elements, ready, page } = review(async () => {}, 900);
   await ready;
   assert.notEqual(elements.allow.disabled, false);
+  assert(!sent.some(([name]) => name === "opensky:read"));
+  elements.details.clientHeight = 160;
+  page();
+  assert.equal(elements.details.scrollTop, 136);
+  elements.details.onscroll();
   assert(!sent.some(([name]) => name === "opensky:read"));
   elements.details.scrollTop = 900;
   elements.details.onscroll();

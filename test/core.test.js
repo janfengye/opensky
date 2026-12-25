@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { validate, local } = require("../app/commands");
+const { validate, local, longPause } = require("../app/commands");
 const Live = require("../app/realtime");
 class Socket extends EventEmitter {
   readyState = 0;
@@ -313,4 +313,19 @@ test("Realtime checks for replays from earlier rounds before running the rest of
     assert.equal(events.filter(Array.isArray).length, early ? 2 : 1);
     assert.equal(ws.sent.length, sent);
   }
+});
+
+test("Realtime pauses after 20 rounds instead of calling it a failure", async () => {
+  const { client, ws, events } = setup();
+  ws.open();
+  await client.ask("play the game");
+  for (let i = 0; i <= 20; i++) {
+    const next = done(1, [{ action: "click", effect: "none", x: i, y: 5 }]);
+    next.response.id = "r" + i;
+    next.response.output[0].call_id = "call" + i;
+    const work = client.receive(next);
+    if (i < 20) await work;
+    else await assert.rejects(work, { message: longPause });
+  }
+  assert.equal(events.filter(Array.isArray).length, 20);
 });

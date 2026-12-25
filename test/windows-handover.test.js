@@ -113,8 +113,9 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const bar = {
     isDestroyed: () => false,
     isFocused: () => state.barFocused,
-    isVisible: () => true,
+    isVisible: () => state.barVisible ?? true,
     getBounds: () => state.barAt ?? { x: 380, y: 7, width: 240, height: 42 },
+    setBounds: (place) => (state.barAt = place),
     blur() {
       // Windows can leave the bar focused after this.
       if (!state.stubborn) state.switchTo("next");
@@ -225,6 +226,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
           run: async (op, args) => state[op]?.(args) ?? null,
         },
     },
+    "./controls/forward-mac": { bringForward: async () => false },
     "./controls/front": {
       ...require("../app/controls/front"),
       frontApp: () =>
@@ -334,6 +336,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
           return connect();
         },
         open: () => show({ listen: false }),
+        hang: () => bar.setBounds(layout.place(primary().workArea, null)),
         typing: () => ipcMain.listeners("warm")[0]({}),
         barFocused: () => barFocused(),
         barTyped: (input) => barTyped(input),
@@ -1654,6 +1657,25 @@ test("opening the bar during a wait prevents the next app launch", async (t) => 
   }
 });
 
+test("the bar and local speech open the usual browser, however that is said", async (t) => {
+  for (const text of ["Browser öffnen", "open browser！", "Open browser."]) {
+    const desk = desktop(t);
+    await desk.api.command(text);
+    assert.deepEqual(desk.opened, ["https://www.google.com"], text);
+    assert.equal(desk.api.localVoice().workflow(text), undefined);
+  }
+  // Anything after it could be private.
+  const desk = desktop(t);
+  const text = "Browser öffnen private sample";
+  await desk.api.command(text);
+  assert.deepEqual(desk.opened, []);
+  assert.doesNotMatch(JSON.stringify(desk.ended), /private/);
+  assert.equal(
+    desk.api.localVoice().workflow(text),
+    "Type browser commands in the bar.",
+  );
+});
+
 test("accepting a local launch does not confirm that the app opened", async (t) => {
   for (const [text, target] of [
     ["open browser", "https://www.google.com"],
@@ -2011,6 +2033,11 @@ test("only a final standalone spoken Stop closes the session before any picture 
     "停止聆聽",
     "중지.",
     "듣기 중지",
+    "¡Para!",
+    "Arrête.",
+    "थांबा।",
+    "Dừng lại",
+    "Atura’t",
   ]) {
     const { desk, client, push } = await spokenRequest(t);
     client.speech.recognize = async () => words;
@@ -2050,6 +2077,7 @@ test("a preview or pause after Stop still allows a longer spoken request", async
     "Stop the video",
     "停止播放",
     "중지 버튼",
+    "Para la música",
     "s\u0640top",
   ]) {
     client.speech.recognize = async () => words;
@@ -2380,6 +2408,30 @@ test("opening the bar from its icon gives the keyboard to the last window, not t
     assert(await desk.api.listen());
     await desk.pass(50);
     assert.equal(desk.front, lands);
+  }
+});
+
+test("the bar opens at once on the screen of the last window, not the one with the taskbar that was clicked", async (t) => {
+  for (const [closed, left] of [
+    [[], 1380],
+    // It closed meanwhile, so the pointer decides.
+    [["editor"], 380],
+  ]) {
+    const desk = automatic(t);
+    Object.assign(desk.bar, { show() {}, focus() {} });
+    desk.displays = desk.displays.map((d) => ({ ...d, workArea: d.bounds }));
+    desk.display = desk.displays[0];
+    desk.toPixels = (rect) => rect;
+    desk.api.hang();
+    desk.cursor = { x: 500, y: 980 };
+    desk.barFocused = desk.barVisible = false;
+    desk.api.previous = "editor";
+    desk.front = "taskbar";
+    desk.closed = closed;
+    const started = desk.now;
+    await desk.api.open();
+    assert.equal(desk.now, started);
+    assert.equal(desk.bar.getBounds().x, left);
   }
 });
 

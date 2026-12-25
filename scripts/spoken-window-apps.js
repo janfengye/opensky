@@ -37,7 +37,7 @@ async function open(title, x) {
   await win.loadURL(
     "data:text/html," +
       encodeURIComponent(
-        `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><textarea autofocus style="width:94%;height:200px"></textarea><br><button>Count</button>`,
+        `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><textarea autofocus style="width:94%;height:200px"></textarea><br><button>Count</button><canvas width="90" height="40" aria-hidden="true" style="position:absolute;right:20px;bottom:12px"></canvas>`,
       ),
   );
   const run = (code) =>
@@ -47,6 +47,18 @@ async function open(title, x) {
   await run(`window.count = 0;
     document.querySelector("button").onclick = (event) =>
       (event.target.textContent = "Counted " + ++window.count);
+    // A picture of a button, as in an app that shows another device's screen.
+    const canvas = document.querySelector("canvas");
+    window.paint = () => {
+      const to = canvas.getContext("2d");
+      to.fillStyle = window.count % 2 ? "#063" : "#036";
+      to.fillRect(0, 0, 90, 40);
+      to.fillStyle = "#fff";
+      to.font = "24px sans-serif";
+      to.fillText(window.count, 38, 29);
+    };
+    canvas.onclick = () => (window.count++, paint());
+    paint();
     box.focus();`);
   return { win, run };
 }
@@ -105,7 +117,7 @@ app.whenReady().then(async () => {
     clear: () =>
       Promise.all(
         [other, editor].map((w) =>
-          w.run(`box.value = ""; window.count = 0; window.draw?.();
+          w.run(`box.value = ""; window.count = 0; window.draw?.(); paint();
             document.querySelector("button").textContent = "Count";`),
         ),
       ),
@@ -130,11 +142,11 @@ app.whenReady().then(async () => {
         await new Promise((done) => setTimeout(done, 100));
       }
     },
-    // Where the middle of the button is on the desktop.
-    where: async () => {
+    // Where the middle of the button is on the desktop, or of its picture.
+    where: async (what = "button") => {
       const { x, y } = editor.win.getContentBounds();
       const at = await editor.run(
-        `const r = document.querySelector("button").getBoundingClientRect();
+        `const r = document.querySelector("${what}").getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };`,
       );
       tell({ x: x + at.x, y: y + at.y });

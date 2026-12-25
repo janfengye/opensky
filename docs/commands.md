@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.15](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.16](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -231,4 +231,4 @@ For a single click, Opensky also checks whether a checkbox or switch toggled, a 
 
 When a sequence opens a Mac app or directly launches a known Windows executable, Opensky waits for that app to come forward before continuing. For folders, system links and launchers that can hand off to another program, Opensky keeps using the window and screen checks.
 
-**Settings → More → Share button names** is optional. It lets your AI choose a named control from the latest view. For example, ask it to “Click the Search button beside the date”. Opensky checks the same control again before clicking. Your usual approval rules still apply. If the control moves or disappears, Opensky pauses. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.
+**Settings → More → Share button names** is optional. It lets your AI choose a named control from the latest view. You won’t see it with Gemini Live from Google AI Studio, which finds buttons better without their names. For example, ask it to “Click the Search button beside the date”. Opensky checks the same control again before clicking. Your usual approval rules still apply. If the control moves or disappears, Opensky pauses. Check [what gets shared](../SECURITY.md#active-window-controls) before turning it on.

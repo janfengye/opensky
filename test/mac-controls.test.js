@@ -1,5 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { EventEmitter } = require("node:events");
+const { readFileSync } = require("node:fs");
+const { compileFunction } = require("node:vm");
 const { createAdapter } = require("../app/controls/mac");
 const { Access } = require("../app/controls/platform");
 const { Guard } = require("../app/controls/guard");
@@ -520,10 +523,23 @@ test("Mac hit tests skip Opensky windows for both a button and a background anch
   assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
 });
 
+// The real lifecycle of the worker, without starting one.
+function loadAccess(Worker, windows) {
+  const load = (name) => {
+    if (name === "node:worker_threads") return { Worker };
+    assert.equal(name, "electron");
+    return { BrowserWindow: { getAllWindows: () => windows } };
+  };
+  load.resolve = () => "synthetic";
+  const filename = require.resolve("../app/controls/platform");
+  return compileFunction(
+    readFileSync(filename, "utf8") +
+      "\nreturn module.exports.platformAccess();",
+    ["require", "process", "module"],
+    { filename },
+  )(load, { platform: "darwin" }, {});
+}
 test("a Mac worker gets fresh, complete window bounds or forgets the old target", async (t) => {
-  const { EventEmitter } = require("node:events");
-  const { readFileSync } = require("node:fs");
-  const { compileFunction } = require("node:vm");
   const jobs = [];
   class Worker extends EventEmitter {
     postMessage({ method, target }) {
@@ -539,20 +555,7 @@ test("a Mac worker gets fresh, complete window bounds or forgets the old target"
     { isVisible: () => true, getBounds: () => other },
     { isVisible: () => true, getBounds: () => bounds() },
   ];
-  const load = (name) => {
-    if (name === "node:worker_threads") return { Worker };
-    assert.equal(name, "electron");
-    return { BrowserWindow: { getAllWindows: () => list } };
-  };
-  load.resolve = () => "synthetic";
-  const filename = require.resolve("../app/controls/platform");
-  const boot = compileFunction(
-    readFileSync(filename, "utf8") +
-      "\nreturn module.exports.platformAccess();",
-    ["require", "process", "module"],
-    { filename },
-  );
-  const access = boot(load, { platform: "darwin" }, {});
+  const access = loadAccess(Worker, list);
   t.after(() => access.close());
   const start = { ...other, x: -810 },
     moved = { ...other, x: -105 };
@@ -577,4 +580,64 @@ test("a Mac worker gets fresh, complete window bounds or forgets the old target"
       ["matches", [other, moved]],
     ]);
   }
+});
+
+// The first start after the Mac did took longer than an answer may, so the box
+// with the keyboard stayed unknown and the first request paused.
+test("a Mac worker starts early, keeps nothing and is asked again after a slow start", async (t) => {
+  const bounds = { x: 0, y: 0, width: 1200, height: 800 };
+  const workers = [];
+  class Worker extends EventEmitter {
+    jobs = [];
+    constructor() {
+      super();
+      workers.push(this);
+    }
+    postMessage({ method }) {
+      this.jobs.push(method);
+      if (method === "close") return queueMicrotask(() => this.emit("exit", 0));
+      if (this.answers) queueMicrotask(() => this.emit("message", focus));
+    }
+    terminate() {}
+  }
+  const focus = { window: "editor", frame: { ...bounds }, field: null };
+  const access = loadAccess(Worker, []);
+  t.after(() => access.close());
+  // Opening the bar starts both. That asks nothing and reads nothing.
+  const { signal } = new AbortController();
+  const warmed = access.warm(signal);
+  assert.equal(workers.length, 2);
+  workers.forEach((worker) => worker.emit("online"));
+  assert.equal(await warmed, true);
+  assert.equal(access.warm(signal), undefined);
+  // The request that starts now keeps them. Stop doesn't.
+  access.close({ keepWarm: true });
+  assert.deepEqual(
+    workers.map(({ jobs }) => jobs),
+    [[], []],
+  );
+  workers[1].answers = true;
+  assert.deepEqual(await access.focus(), focus);
+  // Once asked, it holds references, so it ends with its request.
+  access.close({ keepWarm: true });
+  assert.deepEqual(workers[1].jobs, ["focus", "close"]);
+  access.close();
+  assert.deepEqual(workers[0].jobs, ["close"]);
+
+  // Without an answer in time, the next one is asked once it runs.
+  const guard = new Guard({
+    access,
+    bounds: () => bounds,
+    // Nobody clicked or pressed anything meanwhile.
+    clicks: () => 0,
+    strokes: () => 0,
+  });
+  const pending = guard.focusedIn();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  assert.equal(workers.length, 5);
+  assert.deepEqual(workers[2].jobs, ["focus", "close"]);
+  const [, , , , next] = workers;
+  next.answers = true;
+  next.emit("online");
+  assert.equal((await pending).window, "editor");
 });

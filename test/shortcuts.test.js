@@ -70,6 +70,28 @@ test("allow only named folders and apps, including polite spoken requests", () =
   );
 });
 
+test("the greeting can end like a sentence of its own", () => {
+  for (const greeting of [
+    "Hey Opensky.",
+    "Hey Opensky!",
+    "Hey, Open Sky.",
+    "Opensky!",
+  ]) {
+    for (const [request, step] of [
+      ["Scroll down.", { action: "scroll", dy: 600 }],
+      ["Can you open Chrome?", { action: "open", text: "chrome" }],
+      ["Press primary+.", { action: "press", text: "primary+." }],
+    ])
+      assert.deepEqual(local(greeting + " " + request), step, greeting);
+    for (const request of [
+      "Don't open Chrome.",
+      "Scroll down. Then go back up.",
+      "",
+    ])
+      assert.equal(local(greeting + " " + request), undefined, request);
+  }
+});
+
 test("exact Chinese Chrome requests use the same local app as open Chrome", () => {
   for (const language of ["auto", "zh", "zh-Hans", "zh-Hant"]) {
     for (const input of [

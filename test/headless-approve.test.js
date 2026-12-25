@@ -68,6 +68,31 @@ test("cancelling while the prompt waits stops it", async () => {
   assert.equal(waiting.input.destroyed, true);
 });
 
+test("no answer in the terminal within 24 seconds means no", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const ask = () => {
+    const waiting = terminal();
+    const asked = terminalApprover({ open: waiting.open, code: () => "4821" })(
+      steps,
+    );
+    return { asked, input: waiting.input };
+  };
+  const late = ask();
+  t.mock.timers.tick(24000);
+  late.input.write("4821\n");
+  await assert.rejects(late.asked, /Nobody answered within 24 seconds/);
+  assert.equal(late.input.destroyed, true);
+  // The computer slept, and the code came before the timer.
+  const slept = ask();
+  t.mock.timers.setTime(Date.now() + 60_000);
+  slept.input.write("4821\n");
+  await assert.rejects(slept.asked, /Nobody answered within 24 seconds/);
+  const intime = ask();
+  t.mock.timers.tick(23_900);
+  intime.input.write("4821\n");
+  await intime.asked;
+});
+
 test("approval prompt removes signal listeners on every settlement path", async () => {
   const controller = new AbortController();
   let current;

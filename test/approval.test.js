@@ -188,6 +188,15 @@ test("Page Up and Page Down keep their two-word names in a question", () => {
   assert.equal(step.text, "ctrl+pagedown");
 });
 
+test("the Super key has the name each system uses in a question", () => {
+  const ask = (platform) =>
+    question({ step: press("meta+l"), kind: "unknown" }, tr, { platform })
+      .title;
+  assert.equal(ask("linux"), "Press Super + L?");
+  assert.equal(ask("win32"), "Press Win + L?");
+  assert.equal(ask("darwin"), "Press ⌘ L?");
+});
+
 test("hidden characters and line breaks in text are visible", () => {
   assert.equal(visible("a\nb"), "a↵\nb");
   assert.equal(visible("pay‮tam"), "pay[U+202E]tam");
@@ -199,7 +208,14 @@ test("only a whole “Allow” allows, and no is easy", () => {
   const words = { yes: "Allow", no: "Don’t send" };
   for (const text of ["Allow", "allow.", " ALLOW! "])
     assert.equal(spokenAnswer(text, words), true, text);
-  for (const text of ["Don’t send", "dont send", "No", "Stop.", "cancel"])
+  for (const text of [
+    "Don’t send",
+    "dont send",
+    "No",
+    "Stop.",
+    "¡Para!",
+    "停止",
+  ])
     assert.equal(spokenAnswer(text, words), false, text);
   for (const text of [
     "",

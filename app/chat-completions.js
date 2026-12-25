@@ -10,6 +10,8 @@ const {
   LocalCommands,
   oneAtATime,
   repeats,
+  maxRounds,
+  longPause,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 
@@ -168,7 +170,7 @@ class ChatCompletions {
       const view = new View(this);
       const past = [];
       let box, correctionRound;
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < maxRounds; i++) {
         // A correction keeps the original screen binding and input baseline.
         if (i !== correctionRound) this.arm();
         if (!dialogue && i !== correctionRound) {
@@ -229,11 +231,14 @@ class ChatCompletions {
         );
         if (turn.signal.aborted) return;
         if (!message) throw Error("No response from " + label + ".");
+        // DeepSeek refuses a request with tools if an earlier answer comes back
+        // without the thoughts it sent along, also one that Opensky wrote.
+        if (message.reasoning_content) this.thinks = true;
         if (!message.tool_calls?.length) {
           if (typeof message.content !== "string" || !message.content.trim())
             throw Error("No answer from this model.");
           this.unfinished = null;
-          this.remember(text, message.content);
+          this.remember(text, message.content, message.reasoning_content);
           let answer = message.content;
           if (!dialogue && desktopAsText(answer)) {
             const hint =
@@ -308,7 +313,7 @@ class ChatCompletions {
           })),
         );
       }
-      throw Error("Paused after 20 steps.");
+      throw Error(longPause);
     } catch (e) {
       if (turn.signal.aborted) return;
       this.fail(
@@ -341,11 +346,15 @@ class ChatCompletions {
       this.tr?.(text, values) ?? text.replace("{provider}", values.provider)
     );
   }
-  remember(text, answer) {
+  remember(text, answer, reasoning) {
     this.history = [
       ...this.history,
       { role: "user", content: text || "Previous spoken request" },
-      { role: "assistant", content: answer },
+      {
+        role: "assistant",
+        content: answer,
+        ...(this.thinks && { reasoning_content: reasoning ?? "" }),
+      },
     ].slice(-8);
   }
   interrupt() {

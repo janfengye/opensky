@@ -2,31 +2,53 @@ const { Worker } = require("node:worker_threads");
 
 function macAdapter(behindMarks = (read) => read()) {
   let worker;
-  function close() {
+  function close({ keepWarm } = {}) {
     const old = worker;
-    if (!old) return;
+    // One that nobody asked anything yet holds nothing. Leave it for the
+    // request that is about to start.
+    if (!old || (keepWarm && !old.asked)) return;
     worker = null;
     old.postMessage({ method: "close" });
     const timeout = setTimeout(() => old.terminate(), 500);
     timeout.unref();
     old.once("exit", () => clearTimeout(timeout));
   }
+  function start() {
+    if (worker) return worker;
+    const created = (worker = new Worker(require.resolve("./worker"), {
+      env: {},
+      stdout: true,
+      stderr: true,
+    }));
+    const reset = () => {
+      if (created === worker) worker = null;
+    };
+    created.on("error", reset).once("exit", reset);
+    created.once("online", () => (created.running = true));
+    return created;
+  }
+  // The first start after the Mac or Opensky did can take longer than an answer
+  // may. Starting early reads nothing. Resolves to whether it runs now, and is
+  // undefined if it did already.
+  function warm(signal) {
+    const current = start();
+    if (current.running) return;
+    return new Promise((resolve) => {
+      const events = ["online", "error", "exit"];
+      const done = () => {
+        for (const name of events) current.off(name, done);
+        signal?.removeEventListener("abort", done);
+        resolve(!!current.running && current === worker && !signal?.aborted);
+      };
+      for (const name of events) current.once(name, done);
+      signal?.addEventListener("abort", done, { once: true });
+    });
+  }
   function invoke(method, { signal, check, ...target }) {
     if (signal.aborted || (!worker && !["snapshot", "focus"].includes(method)))
       return null;
-    if (!worker) {
-      worker = new Worker(require.resolve("./worker"), {
-        env: {},
-        stdout: true,
-        stderr: true,
-      });
-      const created = worker;
-      const reset = () => {
-        if (created === worker) worker = null;
-      };
-      worker.on("error", reset).once("exit", reset);
-    }
-    const current = worker;
+    const current = start();
+    current.asked = true;
     const aborted = new Int32Array(new SharedArrayBuffer(4));
     return new Promise((resolve) => {
       const finish = (value) => {
@@ -68,6 +90,7 @@ function macAdapter(behindMarks = (read) => read()) {
   }
   return {
     close,
+    warm,
     snapshot: (options) => hit("snapshot", options),
     matches: (options) => hit("matches", options),
     press: (options) => hit("press", options),
@@ -104,9 +127,11 @@ class Access {
       version === this.focusVersion ? this.keys.run("focus") : null,
     ));
   }
-  // Only a cold Windows reader needs time to start. In that case, return
-  // a promise so an input can wait without delaying ordinary picture reads.
+  // Only a cold reader needs time to start, on Windows and on a Mac. In that
+  // case, return a promise so an input can wait without delaying ordinary
+  // picture reads.
   warm(signal) {
+    this.adapter?.warm?.(signal);
     return this.keys?.adapter.warm?.(signal);
   }
   async run(method, target = {}) {

@@ -81,11 +81,11 @@
 
 <img src="screens/chatgpt.jpg" width="500" alt="ChatGPT: sign in" />
 
-### ChatGPT: connected
+### ChatGPT: ready
 
-`chatgpt-done` · The model is chosen for them.
+`chatgpt-done` · The model is chosen, and waits for confirmation.
 
-<img src="screens/chatgpt-done.jpg" width="500" alt="ChatGPT: connected" />
+<img src="screens/chatgpt-done.jpg" width="500" alt="ChatGPT: ready" />
 
 ### On this computer
 

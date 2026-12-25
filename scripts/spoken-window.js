@@ -463,9 +463,9 @@ async function verify() {
       effect: "none",
     },
   ];
-  const count = async () => {
+  const count = async (what = "button") => {
     answer = undefined;
-    tell("where");
+    tell("where " + what);
     return until(() => answer, "the button");
   };
   steps = clickAt(await count(), main);
@@ -473,6 +473,18 @@ async function verify() {
     "a button that changes once during the work",
     { text: "", count: 1 },
     tint,
+  );
+  // The first click in a window that isn't in use only brings it forward on a
+  // Mac. The app doesn't name this button, so it takes the mouse.
+  steps = clickAt(await count("canvas"), main);
+  delete steps[0].text;
+  await scenario(
+    "a picture of a button in a window behind",
+    { text: "", count: 1 },
+    async () => {
+      await listen(other);
+      await speak();
+    },
   );
   // Where nothing ever stands still, no picture is like the one before.
   for (const [kind, name] of [

@@ -22,15 +22,15 @@
 
 ## ડાઉનલોડ
 
-[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.15/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.16](https://github.com/saadkamal/opensky/releases/tag/v0.9.16) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.16/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ટ્રેમાંથી અથવા **Settings → More → Updates** માં અપડેટ શોધો. Opensky દિવસમાં એક વાર GitHub પરથી નવી આવૃત્તિ મેળવે છે અને તમે તેને બંધ કરો ત્યારે ઇન્સ્ટોલ કરે છે. `tar.gz` તમે જાતે અપડેટ કરો.
 
 | OS | ડાઉનલોડ | ઇન્સ્ટૉલેશન |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.15 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.zip) | DMG ખોલો અને Opensky ને **Applications** ફોલ્ડરમાં ખેંચો. |
-| Windows · x64 · 0.9.15 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Opensky.exe` ચલાવો. |
-| Linux · x64 · 0.9.15 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Opensky-0.9.15-linux-x64.AppImage && ./Opensky-0.9.15-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
+| macOS · Apple Silicon · 0.9.16 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.zip) | DMG ખોલો અને Opensky ને **Applications** ફોલ્ડરમાં ખેંચો. |
+| Windows · x64 · 0.9.16 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64.zip) | ઇન્સ્ટૉલર ચલાવો. ZIP હોય તો આખું ફોલ્ડર કાઢીને `Opensky.exe` ચલાવો. |
+| Linux · x64 · 0.9.16 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.tar.gz) | AppImage ચલાવવા `chmod +x Opensky-0.9.16-linux-x64.AppImage && ./Opensky-0.9.16-linux-x64.AppImage`. **tar.gz** · [ડેસ્કટોપ ટૂલ્સ](../linux.md) ઇન્સ્ટૉલ કરો, આર્કાઇવ ખોલો અને `./opensky` ચલાવો. |
 
 Mac અને Windows ડાઉનલોડ ડિજિટલ રીતે સહી કરેલા છે. Apple એ Mac ઍપ અને ડિસ્ક ઇમેજ નોટરાઇઝ કર્યાં છે. Omarchy / Hyprland માં એક જ ડિસ્પ્લે સક્રિય રાખો. X11 માટે `xdotool` વપરાય છે.
 
@@ -173,8 +173,8 @@ Opensky મફત છે. બિલ્ટ-ઇન આદેશ અને સ્�
 | OpenAI · GPT-Realtime-2.1 | $1.33 | $6.63 | $10.61 |
 | Vercel AI Gateway · Gemini 4 Neon Fast | $0.92 | $4.58 | $7.34 |
 | OpenRouter · Gemini 4 Neon | $0.55 | $2.76 | $4.41 |
-| Gemini Live · 10 min / h | $0.95 | $4.77 | $7.62 |
-| Gemini Live · 60 min / h | $5.02 | $25.08 | $40.12 |
+| Gemini Live · 10 min / h | $1.03 | $5.14 | $8.23 |
+| Gemini Live · 60 min / h | $5.09 | $25.45 | $40.73 |
 
 [USD](../costs.md)
 

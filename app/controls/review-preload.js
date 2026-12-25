@@ -64,6 +64,10 @@ ipcRenderer.once("proposal", async (_, data) => {
     Math.ceil(document.querySelector("main").getBoundingClientRect().height),
   );
   text.onscroll = read;
+  // A line stays in view, so it's clear where to read on.
+  ipcRenderer.on("page", () => {
+    text.scrollTop += Math.max(24, text.clientHeight - 24);
+  });
   read();
   if (text.onscroll) get("how").textContent = data.scroll || "";
 });

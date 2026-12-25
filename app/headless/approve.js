@@ -55,10 +55,17 @@ function describe({ action, x, y, dy, text }) {
     .join(" ");
 }
 
+// As long as the app waits. No answer means no.
+const wait = 24000;
+
+// Null if nobody answered in time.
 function answer(lines, signal) {
   return new Promise((resolve, reject) => {
     let settled = false;
+    const asked = Date.now();
+    const timer = setTimeout(() => finish(resolve, null), wait);
     const cleanup = () => {
+      clearTimeout(timer);
       signal?.removeEventListener("abort", abort);
       lines.removeListener("line", onLine);
       lines.removeListener("close", onClose);
@@ -69,7 +76,9 @@ function answer(lines, signal) {
       cleanup();
       fn(value);
     };
-    const onLine = (line) => finish(resolve, line);
+    // After the computer slept, an answer can come before the timer runs.
+    const onLine = (line) =>
+      finish(resolve, Date.now() - asked < wait ? line : null);
     const onClose = () => finish(resolve, "");
     const abort = () => finish(reject, Error("Cancelled"));
     if (signal?.aborted) return abort();
@@ -99,8 +108,10 @@ function terminalApprover({
           steps.map((s) => "  " + describe(s) + "\n").join("") +
           `Type ${expected} and press Enter to allow, anything else to refuse: `,
       );
-      if ((await answer(lines, signal)).trim() !== expected)
-        throw Error("Action cancelled");
+      const reply = await answer(lines, signal);
+      if (reply === null)
+        throw Error("Action cancelled. Nobody answered within 24 seconds.");
+      if (reply.trim() !== expected) throw Error("Action cancelled");
     } finally {
       lines.close();
       terminal.input.destroy();

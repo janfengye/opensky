@@ -129,6 +129,22 @@ test("sharing is explicit, and changing a custom destination revokes it", () => 
     false,
   );
 });
+test("the choice to share names isn’t saved for an AI that doesn’t get them", () => {
+  for (const [provider, model, shared] of [
+    ["gemini", "gemini-4-live", false],
+    ["minicpm", "MiniCPM-o 4.5", false],
+    ["routerlive", "google/gemini-3.8-live", true],
+    ["chatgpt", "vision", true],
+  ]) {
+    const prefs = { provider, model, preferences: "", shareControls: true };
+    const env = {
+      GEMINI_API_KEY: "synthetic",
+      OPENROUTER_API_KEY: "synthetic",
+    };
+    const saved = saveConfig({ ...prefs }, prefs, {}, env);
+    assert.equal(saved.shareControls, shared, provider);
+  }
+});
 test("local detection starts with no wait for the helper, labels are optional", async () => {
   let release;
   const { guard } = setup({

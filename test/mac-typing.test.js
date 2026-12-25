@@ -127,3 +127,14 @@ test("a line break isn't sent on its own after a full piece", () => {
     assert(pieces.every((piece) => piece.length <= 20 && /\S/.test(piece)));
   }
 });
+
+test("a space never arrives on its own, or macOS can turn it into a full stop", () => {
+  const pieces = (text) => [...macText(text)].flat();
+  const text = "Hello from Opensky, a b c";
+  assert.equal(pieces(text).join(""), text);
+  assert(pieces(text).every((piece) => piece.trim()));
+  assert.deepEqual(pieces("a  b"), ["a  ", "b"]);
+  // Calculator reads the first character, and doesn’t need the spaces.
+  const read = pieces("12 + 3").map((piece) => piece[0]);
+  assert.equal(read.join(""), "12+3");
+});

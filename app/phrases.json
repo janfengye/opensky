@@ -4,6 +4,7 @@
     "up": ["Rollees op", "Blaai op"],
     "calculator": "Maak die sakrekenaar oop",
     "browser": "Maak die blaaier oop",
+    "stop": ["Stop", "Hou op"],
     "listening": "Luister",
     "working": "Besig",
     "done": "Klaar"
@@ -13,6 +14,7 @@
     "up": "ወደ ላይ ሸብልል",
     "calculator": "ካልኩሌተር ክፈት",
     "browser": "አሳሹን ክፈት",
+    "stop": ["ቁም", "ቁሚ"],
     "listening": "እየሰማሁ ነው",
     "working": "በሂደት ላይ",
     "done": "ተጠናቋል"
@@ -28,6 +30,7 @@
       "إفتح الحاسبة"
     ],
     "browser": "افتح المتصفح",
+    "stop": "توقف",
     "listening": "أستمع",
     "working": "جارٍ التنفيذ",
     "done": "تم"
@@ -37,6 +40,7 @@
     "up": "Yuxarı sürüşdür",
     "calculator": "Kalkulyatoru aç",
     "browser": "Brauzeri aç",
+    "stop": ["Dayan", "Dur"],
     "listening": "Dinləyirəm",
     "working": "İcra olunur",
     "done": "Hazırdır"
@@ -46,6 +50,7 @@
     "up": "Превърти нагоре",
     "calculator": "Отвори калкулатора",
     "browser": "Отвори браузъра",
+    "stop": ["Спри", "Стоп"],
     "listening": "Слушам",
     "working": "Работя",
     "done": "Готово"
@@ -55,6 +60,7 @@
     "up": ["উপরে স্ক্রল করো", "উপরে স্ক্রল করুন"],
     "calculator": ["ক্যালকুলেটর খোলো", "ক্যালকুলেটর খুলুন"],
     "browser": ["ব্রাউজার খোলো", "ব্রাউজার খুলুন"],
+    "stop": ["থামো", "থামুন", "স্টপ", "শোনা বন্ধ করো", "শোনা বন্ধ করুন"],
     "listening": "শুনছি",
     "working": "কাজ চলছে",
     "done": "হয়েছে"
@@ -64,6 +70,7 @@
     "up": "Desplaça’t cap amunt",
     "calculator": "Obre la calculadora",
     "browser": "Obre el navegador",
+    "stop": ["Para", "Atura’t", "Atura't"],
     "listening": "Escoltant",
     "working": "En curs",
     "done": "Fet"
@@ -73,6 +80,7 @@
     "up": ["Přejdi nahoru", "Posuň stránku nahoru"],
     "calculator": "Otevři kalkulačku",
     "browser": "Otevři prohlížeč",
+    "stop": ["Zastav", "Přestaň"],
     "listening": "Poslouchám",
     "working": "Pracuji",
     "done": "Hotovo"
@@ -82,6 +90,7 @@
     "up": "Rul op",
     "calculator": "Åbn lommeregneren",
     "browser": "Åbn browseren",
+    "stop": "Stop",
     "listening": "Lytter",
     "working": "Arbejder",
     "done": "Færdig"
@@ -91,6 +100,7 @@
     "up": ["Scrolle nach oben", "Scroll nach oben", "Nach oben scrollen"],
     "calculator": ["Öffne den Taschenrechner", "Rechner öffnen"],
     "browser": ["Öffne den Browser", "Browser öffnen"],
+    "stop": ["Stopp", "Halt"],
     "listening": "Hört zu",
     "working": "In Arbeit",
     "done": "Erledigt"
@@ -100,6 +110,7 @@
     "up": ["Κάνε κύλιση προς τα πάνω", "Κύλιση προς τα πάνω"],
     "calculator": "Άνοιξε την αριθμομηχανή",
     "browser": "Άνοιξε το πρόγραμμα περιήγησης",
+    "stop": ["Σταμάτα", "Σταματήστε", "Στοπ"],
     "listening": "Ακούω",
     "working": "Επεξεργασία",
     "done": "Έτοιμο"
@@ -109,6 +120,7 @@
     "up": "Scroll up",
     "calculator": "Open calculator",
     "browser": "Open browser",
+    "stop": ["Stop", "Stop listening"],
     "listening": "Listening",
     "working": "Working",
     "done": "Done"
@@ -132,6 +144,7 @@
     ],
     "calculator": "Abre la calculadora",
     "browser": "Abre el navegador",
+    "stop": ["Para", "Detente"],
     "listening": "Escuchando",
     "working": "En curso",
     "done": "Listo"
@@ -141,6 +154,7 @@
     "up": "Keri üles",
     "calculator": "Ava kalkulaator",
     "browser": "Ava brauser",
+    "stop": ["Peatu", "Lõpeta"],
     "listening": "Kuulan",
     "working": "Töötan",
     "done": "Valmis"
@@ -150,6 +164,7 @@
     "up": ["به بالا برو", "به بالا پیمایش کن", "به بالا اسکرول کن"],
     "calculator": ["ماشین حساب را باز کن", "ماشین‌حساب را باز کن"],
     "browser": "مرورگر را باز کن",
+    "stop": ["ایست", "بس کن"],
     "listening": "در حال شنیدن",
     "working": "در حال اجرا",
     "done": "انجام شد"
@@ -159,6 +174,7 @@
     "up": "Vieritä ylös",
     "calculator": "Avaa laskin",
     "browser": "Avaa selain",
+    "stop": "Lopeta",
     "listening": "Kuunnellaan",
     "working": "Käsitellään",
     "done": "Valmis"
@@ -168,6 +184,7 @@
     "up": "Mag-scroll pataas",
     "calculator": "Buksan ang calculator",
     "browser": "Buksan ang browser",
+    "stop": ["Hinto", "Tigil"],
     "listening": "Nakikinig",
     "working": "Ginagawa",
     "done": "Tapos na"
@@ -185,6 +202,7 @@
     ],
     "calculator": "Ouvre la calculatrice",
     "browser": "Ouvre le navigateur",
+    "stop": ["Arrête", "Arrêtez"],
     "listening": "À l’écoute",
     "working": "En cours",
     "done": "Terminé"
@@ -194,6 +212,7 @@
     "up": "ઉપર સ્ક્રોલ કરો",
     "calculator": "કેલ્ક્યુલેટર ખોલો",
     "browser": "બ્રાઉઝર ખોલો",
+    "stop": ["થોભો", "અટકો"],
     "listening": "સાંભળું છું",
     "working": "કામ ચાલુ છે",
     "done": "થઈ ગયું"
@@ -203,6 +222,7 @@
     "up": "Gungura sama",
     "calculator": ["Buɗe kalkuleta", "Bude kalkuleta"],
     "browser": "Buɗe burauza",
+    "stop": ["Tsaya", "Dakata", "Daina"],
     "listening": "Ina sauraro",
     "working": "Ana aiki",
     "done": "An gama"
@@ -212,6 +232,7 @@
     "up": "גלול למעלה",
     "calculator": "פתח את המחשבון",
     "browser": "פתח את הדפדפן",
+    "stop": ["עצור", "תעצור", "תפסיק"],
     "listening": "מקשיב",
     "working": "בביצוע",
     "done": "בוצע"
@@ -221,6 +242,7 @@
     "up": ["ऊपर स्क्रॉल करो", "ऊपर स्क्रॉल करें", "ऊपर स्क्रोल करो"],
     "calculator": ["कैलकुलेटर खोलो", "कैलकुलेटर खोलें", "कैलकुलेटर खोल दो"],
     "browser": ["ब्राउज़र खोलो", "ब्राउजर खोलो", "ब्राउज़र खोलें"],
+    "stop": ["रुको", "रुकिए", "रुक जाओ", "स्टॉप"],
     "listening": "सुन रहा हूँ",
     "working": "काम जारी है",
     "done": "हो गया"
@@ -230,6 +252,7 @@
     "up": "Pomakni se gore",
     "calculator": "Otvori kalkulator",
     "browser": "Otvori preglednik",
+    "stop": ["Stani", "Prestani"],
     "listening": "Slušam",
     "working": "Radim",
     "done": "Gotovo"
@@ -239,6 +262,7 @@
     "up": ["Görgess felfelé", "Görgess fel"],
     "calculator": "Nyisd meg a számológépet",
     "browser": "Nyisd meg a böngészőt",
+    "stop": ["Állj", "Állj meg", "Hagyd abba"],
     "listening": "Figyelek",
     "working": "Dolgozom",
     "done": "Kész"
@@ -248,6 +272,7 @@
     "up": ["Gulir ke atas", "Gulir naik"],
     "calculator": "Buka kalkulator",
     "browser": ["Buka peramban", "Buka browser"],
+    "stop": "Berhenti",
     "listening": "Mendengarkan",
     "working": "Memproses",
     "done": "Selesai"
@@ -257,6 +282,7 @@
     "up": "Pịgharịa gaa n’elu",
     "calculator": "Mepee kalkuleto",
     "browser": "Mepee ihe nchọgharị",
+    "stop": "Kwụsị",
     "listening": "Ana m ege ntị",
     "working": "Ana arụ ọrụ",
     "done": "Emechara"
@@ -266,6 +292,7 @@
     "up": ["Scorri in alto", "Scorri verso l’alto", "Scorri su"],
     "calculator": "Apri la calcolatrice",
     "browser": "Apri il browser",
+    "stop": ["Fermati", "Ferma"],
     "listening": "In ascolto",
     "working": "In corso",
     "done": "Fatto"
@@ -275,6 +302,7 @@
     "up": ["上にスクロール", "上にスクロールして", "上へスクロールして"],
     "calculator": ["電卓を開いて", "電卓を開く", "電卓を開いてください"],
     "browser": ["ブラウザを開いて", "ブラウザーを開いて"],
+    "stop": ["ストップ", "止まって", "止めて"],
     "listening": "聞き取り中",
     "working": "処理中",
     "done": "完了"
@@ -284,6 +312,7 @@
     "up": "Жоғары айналдыр",
     "calculator": "Калькуляторды аш",
     "browser": "Браузерді аш",
+    "stop": "Тоқта",
     "listening": "Тыңдап тұрмын",
     "working": "Орындалуда",
     "done": "Дайын"
@@ -293,6 +322,7 @@
     "up": "ಮೇಲೆ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ",
     "calculator": "ಕ್ಯಾಲ್ಕುಲೇಟರ್ ತೆರೆಯಿರಿ",
     "browser": "ಬ್ರೌಸರ್ ತೆರೆಯಿರಿ",
+    "stop": ["ನಿಲ್ಲಿಸಿ", "ನಿಲ್ಲಿಸು"],
     "listening": "ಕೇಳುತ್ತಿದ್ದೇನೆ",
     "working": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ",
     "done": "ಮುಗಿದಿದೆ"
@@ -302,6 +332,7 @@
     "up": ["위로 스크롤", "위로 스크롤해 줘", "위로 스크롤해줘"],
     "calculator": ["계산기 열어 줘", "계산기 열어줘", "계산기를 열어줘"],
     "browser": ["브라우저 열어 줘", "브라우저 열어줘"],
+    "stop": ["중지", "듣기 중지"],
     "listening": "듣는 중",
     "working": "작업 중",
     "done": "완료"
@@ -311,6 +342,7 @@
     "up": "Slink aukštyn",
     "calculator": "Atidaryk skaičiuotuvą",
     "browser": "Atidaryk naršyklę",
+    "stop": ["Sustok", "Stok", "Nustok"],
     "listening": "Klausau",
     "working": "Vykdoma",
     "done": "Atlikta"
@@ -320,6 +352,7 @@
     "up": "Ritini uz augšu",
     "calculator": "Atver kalkulatoru",
     "browser": "Atver pārlūku",
+    "stop": ["Apstājies", "Beidz"],
     "listening": "Klausos",
     "working": "Strādāju",
     "done": "Gatavs"
@@ -329,6 +362,7 @@
     "up": "Ahodino miakatra",
     "calculator": "Sokafy ny milina fanaovana kajy",
     "browser": "Sokafy ny navigateur",
+    "stop": "Mijanona",
     "listening": "Mihaino",
     "working": "Miasa",
     "done": "Vita"
@@ -338,6 +372,7 @@
     "up": "മുകളിലേക്ക് സ്ക്രോൾ ചെയ്യൂ",
     "calculator": "കാൽക്കുലേറ്റർ തുറക്കൂ",
     "browser": "ബ്രൗസർ തുറക്കൂ",
+    "stop": ["നിർത്തുക", "നിർത്തൂ"],
     "listening": "കേൾക്കുന്നു",
     "working": "പ്രവർത്തിക്കുന്നു",
     "done": "പൂർത്തിയായി"
@@ -347,6 +382,7 @@
     "up": "वर स्क्रोल करा",
     "calculator": "कॅल्क्युलेटर उघडा",
     "browser": "ब्राउझर उघडा",
+    "stop": ["थांबा", "थांब"],
     "listening": "ऐकत आहे",
     "working": "काम चालू आहे",
     "done": "पूर्ण झाले"
@@ -356,6 +392,7 @@
     "up": "Tatal ke atas",
     "calculator": "Buka kalkulator",
     "browser": "Buka pelayar",
+    "stop": "Berhenti",
     "listening": "Mendengar",
     "working": "Memproses",
     "done": "Selesai"
@@ -365,6 +402,7 @@
     "up": ["Rull opp", "Bla opp"],
     "calculator": "Åpne kalkulatoren",
     "browser": "Åpne nettleseren",
+    "stop": "Stopp",
     "listening": "Lytter",
     "working": "Jobber",
     "done": "Ferdig"
@@ -374,6 +412,7 @@
     "up": "माथि स्क्रोल गर्नुहोस्",
     "calculator": "क्याल्कुलेटर खोल्नुहोस्",
     "browser": "ब्राउजर खोल्नुहोस्",
+    "stop": ["रोक्नुहोस्", "रोकिनुहोस्"],
     "listening": "सुन्दै छु",
     "working": "काम हुँदै छ",
     "done": "पूरा भयो"
@@ -383,6 +422,7 @@
     "up": ["Scroll omhoog", "Scroll naar boven"],
     "calculator": "Open de rekenmachine",
     "browser": "Open de browser",
+    "stop": ["Stop", "Hou op"],
     "listening": "Luistert",
     "working": "Bezig",
     "done": "Klaar"
@@ -392,6 +432,7 @@
     "up": "ਉੱਪਰ ਸਕ੍ਰੋਲ ਕਰੋ",
     "calculator": "ਕੈਲਕੁਲੇਟਰ ਖੋਲ੍ਹੋ",
     "browser": "ਬ੍ਰਾਊਜ਼ਰ ਖੋਲ੍ਹੋ",
+    "stop": ["ਰੁਕੋ", "ਰੁਕ ਜਾਓ"],
     "listening": "ਸੁਣ ਰਿਹਾ ਹਾਂ",
     "working": "ਕੰਮ ਜਾਰੀ ਹੈ",
     "done": "ਹੋ ਗਿਆ"
@@ -401,6 +442,7 @@
     "up": ["Przewiń w górę", "Przewiń stronę w górę"],
     "calculator": "Otwórz kalkulator",
     "browser": "Otwórz przeglądarkę",
+    "stop": ["Zatrzymaj się", "Przestań"],
     "listening": "Słucham",
     "working": "Pracuję",
     "done": "Gotowe"
@@ -410,6 +452,7 @@
     "up": ["Role para cima", "Rola para cima", "Desloca para cima"],
     "calculator": ["Abra a calculadora", "Abre a calculadora"],
     "browser": ["Abra o navegador", "Abre o navegador"],
+    "stop": ["Para", "Pare"],
     "listening": "A ouvir",
     "working": "A processar",
     "done": "Concluído"
@@ -419,6 +462,7 @@
     "up": ["Role para cima", "Rola para cima"],
     "calculator": ["Abra a calculadora", "Abre a calculadora"],
     "browser": ["Abra o navegador", "Abre o navegador"],
+    "stop": ["Para", "Pare"],
     "listening": "Ouvindo",
     "working": "Processando",
     "done": "Pronto"
@@ -428,6 +472,7 @@
     "up": "Derulează în sus",
     "calculator": "Deschide calculatorul",
     "browser": "Deschide browserul",
+    "stop": ["Oprește-te", "Stop"],
     "listening": "Ascult",
     "working": "Lucrez",
     "done": "Gata"
@@ -437,6 +482,7 @@
     "up": ["Прокрути вверх", "Прокрути страницу вверх", "Листай вверх"],
     "calculator": "Открой калькулятор",
     "browser": "Открой браузер",
+    "stop": ["Стоп", "Остановись"],
     "listening": "Слушаю",
     "working": "Выполняю",
     "done": "Готово"
@@ -446,6 +492,7 @@
     "up": "Posuň stránku nahor",
     "calculator": "Otvor kalkulačku",
     "browser": "Otvor prehliadač",
+    "stop": ["Zastav", "Prestaň"],
     "listening": "Počúvam",
     "working": "Pracujem",
     "done": "Hotovo"
@@ -455,6 +502,7 @@
     "up": "Pomakni se navzgor",
     "calculator": "Odpri kalkulator",
     "browser": "Odpri brskalnik",
+    "stop": ["Ustavi se", "Nehaj"],
     "listening": "Poslušam",
     "working": "Delam",
     "done": "Končano"
@@ -464,6 +512,7 @@
     "up": "Kor u rog",
     "calculator": "Fur xisaabiyaha",
     "browser": "Fur biraawsarka",
+    "stop": ["Jooji", "Joogso"],
     "listening": "Waan dhegeysanayaa",
     "working": "Waa socotaa",
     "done": "Waa la dhammeeyay"
@@ -473,6 +522,7 @@
     "up": "Помери се нагоре",
     "calculator": "Отвори калкулатор",
     "browser": "Отвори прегледач",
+    "stop": ["Стани", "Престани"],
     "listening": "Слушам",
     "working": "Радим",
     "done": "Готово"
@@ -482,6 +532,7 @@
     "up": "Pomeri se nagore",
     "calculator": "Otvori kalkulator",
     "browser": "Otvori pregledač",
+    "stop": ["Stani", "Prestani"],
     "listening": "Slušam",
     "working": "Radim",
     "done": "Gotovo"
@@ -491,6 +542,7 @@
     "up": ["Rulla uppåt", "Skrolla upp"],
     "calculator": "Öppna miniräknaren",
     "browser": "Öppna webbläsaren",
+    "stop": "Stopp",
     "listening": "Lyssnar",
     "working": "Arbetar",
     "done": "Klart"
@@ -500,6 +552,7 @@
     "up": ["Sogeza juu", "Sogeza ukurasa juu"],
     "calculator": "Fungua kikokotoo",
     "browser": "Fungua kivinjari",
+    "stop": "Simama",
     "listening": "Ninasikiliza",
     "working": "Ninafanya kazi",
     "done": "Imekamilika"
@@ -509,6 +562,7 @@
     "up": ["மேலே உருட்டு", "மேலே ஸ்க்ரோல் செய்"],
     "calculator": "கணிப்பானைத் திற",
     "browser": "உலாவியைத் திற",
+    "stop": ["நிறுத்து", "நிறுத்துங்கள்", "நில்"],
     "listening": "கேட்கிறேன்",
     "working": "செயல்படுகிறது",
     "done": "முடிந்தது"
@@ -518,6 +572,7 @@
     "up": "పైకి స్క్రోల్ చేయి",
     "calculator": "కాలిక్యులేటర్ తెరువు",
     "browser": "బ్రౌజర్ తెరువు",
+    "stop": ["ఆపు", "ఆపండి", "ఆగు", "ఆగండి"],
     "listening": "వింటున్నాను",
     "working": "పని జరుగుతోంది",
     "done": "పూర్తయింది"
@@ -527,6 +582,7 @@
     "up": ["เลื่อนขึ้น", "เลื่อนหน้าขึ้น"],
     "calculator": "เปิดเครื่องคิดเลข",
     "browser": "เปิดเบราว์เซอร์",
+    "stop": "หยุด",
     "listening": "กำลังฟัง",
     "working": "กำลังทำงาน",
     "done": "เสร็จแล้ว"
@@ -536,6 +592,7 @@
     "up": ["Yukarı kaydır", "Yukarıya kaydır"],
     "calculator": "Hesap makinesini aç",
     "browser": "Tarayıcıyı aç",
+    "stop": "Dur",
     "listening": "Dinliyor",
     "working": "Çalışıyor",
     "done": "Tamamlandı"
@@ -545,6 +602,7 @@
     "up": ["Прокрути вгору", "Прокрути сторінку вгору"],
     "calculator": "Відкрий калькулятор",
     "browser": "Відкрий браузер",
+    "stop": ["Стоп", "Зупинись"],
     "listening": "Слухаю",
     "working": "Виконую",
     "done": "Готово"
@@ -554,6 +612,7 @@
     "up": ["اوپر اسکرول کرو", "اوپر سکرول کریں"],
     "calculator": "کیلکولیٹر کھولو",
     "browser": "براؤزر کھولو",
+    "stop": ["رکو", "رک جاؤ"],
     "listening": "سن رہا ہوں",
     "working": "کام جاری ہے",
     "done": "مکمل"
@@ -563,6 +622,7 @@
     "up": "Yuqoriga aylantir",
     "calculator": "Kalkulyatorni och",
     "browser": "Brauzerni och",
+    "stop": ["Toʻxta", "To‘xta", "To'xta"],
     "listening": "Tinglayapman",
     "working": "Bajarilmoqda",
     "done": "Tayyor"
@@ -572,6 +632,7 @@
     "up": ["Cuộn lên", "Cuộn trang lên"],
     "calculator": "Mở máy tính",
     "browser": "Mở trình duyệt",
+    "stop": "Dừng lại",
     "listening": "Đang nghe",
     "working": "Đang xử lý",
     "done": "Xong"
@@ -581,6 +642,7 @@
     "up": "Skrolela phezulu",
     "calculator": "Vula isixhobo sokubala",
     "browser": "Vula ibhrawuza",
+    "stop": ["Yima", "Misa"],
     "listening": "Ndimamele",
     "working": "Kuyasetyenzwa",
     "done": "Kugqityiwe"
@@ -590,6 +652,7 @@
     "up": ["Yi lọ sí òkè", "Yi lọ si oke"],
     "calculator": "Ṣí ẹ̀rọ ìṣirò",
     "browser": "Ṣí aṣàwákiri",
+    "stop": ["Dúró", "Duro nbẹ"],
     "listening": "Mo ń gbọ́",
     "working": "Mo ń ṣiṣẹ́",
     "done": "Ó ti parí"
@@ -599,6 +662,7 @@
     "up": ["向上碌", "碌上去"],
     "calculator": ["打開計數機", "開計數機"],
     "browser": "打開瀏覽器",
+    "stop": ["停", "停低"],
     "listening": "聆聽中",
     "working": "處理中",
     "done": "完成"
@@ -624,6 +688,7 @@
     ],
     "calculator": ["打开计算器", "打開計算器", "打開計算機"],
     "browser": ["打开浏览器", "打開瀏覽器"],
+    "stop": ["停止", "停止聆听"],
     "listening": "正在聆听",
     "working": "正在处理",
     "done": "完成"
@@ -633,6 +698,7 @@
     "up": ["向上捲動", "向上滾動", "往上捲動"],
     "calculator": ["打開計算機", "打開計算器", "開啟計算機", "打开计算器"],
     "browser": ["打開瀏覽器", "開啟瀏覽器"],
+    "stop": ["停止", "停止聆聽"],
     "listening": "正在聆聽",
     "working": "正在處理",
     "done": "完成"
@@ -642,6 +708,7 @@
     "up": "Skrolela phezulu",
     "calculator": "Vula isibali",
     "browser": "Vula isiphequluli",
+    "stop": "Yima",
     "listening": "Ngilalele",
     "working": "Kuyasetshenzwa",
     "done": "Kuqediwe"

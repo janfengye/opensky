@@ -132,9 +132,10 @@ function normalizeShortcut(value) {
 }
 
 // Workflows also accept these prefixes but their values are case-sensitive.
+// Whisper can write the greeting as a sentence, such as “Hey Opensky. Scroll down.”
 function withoutCommandPrefix(input) {
   return input
-    .replace(/^(?:hey,?\s+)?open\s*sky,?\s+/i, "")
+    .replace(/^(?:hey,?\s+)?open\s*sky[,.!]?\s+/i, "")
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
@@ -296,6 +297,11 @@ const actions = [
 const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
+// An AI that never finishes would click and cost money forever. Each request
+// gets this many rounds. Then the person decides if it should go on.
+const maxRounds = 20;
+const longPause =
+  "Paused · This is taking a while. Check the screen, then carry on if it’s going well.";
 const tool = {
   type: "function",
   name: "desktop",
@@ -558,4 +564,6 @@ module.exports = {
   validateModel,
   tool,
   maxSteps,
+  maxRounds,
+  longPause,
 };

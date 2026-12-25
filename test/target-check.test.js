@@ -211,10 +211,10 @@ test("only the click on Allow is free while a question is open", async () => {
     });
     return desk.look().then(() => desk.guard.before(type, fine));
   };
-  await ask(1, "click");
+  await ask(1, { clicks: 1 });
   await ask(0, true);
   // One more click than the one on Allow, or a click and then the keys.
-  await assert.rejects(ask(2, "click"), /target changed/);
+  await assert.rejects(ask(2, { clicks: 1 }), /target changed/);
   await assert.rejects(ask(1, true), /target changed/);
   // So can a shortcut, such as the one for the next chat.
   const press = (strokes, answer) => {
@@ -222,16 +222,19 @@ test("only the click on Allow is free while a question is open", async () => {
       time: { review: true },
       approve: (desk) => {
         desk.strokes += strokes;
-        if (answer === "click") desk.clicks++;
+        desk.clicks += answer.clicks ?? 0;
         desk.draw("video", 90);
         return answer;
       },
     });
     return desk.look().then(() => desk.guard.before(type, fine));
   };
-  await press(1, "keys");
-  await assert.rejects(press(2, "keys"), /target changed/);
-  await assert.rejects(press(1, "click"), /target changed/);
+  await press(1, { strokes: 1 });
+  // The keys also turn the pages of a long text.
+  await press(3, { strokes: 3 });
+  await press(2, { strokes: 2, clicks: 1 });
+  await assert.rejects(press(2, { strokes: 1 }), /target changed/);
+  await assert.rejects(press(1, { clicks: 1 }), /target changed/);
   await assert.rejects(press(1, true), /target changed/);
   // Nobody counted, such as on Linux. Then the whole window has to match.
   await assert.rejects(ask(null, true), /target changed/);
@@ -1050,6 +1053,37 @@ test("a click whose target changed while the AI was thinking is decided again", 
   const error = await desk.guard.recheck(before, click).catch((e) => e);
   assert.match(await desk.guard.lookAgain(error, [type]), /first step ran/);
 });
+test("a window that came forward can show more around an ordinary click", async () => {
+  // The other window covered this until now, 40 units beside the pointer.
+  places.uncovered = box(760, 380, 80, 160);
+  places.button = box(705, 440, 30, 20);
+  const other = { window: "editor", frame: places.browser, field: null };
+  const run = async (step, uncover) => {
+    const desk = desktop({ focus: other });
+    await desk.look();
+    const before = await desk.guard.before(step, fine);
+    desk.focus = { window: "browser", frame: places.browser, field: null };
+    desk.draw(uncover, 60);
+    const error = await desk.guard.cameForward(before, step).then(
+      () => null,
+      (error) => error,
+    );
+    return { desk, error };
+  };
+  const ordinary = { ...click, effect: "none" };
+  assert.equal((await run(ordinary, "uncovered")).error, null);
+  // What's right at the pointer has to stay the same. A mistake that would cost
+  // something needs everything around it as well.
+  for (const [step, uncover] of [
+    [ordinary, "button"],
+    [{ ...click, effect: "send" }, "uncovered"],
+  ]) {
+    const { desk, error } = await run(step, uncover);
+    assert.match(error.message, changed);
+    // Opensky changed windows itself, so the AI can look at this one again.
+    assert.match(await desk.guard.lookAgain(error), /was not sent.*Inspect/);
+  }
+});
 test("typing is decided again after something else appeared", async () => {
   const window = { window: "browser", frame: places.browser, field: null };
   for (const [focus, place] of [
@@ -1093,6 +1127,21 @@ test("a shortcut has no text box to click, so the AI hears what else works", asy
   const said = await skip(desk, { action: "press", text: "ctrl+s" }, []);
   assert.match(said, /visible button instead of the keys/);
   assert.doesNotMatch(said, /text belongs/);
+});
+test("an AI that sends one step at a time isn't asked for two", async () => {
+  for (const step of [type, enter])
+    for (const alone of [true, false]) {
+      const desk = desktop({ focus: null });
+      desk.clicks = desk.strokes = null;
+      desk.quiet = () => true;
+      desk.guard.oneStep = () => alone;
+      await desk.look();
+      desk.draw("clock", 60);
+      const said = await skip(desk, step);
+      assert.match(said, /click the box.*first/i);
+      assert.equal(/in the same call/.test(said), !alone);
+      assert.equal(/after that\./.test(said), alone);
+    }
 });
 test("text doesn't follow a click that wasn't sent", async () => {
   const desk = desktop();

@@ -59,8 +59,8 @@ function entries({
 
 // Where Opensky lives: the menu bar or tray, the Dock or taskbar, or both.
 class Presence {
-  constructor({ state, choose, open, tr }) {
-    Object.assign(this, { state, choose, open, tr });
+  constructor({ state, choose, tr }) {
+    Object.assign(this, { state, choose, tr });
     this.tip = "Opensky";
     ipcMain.on("menu:size", (event, height) => {
       if (event.sender !== this.menu?.webContents) return;
@@ -78,6 +78,10 @@ class Presence {
   pick(id) {
     // Only what the menu offered. A page can't ask for anything else.
     if (entries(this.state()).some((item) => item.id === id)) this.choose(id);
+  }
+  // A click on the icon does the same as “Ask Opensky” in the menu.
+  open() {
+    this.choose("show");
   }
   template() {
     return entries(this.state()).map((item) =>
@@ -209,6 +213,9 @@ class Presence {
     if (this.menu?.isVisible()) return this.menu.hide();
     // A click on the icon can also hide this menu. A replacement still opens.
     if (this.menu && Date.now() - (this.hidden || 0) < 250) return;
+    // Windows closes the panel with the hidden icons before the menu is ready.
+    // Then it no longer says where the icon is, but the click was there.
+    this.clicked = win ? screen.getCursorScreenPoint() : null;
     if (!this.menu) this.createMenu();
     const menu = this.menu;
     const show = () => {
@@ -269,11 +276,15 @@ class Presence {
   }
   place(height) {
     if (!this.menu || !this.tray) return;
-    this.menu.setBounds(
-      beside(this.tray.getBounds(), { width, height }, (point) =>
-        screen.getDisplayNearestPoint(point),
-      ),
+    let icon = this.tray.getBounds();
+    if (this.clicked && !(icon.width > 0 && icon.height > 0))
+      icon = { ...this.clicked, width: 0, height: 0 };
+    const place = beside(icon, { width, height }, (point) =>
+      screen.getDisplayNearestPoint(point),
     );
+    this.menu.setBounds(place);
+    // Between displays with another scale, Windows sizes it for the old one.
+    if (win) this.menu.setBounds(place);
     this.menu.show();
     this.menu.focus();
   }

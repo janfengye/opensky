@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { PassThrough } = require("node:stream");
 const { setTimeout: delay } = require("node:timers/promises");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const { once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -32,6 +32,31 @@ test("the CLI and every model client load without Electron", () => {
   for (const id of Object.keys(providers))
     assert.equal(typeof providers[id].Client(), "function", id);
   assert.deepEqual(loaded, []);
+});
+
+test("the CLI connects like the app does", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-connect-"));
+  const probe = path.join(folder, "probe.js");
+  fs.writeFileSync(
+    probe,
+    `const tls = require("node:tls"), net = require("node:net");
+net.setDefaultAutoSelectFamilyAttemptTimeout(250);
+let used;
+tls.getCACertificates = (name) => [name];
+tls.setDefaultCACertificates = (list) => (used = list);
+process.on("exit", () => console.error(JSON.stringify([
+  net.getDefaultAutoSelectFamilyAttemptTimeout(), used])));`,
+  );
+  const { stderr } = spawnSync(
+    process.execPath,
+    ["-r", probe, require.resolve("../bin/opensky-cli"), "--help"],
+    { encoding: "utf8", timeout: 15_000 },
+  );
+  fs.rmSync(folder, { recursive: true });
+  assert.deepEqual(JSON.parse(stderr.trim().split("\n").at(-1)), [
+    1000,
+    ["default", "system"],
+  ]);
 });
 
 test("arguments become options and one request", () => {

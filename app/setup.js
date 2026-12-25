@@ -424,7 +424,7 @@ const screens = {
     );
     const bar = h("i");
     const progress = h(".prog", { hidden: true }, bar);
-    const next = primary(tr("Continue"), after, { disabled: true });
+    const next = primary(tr("Use ChatGPT"), null, { disabled: true });
     show(
       copy(
         tr("Connecting ChatGPT"),
@@ -461,17 +461,33 @@ const screens = {
           .find(Boolean) || models[0];
       if (!best)
         throw Error("Your plan has no model that can see the screen yet.");
-      prefs = await sky.invoke("connect", {
-        connection: "chatgpt",
-        model: best.id,
-      });
-      if (!current()) return;
       pick.state("ok", modelName(best.id));
-      view.querySelector("h1").textContent = tr("ChatGPT is connected");
+      view.querySelector("h1").textContent = tr("ChatGPT is ready");
       $("sub").textContent = tr(
         "Opensky picked {model}. You can change it in Settings.",
         { model: modelName(best.id) },
       );
+      next.onclick = async () => {
+        if (!current() || next.disabled) return;
+        next.disabled = true;
+        next.textContent = tr("Checking…");
+        try {
+          const saved = await sky.invoke("connect", {
+            connection: "chatgpt",
+            model: best.id,
+          });
+          if (!current()) return;
+          if (!saved) {
+            next.disabled = false;
+            next.textContent = tr("Use ChatGPT");
+            return;
+          }
+          prefs = saved;
+          after();
+        } catch (error) {
+          if (current()) go("chatgpt", reason(error));
+        }
+      };
       next.disabled = false;
       next.focus();
     } catch (error) {

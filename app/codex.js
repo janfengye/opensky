@@ -20,6 +20,8 @@ const {
   UnsupportedCommand,
   usesReference,
   oneAtATime,
+  maxRounds,
+  longPause,
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
@@ -501,8 +503,8 @@ class Subscription {
       if (id == null || active.seen?.has(id))
         throw Error("Paused · Duplicate tool request.");
       (active.seen ??= new Set()).add(id);
-      if (p.tool !== "desktop" || ++active.rounds > 20)
-        throw Error("Paused. Ask to continue.");
+      if (p.tool !== "desktop") throw Error("Paused. Ask to continue.");
+      if (++active.rounds > maxRounds) throw Error(longPause);
       // Another one is still running, or it was invalid and ends the request.
       if (active.pending) {
         this.server.send({

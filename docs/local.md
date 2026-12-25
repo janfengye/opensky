@@ -2,6 +2,8 @@
 
 **On a Mac or Windows PC, choose Keep it on this Mac or this PC in setup.** Opensky downloads a vision model once, 1.9 GB, and runs it together with the speech recognition that’s already included. There’s nothing else to install, no account, no API key and no charge. After that it works with the internet disconnected.
 
+On Windows the private AI runs on the processor, not the graphics card, so it needs more time than on a Mac. A PC with an ARM processor uses the same download, which includes ARM programs for both. If it seems stuck, type `open Notepad`. That runs without an AI. If it works, wait for the AI’s first answer, because loading the model takes longest.
+
 The rest of this page is for Linux, or for running a model of your own with **Ollama**, [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) or **Rapid-MLX**. Those servers run separately from Opensky. Choose one and connect it with **Connect your own server**.
 
 ## Ollama
@@ -42,7 +44,19 @@ Once you’re listening with Whisper, you can say “Stop” or “Stop listenin
 
 The rest of this section is for Linux, or for running your own speech server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.
 
-I added two optional servers to the [Studio source tree](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md). You can run either from a terminal without installing the Studio desktop app. They’re separate from the Studio 0.6.0 downloads. For the setup scripts you’ll need Node.js 22.18+ or 24, CMake, a C++ toolchain, curl and tar. I tested the builds on Apple silicon. The Windows and Linux helper builds still need testing on those platforms.
+**On Omarchy or Arch Linux**, there’s nothing to build. Install the ready-made package, download the `base` model (148 MB) and start the server:
+
+```sh
+sudo pacman -S whisper-cpp
+curl -L -o ~/ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+whisper-server --port 8178 --model ~/ggml-base.bin
+```
+
+Install the package with `pacman`. If you only unpack it into a folder, `whisper-server` can’t find its parts in `/usr/lib/ggml` and stops with `GGML_ASSERT(device) failed`.
+
+**On other systems**, use the setup below.
+
+I added two optional servers to the [Studio source tree](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md). You can run either from a terminal without installing the Studio desktop app. They’re separate from the Studio 0.6.0 downloads. For the setup scripts you’ll need Node.js 22.18+ or 24, CMake, a C++ toolchain, curl and tar. I tested the builds on Apple silicon, and Whisper on Ubuntu 24.04 and Arch Linux too. The other Windows and Linux builds still need testing.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

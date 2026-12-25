@@ -349,15 +349,13 @@ function createSession({
     // Match before trimming so the built-in type command keeps its payload.
     const step = shortcuts.match(input, language);
     const text = input.trimEnd();
-    // Preserve exact launch shortcuts such as "Browser öffnen", but keep
-    // incomplete browser requests out of an existing conversation too.
-    const launch = step?.action === "open" && step.text === "browser";
     if (desktopCommand(text))
       return settle(request, {
         ok: false,
         message: "Type computer commands in the bar.",
       });
-    if (!launch && browserCommand(text))
+    // Also keeps an incomplete one out of an existing conversation.
+    if (browserCommand(text))
       return settle(request, {
         ok: false,
         message: "Type browser commands in the bar.",

@@ -99,7 +99,7 @@ const korean = {
   "{done} of {total} MB": "{done} / {total}MB",
   "{done} of {total} GB": "{done} / {total}GB",
   Added: "추가됨",
-  "ChatGPT is connected": "ChatGPT가 연결되었습니다",
+  "ChatGPT is ready": "ChatGPT가 준비되었습니다",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky가 {model}을(를) 선택했습니다. 설정에서 바꿀 수 있습니다.",
   "Enough memory": "메모리 충분",
@@ -771,6 +771,8 @@ const korean = {
   "{keys} allows. Esc cancels.": "{keys} 키로 허용하고 Esc 키로 취소합니다.",
   "Waiting for you": "응답을 기다리는 중",
   "Scroll to the end first": "먼저 끝까지 스크롤하세요",
+  "Scroll to the end first, or press {keys}":
+    "먼저 끝까지 스크롤하거나 {keys}을(를) 누르세요",
   "Starting voice…": "음성 인식 시작 중…",
 
   "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
@@ -786,6 +788,11 @@ const korean = {
     "scroll, screenshot, open 또는 label을 사용하세요.",
   "Paused · The target changed. Ask again.":
     "일시 중지 · 대상이 변경되었습니다. 다시 요청하세요.",
+  "Paused. Ask to continue.": "일시 중지됨. 계속하려면 요청하세요.",
+  "Paused a repeated action. Ask to continue.":
+    "반복되는 동작을 일시 중지했습니다. 계속하려면 요청하세요.",
+  "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
+    "일시 중지 · 시간이 오래 걸리고 있습니다. 화면을 확인하고 잘 진행되고 있으면 계속하세요.",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "일시 중지 · GNOME에서 키보드 배열을 확인할 수 없습니다.",
 
@@ -1002,7 +1009,7 @@ const simplifiedChinese = {
   "{done} of {total} MB": "{done} / {total} MB",
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已添加",
-  "ChatGPT is connected": "ChatGPT 已连接",
+  "ChatGPT is ready": "ChatGPT 已就绪",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 选择了 {model}。你可以在设置中更改。",
   "Enough memory": "内存充足",
@@ -1637,6 +1644,7 @@ const simplifiedChinese = {
   "{keys} allows. Esc cancels.": "按 {keys} 允许，按 Esc 取消。",
   "Waiting for you": "等待你的回应",
   "Scroll to the end first": "请先滚动到末尾",
+  "Scroll to the end first, or press {keys}": "请先滚动到末尾，或按 {keys}",
   "Starting voice…": "正在启动语音识别…",
 
   "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
@@ -1650,6 +1658,11 @@ const simplifiedChinese = {
     "请使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暂停 · 目标已改变，请重新发出指令。",
+  "Paused. Ask to continue.": "已暂停。如需继续，请告诉我。",
+  "Paused a repeated action. Ask to continue.":
+    "已暂停重复的操作。如需继续，请告诉我。",
+  "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
+    "已暂停 · 这个任务用时较长。请查看屏幕，如果进展顺利，请选择“继续”。",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "已暂停 · GNOME 无法确认当前的键盘布局。",
 
@@ -1926,7 +1939,7 @@ const traditionalChinese = {
   "{done} of {total} MB": "{done} / {total} MB",
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已加入",
-  "ChatGPT is connected": "ChatGPT 已連接",
+  "ChatGPT is ready": "ChatGPT 已就緒",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 選擇了 {model}。你可以在設定中更改。",
   "Enough memory": "記憶體充足",
@@ -2562,6 +2575,7 @@ const traditionalChinese = {
   "{keys} allows. Esc cancels.": "按 {keys} 允許，按 Esc 取消。",
   "Waiting for you": "正在等你回應",
   "Scroll to the end first": "請先捲動到最後",
+  "Scroll to the end first, or press {keys}": "請先捲動到最後，或按 {keys}",
   "Starting voice…": "正在啟動語音辨識…",
 
   "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
@@ -2575,6 +2589,11 @@ const traditionalChinese = {
     "請使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暫停 · 目標已變更，請重新發出指令。",
+  "Paused. Ask to continue.": "已暫停。如需繼續，請告訴我。",
+  "Paused a repeated action. Ask to continue.":
+    "已暫停重複的操作。如需繼續，請告訴我。",
+  "Paused · This is taking a while. Check the screen, then carry on if it’s going well.":
+    "已暫停 · 這項工作需要較長時間。請查看螢幕，如果進展順利，請選擇「繼續」。",
   "Paused · GNOME couldn’t confirm your keyboard layout.":
     "已暫停 · GNOME 無法確認目前的鍵盤配置。",
 

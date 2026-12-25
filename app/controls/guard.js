@@ -174,10 +174,13 @@ const elsewhereNow = (from, to) =>
 const keys = (step) => step.action === "type" || step.action === "press";
 const kindOf = ({ action, text }) =>
   action === "press" ? "press " + String(text).trim().toLowerCase() : action;
-const clickFirst = (step) =>
+// The AI on this computer can only send one step at a time.
+const clickFirst = (step, oneStep) =>
   step.action === "press"
-    ? "Which window has the keyboard is not known now, even if one looks active. Use a visible button instead of the keys, or click the box they are for first, in the same call."
-    : "Which box has the keyboard is not known now, even if one looks selected. Click the box where the text belongs first, in the same call as the text.";
+    ? "Which window has the keyboard is not known now, even if one looks active. Use a visible button instead of the keys, or click the box they are for first" +
+      (oneStep ? ". Press them after that." : ", in the same call.")
+    : "Which box has the keyboard is not known now, even if one looks selected. Click the box where the text belongs first" +
+      (oneStep ? ". Type after that." : ", in the same call as the text.");
 
 class Guard {
   constructor({
@@ -199,6 +202,7 @@ class Guard {
     strokes = () => null,
     inFront = () => null,
     multiple = () => false,
+    oneStep = () => false,
     area = bounds,
     windowFrame,
     windowAt,
@@ -224,6 +228,7 @@ class Guard {
       strokes,
       inFront,
       multiple,
+      oneStep,
       area,
       windowFrame,
       windowAt,
@@ -796,7 +801,7 @@ class Guard {
     const app = review && !background ? this.front() : null;
     const kind = review ? cost(step, { item, app }) : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
-    // it changes nothing else.
+    // it changes nothing else. A long text takes a few presses.
     let allowed;
     if (review && (requireReview || this.asks(step, item, kind))) {
       const typed = this.typed;
@@ -855,11 +860,11 @@ class Guard {
         }
         signal.throwIfAborted();
         // Where nobody counts, such as on Linux, it may have happened.
-        const did = (what, own) =>
+        const did = (what) =>
           at?.[what] == null ||
           seen[what] == null ||
-          at[what] - seen[what] > +(allowed === own);
-        const touched = did("clicks", "click") || did("strokes", "keys");
+          at[what] - seen[what] > (allowed?.[what] ?? 0);
+        const touched = did("clicks") || did("strokes");
         area = keyArea(seen, at, touched);
         if (area === false) stale();
         // They can go on to another box that looks the same. If the app doesn't
@@ -1176,7 +1181,7 @@ class Guard {
     return [
       count && `Only the first ${count > 1 ? count + " steps" : "step"} ran.`,
       "The screen changed before the next step, so it was not sent. Remaining actions were skipped. Inspect the new image and decide again.",
-      this.unplaced && clickFirst(step),
+      this.unplaced && clickFirst(step, this.oneStep()),
       count &&
         `${this.unplaced ? "Apart from that click, do" : "Do"} not repeat a step that ran.`,
     ]
@@ -1206,7 +1211,23 @@ class Guard {
         throw Error("Paused · You took control");
     };
   }
-  async recheck(before, step) {
+  // Opensky just brought the window at this place forward. That can uncover more
+  // of it, so an ordinary click compares only what's right at the pointer. If
+  // that changed as well, the AI can look again: this window is in use now.
+  async cameForward(before, step) {
+    const focus = await this.focused();
+    this.signal.throwIfAborted();
+    if (this.observation) this.observation.focus = focus;
+    let area = null;
+    if (before.place?.ordinary && step.x != null) {
+      const { width, height } = this.bounds();
+      const w = (40 * 1000) / width,
+        h = (24 * 1000) / height;
+      area = { x: step.x - w / 2, y: step.y - h / 2, w, h };
+    }
+    await this.recheck({ ...before, focus: null }, step, area);
+  }
+  async recheck(before, step, area) {
     const { target, frame, unanswered } = before;
     const { signal } = this;
     if (before.verify) await before.verify();
@@ -1233,7 +1254,7 @@ class Guard {
     const now = await this.read();
     signal.throwIfAborted();
     if (
-      !this.patchMatches(frame, now, step) &&
+      !this.patchMatches(frame, now, step, area) &&
       !(await this.lively(before, step, now))
     ) {
       if (same === "late") stale();
@@ -1395,6 +1416,15 @@ class Guard {
       target?.control?.role === "tab" &&
       target.control.state === false;
     const turned = () => !this.patchMatches(earlier, frame, { action: "wait" });
+    // Keys can take a moment to show, such as the first shortcut after an app
+    // starts. Giving up too early would drop the steps that come after them.
+    // Where nobody counts the person's clicks, a late change could be theirs.
+    const late =
+      same &&
+      !!following &&
+      ["press", "type"].includes(step.action) &&
+      !field &&
+      hand?.clicks != null;
     let at = null,
       waiting = false;
     if (
@@ -1402,7 +1432,7 @@ class Guard {
       (looking ||
         scrolling ||
         field ||
-        (local ? arrived || !same : opening || (!same && compared)))
+        (local ? arrived || !same : opening || late || (!same && compared)))
     ) {
       const before = opening ? await observation.focus : null;
       // An app can take seconds to open the first time. What follows is for it,
@@ -1425,7 +1455,9 @@ class Guard {
           ? [6, 1200]
           : looking
             ? [5, 1000]
-            : [4, 800];
+            : late
+              ? [7, 900]
+              : [4, 800];
       const until = performance.now() + limit;
       signal.throwIfAborted();
       at = await this.focused();
@@ -1462,7 +1494,7 @@ class Guard {
         quiet = calm ? quiet + 1 : 0;
         const done = looking
           ? moved || i > 2
-          : !early && ((!same && !waiting) || i > (opening ? 4 : 1));
+          : !early && ((!same && !waiting) || i > (opening || late ? 4 : 1));
         if (!switchingTab && done && quiet >= (opening || looking ? 2 : 1))
           break;
         if (performance.now() >= until + (early ? patience : 0)) break;
@@ -1622,7 +1654,9 @@ class Guard {
       return (
         elsewhere +
         " Remaining actions were skipped." +
-        (pressed && this.unplaced ? " " + clickFirst(hand.keys) : "")
+        (pressed && this.unplaced
+          ? " " + clickFirst(hand.keys, this.oneStep())
+          : "")
       );
     if (unconfirmed)
       return (

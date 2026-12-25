@@ -2,6 +2,8 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter, once } = require("node:events");
 const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const { PassThrough } = require("node:stream");
 const { spawn, spawnSync } = require("node:child_process");
 const {
@@ -400,6 +402,60 @@ test(
     assert.deepEqual(ask('{"self":0,"at":{"x":1,"y":1}}\n'), [1, '"ready"']);
     assert.deepEqual(ask("not a request\n"), [1, ""]);
     assert.deepEqual(ask(""), [0, ""]);
+  },
+);
+
+// Only its small parts that need no window, called from another program.
+test(
+  "the Windows helper refuses impossible places",
+  { skip: process.platform !== "win32" },
+  (t) => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-helper-"));
+    t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+    const at = (name) => path.join(folder, name);
+    fs.copyFileSync(helper, at("opensky-controls.exe"));
+    fs.writeFileSync(
+      at("check.cs"),
+      `using System;
+using System.Windows;
+static class Check {
+  static void Main() {
+    foreach (var box in new[] {
+      new Rect(-279.5, 50, 101, 37), Rect.Empty, new Rect(0, 0, 0.5, 9),
+      new Rect(double.NaN, 0, 9, 9), new Rect(0, 0, 9, double.NaN),
+      new Rect(double.NegativeInfinity, 0, 9, 9), new Rect(0, 1e15, 9, 9)
+    }) {
+      var place = Place.From(box);
+      Console.WriteLine(place == null ? "none" : place.x + " " + place.width);
+    }
+  }
+}`,
+    );
+    const net = path.join(
+      process.env.SystemRoot,
+      "Microsoft.NET/Framework64/v4.0.30319",
+    );
+    const built = spawnSync(
+      path.join(net, "csc.exe"),
+      [
+        "/nologo",
+        "/out:" + at("check.exe"),
+        "/reference:" + at("opensky-controls.exe"),
+        "/reference:" + path.join(net, "WPF/WindowsBase.dll"),
+        at("check.cs"),
+      ],
+      { encoding: "utf8", windowsHide: true },
+    );
+    assert.equal(built.status, 0, built.stdout);
+    const { stdout } = spawnSync(at("check.exe"), [], {
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 15_000,
+    });
+    assert.deepEqual(stdout.trim().split(/\r?\n/), [
+      "-279.5 101",
+      ...Array(6).fill("none"),
+    ]);
   },
 );
 

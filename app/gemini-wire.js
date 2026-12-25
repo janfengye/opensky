@@ -11,7 +11,28 @@ function prompt(preferences) {
   );
 }
 
+// What goes with the picture after a step.
+const nextStep =
+  "The screen after that step. Don’t repeat what the result says was sent. If nothing is left to do, answer in one short sentence. Otherwise do the next step.";
+// A spoken request whose answer Google lost. Its words are in the conversation.
+const spokenAgain =
+  "Your answer to what I just said got lost, and nothing was done. This is the screen now. Do what I asked.";
+
 function google(key, model, preferences, tool = baseTool) {
+  // Realtime audio/video streams can be reordered. For a typed command and
+  // after a step, deliver the exact screen and the words together as an
+  // ordered user turn.
+  const turn = (text, data) => ({
+    clientContent: {
+      turns: [
+        {
+          role: "user",
+          parts: [{ inlineData: { mimeType: "image/jpeg", data } }, { text }],
+        },
+      ],
+      turnComplete: true,
+    },
+  });
   return {
     url:
       "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" +
@@ -54,29 +75,14 @@ function google(key, model, preferences, tool = baseTool) {
     image: (data) => ({
       realtimeInput: { video: { mimeType: "image/jpeg", data } },
     }),
-    // Realtime audio/video streams can be reordered. For a typed command,
-    // deliver the exact screen and prompt together as an ordered user turn.
-    text: (text, data) => [
-      {
-        clientContent: {
-          turns: [
-            {
-              role: "user",
-              parts: [
-                { inlineData: { mimeType: "image/jpeg", data } },
-                { text },
-              ],
-            },
-          ],
-          turnComplete: true,
-        },
-      },
-    ],
+    text: (text, data) => [turn(text, data)],
+    // Google shrinks a picture inside of a result to a thumbnail, without
+    // saying so. The next click then misses by far. So the results wait
+    // silently for the picture, which arrives in full as its own turn.
     results: (calls, data, finished = false) => {
-      if (finished) for (const call of calls) call.scheduling = "SILENT";
-      else
-        calls.at(-1).parts = [{ inlineData: { mimeType: "image/jpeg", data } }];
-      return [{ toolResponse: { functionResponses: calls } }];
+      for (const call of calls) call.scheduling = "SILENT";
+      const results = { toolResponse: { functionResponses: calls } };
+      return finished ? [results] : [results, turn(nextStep, data)];
     },
     read(e) {
       const content = e.serverContent;
@@ -195,4 +201,4 @@ function router(key, model, preferences, tool = baseTool) {
     },
   };
 }
-module.exports = { google, router };
+module.exports = { google, router, nextStep, spokenAgain };

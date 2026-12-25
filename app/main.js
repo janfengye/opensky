@@ -86,6 +86,7 @@ const {
   forgetKey,
   codexModels,
   liveModels,
+  sharesNames,
   slots,
   reviewLevel,
   askLess,
@@ -143,6 +144,7 @@ const {
   LastApp,
   settledWindow,
 } = require("./controls/front");
+const { bringForward } = require("./controls/forward-mac");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { clickPatch, pointTarget } = require("./controls/map");
@@ -159,6 +161,7 @@ const {
 } = require("./controls/review");
 const { paste } = require("./paste");
 const { createShare, WorkScreen } = require("./share");
+const { capturesOff } = require("./windows-capture");
 const { Login, LOGIN_FLAG } = require("./login");
 const { trustSystem } = require("./certificates");
 const { followSystemProxy, followProxy } = require("./proxy");
@@ -182,6 +185,9 @@ const tr = (text, values) => translate(locale, text, values);
 let visibility;
 const provider = () =>
   config.provider || availableKey(config, providerEnv) || "chatgpt";
+// The choice may have been saved before this AI stopped getting names.
+const namesShared = () =>
+  config.shareControls === true && sharesNames(provider());
 let auth;
 async function account(login) {
   auth?.close("Sign-in cancelled.");
@@ -547,6 +553,7 @@ const guard = new Guard({
   scope: windowOnly,
   scrollChanged: scrollCheck(nativeImage),
   multiple,
+  oneStep: () => provider() === "here",
   area: sharedArea,
   windowFrame,
   windowAt: () => driver.windowAt?.(guard.signal).catch(() => null),
@@ -586,7 +593,7 @@ const guard = new Guard({
   read: () => media("frame"),
   front: frontApp,
   approve: async (proposal) => {
-    let keyboard = false,
+    let pressed = 0,
       clicked = false,
       touched = false;
     const spoken = await canHearAnswer(proposal.signal);
@@ -621,7 +628,7 @@ const guard = new Guard({
           clicked = allow;
         },
         onShortcut: () => {
-          keyboard = true;
+          pressed++;
         },
       });
       // Only a click in the question moves the keyboard. After a timeout the
@@ -637,14 +644,14 @@ const guard = new Guard({
       // Also when the question couldn't be shown.
       front?.stop();
     }
-    if (allowed && keyboard && driver.waitForApprovalRelease)
+    if (allowed && pressed && driver.waitForApprovalRelease)
       await waitKeys(driver.waitForApprovalRelease, {
         signal: proposal.signal,
       });
     // The click on Allow belongs to the review. Subsequent input still pauses.
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();
-    return allowed && (clicked ? "click" : keyboard ? "keys" : true);
+    return allowed && { clicks: +clicked, strokes: pressed };
   },
   clicks: () => driver.clicks?.(),
   strokes: () => driver.strokes?.(),
@@ -904,9 +911,9 @@ function settings() {
     preferences: config.preferences || "",
     slow: !!config.slow,
     reviewMode: reviewMode(),
-    shareControls: config.shareControls === true,
-    // Only these desktops can name their buttons.
-    controlNames: !driver.hypr && !driver.gnome,
+    shareControls: namesShared(),
+    // Only these desktops can name their buttons, and not every AI gets them.
+    controlNames: !driver.hypr && !driver.gnome && sharesNames(connection),
     pointerMode: pointerMode(config.pointerMode),
     speed: config.speed || "",
     shortcut,
@@ -1301,7 +1308,7 @@ async function testFrame(signal) {
     signal.throwIfAborted();
     return !nativeImage.createFromDataURL(frame).isEmpty();
   } finally {
-    if (token === epoch && !busy && !voice) ui("release");
+    if (token === epoch && !busy && !voice) releaseScreen();
   }
 }
 // Only the bar can request the full report.
@@ -1509,7 +1516,10 @@ function origin() {
 // It opens on the screen in use, unless the person dragged it somewhere.
 async function bringBar() {
   try {
-    const display = (await windowDisplay()) ?? pointerDisplay();
+    // show() has just noted the window. A click on the icon in the taskbar
+    // makes the taskbar the one in front.
+    const display =
+      (await windowDisplay(guard.signal, true)) ?? pointerDisplay();
     const place = layout.open(display.workArea, bar.getBounds());
     if (!place) return;
     bar.setBounds(place);
@@ -1729,6 +1739,16 @@ function clearOverlay() {
     overlay.webContents.send("clear");
   }
 }
+const screenSource = (sources) =>
+  workScreen.source(
+    sources,
+    windows
+      ? (display) =>
+          display.id === screen.getPrimaryDisplay().id
+            ? driver.primaryScreen()
+            : driver.screenNumber(monitorPixels(display))
+      : undefined,
+  );
 const sharing = createShare(async () => {
   if (windowOnly.active) return windowOnly.source();
   const selected = driver.gnome && driver.portal.bounds;
@@ -1737,16 +1757,7 @@ const sharing = createShare(async () => {
     types: ["screen"],
     thumbnailSize: { width: 0, height: 0 },
   });
-  if (!driver.gnome)
-    return workScreen.source(
-      sources,
-      windows
-        ? (display) =>
-            display.id === screen.getPrimaryDisplay().id
-              ? driver.primaryScreen()
-              : driver.screenNumber(monitorPixels(display))
-        : undefined,
-    );
+  if (!driver.gnome) return screenSource(sources);
   return selected === driver.portal.bounds
     ? portalSource(sources, screen.getAllDisplays(), selected)
     : null;
@@ -1761,12 +1772,13 @@ const pointerDisplay = () =>
   screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
 const barDisplay = () => screen.getDisplayMatching(bar.getBounds());
 // Undefined without a window, and null if it's unclear which screen it's on.
-async function windowDisplay(signal = guard.signal) {
+async function windowDisplay(signal = guard.signal, noted = false) {
   let frame;
   if (windows) {
-    const window = bar.isFocused()
-      ? previous
-      : await inFront(() => signal.throwIfAborted());
+    const window =
+      noted || bar.isFocused()
+        ? previous
+        : await inFront(() => signal.throwIfAborted());
     frame = window && driver.frameOf?.(window);
     // Only the desktop and the taskbar say nothing about a display.
     if (
@@ -1851,7 +1863,7 @@ function workOn(display) {
   // An open picture, and anything read from it, is about the other screen.
   guard.moved();
   sharing.end();
-  ui("release");
+  releaseScreen();
   clearOverlay();
   return true;
 }
@@ -1980,7 +1992,7 @@ function finish(message, kind = "done") {
   ui("busy", false);
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
-    ui("release");
+    releaseScreen();
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       live?.close();
@@ -2157,30 +2169,63 @@ async function takeMedia(kind, arg) {
   if (kind !== "frame" && kind !== "zoom") throw Error(unsupported);
   return windowOnly.read(() => captureMedia(kind, arg));
 }
+// Windows 11 26H2 can refuse live video of the screen to an app like this one,
+// even if its settings allow it. Until the screen is released, take a new
+// picture each time instead. Never go around somebody's own choice there.
+const refused =
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
+let stills = false;
+function releaseScreen() {
+  stills = false;
+  ui("release");
+}
+async function still() {
+  const display = shared();
+  const { width, height } = monitorPixels(display);
+  const sources = await desktopCapturer.getSources({
+    types: ["screen"],
+    thumbnailSize: { width, height },
+  });
+  if (shared().id !== display.id) throw Error("Display changed. Ask again.");
+  const img = screenSource(sources)?.thumbnail;
+  if (!img || img.isEmpty()) throw Error(refused);
+  return img;
+}
 async function captureMedia(kind, arg) {
   if (driver.gnome && kind === "record") shared();
-  if (compositor && kind !== "record") {
-    const img = await capture();
-    if (kind === "zoom") return compositorDetail(img, arg);
-    const { width, height } = img.getSize();
-    if (kind === "crop") {
-      const x = Math.floor((width * arg.x) / 1000),
-        y = Math.floor((height * arg.y) / 1000);
-      return img
-        .crop({
-          x,
-          y,
-          width: Math.max(1, Math.floor((width * arg.w) / 1000)),
-          height: Math.max(1, Math.floor((height * arg.h) / 1000)),
-        })
-        .toDataURL();
-    }
-    return jpeg(img);
+  if (kind === "record") return fromStream(kind, arg);
+  if (compositor) return part(await capture(), kind, arg);
+  if (stills) return part(await still(), kind, arg);
+  try {
+    return await fromStream(kind, arg);
+  } catch (error) {
+    if (error.message !== refused || windowOnly.active || capturesOff())
+      throw error;
+    const token = epoch;
+    const img = await still();
+    if (token === epoch) stills = true;
+    return part(img, kind, arg);
   }
+}
+function part(img, kind, arg) {
+  if (kind === "zoom") return compositorDetail(img, arg);
+  if (kind !== "crop") return jpeg(img);
+  const { width, height } = img.getSize();
+  return img
+    .crop({
+      x: Math.floor((width * arg.x) / 1000),
+      y: Math.floor((height * arg.y) / 1000),
+      width: Math.max(1, Math.floor((width * arg.w) / 1000)),
+      height: Math.max(1, Math.floor((height * arg.h) / 1000)),
+    })
+    .toDataURL();
+}
+function fromStream(kind, arg) {
   return new Promise((resolve, reject) => {
     const id = ++requestId;
+    // Don't say that it timed out. That would read like a lost connection.
     const timer = setTimeout(
-      () => requests.get(id)?.(null, "Screen capture timed out."),
+      () => requests.get(id)?.(null, "Opensky couldn’t see the screen."),
       25000,
     );
     requests.set(id, (value, error) => {
@@ -2899,7 +2944,15 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         visibility.park(windows ? screen.screenToDipPoint(at) : at)
       )
         await delay(35);
-      if (a.includes("click") && !localOnly) await guard.recheck(before, s);
+      if (a.includes("click") && !localOnly) {
+        await guard.recheck(before, s);
+        if (mac) {
+          // Nothing comes forward while they are dragging.
+          await pointer.free(before.verify ?? check);
+          if (await bringForward(at, { signal, delay }))
+            await guard.cameForward(before, s);
+        }
+      }
       const send = (place) => {
         checkCapture?.();
         checkDisplay();
@@ -3243,9 +3296,9 @@ function connect() {
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
     },
-    controlRefs: config.shareControls === true,
+    controlRefs: namesShared(),
     observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+      guard.observe(frame, share && namesShared()),
     bind: (frame) =>
       bindScreen(frame, {
         display: left.pictures.includes(frame) ? left.display : shared(),
@@ -3295,7 +3348,7 @@ function connect() {
       const end = () =>
         finish(
           tr(message),
-          acted && message.length <= 48 && !/[\n?]/.test(message)
+          acted && message.length <= 48 && !/[\n?]|^Paused\b/.test(message)
             ? "done"
             : "reply",
         );
@@ -4270,7 +4323,7 @@ else
         refreshSettings();
         presence.refresh();
       });
-    presence = new Presence({ state: presenceState, choose, open: show, tr });
+    presence = new Presence({ state: presenceState, choose, tr });
     applyPresence();
     if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a

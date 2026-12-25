@@ -7,6 +7,7 @@ const { createRequire } = require("node:module");
 const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
+const { longPause } = require("../app/commands");
 
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const ipcMain = new EventEmitter();
@@ -39,6 +40,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       requestSingleInstanceLock: () => false,
       quit() {},
       on() {},
+      getVersion: () => "",
+      getLoginItemSettings: () => ({}),
     },
     globalShortcut: { isRegistered: () => true, unregister() {} },
     screen: {
@@ -57,9 +60,16 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       dipToScreenRect: (_, rect) => rect,
       screenToDipPoint: (point) => point,
     },
-    systemPreferences: { isTrustedAccessibilityClient: () => true },
+    systemPreferences: {
+      isTrustedAccessibilityClient: () => true,
+      getMediaAccessStatus: () => "granted",
+    },
   });
-  stub("../app/updates", { Updates: class {} });
+  stub("../app/updates", {
+    Updates: class {
+      installs() {}
+    },
+  });
   // The fixture uses one unscaled monitor unless it provides native geometry.
   driver.cursorPixels ??= cursor;
   driver.monitorPixels ??= (rect) => rect;
@@ -67,6 +77,10 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   stub("../app/linux", { linux: () => driver });
   stub("../app/controls/platform", {
     platformAccess: () => options.access ?? { close() {} },
+  });
+  // Never raise a real window.
+  stub("../app/controls/forward-mac", {
+    bringForward: options.bringForward ?? (async () => false),
   });
   if (options.approve) {
     stub("../app/controls/review", {
@@ -90,7 +104,11 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     });
     stub("../app/controls/window-mac", options.macSource);
   }
+  const { sharesNames } = require("../app/providers");
   stub("../app/providers", {
+    sharesNames,
+    credentials: () => ({}),
+    listensOnOpen: () => false,
     takeProviderEnvironment: () => ({}),
     availableKey: () => "chatgpt",
     readKey: () => "",
@@ -98,7 +116,11 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     reviewLevel: () => "all",
     slots: {},
   });
+  if (options.capturesOff)
+    stub("../app/windows-capture", { capturesOff: options.capturesOff });
   stub("../app/codex", { Subscription: Client });
+  stub("../app/gemini", { Gemini: Client });
+  stub("../app/minicpm", Client);
   const main = require.resolve("../app/main");
   // A real command must come from the bar's main frame.
   const ends = new EventEmitter();
@@ -109,12 +131,14 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       if (name === "release") options.release?.();
       if (name === "media" && options.media) {
         const frame = options.media(data);
+        if (frame === "no answer") return;
         queueMicrotask(() =>
           ipcMain.emit(
             "result",
             { sender: webContents, senderFrame: webContents.mainFrame },
             data.id,
-            frame,
+            frame?.error ? null : frame,
+            frame?.error,
           ),
         );
       }
@@ -150,7 +174,14 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
         fakeBar.source = ()=>new Promise(resolve=>sharing.answer(resolve));
         fakeBar.act = act;
         fakeBar.observe = (frame)=>guard.observe(frame,true);
-        fakeBar.take = media;
+      }
+      fakeBar.take = media;
+      fakeBar.release = releaseScreen;
+      if (fakeBar.options.config) {
+        config = fakeBar.options.config;
+        guard.observe = async (_, share) => (share ? "names" : "");
+        fakeBar.settings = settings;
+        fakeBar.stepped = () => (acted = true);
       }
       fakeBar.uncertain = () => {
         guard.unverified = true;
@@ -237,6 +268,134 @@ test("a late typed command failure cannot stop its replacement", async (t) => {
   attempts[2].reject(Error("current after restart"));
   await third;
   assert.deepEqual(errors, ["current", "current after restart"]);
+});
+
+test("a screen that doesn’t answer isn’t blamed on the AI or the internet", async (t) => {
+  const { trouble } = require("../app/trouble");
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let asked = 0;
+  const errors = [];
+  class Client {
+    constructor(_, { frame }) {
+      this.frame = frame;
+    }
+    ask() {
+      return this.frame();
+    }
+    fail(message) {
+      errors.push(message);
+    }
+    close() {}
+  }
+  const command = loadCommand(t, Client, {}, () => ({ x: 0, y: 0 }), {
+    media: () => (asked++, "no answer"),
+  });
+  const request = command({}, "Describe this picture");
+  while (!asked) {
+    await tick();
+    t.mock.timers.tick(100);
+  }
+  t.mock.timers.tick(25000);
+  await request;
+  const tr = (words) => words;
+  for (const connection of ["chatgpt", "google", "ollama", "custom"]) {
+    const page = trouble(errors[0], { connection, platform: "darwin", tr });
+    assert.equal(page.id, "other", connection);
+    assert.equal(page.text, "Opensky couldn’t see the screen.");
+    assert.equal(page.right.act, "retry");
+  }
+  command.stop();
+});
+test("AIs that button names don’t help never get them, whatever was saved", async (t) => {
+  for (const [provider, shared] of [
+    ["chatgpt", true],
+    ["routerlive", true],
+    ["gemini", false],
+    ["minicpm", false],
+  ])
+    for (const shareControls of [true, false]) {
+      let client;
+      class Client {
+        constructor(_, callbacks) {
+          client = callbacks;
+        }
+        async ask() {}
+        close() {}
+      }
+      const command = loadCommand(t, Client, {}, () => ({ x: 0, y: 0 }), {
+        config: { provider, shareControls },
+      });
+      await command({}, "Describe this picture");
+      const on = shared && shareControls;
+      assert.equal(client.controlRefs, on, provider);
+      // Opensky still reads them on this computer for its own checks.
+      assert.equal(await client.observe({}), on ? "names" : "", provider);
+      assert.equal(await client.observe({}, false), "", provider);
+      // Settings only offers a switch that does something.
+      const { controlNames, shareControls: shown } = command.bar.settings();
+      assert.deepEqual([controlNames, shown], [shared, on], provider);
+      command.stop();
+    }
+});
+
+test("a request that takes long pauses and carries on where it was", async (t) => {
+  const asked = [];
+  class Client {
+    constructor(_, callbacks) {
+      Object.assign(this, callbacks);
+    }
+    async ask(text) {
+      asked.push(text);
+      this.error(longPause);
+    }
+    close() {}
+    interrupt() {}
+  }
+  const command = loadCommand(t, Client, {}, () => ({ x: 0, y: 0 }));
+  await command({}, "Fill in the list");
+  const { kind, notice } = command.last();
+  assert.equal(kind, "notice");
+  assert.equal(notice.title, "Paused");
+  assert.equal(
+    notice.text,
+    "This is taking a while. Check the screen, then carry on if it’s going well.",
+  );
+  assert.deepEqual(
+    [notice.left, notice.right],
+    [
+      { label: "Stop", act: "dismiss" },
+      { label: "Carry on", act: "carry" },
+    ],
+  );
+  // It mustn't start over. Half of the list is already there.
+  await command.next("carry");
+  assert.match(asked[1], /^Carry on with this request.*Fill in the list$/);
+  command.stop();
+});
+
+test("a pause never looks like a finished request", async (t) => {
+  for (const message of [
+    "Paused. Ask to continue.",
+    "Paused a repeated action. Ask to continue.",
+  ]) {
+    class Client {
+      constructor(_, callbacks) {
+        this.done = callbacks.done;
+      }
+      async ask() {
+        command.bar.stepped();
+        this.done(message);
+      }
+      close() {}
+    }
+    const command = loadCommand(t, Client, {}, () => ({ x: 0, y: 0 }), {
+      config: { provider: "gemini" },
+    });
+    await command({}, "Fill in the list");
+    const { kind, text } = command.last();
+    command.stop();
+    assert.deepEqual([kind, text], ["reply", message]);
+  }
 });
 
 test("only a held Enter waits and takeover prevents dispatch", async (t) => {
@@ -1147,3 +1306,146 @@ test("Windows starts its helper again to choose and check one window", async (t)
   assert.equal(running(), 0);
   assert.equal(submit.bar.selection(), null);
 });
+
+// Windows 11 26H2 refuses live video of the screen to an app like this one.
+function refusal(t, { off = false, empty = false } = {}) {
+  const refused =
+    "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
+  const seen = { live: 0, sizes: [], screens: 1 };
+  const image = (name, width, height) => ({
+    isEmpty: () => empty,
+    getSize: () => ({ width, height }),
+    crop: ({ x, y, width, height }) =>
+      image(name + [x, y, width, height], width, height),
+    resize: ({ width: wide }) => image(name + "<" + wide, wide, wide / 2),
+    toJPEG: () => Buffer.from(name),
+    toDataURL: () => name,
+  });
+  const command = loadCommand(
+    t,
+    class {},
+    {
+      monitorPixels: () => ({ x: 0, y: 0, width: 2000, height: 1000 }),
+      primaryScreen: () => 0,
+    },
+    () => ({ x: 0, y: 0 }),
+    {
+      platform: "win32",
+      capturesOff: () => off,
+      media: () => (seen.live++, seen.answer ?? { error: refused }),
+      desktopCapturer: {
+        async getSources({ types, thumbnailSize }) {
+          assert.deepEqual(types, ["screen"]);
+          seen.sizes.push(thumbnailSize);
+          const { width, height } = thumbnailSize;
+          return [
+            {
+              id: "screen:0:0",
+              display_id: "1",
+              thumbnail: image("still", width, height),
+            },
+          ];
+        },
+      },
+    },
+  );
+  const read = async (kind, arg) => {
+    const got = await command.bar.take(kind, arg);
+    const words = (url) => Buffer.from(url.split(",")[1], "base64").toString();
+    return typeof got === "string"
+      ? got
+      : { ...got, frame: words(got.frame), image: words(got.image) };
+  };
+  return { seen, read, refused, command };
+}
+test("if Windows refuses live video of the screen, Opensky takes single pictures", async (t) => {
+  const { seen, read, command, refused } = refusal(t);
+  // The bar says this only for that.
+  const bar = fs.readFileSync(require.resolve("../app/bar.js"), "utf8");
+  assert(bar.includes(`const refused =\n  "${refused}";`));
+  const jpeg = "data:image/jpeg;base64,";
+  const frame = jpeg + Buffer.from("still<1440").toString("base64");
+  assert.equal(await read("frame"), frame);
+  assert.deepEqual(seen.sizes, [{ width: 2000, height: 1000 }]);
+  // It doesn't ask for live video again before every picture.
+  assert.equal(await read("frame"), frame);
+  assert.equal(
+    await read("crop", { x: 100, y: 200, w: 500, h: 250 }),
+    "still200,200,1000,250",
+  );
+  const { image, region } = await read("zoom", {
+    x: 100,
+    y: 200,
+    w: 500,
+    h: 250,
+  });
+  assert.equal(image, "still200,200,1000,250");
+  assert.deepEqual(region, { x: 100, y: 200, w: 500, h: 250 });
+  assert.equal(seen.live, 1);
+  assert.equal(seen.sizes.length, 4);
+  // A recording needs live video.
+  await assert.rejects(read("record", 5), /couldn’t see the screen/);
+  // The next request tries live video first.
+  command.bar.release();
+  seen.answer = "live";
+  assert.equal(await read("frame"), "live");
+});
+test("single pictures never go around a choice in Windows", async (t) => {
+  const { read, refused, seen } = refusal(t, { off: true });
+  await assert.rejects(read("frame"), { message: refused });
+  assert.equal(seen.sizes.length, 0);
+});
+test("an empty single picture is no picture", async (t) => {
+  const { read, refused } = refusal(t, { empty: true });
+  await assert.rejects(read("frame"), { message: refused });
+});
+test("only a refusal by Windows leads to single pictures", async (t) => {
+  const { read, seen } = refusal(t);
+  seen.answer = { error: "Cancelled" };
+  await assert.rejects(read("frame"), { message: "Cancelled" });
+  assert.equal(seen.sizes.length, 0);
+});
+test("each of Windows’ settings for pictures of the screen counts", () => {
+  const { capturesOff, consent, ...roots } = require("../app/windows-capture");
+  const { localMachine, currentUser } = roots;
+  assert.equal(
+    capturesOff(() => undefined),
+    false,
+  );
+  assert.equal(
+    capturesOff((root, key, name) => (name === "Value" ? "Allow" : 0)),
+    false,
+  );
+  for (const root of [localMachine, currentUser])
+    for (const key of [consent, consent + "\\NonPackaged"])
+      assert.equal(
+        capturesOff((at, of) => (at === root && of === key ? "Deny" : "Allow")),
+        true,
+      );
+  assert.equal(
+    capturesOff((root) => (root === localMachine ? 2 : "Allow")),
+    true,
+  );
+  // If Windows doesn't say, nobody gets around it.
+  assert.equal(
+    capturesOff(() => {
+      throw Error("denied");
+    }),
+    true,
+  );
+});
+test(
+  "Windows’ settings for pictures of the screen can be read",
+  { skip: process.platform !== "win32" },
+  () => {
+    const { stored, localMachine } = require("../app/windows-capture");
+    const version = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+    assert.match(stored(localMachine, version, "CurrentBuild"), /^\d{5,}$/);
+    assert.equal(
+      stored(localMachine, version, "CurrentMajorVersionNumber"),
+      10,
+    );
+    assert.equal(stored(localMachine, version, "Not there"), undefined);
+    assert.equal(stored(localMachine, version + "\\None", "Value"), undefined);
+  },
+);

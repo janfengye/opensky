@@ -5,6 +5,8 @@ const {
   shortcutHint,
   openHint,
   oneAtATime,
+  maxRounds,
+  longPause,
 } = require("./commands");
 const look =
   "After any click, typing, key press, scroll or app launch, inspect the new screen before clicking again.";
@@ -398,8 +400,7 @@ class Live {
           this.done(this.reply || "Done");
           return;
         }
-        if (++this.rounds > 20)
-          throw Error("Paused after 20 steps. Ask to continue.");
+        if (++this.rounds > maxRounds) throw Error(longPause);
         for (const [i, call] of calls.entries()) {
           if (this.bind && i > 0) {
             this.seen.add(call.call_id);

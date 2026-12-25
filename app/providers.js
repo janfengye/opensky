@@ -74,6 +74,9 @@ const liveModels = {
   gemini: ["gemini-4-live", "gemini-3.8-live"],
   routerlive: ["google/gemini-3.8-live"],
 };
+// Button names make Gemini Live click worse. Where several buttons share a
+// name, it often picks the wrong one. MiniCPM can't click at all.
+const sharesNames = (id) => id !== "gemini" && id !== "minicpm";
 const defaults = {
   openai: "gpt-6.1-terra",
   google: "gemini-4-neon",
@@ -196,7 +199,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
     reviewMode: reviewModes.includes(prefs.reviewMode)
       ? prefs.reviewMode
       : reviewLevel(config),
-    shareControls: id !== "minicpm" && prefs.shareControls === true,
+    shareControls: sharesNames(id) && prefs.shareControls === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
         ? prefs.localVoice
@@ -341,6 +344,7 @@ module.exports = {
   codexModels,
   routerModels,
   liveModels,
+  sharesNames,
   defaults,
   slots,
   reviewModes,

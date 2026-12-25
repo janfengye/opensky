@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { language, translate, translateDocument } = require("../app/i18n");
+const { longPause } = require("../app/commands");
 
 test("Korean regional variants select Korean and unsupported UI locales fall back to English", () => {
   for (const locale of ["ko", "ko-KR", "ko_KR", "KO-kp"])
@@ -60,6 +61,21 @@ test("a missing GNOME keyboard layout explains the pause in each language", () =
     const translated = translate(locale, message);
     assert(translated.includes(label));
     assert(translated.includes(" · GNOME"));
+  }
+});
+
+test("a long task and a repeated action explain the pause in each language", () => {
+  for (const [locale, carry] of [
+    ["ko", "계속하"],
+    ["zh-Hans", "继续"],
+    ["zh-Hant", "繼續"],
+  ]) {
+    const message = translate(locale, longPause);
+    // Only the part after the dot is shown below “Paused”.
+    assert.match(message, /^\S+(?: \S+)? · /);
+    assert(message.includes(carry), message);
+    const repeated = "Paused a repeated action. Ask to continue.";
+    assert.notEqual(translate(locale, repeated), repeated);
   }
 });
 

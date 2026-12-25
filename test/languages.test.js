@@ -7,6 +7,7 @@ const {
   languageCatalog,
   languageInstructions,
   languageCode,
+  spokenStop,
   whisperLanguage,
 } = require("../app/languages");
 const phrases = require("../app/phrases.json");
@@ -94,6 +95,21 @@ test("every localized shortcut is exact in automatic and explicit language modes
     "मराठी 日本語 café!",
   );
   assert.equal(local("label مرحبا ١٢٣", "ar").text, "مرحبا ١٢٣");
+});
+
+test("a spoken stop works in every language of the phrasebook, and only alone", () => {
+  for (const [id, { stop, ...row }] of Object.entries(phrases)) {
+    assert.ok(stop?.length, id);
+    for (const word of [stop].flat()) {
+      assert.ok(spokenStop(word), id);
+      assert.ok(spokenStop(word.normalize("NFD").toUpperCase() + " 。"), id);
+      assert.equal(spokenStop(word + " and click"), false);
+      // It can't also be one of the commands.
+      assert.equal(local(word), undefined, word);
+    }
+    for (const other of [row.up, row.down, row.calculator, row.browser].flat())
+      assert.equal(spokenStop(other), false, other);
+  }
 });
 
 test("Chinese commands accept either script without changing examples or matching fragments", () => {

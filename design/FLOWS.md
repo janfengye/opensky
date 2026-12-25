@@ -57,7 +57,8 @@ Four ways in. All of them end with a model already chosen. People can press back
 | Person | Opensky | Screen |
 | --- | --- | --- |
 | Chooses it | Installs OpenAI’s connector, then opens the browser | `chatgpt` |
-| Approves in the browser | Comes back to the front, picks the best model on their plan | `chatgpt-done` |
+| Approves in the browser | Comes back to the front, picks the best model on their plan and waits | `chatgpt-done` |
+| Presses **Use ChatGPT** | Connects the chosen model and continues setup or returns to Settings | `chatgpt-done` |
 | Closes the browser tab or presses Cancel | Says nothing changed. **Try again** or **Choose another way** | `off-signin` |
 
 **On this computer**

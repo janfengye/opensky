@@ -218,8 +218,9 @@ async function typeWindowsText(text, driver, check, delay, target) {
 // a text box read only the first character of an event, so short text and
 // numbers get an event for each. Long text would arrive too slowly that way.
 // A line break or tab on its own could press a button, so it stays with its
-// neighbors. Emoji, accents and joined letters are never cut, unless one is
-// longer than the 20 code units that macOS accepts.
+// neighbors. So does a space: macOS turns two quick ones into a full stop, and
+// can take a single one for the second. Emoji, accents and joined letters are
+// never cut, unless one is longer than the 20 code units that macOS accepts.
 function* macText(text) {
   const segments = new Intl.Segmenter("und", { granularity: "grapheme" });
   const pieces = [...segments.segment(text)].flatMap(({ segment }) =>
@@ -241,7 +242,7 @@ function* macText(text) {
     total += length;
     const joined = (part.at(-1) ?? "") + piece;
     if (
-      alone ||
+      (alone && piece !== " ") ||
       !part.length ||
       // Leave room for a line break after it.
       joined.length > (control ? 20 : 18) ||

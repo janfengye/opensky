@@ -423,6 +423,51 @@ test("a slow app still gets credit once its result shows", async () => {
     }
   }
 });
+test("a shortcut that shows late doesn’t stop the text that follows", async (t) => {
+  const step = { action: "press", text: "primary+a" };
+  const text = { action: "type", text: "sample" };
+  let time = 0;
+  t.mock.method(performance, "now", () => time);
+  const after = async (shows, { counted = true, clicked = Infinity } = {}) => {
+    time = 0;
+    const guard = desk(
+      async () => {
+        time += 20;
+        return time > shows ? "selected" : "start";
+      },
+      {
+        delay: async (ms) => void (time += ms),
+        clicks: () => (counted ? +(time > clicked) : undefined),
+      },
+    );
+    await guard.observe("start");
+    await guard.before(step, noop);
+    const start = time;
+    shows += start;
+    clicked += start;
+    const hand = { ...guard.hands(), own: {}, keys: text };
+    const said = await guard.after(step, text, { settle: true, hand });
+    return { said, stopped: guard.unverified, took: time - start };
+  };
+  for (const shows of [0, 160, 300, 450]) {
+    const { said, stopped, took } = await after(shows);
+    assert.equal(stopped, false, `${shows}: ${said}`);
+    assert(took <= shows + 400, `${shows}: waited ${took}`);
+  }
+  // Something that never shows still stops the rest, and soon enough.
+  const never = await after(Infinity);
+  assert.equal(never.stopped, true);
+  assert.match(never.said, /No visible change.*Remaining actions were skipped/);
+  assert(never.took <= 900, String(never.took));
+  // What shows after a click by the person can be theirs.
+  const theirs = await after(300, { clicked: 250 });
+  assert.equal(theirs.stopped, true);
+  assert.match(theirs.said, /Remaining actions were skipped/);
+  // Nobody can tell where clicks aren't counted, so don't wait for one.
+  const uncounted = await after(300, { counted: false });
+  assert.equal(uncounted.stopped, true);
+  assert(uncounted.took <= 200, String(uncounted.took));
+});
 test("only a result that is there for sure lets the AI do the same again", async () => {
   for (const [step, shows, again] of [
     [down, "moved", true],

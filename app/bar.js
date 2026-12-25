@@ -195,11 +195,16 @@ function reply(text) {
   const node = h(".reply", { tabindex: "0", dir: "auto", lang: input.lang });
   let list;
   for (const line of text.split("\n")) {
-    const item = /^\s*(?:([-*•])|\d+[.)])\s+(.+)/.exec(line);
+    // Numbers have room for two digits. A year at the start of a line is text.
+    const item = /^\s*(?:([-*•])|(\d{1,2})[.)])\s+(.+)/.exec(line);
     if (item) {
-      const kind = item[1] ? "ul" : "ol";
-      if (list?.localName !== kind) node.append((list = h(kind)));
-      list.append(h("li", null, ...inline(item[2])));
+      const [, bullet, number, content] = item;
+      const kind = bullet ? "ul" : "ol";
+      // A blank line or a bullet between two steps starts another list. Count
+      // on from the number in the reply, or every step would be number 1.
+      if (list?.localName !== kind)
+        node.append((list = h(kind, { start: number })));
+      list.append(h("li", null, ...inline(content)));
       continue;
     }
     list = null;
@@ -418,8 +423,10 @@ async function startVoice(automatic, trialId) {
     try {
       await capture();
     } catch (error) {
-      // Cancelling one screen request leaves the microphone running.
-      if (error !== screenCancelled) throw error;
+      // Cancelling one screen request leaves the microphone running. So does a
+      // refusal by Windows. A request that needs the screen asks again, and
+      // then says what's wrong or gets a single picture.
+      if (error !== screenCancelled && error.message !== refused) throw error;
     }
   }
 }
@@ -550,6 +557,8 @@ document.onkeydown = (e) => {
   } else sky.send("hide");
 };
 const screenCancelled = Error("Cancelled");
+const refused =
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.";
 function capture() {
   if (opening) return opening;
   if (display) return Promise.resolve();
@@ -563,7 +572,7 @@ function capture() {
         // The source can fail even when Windows already allows sharing.
         throw Error(
           prefs?.platform === "win32" && cause?.name === "NotReadableError"
-            ? "Opensky couldn’t see the screen. Check screen capture in Windows Settings."
+            ? refused
             : "Opensky couldn’t see the screen.",
           { cause },
         );

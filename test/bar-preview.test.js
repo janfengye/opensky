@@ -521,6 +521,25 @@ test("a reply is shown as text, with only bold, lists and web addresses formatte
   assert.deepEqual([...last.children], ["http://example.com"]);
 });
 
+test("steps in a reply keep their numbers across blank lines and bullets", async () => {
+  const { get, ui } = loadBar();
+  for (const [text, expected] of [
+    ["1. Open\n\n2. Choose\n\n3. Save", ["ol 1", "ol 2", "ol 3"]],
+    ["1. Open\n   - Dock\n2. Choose\n3. Save", ["ol 1", "ul", "ol 2"]],
+    ["24. Dezember ist ein Donnerstag.", ["ol 24"]],
+    ["2026. That was the year.", ["p"]],
+  ]) {
+    await ui("end", { kind: "reply", text });
+    const [reply] = get("sheet").children;
+    assert.deepEqual(
+      [...reply.children].map(({ localName, start }) =>
+        [localName, start].filter(Boolean).join(" "),
+      ),
+      expected,
+    );
+  }
+});
+
 test("download progress doesn't cover a reply or come back after it is closed", async () => {
   const { get, ui, text } = loadBar();
   const update = (percent) =>
@@ -1062,6 +1081,24 @@ test("a cancelled screen open during voice startup leaves the microphone on", as
     ["result", 2, "next"],
     ["audio", data],
   ]);
+});
+
+test("voice keeps listening when Windows refuses live video of the screen", async (t) => {
+  const { submit, sent, ui, processors } = loadBar({
+    platform: "win32",
+    invoke: async () => ({ rate: 24000, capture: true }),
+    async getDisplayMedia() {
+      throw Object.assign(Error("no source"), { name: "NotReadableError" });
+    },
+  });
+  t.after(() => ui("reset"));
+  await submit();
+  const data = new ArrayBuffer(960);
+  processors[0].port.onmessage({ data });
+  assert.deepEqual(sent, [["audio", data]]);
+  // The first request that needs the screen hears about it.
+  await ui("media", { id: 1, kind: "frame" });
+  assert.match(sent[1][3], /Check screen capture in Windows Settings/);
 });
 
 test("voice startup still stops when its current screen fails to play", async (t) => {

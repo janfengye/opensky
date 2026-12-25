@@ -629,7 +629,6 @@ const pages = {
         attempt((on) => set("slow", on)),
       ),
       prefs.controlNames &&
-        prefs.provider !== "minicpm" &&
         toggles(
           tr("Share button names"),
           tr("Helps your AI find things. Names can include private text."),

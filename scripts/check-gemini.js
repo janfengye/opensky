@@ -61,6 +61,7 @@ async function check(key, route, spoken = process.platform === "darwin") {
       );
       return "The label was displayed. The task is complete. Reply only Done.";
     },
+    missed: () => fail(Error("Gemini sent no answer.")),
     done: (msg) =>
       callTime ? finish(msg) : fail(Error("No label requested. " + msg)),
   });

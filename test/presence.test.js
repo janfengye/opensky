@@ -97,7 +97,8 @@ function loadMenu(electron, platform) {
   return module.exports;
 }
 function loadPresence(electron, platform) {
-  return loadMenu(electron, platform).Presence;
+  const screen = { getCursorScreenPoint: () => ({ x: 0, y: 0 }) };
+  return loadMenu({ screen, ...electron }, platform).Presence;
 }
 
 test("the tray replaces a destroyed popup and ignores its late load", () => {
@@ -240,6 +241,97 @@ test("a failed tray menu load falls back only for the current window", async () 
   assert.notEqual(presence.menu, second);
 });
 
+test("the menu of a hidden Windows icon opens where it was clicked", () => {
+  const ipcMain = new EventEmitter();
+  const places = [];
+  let pointer = { x: 1320, y: 780 };
+  const menu = {
+    isDestroyed: () => false,
+    isVisible: () => false,
+    setBounds: (place) => places.push(place),
+    show() {},
+    focus() {},
+    webContents: { isLoading: () => false, send() {} },
+  };
+  const area = { x: 0, y: 0, width: 1440, height: 852 };
+  const WindowsPresence = loadPresence(
+    {
+      app: new EventEmitter(),
+      ipcMain,
+      screen: {
+        getCursorScreenPoint: () => pointer,
+        getDisplayNearestPoint: () => ({
+          bounds: { ...area, height: 900 },
+          workArea: area,
+        }),
+      },
+    },
+    "win32",
+  );
+  const presence = new WindowsPresence({ state: () => ({ tr, keys: [] }) });
+  presence.createMenu = () => (presence.menu = menu);
+  let icon = { x: 0, y: 0, width: 0, height: 0 };
+  presence.tray = { getBounds: () => icon };
+  const open = () => {
+    presence.popup();
+    // The mouse can move on before the menu knows its height.
+    pointer = { x: 20, y: 20 };
+    ipcMain.emit("menu:size", { sender: menu.webContents }, 300);
+    return places.at(-1);
+  };
+  assert.deepEqual(open(), { x: 1180, y: 470, width: 250, height: 300 });
+  // An icon in the taskbar says where it is.
+  icon = { x: 700, y: 860, width: 24, height: 40 };
+  assert.equal(open().x, 587);
+});
+
+test("a click on the icon does what “Ask Opensky” does", () => {
+  for (const platform of ["win32", "linux"]) {
+    const trays = [];
+    const windows = [];
+    const chosen = [];
+    const TrayPresence = loadPresence(
+      {
+        app: new EventEmitter(),
+        ipcMain: new EventEmitter(),
+        Menu: { buildFromTemplate: (items) => items },
+        nativeImage: { createFromPath: () => ({ resize() {} }) },
+        Tray: class extends EventEmitter {
+          constructor() {
+            super();
+            trays.push(this);
+          }
+          setToolTip() {}
+          setContextMenu() {}
+        },
+        BrowserWindow: class extends EventEmitter {
+          constructor() {
+            super();
+            windows.push(this);
+          }
+          setOpacity() {}
+          minimize() {}
+          isDestroyed = () => false;
+        },
+      },
+      platform,
+    );
+    const presence = new TrayPresence({
+      state: () => ({ tr, keys: [] }),
+      choose: (id) => chosen.push(id),
+      tr,
+    });
+    presence.createTray();
+    trays[0].emit("click");
+    assert.deepEqual(chosen, ["show"], platform);
+    if (platform !== "win32") continue;
+    // The button in the taskbar is a minimized window.
+    presence.taskbar(true);
+    windows[0].emit("restore");
+    assert.deepEqual(chosen, ["show", "show"]);
+  }
+});
+
 test("a Mac started as an accessory gets the full app icon and a working Dock menu", async () => {
   const app = new EventEmitter();
   let policy = "accessory",
@@ -335,7 +427,6 @@ test("the hidden window behind the Windows taskbar button lets Opensky quit", ()
   new WindowsPresence({
     state: () => ({}),
     choose: (id) => chosen.push(id),
-    open() {},
     tr,
   }).taskbar(true);
   const close = () => {

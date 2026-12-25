@@ -74,3 +74,40 @@ module.exports.topApp = (own) => {
     return null;
   }
 };
+// The ordinary window that would get a click at a point. Null if there's none, or
+// if it's a menu, the Dock or this app. macOS answers it, because windows that let
+// clicks through can cover a whole screen. The Dock always has one.
+let hit;
+function createHit() {
+  const ffi = require("koffi");
+  ffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
+  const objc = ffi.load("/usr/lib/libobjc.A.dylib");
+  const graphics = ffi.load(
+    "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices",
+  );
+  const pair = { x: "double", y: "double" };
+  const point = ffi.struct(pair);
+  const rect = ffi.struct({ ...pair, width: "double", height: "double" });
+  const at = objc.func("objc_msgSend", "long", [
+    "void *",
+    "void *",
+    point,
+    "long",
+  ]);
+  const main = graphics.func("uint32_t CGMainDisplayID()");
+  const bounds = graphics.func("CGDisplayBounds", rect, ["uint32_t"]);
+  const type = objc.func("void *objc_getClass(const char *)")("NSWindow");
+  const name = objc.func("void *sel_registerName(const char *)")(
+    "windowNumberAtPoint:belowWindowWithWindowNumber:",
+  );
+  // AppKit counts up from the bottom of the main display.
+  return ({ x, y }) => at(type, name, { x, y: bounds(main()).height - y }, 0);
+}
+module.exports.topAt = (point, own) => {
+  try {
+    const id = (hit ??= createHit())(point);
+    return find((owner) => owner !== own)?.find((w) => w.id === id) ?? null;
+  } catch {
+    return null;
+  }
+};

@@ -6,6 +6,8 @@ const {
   supportsReferences,
   usesReference,
   repeats,
+  maxRounds,
+  longPause,
 } = require("./commands");
 const { View, desktopTool, zoomInstructions } = require("./zoom");
 const { complete } = require("./complete");
@@ -363,7 +365,7 @@ class LocalVision {
         acted = false,
         retry;
       const past = [];
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < maxRounds; i++) {
         this.arm();
         this.status(dialogue ? "Thinking locally…" : "Looking…");
         if (this.here) await this.server();
@@ -488,7 +490,7 @@ class LocalVision {
         acted = true;
         if (result) messages.push({ role: "user", content: result });
       }
-      throw Error("Paused after 20 steps. Ask to continue.");
+      throw Error(longPause);
     } catch (e) {
       if (!signal.aborted)
         this.fail(

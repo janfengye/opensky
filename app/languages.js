@@ -87,12 +87,21 @@ function normalize(text) {
       .replace(/[\u064B-\u0652\u0640]/gu, ""),
   );
 }
-// Match only the whole command. Keep every character inside the words.
-function spokenStop(text) {
-  return /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지)$/u.test(
-    sentence(text.normalize("NFC").toLowerCase()),
+// Match only the whole command, in any language, whichever one is selected. Keep
+// every character inside the words. The phrasebook leaves out words that also
+// mean “close it”, such as “বন্ধ করো”.
+const stopText = (text) =>
+  sentence(
+    text
+      .normalize("NFC")
+      .toLowerCase()
+      .replaceAll("’", "'")
+      .replace(/^\s*¡/u, ""),
   );
-}
+const stops = new Set(
+  Object.values(phrases).flatMap(({ stop }) => [stop].flat().map(stopText)),
+);
+const spokenStop = (text) => stops.has(stopText(text));
 // Never fuzzy-match a transcript or treat a fragment of a request as an action.
 // Keep the phrasebook limited to scroll and opening two known applications.
 const shortcuts = new Map();

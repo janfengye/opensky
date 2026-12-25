@@ -69,6 +69,10 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
       },
     },
     "./native": driver,
+    // Never raise a real window.
+    "./controls/forward-mac": {
+      bringForward: async (point) => state.onForward?.(point) ?? false,
+    },
     "./controls/window-mac": {
       windows: () =>
         "windows" in state ? state.windows : [{ frame: state.foreground }],
@@ -1196,6 +1200,35 @@ for (const platform of ["win32", "darwin"])
     // The last move hands the mouse back. It isn't left on the target.
     assert.notDeepEqual(desk.moves.at(-1), [700, 300]);
   });
+test("darwin brings a window forward first, then clicks once", async () => {
+  const desk = desktop("darwin");
+  const seen = [];
+  let held = 3;
+  desk.driver.pressing = () => held > 0 && held--;
+  desk.onForward = ({ x, y }) => {
+    seen.push([x, y, held, desk.clicks.length]);
+    return true;
+  };
+  await desk.act([click]);
+  // Not while a mouse button is down, and not after the click.
+  assert.deepEqual(seen, [[500, 500, 0, 0]]);
+  assert.deepEqual(desk.clicks, [[500, 500]]);
+  // Something else came up with it, or its picture changed.
+  const over = desktop("darwin");
+  over.onForward = () => {
+    throw Error("Paused · The target changed. Ask again.");
+  };
+  await assert.rejects(over.act([click]), /target changed/);
+  const redrawn = desktop("darwin");
+  redrawn.onForward = () => !!(redrawn.frame += 1);
+  await assert.rejects(redrawn.act([click]), /target changed/);
+  assert.deepEqual([over.clicks, redrawn.clicks], [[], []]);
+  // Windows gives the first click to the app as well.
+  const windows = desktop("win32");
+  windows.onForward = assert.fail;
+  await windows.act([click]);
+  assert.deepEqual(windows.clicks, [[500, 500]]);
+});
 test("typing by hand, or a click into another window, still stops it", async () => {
   for (const platform of ["win32", "darwin"]) {
     const typing = desktop(platform);
