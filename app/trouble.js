@@ -25,6 +25,7 @@ function kind(message, connection) {
   if (connection === "chatgpt") {
     if (message.startsWith("This ChatGPT model can’t hear you."))
       return "voiceModel";
+    if (message.startsWith("This model needs a newer Codex")) return "outdated";
     if (/Sign in with ChatGPT|Codex CLI|launch Codex/.test(message))
       return "signedOut";
     if (/usage limit|rate limit|quota|limit reached/i.test(message))
@@ -109,6 +110,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
       text: "Sign in to carry on. Your settings are still here.",
       left: dismiss("Not now"),
       right: { label: "Sign in", act: "setup:chatgpt" },
+    },
+    outdated: {
+      title: "ChatGPT needs a newer connector",
+      text: "The one on {computer} is too old for this model. Opensky adds its own and leaves yours as it is.",
+      left: dismiss("Not now"),
+      right: { label: "Add it", act: "setup:chatgpt" },
     },
     limit: {
       title: "You’ve reached your {service} limit",

@@ -22,13 +22,13 @@
 
 ## Khoasolla
 
-[Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.14/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.15/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistimi | Khoasolla | Ho kenya |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.14 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
-| Windows · x64 · 0.9.14 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
-| Linux · x64 · 0.9.14 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.14/Opensky-0.9.14-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.9.14-linux-x64.AppImage && ./Opensky-0.9.14-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.15 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
+| Windows · x64 · 0.9.15 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
+| Linux · x64 · 0.9.15 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.15/Opensky-0.9.15-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.9.15-linux-x64.AppImage && ./Opensky-0.9.15-linux-x64.AppImage`). |
 
 Liphutheloana tsa Mac le Windows li tekennoe. Apple e netefalitse lenaneo la Mac le setšoantšo sa diski. X11 e sebelisa `xdotool`. Ho Omarchy latela tataiso ea Hyprland bakeng sa bara e phaphametseng le likhaoletso. Hyprland e hloka skrine se le seng se sebetsang.
 

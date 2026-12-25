@@ -10,6 +10,7 @@ const roles = new Set([
   "radio",
   "menuitem",
   "switch",
+  "listitem",
 ]);
 const token = (value) =>
   typeof value === "string" && /^[a-f0-9]{64}$/.test(value);

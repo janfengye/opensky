@@ -5,7 +5,8 @@ const { mkdtempSync, writeFileSync, rmSync } = require("node:fs");
 const { tmpdir, hostname } = require("node:os");
 const { join } = require("node:path");
 const { once } = require("node:events");
-const { x11Idle, cookieFor } = require("../app/x11-idle");
+const { x11Idle } = require("../app/x11-idle");
+const { cookieFor } = require("../app/x11");
 
 const entry = (family, ...fields) => {
   const u16 = (n) => {

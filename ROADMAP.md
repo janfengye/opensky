@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.14 and reliability
+## Now · 0.9.15 and reliability
+
+[Opensky 0.9.15](https://github.com/saadkamal/opensky/releases/tag/v0.9.15) types every character on Linux, also those that aren’t on your keyboard, and ChatGPT works even if the Codex on your computer is too old for it. On Windows, you can now keep Opensky to one window, and your AI can pick entries in Settings by name. A key you enter is used even if another one is set on the computer.
 
 [Opensky 0.9.14](https://github.com/saadkamal/opensky/releases/tag/v0.9.14) sends Google a sharper picture while you talk to Gemini Live, so a spoken request hits a small button more often.
 

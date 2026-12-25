@@ -181,6 +181,7 @@ async function install({ signal, progress, request } = {}) {
   return connectorPath();
 }
 module.exports = {
+  version,
   useConnectorFolder,
   connectorPath,
   installConnector,

@@ -742,6 +742,12 @@ test("every problem names a way forward", () => {
     ["Check your microphone", "openai", "microphone", "mic"],
     ["Allow Accessibility in Settings", "openai", "access", "setup:access"],
     ["Sign in with ChatGPT", "chatgpt", "signedOut", "setup:chatgpt"],
+    [
+      "This model needs a newer Codex CLI. Update Codex and try again.",
+      "chatgpt",
+      "outdated",
+      "setup:chatgpt",
+    ],
     ["usage limit reached", "chatgpt", "limit", "setup:ai"],
     ["Check your OpenAI API key.", "openai", "key", "setup:key"],
     ["fetch failed", "openai", "offline", "retry"],

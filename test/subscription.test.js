@@ -993,6 +993,51 @@ test("a rejected ChatGPT copy cannot survive Stop or finish silently as Done", a
   );
   assert.deepEqual(events, ["frame", "frame"]);
 });
+test("an old Codex explains a model that ChatGPT refuses or it doesn't know", async () => {
+  const refusal =
+    '{"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The \'gpt-5.5\' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}';
+  const limit = "You’ve hit your usage limit.";
+  const needed = /This model needs a newer Codex/;
+  for (const [outdated, message, shown] of [
+    [true, refusal, needed],
+    [true, "The model requires a newer version of Codex.", needed],
+    // Anything else keeps its own reason, and so does a current Codex.
+    [true, limit, limit],
+    [false, refusal, refusal],
+  ]) {
+    const { bot } = client(
+      class extends Mock {
+        outdated = outdated;
+      },
+    );
+    await bot.ask("hello");
+    const failed = {
+      method: "turn/completed",
+      params: {
+        threadId: "test",
+        turn: { id: "turn", status: "failed", error: { message } },
+      },
+    };
+    await assert.rejects(bot.receive(failed), (error) => {
+      if (shown === needed) assert.match(error.message, needed);
+      else assert.equal(error.message, shown);
+      return true;
+    });
+  }
+  for (const [outdated, shown] of [
+    [true, needed],
+    [false, /Select an available ChatGPT vision model/],
+  ]) {
+    const { bot, events } = client(
+      class extends Mock {
+        outdated = outdated;
+      },
+      { model: "gpt-6.1-terra" },
+    );
+    await assert.rejects(bot.ready, shown);
+    assert.match(events.at(-1), shown);
+  }
+});
 test("a script that calls desktop passes the whole result on to ChatGPT", async () => {
   const { bot } = client();
   await bot.ask("play");

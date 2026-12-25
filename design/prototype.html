@@ -3905,6 +3905,15 @@
                     b2("Sign in", 'data-go="chatgpt"'),
                 ),
               ),
+            oldconnector: () =>
+              dock(
+                note(
+                  "ChatGPT needs a newer connector",
+                  `The one on ${here()} is too old for this model. Opensky adds its own and leaves yours as it is.`,
+                  b1("Not now", 'data-m="idle"') +
+                    b2("Add it", 'data-go="chatgpt"'),
+                ),
+              ),
             noserver: () =>
               dock(
                 note(
@@ -6177,6 +6186,12 @@
               "Signed out",
               "Confirms nothing was lost.",
               () => mode("signedout"),
+            ],
+            [
+              "off-old-connector",
+              "ChatGPT connector too old",
+              "One press gets a newer one. Their own Codex stays as it is.",
+              () => mode("oldconnector"),
             ],
             [
               "off-server",

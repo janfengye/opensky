@@ -83,6 +83,7 @@ const {
   credentials,
   readKey,
   saveConfig,
+  forgetKey,
   codexModels,
   liveModels,
   slots,
@@ -385,6 +386,13 @@ function screenName() {
 const windowSupported =
   !waylandOnly && !compositor && !(linux && process.env.WAYLAND_DISPLAY);
 let candidate;
+// The Windows helper leaves on Stop and after ten quiet minutes, and knows no
+// window until it has started again. An unknown window can't be chosen, so wait.
+async function focusedWindow() {
+  const { signal } = guard;
+  await guard.access.warm?.(signal);
+  return signal.aborted ? null : guard.access.focus();
+}
 // A shortcut remembers the target before the bar takes focus. Releasing
 // the bar to an unexpected window must never grant access to that window.
 async function identifyWindow() {
@@ -394,13 +402,13 @@ async function identifyWindow() {
     return identity && !identity.endsWith(":0") ? identity : null;
   }
   if (!linux) return frontNow()?.toString();
-  return (await guard.access.focus())?.window;
+  return (await focusedWindow())?.window;
 }
 async function foregroundWindow() {
   try {
     if (!windowSupported || bar?.isFocused()) return null;
     const before = linux ? null : await identifyWindow();
-    const focused = await guard.access.focus();
+    const focused = await focusedWindow();
     if (!focused?.window || !focused.frame || bar?.isFocused()) return null;
     const { frame } = focused;
     if (!linux && (!before || before !== (await identifyWindow()))) return null;
@@ -1018,29 +1026,30 @@ handle("setup", async (action, value) => {
     return show();
   }
 });
-// ChatGPT's own sign-in program. People who already have one keep it.
+// ChatGPT's own sign-in program. People who already have one keep it, and
+// Opensky uses its own copy instead if theirs doesn't start or is too old.
 handle("connector", async () => {
-  try {
-    return void codex.command();
-  } catch {
-    let last = 0;
-    await installConnector({
-      progress: (done, total) => {
-        if (done < total && Date.now() - last < 150) return;
-        last = Date.now();
-        setup.send("connector", { done, total });
-      },
-    }).catch((error) => {
-      throw Error(
-        {
-          space: "There isn’t enough free space for the ChatGPT connector.",
-          changed:
-            "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.",
-        }[error.kind] ||
-          "The ChatGPT connector couldn’t be downloaded. Check your internet connection.",
-      );
-    });
-  }
+  const { works, outdated } = await codex.inspect();
+  if (works && !outdated) return;
+  let last = 0;
+  await installConnector({
+    progress: (done, total) => {
+      if (done < total && Date.now() - last < 150) return;
+      last = Date.now();
+      setup.send("connector", { done, total });
+    },
+  }).catch((error) => {
+    // An older Codex can still have a model that works.
+    if (works) return;
+    throw Error(
+      {
+        space: "There isn’t enough free space for the ChatGPT connector.",
+        changed:
+          "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.",
+      }[error.kind] ||
+        "The ChatGPT connector couldn’t be downloaded. Check your internet connection.",
+    );
+  });
 });
 handle("onDevice", async (action) => {
   if (action === "download") onDevice.download();
@@ -1111,7 +1120,11 @@ handle("connect", async (choice) => {
       if (checkModel) {
         const available = await account(false);
         if (!available.some((m) => m.id === model))
-          throw Error("Select an available ChatGPT vision model in Settings.");
+          throw Error(
+            (await codex.inspect()).outdated
+              ? "This model needs a newer ChatGPT connector. Press Switch, then ChatGPT, and Opensky adds it."
+              : "Select an available ChatGPT vision model in Settings.",
+          );
       } else if (checkLocal) {
         const { models } = await inspectServer(
           next.customBaseUrl,
@@ -1160,9 +1173,8 @@ handle("forgetKey", () => {
   const slot = slots[provider()];
   if (!slot) return settings();
   connectionRequest++;
-  const next = { ...config };
+  const next = forgetKey(config, slot);
   if (next.autoListen) delete next.autoListen;
-  delete next[slot];
   write(next);
   stop();
   refreshSettings();
@@ -1434,13 +1446,15 @@ async function show({ listen = true } = {}) {
     if (windowOnly.active && windowSupported && !busy) {
       const token = epoch;
       // On Windows the UI Automation token includes process start time.
-      // A recycled handle alone cannot authorize a new selection.
+      // A recycled handle alone cannot authorize a new selection, and neither
+      // can a window that came to the front in the meantime.
       const intended = await (
-        process.platform === "win32"
-          ? Promise.resolve(guard.access.focus()).then((focus) => focus?.window)
+        windows
+          ? foregroundWindow().then((window) => window?.token)
           : identifyWindow()
       ).catch(() => null);
-      if (bar.isDestroyed() || token !== epoch) return;
+      // They may have pressed the shortcut again, and the bar is already open.
+      if (bar.isDestroyed() || token !== epoch || bar.isFocused()) return;
       candidate = intended;
     }
     if (waylandOnly) {
@@ -3028,6 +3042,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       // These desktops deliver each key to the current window. Never
       // queue the rest of the text while a focus change could redirect it.
       const gap = 12;
+      await driver.letters?.(s.text);
       for (const character of s.text) {
         const start = performance.now();
         await checkKeys();

@@ -36,6 +36,19 @@ test("buttons that pay, send or delete ask, whatever the model says", () => {
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
 });
 
+test("the name of a file or a message in a list is not a command", () => {
+  for (const name of ["Send invoice.pdf", "Delete me later", "付款"]) {
+    const entry = { name, role: "listitem" };
+    // The same as for an entry that the app doesn't name.
+    for (const effect of ["none", "send", "delete", undefined]) {
+      const kind = cost(click(effect), { item: entry });
+      assert.equal(kind, cost(click(effect), {}));
+      assert.equal(needsHand(click(effect), kind, entry), true);
+    }
+    assert.equal(cost(click("none"), { item: entry }), null);
+  }
+});
+
 test("ordinary clicks and typing don’t ask", () => {
   for (const name of [
     "Search",

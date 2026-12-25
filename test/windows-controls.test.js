@@ -66,11 +66,13 @@ test("Windows returns only visible control metadata and filters sensitive labels
   assert.deepEqual(args, []);
   assert.deepEqual(Object.keys(options.env).sort(), ["SystemRoot", "WINDIR"]);
   assert.deepEqual(child.lines, [JSON.stringify({ self: process.pid })]);
+  const entry = { ...control, id: "c".repeat(64), role: "listitem" };
   child.send({
     window,
     title: "Window title",
     controls: [
       { ...control, value: "private", help: "unneeded" },
+      { ...entry, selected: true },
       { ...control, role: "edit" },
       { ...control, name: "Password" },
       { ...control, name: "token: 123456" },
@@ -82,7 +84,7 @@ test("Windows returns only visible control metadata and filters sensitive labels
     ],
   });
   child.close();
-  assert.deepEqual(await result, snapshot);
+  assert.deepEqual(await result, { window, controls: [control, entry] });
 });
 
 test("Windows compares the entire control before acknowledging a press", async () => {
@@ -206,6 +208,7 @@ test("Windows never presses non-buttons or retries an uncertain invocation", asy
     "radio",
     "switch",
     "checkbox",
+    "listitem",
     "edit",
   ]) {
     const child = bridge();

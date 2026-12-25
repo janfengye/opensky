@@ -181,6 +181,7 @@ test("data that is shown later is translated too", () => {
     "Allow Accessibility in Settings to control apps.",
     "Windows blocked input",
     "Sign in with ChatGPT",
+    "This model needs a newer Codex CLI.",
     "usage limit",
     "Check your API key.",
     "fetch failed",

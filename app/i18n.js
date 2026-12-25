@@ -318,6 +318,13 @@ const korean = {
   "Windows blocked this step": "Windows에서 이 단계를 차단했습니다",
   "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
     "관리자 권한으로 실행 중인 앱에서 이런 일이 생길 수 있습니다. 결과를 확인하고 이 단계를 직접 마친 뒤 계속하세요.",
+  "ChatGPT needs a newer connector":
+    "ChatGPT에 최신 연결 프로그램이 필요합니다",
+  "The one on {computer} is too old for this model. Opensky adds its own and leaves yours as it is.":
+    "{computer}에 있는 프로그램은 이 모델을 쓰기에 너무 오래되었습니다. Opensky가 자체 프로그램을 추가하며 기존 프로그램은 그대로 둡니다.",
+  "Add it": "추가",
+  "This model needs a newer ChatGPT connector. Press Switch, then ChatGPT, and Opensky adds it.":
+    "이 모델에는 최신 ChatGPT 연결 프로그램이 필요합니다. ‘바꾸기’를 누르고 ChatGPT를 선택하면 Opensky가 추가합니다.",
   "ChatGPT needs you to sign in": "ChatGPT에 로그인해야 합니다",
   "Sign in to carry on. Your settings are still here.":
     "계속하려면 로그인하세요. 설정은 그대로 있습니다.",
@@ -1203,6 +1210,12 @@ const simplifiedChinese = {
   "Windows blocked this step": "Windows 阻止了这一步操作",
   "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
     "以管理员身份运行的应用可能会出现这种情况。请检查结果，手动完成这一步后再继续。",
+  "ChatGPT needs a newer connector": "ChatGPT 需要更新的连接器",
+  "The one on {computer} is too old for this model. Opensky adds its own and leaves yours as it is.":
+    "{computer}上的连接器太旧，无法使用此模型。Opensky 会添加自己的连接器，你原有的保持不变。",
+  "Add it": "添加",
+  "This model needs a newer ChatGPT connector. Press Switch, then ChatGPT, and Opensky adds it.":
+    "此模型需要更新的 ChatGPT 连接器。点击“切换”，再选择 ChatGPT，Opensky 就会添加。",
   "ChatGPT needs you to sign in": "ChatGPT 需要你登录",
   "Sign in to carry on. Your settings are still here.":
     "登录后即可继续。你的设置仍在。",
@@ -1805,7 +1818,6 @@ const simplifiedChinese = {
   "Unknown connection.": "未知的连接方式。",
   "Use a locally installed model.": "请使用本机已安装的模型。",
   "Select a supported Gemini Live model.": "请选择受支持的 Gemini Live 模型。",
-  "The environment key is active.": "正在使用环境变量中的密钥。",
   "Choose Vercel AI Gateway for this key.":
     "要使用此密钥，请选择 Vercel AI Gateway。",
 
@@ -2122,6 +2134,12 @@ const traditionalChinese = {
   "Windows blocked this step": "Windows 已阻止這一步操作",
   "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
     "以系統管理員身分執行的應用程式可能會遇到這種情況。請檢查結果，手動完成這一步後再繼續。",
+  "ChatGPT needs a newer connector": "ChatGPT 需要較新的連接器",
+  "The one on {computer} is too old for this model. Opensky adds its own and leaves yours as it is.":
+    "{computer}上的連接器太舊，無法使用此模型。Opensky 會加入自己的連接器，你原有的保持不變。",
+  "Add it": "加入",
+  "This model needs a newer ChatGPT connector. Press Switch, then ChatGPT, and Opensky adds it.":
+    "此模型需要較新的 ChatGPT 連接器。按一下「切換」，再選擇 ChatGPT，Opensky 就會加入。",
   "ChatGPT needs you to sign in": "ChatGPT 需要你登入",
   "Sign in to carry on. Your settings are still here.":
     "登入後即可繼續。你的設定仍在。",
@@ -2725,7 +2743,6 @@ const traditionalChinese = {
   "Unknown connection.": "未知的連線方式。",
   "Use a locally installed model.": "請使用本機已安裝的模型。",
   "Select a supported Gemini Live model.": "請選擇支援的 Gemini Live 模型。",
-  "The environment key is active.": "正在使用環境變數中的金鑰。",
   "Choose Vercel AI Gateway for this key.":
     "若要使用此金鑰，請選擇 Vercel AI Gateway。",
 

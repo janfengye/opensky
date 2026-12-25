@@ -2,7 +2,7 @@
 
 # Every screen
 
-109 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+110 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -13,7 +13,7 @@
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (21)
 - [Menus](#menus) (6)
-- [When something is off](#when-something-is-off) (14)
+- [When something is off](#when-something-is-off) (15)
 - [Updates](#updates) (5)
 - [Windows](#windows) (6)
 
@@ -606,6 +606,12 @@
 `off-signed-out` · Confirms nothing was lost.
 
 <img src="screens/off-signed-out.jpg" width="500" alt="Signed out" />
+
+### ChatGPT connector too old
+
+`off-old-connector` · One press gets a newer one. Their own Codex stays as it is.
+
+<img src="screens/off-old-connector.jpg" width="500" alt="ChatGPT connector too old" />
 
 ### Server not answering
 

@@ -23,7 +23,7 @@ function withFakeCodex(t) {
     child = new EventEmitter();
     child.stdin = new PassThrough();
     child.stdout = new PassThrough();
-    child.kill = () => {};
+    child.kill = () => (child.killed = true);
     return child;
   };
   const modPath = require.resolve("../app/codex");
@@ -34,9 +34,9 @@ function withFakeCodex(t) {
     delete require.cache[modPath];
     fs.rmSync(dir, { recursive: true, force: true });
   });
-  const { Server } = require("../app/codex");
+  const { Server, inspect } = require("../app/codex");
   const server = new Server();
-  return { server, child };
+  return { server, child, inspect, current: () => child };
 }
 
 test("Codex Server ignores non-object JSON lines and handles missing error messages or null account results", async (t) => {
@@ -58,6 +58,58 @@ test("Codex Server ignores non-object JSON lines and handles missing error messa
     assert.equal(await accountCheck, false);
   } finally {
     server.close();
+  }
+});
+
+// The names are what Codex 0.138.0 and later really send.
+test("an old Codex is recognized by its own answer", async (t) => {
+  for (const [version, old] of [
+    ["0.138.0", true],
+    ["0.176.1", true],
+    ["0.177.0", false],
+    ["0.178.0-alpha.3", false],
+    ["1.2.0", false],
+  ]) {
+    const { server, child } = withFakeCodex(t);
+    const open = server.open();
+    const userAgent = `opensky/${version} (Mac OS 26.7.3; arm64) unknown (opensky; 0.9.14)`;
+    child.stdout.write(JSON.stringify({ id: 1, result: { userAgent } }) + "\n");
+    await open;
+    assert.equal(server.outdated, old, version);
+    server.close();
+  }
+});
+
+test("Opensky's own Codex is new enough for the models it suggests", async (t) => {
+  const { version } = require("../app/connector");
+  const { server, child } = withFakeCodex(t);
+  const open = server.open();
+  const userAgent = `opensky/${version} (Windows 11)`;
+  child.stdout.write(JSON.stringify({ id: 1, result: { userAgent } }) + "\n");
+  await open;
+  assert.equal(server.outdated, false);
+  server.close();
+});
+
+test("setup can tell a working, an old and a broken Codex apart", async (t) => {
+  const { inspect, current } = withFakeCodex(t);
+  for (const [answer, expected] of [
+    ["opensky/0.178.0 (Ubuntu)", { works: true, outdated: false }],
+    ["opensky/0.138.0 (Ubuntu)", { works: true, outdated: true }],
+    // One that doesn't say stays in use.
+    [undefined, { works: true, outdated: false }],
+  ]) {
+    const result = inspect();
+    current().stdout.write(
+      JSON.stringify({ id: 1, result: { userAgent: answer } }) + "\n",
+    );
+    assert.deepEqual(await result, expected);
+    assert.ok(current().killed);
+  }
+  for (const event of ["error", "exit"]) {
+    const result = inspect();
+    current().emit(event, Error("spawn ENOENT"));
+    assert.deepEqual(await result, { works: false, outdated: false });
   }
 });
 

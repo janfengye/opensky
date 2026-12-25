@@ -195,9 +195,14 @@ function key(step, app, platform) {
   return null;
 }
 
+// The name of a file, a message or another entry in a list is content. It says
+// nothing about what a click does.
+const command = (item) => (item?.role === "listitem" ? null : item);
+
 // Returns why this step could cost something, or null if it couldn't.
-function cost(step, { item, app, platform = process.platform } = {}) {
+function cost(step, { item: target, app, platform = process.platform } = {}) {
   const found = [];
+  const item = command(target);
   const { action } = step;
   if (action === "record") found.push("record");
   if (declared.includes(step.effect)) found.push(step.effect);
@@ -221,7 +226,7 @@ function cost(step, { item, app, platform = process.platform } = {}) {
 function needsHand(step, kind, item) {
   return (
     ["pay", "delete", "run", "unknown"].includes(kind) ||
-    (step.action.includes("click") && !item)
+    (step.action.includes("click") && !command(item))
   );
 }
 module.exports = { cost, effects, named, needsHand };

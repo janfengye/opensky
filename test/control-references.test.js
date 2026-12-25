@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { Guard } = require("../app/controls/guard");
 const { bindScreen } = require("../app/controls/detail");
+const { controlMap, findLabel, hints, hit } = require("../app/controls/map");
 const { validate } = require("../app/commands");
 const { View, desktopTool } = require("../app/zoom");
 const { CustomGateway } = require("../app/vercel");
@@ -164,6 +165,56 @@ test("no controls are offered with overlapping centers, duplicate ids or filtere
   ]) {
     assert.equal((await setup({ controls }).observe()).hint, "");
   }
+});
+
+test("an entry in a list can be chosen, but gives way to a button inside of it", async () => {
+  // As Windows Settings and File Explorer report them.
+  const entry = (name, y, id = name) => ({
+    id,
+    role: "listitem",
+    name,
+    x: 100,
+    y,
+    width: 300,
+    height: 40,
+  });
+  const more = {
+    id: "more",
+    role: "button",
+    name: "More",
+    x: 340,
+    y: 105,
+    width: 40,
+    height: 30,
+  };
+  const items = controlMap(
+    { window: "local", controls: [entry("Bluetooth", 100), more] },
+    { x: 0, y: 0, width: 1000, height: 1000 },
+  );
+  const refs = new Map();
+  hints(items, refs);
+  assert.deepEqual(
+    [...refs.values()].map((item) => item.name),
+    ["Bluetooth", "More"],
+  );
+  assert.equal(hit(items, 150, 120).name, "Bluetooth");
+  assert.equal(hit(items, 360, 120).name, "More");
+  // A name still has to be the only one, and a real button comes first.
+  const named = (controls, label) =>
+    findLabel(
+      controlMap(
+        { window: "local", controls },
+        { x: 0, y: 0, width: 1000, height: 1000 },
+      ),
+      { label },
+    );
+  const [one, two] = [entry("System", 300, "1"), entry("System", 400, "2")];
+  assert.equal(named([one], "System").role, "listitem");
+  assert.equal(named([one, two], "System"), null);
+  assert.equal(
+    named([one, { ...more, name: "System" }], "System").role,
+    "button",
+  );
 });
 
 test("one-window mode offers only buttons and still checks overlapping links", async () => {
