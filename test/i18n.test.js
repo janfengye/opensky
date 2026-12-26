@@ -201,6 +201,9 @@ test("data that is shown later is translated too", () => {
     "usage limit",
     "Check your API key.",
     "fetch failed",
+    "Invalid region",
+    "Unsupported app",
+    "Missing screen image.",
   ])
     for (const connection of ["chatgpt", "openai", "custom", "ollama"])
       trouble((messages.push(message), message), {

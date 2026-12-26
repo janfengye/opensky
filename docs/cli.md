@@ -82,6 +82,16 @@ A click or an opened app can move focus or change the screen. If a later key, cl
 
 The window you want typed into can't be the terminal running the CLI. If the window that had focus before the prompt still has it when you answer, the typing would go to the CLI's own input, so the batch is rejected and nothing is sent. Run the CLI in one window and work in another.
 
+### Over SSH
+
+You can run the CLI on a Linux computer from another one over SSH and answer there. Set `DISPLAY` to the desktop it should control, for example `DISPLAY=:0`. Since you answer on another computer, the window in front stays where it is, and approved typing goes there.
+
+Nothing is typed if the CLI can’t tell that your terminal is on another computer:
+
+- With `tmux`, `screen` or `sudo` between SSH and the CLI, because that terminal could be shown anywhere.
+- With X11 forwarding, or if you connect from the computer to itself.
+- If the window in front can show a terminal itself, for example xterm or VS Code, or doesn’t say which program it belongs to.
+
 Screenshots must match exactly. A hover highlight or an animation near the target can keep them from matching until the wait runs out. Then nothing is sent, and you can ask again. A blinking caret usually matches again within the wait. To avoid this, answer the prompt with the keyboard and leave the mouse where it is.
 
 Typing and key presses from the model are bound to the focused window even when the batch needs no approval. Moving the pointer can change focus too, so the focused window is checked again before every key, and the batch stops before any key if it no longer matches.

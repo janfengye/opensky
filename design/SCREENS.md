@@ -2,7 +2,7 @@
 
 # Every screen
 
-110 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+111 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -13,7 +13,7 @@
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (21)
 - [Menus](#menus) (6)
-- [When something is off](#when-something-is-off) (15)
+- [When something is off](#when-something-is-off) (16)
 - [Updates](#updates) (5)
 - [Windows](#windows) (6)
 
@@ -618,6 +618,12 @@
 `off-server` · The two likely causes, then Try again.
 
 <img src="screens/off-server.jpg" width="500" alt="Server not answering" />
+
+### The AI’s answer can’t be used
+
+`off-answer` · Normal words instead of the technical reason.
+
+<img src="screens/off-answer.jpg" width="500" alt="The AI’s answer can’t be used" />
 
 ### Couldn’t confirm a click
 

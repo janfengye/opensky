@@ -124,6 +124,7 @@ function quartz() {
     },
   };
 }
+const blocked = "Windows blocked input to this window.";
 function windows() {
   const lib = ffi.load("user32.dll");
   const move = lib.func("int SetCursorPos(int, int)");
@@ -152,6 +153,55 @@ function windows() {
   const held = countPresses(keyboard);
   const strokes = countStrokes(held);
   const metric = lib.func("int GetSystemMetrics(int)");
+  // POINT is passed by value, as one number.
+  const under = lib.func("void *WindowFromPoint(int64_t)");
+  const system = ffi.load("kernel32.dll");
+  const opened = system.func("void *OpenProcess(uint32_t, int, uint32_t)");
+  const close = system.func("int CloseHandle(void *)");
+  const security = ffi.load("advapi32.dll");
+  const tokenOf = security.func(
+    "int OpenProcessToken(void *, uint32_t, _Out_ void **)",
+  );
+  const tokenInfo = security.func(
+    "int GetTokenInformation(void *, int, void *, uint32_t, void *)",
+  );
+  // How much Windows allows a program (its integrity level), or null.
+  const rights = (pid) => {
+    const program = opened(0x1000 /* QUERY_LIMITED_INFORMATION */, 0, pid);
+    if (!program) return null;
+    const token = [null];
+    try {
+      if (!tokenOf(program, 8 /* QUERY */, token)) return null;
+      const label = Buffer.alloc(96),
+        size = Buffer.alloc(4);
+      if (!tokenInfo(token[0], 25 /* IntegrityLevel */, label, 96, size))
+        return null;
+      // The level is the last number of the answer.
+      const end = size.readUInt32LE();
+      return end >= 12 && end <= 96 ? label.readUInt32LE(end - 4) : null;
+    } finally {
+      if (token[0]) close(token[0]);
+      close(program);
+    }
+  };
+  const windowAt = ({ x, y }) =>
+    under(
+      BigInt.asIntN(64, (BigInt(y) << 32n) | BigInt.asUintN(32, BigInt(x))),
+    );
+  const own = rights(process.pid);
+  let checked = {};
+  // Windows drops input for an app with more rights, such as one that runs as
+  // administrator, and still reports it as sent. While that app is in front,
+  // this goes for every other window too.
+  const mayUse = (...windows) => {
+    for (const window of windows) {
+      const id = Buffer.alloc(4);
+      if (own == null || !window || !owner(window, id)) continue;
+      const pid = id.readUInt32LE();
+      if (checked.pid !== pid) checked = { pid, level: rights(pid) };
+      if (checked.level > own) throw Error(blocked);
+    }
+  };
   const clip = lib.func("int ClipCursor(const void *)");
   const outer = lib.func("int GetWindowRect(void *, void *)");
   const attribute = ffi
@@ -215,6 +265,8 @@ function windows() {
   const scan = (code) =>
     scanCode(code, 0, layout(owner(active(), null))) & 0xff;
   function key(code, down, unicode = false) {
+    // A key that is down has to come up again, whatever is in front by then.
+    if (down) mayUse(active());
     const b = Buffer.alloc(40);
     b.writeUInt32LE(1);
     b.writeUInt16LE(unicode ? 0 : code, 8);
@@ -223,7 +275,7 @@ function windows() {
       (unicode ? 4 : extended.has(code) ? 1 : 0) | (down ? 0 : 2),
       12,
     );
-    if (!send(1, b, 40)) throw Error("Windows blocked input to this window.");
+    if (!send(1, b, 40)) throw Error(blocked);
   }
   return {
     active,
@@ -369,7 +421,7 @@ function windows() {
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),
     waitForEnterRelease: (options) => waitForEnterRelease(held, options),
     move: (p) => {
-      if (!move(p.x, p.y)) throw Error("Windows could not move the pointer.");
+      if (!move(p.x, p.y)) throw Error(blocked);
     },
     // Keep the pointer on one spot for a moment. A click goes wherever it is
     // when the app gets to it, and a hand on the mouse would move that.
@@ -388,6 +440,7 @@ function windows() {
       const flag = button === "right" ? 8 : 2;
       const area = [76, 77, 78, 79].map((index) => metric(index));
       const events = windowsClick(p, area, flag, count);
+      mayUse(active(), windowAt(p));
       // Confirm the actual borrowed pixel after the final asynchronous check.
       // A local command at the person's own pointer never borrows it.
       if (pinned) {
@@ -396,10 +449,12 @@ function windows() {
           throw Error("Paused · The target changed. Ask again.");
       }
       const size = events.length / 40;
-      if (send(size, events, 40) !== size)
-        throw Error("Windows blocked input to this window.");
+      if (send(size, events, 40) !== size) throw Error(blocked);
     },
-    scroll: (dy) => mouse(2048, 0, 0, -dy >>> 0, 0),
+    scroll(dy) {
+      mayUse(active(), windowAt(this.cursorPixels()));
+      mouse(2048, 0, 0, -dy >>> 0, 0);
+    },
     key: (code, down) => key(code, down),
     type(value) {
       for (let i = 0; i < value.length; i++)

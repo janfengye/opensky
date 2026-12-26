@@ -268,6 +268,7 @@ Each of these says what happened, what still works and the next step. None of th
 | ChatGPT signed them out | **Sign in** | `off-signed-out` |
 | Their own Codex is too old for ChatGPT’s models | **Add it** gets Opensky’s own copy and keeps theirs | `off-old-connector` |
 | Their server stopped answering | **Try again** or **Use another AI** | `off-server` |
+| The AI sent something Opensky can’t use | **Try again** or **Use another AI** | `off-answer` |
 | Opensky couldn’t confirm an action | Gives help for the last step. **Look again** checks a model result without sending input. Local commands only offer dismissal | `off-unsure` |
 | Windows protects the window | They do one step, then **Carry on** | `off-protected` |
 

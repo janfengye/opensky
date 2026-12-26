@@ -13,7 +13,7 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.16](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.17](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
@@ -165,6 +165,8 @@ To let it work on one screen while you type on the other, or to keep your notes 
 
 To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
 
+**In a Windows remote desktop that fills the screen,** Opensky can click, type and scroll, but your own keys all go to the other computer. That includes <kbd>Esc</kbd> and Opensky’s shortcut. Click Opensky’s bar to pause it. To use the keys as usual, open **Remote Desktop Connection** before you connect, choose **Show Options → Local Resources** and set **Apply Windows key combinations** to **On this computer**.
+
 ### Linux
 
 On Linux, Opensky drives your real pointer. You can move the mouse while it thinks or types. Before a click or a scroll it waits up to 5 seconds until the pointer has rested for a quarter of a second. Moving the mouse during the click pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
@@ -208,7 +210,7 @@ Pointing and workflows can search past the first 64 controls on Mac and X11 or 9
 With **Language** set to Automatic or Chinese, try **指出静音按钮** for a button named **静音**, or **指出靜音按鈕** for **靜音**. The name must match the button's accessibility label. If the local lookup fails, Ollama and Studio can return coordinates for a marker. Opensky rejects click instructions from these models for a pointing request.
 
 - **Mac** uses Accessibility. Make sure Opensky is enabled in **Privacy & Security → Accessibility**.
-- **Windows** uses UI Automation through a small program that comes with Opensky. Elevated windows, slow applications and security software can prevent a match.
+- **Windows** uses UI Automation through a small program that comes with Opensky. Elevated windows, slow applications and security software can prevent a match. Windows doesn’t let Opensky click or type in an app that runs as administrator. Do that step yourself, or close the app and open it normally.
 - **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
 
 When the model targets the center of a supported button, Opensky can press it directly without moving your pointer. Your usual approval rules apply. A covered button, a different window or a changed label can cancel the action. An app may open another window when its button is pressed.

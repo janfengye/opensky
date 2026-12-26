@@ -187,11 +187,114 @@ test("zoom is opt-in, bounded, read-only and always a separate request", async (
       { text: "hidden" },
     ].map((patch) => [{ ...zoom, ...patch }]),
   ]) {
-    const client = new CustomGateway("", callbacks, async () => chat(steps, 1));
+    let requests = 0;
+    const client = new CustomGateway("", callbacks, async () =>
+      chat(steps, ++requests),
+    );
     await client.ask("Find the icon");
+    assert.equal(requests, 2);
     assert.deepEqual(log.errors.splice(0), ["Invalid region"]);
   }
   assert.deepEqual([log.zooms, log.actions], [[], []]);
+});
+
+test("the AI can correct a close-up that isn’t possible once", async () => {
+  const wide = { ...zoom, w: 700 };
+  const ask = async (...plans) => {
+    const { callbacks, log } = setup();
+    const requests = [];
+    const client = new CustomGateway("", callbacks, async (_, init) => {
+      requests.push(JSON.parse(init.body));
+      return chat(plans[requests.length - 1], requests.length);
+    });
+    await client.ask("Click the small icon");
+    client.close();
+    const told = requests.map(({ messages }) =>
+      messages
+        .at(-1)
+        .content.map(({ text }) => text)
+        .join(" "),
+    );
+    return { log, told };
+  };
+  // Nothing ran, and the same picture goes with the explanation.
+  const wrong = await ask([wide], [zoom], [click]);
+  assert.match(wrong.told[1], /Nothing ran.*w and h between 10 and 500/s);
+  assert.deepEqual(wrong.log.errors, []);
+  assert.deepEqual(wrong.log.zooms, [{ box: region, source: full }]);
+  assert.deepEqual(wrong.log.actions, [{ frame: updated, steps: [mapped] }]);
+
+  // A close-up of a close-up. The correction is still about the first one.
+  const nested = await ask([zoom], [zoom], [click]);
+  assert.match(nested.told[2], /already is a close-up/);
+  assert.equal(nested.log.zooms.length, 1);
+  assert.deepEqual(nested.log.actions, [{ frame: updated, steps: [mapped] }]);
+
+  // One too many.
+  const back = [{ action: "wait", effect: "none" }];
+  const fourth = await ask(
+    ...[1, 2, 3].flatMap(() => [[zoom], back]),
+    [zoom],
+    [click],
+  );
+  assert.match(fourth.told[7], /no close-ups left/);
+  assert.equal(fourth.log.zooms.length, 3);
+  assert.deepEqual(fourth.log.actions.at(-1), { frame: full, steps: [click] });
+  assert.deepEqual(fourth.log.errors, []);
+
+  // Only once.
+  const twice = await ask([wide], [wide], [click]);
+  assert.deepEqual(twice.log.errors, ["Invalid region"]);
+  assert.deepEqual(twice.log.actions, []);
+});
+
+test("a model on this computer can correct a close-up too", async () => {
+  for (const provider of ["here", "studio", "ollama"]) {
+    const { callbacks, log } = setup();
+    const told = [];
+    const replies = [
+      ...(provider === "here" ? [{ kind: "task" }] : []),
+      { answer: "", steps: [{ ...zoom, w: 450 }] },
+      { answer: "", steps: [zoom] },
+      { answer: "", steps: [click] },
+      provider === "here"
+        ? { steps: [mapped] }
+        : { answer: "Finished", steps: [] },
+    ];
+    const client = new LocalVision(
+      null,
+      {
+        ...callbacks,
+        provider,
+        model: "qwen3-vl:2b-instruct",
+        server: async () => "http://127.0.0.1:1/private",
+      },
+      async (url, init) => {
+        if (url.endsWith("/api/show"))
+          return Response.json({ capabilities: ["vision"] });
+        if (url.endsWith("/v1/models"))
+          return Response.json({
+            data: [{ id: "qwen3-vl:2b-instruct", owned_by: "monstarx-studio" }],
+          });
+        told.push(init.body);
+        const content = JSON.stringify(replies.shift());
+        return Response.json(
+          provider === "ollama"
+            ? { message: { content } }
+            : { choices: [{ message: { content } }] },
+        );
+      },
+    );
+    await client.ask("Click the small icon");
+    assert.deepEqual(log.errors, [], provider);
+    assert.equal(log.zooms.length, 1, provider);
+    assert.deepEqual(log.actions[0].steps, [mapped], provider);
+    assert(
+      told.some((body) => /rejected those steps.*w and h between/s.test(body)),
+      provider,
+    );
+    client.close();
+  }
 });
 
 test("only one point on the close-up can be acted upon and bindings are single use", async () => {

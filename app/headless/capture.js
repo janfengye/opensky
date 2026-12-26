@@ -123,6 +123,10 @@ function x11(exec, env) {
         String(await exec("xdotool", ["getactivewindow"])).trim(),
         /^\d+$/,
       ),
+    // The process it belongs to.
+    owner: async (window) =>
+      Number(String(await exec("xdotool", ["getwindowpid", window])).trim()) ||
+      null,
     async cursor() {
       const out = String(
         await exec("xdotool", ["getmouselocation", "--shell"]),
@@ -182,6 +186,12 @@ function hyprland(exec, env) {
         ),
         /^0x[0-9a-f]+$/i,
       ),
+    owner: async (window) => {
+      const { address, pid } = JSON.parse(
+        await exec("hyprctl", ["-j", "activewindow"]),
+      );
+      return address === window && pid > 0 ? pid : null;
+    },
     async frame(signal) {
       const m = await driver.monitor();
       const scale = Math.min(1, 1440 / Math.max(m.width, m.height));

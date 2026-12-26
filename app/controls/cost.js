@@ -229,4 +229,4 @@ function needsHand(step, kind, item) {
     (step.action.includes("click") && !command(item))
   );
 }
-module.exports = { cost, effects, named, needsHand };
+module.exports = { cost, effects, named, needsHand, terminals };

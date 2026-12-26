@@ -11,6 +11,7 @@ const { watchMovement } = require("../input-guard");
 const { needsReview } = require("../controls/guard");
 const { supported } = require("./runner");
 const { bindTarget, keyboard } = require("./target");
+const { safeToType } = require("./remote");
 const { terminalApprover, printable } = require("./approve");
 
 // Detected in this order. `env` both selects a provider and must be set to use
@@ -178,6 +179,7 @@ function createSession({
   createScreen = require("./capture").createScreen,
   createRunner = require("./runner").createRunner,
   approve = terminalApprover(),
+  remote = safeToType,
   interval = 100,
   patience = 15000,
 }) {
@@ -325,6 +327,7 @@ function createSession({
       await target.ready({
         patience,
         interval,
+        remote: (window) => remote(window, screen),
         onWait: () =>
           callbacks.status(
             "Allowed. Waiting until the target is visible and focused again…",

@@ -22,13 +22,13 @@
 
 ## Kumanura
 
-[Opensky 0.9.16](https://github.com/saadkamal/opensky/releases/tag/v0.9.16) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.16/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.17](https://github.com/saadkamal/opensky/releases/tag/v0.9.17) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.17/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sisitemu | Kumanura | Gushyiramo |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.16 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-mac-arm64.zip) | Fungura DMG ukurure Opensky uyishyire muri **Applications**. |
-| Windows · x64 · 0.9.16 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-win-x64.zip) | Koresha `Setup.exe`. Kuri ZIP, pakurura ububiko bwose ukore `Opensky.exe`. |
-| Linux · x64 · 0.9.16 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.16/Opensky-0.9.16-linux-x64.tar.gz) | Shyiramo [ibikoresho bya mudasobwa](../linux.md), upakurure dosiye ukore `./opensky`. Gutangira AppImage (`chmod +x Opensky-0.9.16-linux-x64.AppImage && ./Opensky-0.9.16-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.17 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-mac-arm64.zip) | Fungura DMG ukurure Opensky uyishyire muri **Applications**. |
+| Windows · x64 · 0.9.17 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-win-x64.zip) | Koresha `Setup.exe`. Kuri ZIP, pakurura ububiko bwose ukore `Opensky.exe`. |
+| Linux · x64 · 0.9.17 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.17/Opensky-0.9.17-linux-x64.tar.gz) | Shyiramo [ibikoresho bya mudasobwa](../linux.md), upakurure dosiye ukore `./opensky`. Gutangira AppImage (`chmod +x Opensky-0.9.17-linux-x64.AppImage && ./Opensky-0.9.17-linux-x64.AppImage`). |
 
 Amadosiye ya Mac na Windows yashyizweho umukono wa mudasobwa. Apple yemeje porogaramu ya Mac n’ishusho ya disiki. X11 ikoresha `xdotool`. Kuri Omarchy kurikiza amabwiriza ya Hyprland kugira ngo umurongo ugume hejuru kandi ushyireho amahinanzira. Hyprland ikenera ekara imwe ikora.
 

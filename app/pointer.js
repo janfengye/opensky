@@ -60,12 +60,17 @@ class Pointer {
         (now.x === home.x && now.y === home.y)
       )
         hand.x = hand.y = 0;
-      await this.driver.move(
-        this.toScreen({
-          x: Math.round(home.x + hand.x),
-          y: Math.round(home.y + hand.y),
-        }),
-      );
+      try {
+        await this.driver.move(
+          this.toScreen({
+            x: Math.round(home.x + hand.x),
+            y: Math.round(home.y + hand.y),
+          }),
+        );
+      } catch {
+        // Windows moves it for nobody while an app that runs as administrator
+        // is in front, and the click can have opened one. The step still worked.
+      }
     }
   }
 }

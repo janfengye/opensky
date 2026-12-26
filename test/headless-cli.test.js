@@ -1159,6 +1159,38 @@ test("focus moving away mid-batch stops the remaining typing", async () => {
   assert.match(run.stderr(), /The target changed/);
 });
 
+test("somebody who answers on another computer can type into the window in front", async () => {
+  const asked = [];
+  const ask = model([{ action: "type", text: "hi" }]);
+  const d = screenDesk();
+  const typed = harness({
+    ...d,
+    ...during(() => {}),
+    remote: async (window, screen) => {
+      asked.push([window, await screen.focus()]);
+      return true;
+    },
+    argv: ["x"],
+    ask,
+  });
+  assert.equal(await typed.code, 0);
+  assert.deepEqual(asked, [["editor", "editor"]]);
+  assert.deepEqual(d.log, [["type", "hi", "editor"]]);
+
+  // Another window came forward while they answered. It never gets the text.
+  const other = screenDesk();
+  const moved = harness({
+    ...other,
+    ...during(() => (other.state.focus = "chat")),
+    remote: async () => assert.fail("it isn’t the same window"),
+    argv: ["x"],
+    ask,
+  });
+  assert.equal(await moved.code, 1);
+  assert.deepEqual(other.log, []);
+  assert.match(moved.stderr(), /The target changed/);
+});
+
 // Approves each prompt as the user would: the terminal takes focus while it
 // is answered, then the user goes back to the window they were in.
 function answering(d, answers = []) {
@@ -1865,6 +1897,7 @@ function harness({
   driver = { typing },
   createRunner,
   screen,
+  remote,
 }) {
   const out = sink(),
     err = sink(),
@@ -1900,6 +1933,7 @@ function harness({
     interval: 5,
     patience: 60,
     driver,
+    remote,
     approve:
       approve ??
       (async (steps) => {

@@ -270,6 +270,46 @@ test("a late typed command failure cannot stop its replacement", async (t) => {
   assert.deepEqual(errors, ["current", "current after restart"]);
 });
 
+// On Plasma the choice of a screen takes the keyboard. That looked like the
+// person taking over, and Carry on only opened the same choice again.
+for (const unsupported of [true, false])
+  test(
+    unsupported
+      ? "a desktop that isn’t supported says so instead of pausing in a loop"
+      : "a supported desktop can still carry on after a pause",
+    async (t) => {
+      const errors = [
+        "Paused · You took control",
+        "Paused · The target changed. Ask again.",
+      ];
+      class Client {
+        async ask() {
+          throw Error(errors[0]);
+        }
+        fail(message) {
+          this.failed(message);
+        }
+        constructor(_, { error }) {
+          this.failed = error;
+        }
+        close() {}
+      }
+      const driver = { unsupported };
+      const command = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }));
+      t.after(() => command.stop());
+      for (; errors.length; errors.shift()) {
+        await command({}, "Describe this picture");
+        const { kind, notice } = command.last();
+        if (unsupported) {
+          assert.equal(kind, "notice");
+          assert.match(notice.text, /^Use GNOME, Hyprland or an X11 session/);
+          assert.equal(notice.left, undefined);
+          assert.equal(notice.right.act, "dismiss");
+        } else if (kind !== "paused") assert.equal(notice.right.act, "carry");
+      }
+    },
+  );
+
 test("a screen that doesn’t answer isn’t blamed on the AI or the internet", async (t) => {
   const { trouble } = require("../app/trouble");
   t.mock.timers.enable({ apis: ["setTimeout"] });

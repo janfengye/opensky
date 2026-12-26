@@ -206,8 +206,10 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     !env.WAYLAND_DISPLAY &&
     (!env.XDG_SESSION_TYPE || env.XDG_SESSION_TYPE === "x11"),
   );
+  // KDE Plasma, COSMIC and others on Wayland.
+  const unsupported = !hypr && Boolean(env.WAYLAND_DISPLAY);
   function supported() {
-    if (!hypr && env.WAYLAND_DISPLAY)
+    if (unsupported)
       throw Error("Input requires GNOME, Hyprland or an X11 session.");
   }
   async function dispatch(expr, ...options) {
@@ -342,6 +344,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
   return {
     hypr,
     x11,
+    unsupported,
     wayland: waylandCommands(env, exec),
     launch: (name) => launch(name, desktopApps(env)),
     typing: () => false,

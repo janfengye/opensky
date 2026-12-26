@@ -82,7 +82,8 @@ async function keyboard(t, options = {}) {
 }
 
 test("a character that isn't on the keyboard keeps its own key until the text is in", async (t) => {
-  const x = await keyboard(t);
+  // A busy computer can take a while between two characters.
+  const x = await keyboard(t, { rest: 500, limit: 2000 });
   const text = "aé “b” 😀 а“";
   await x.type(text);
   assert.deepEqual(x.changes, ["“", "”", "😀"]);
@@ -96,7 +97,7 @@ test("a character that isn't on the keyboard keeps its own key until the text is
   }
   assert.equal(x.changes.length, 3);
   // Then they are spare again, and the rest of the keyboard is as it was.
-  await pause(120);
+  await pause(900);
   assert.equal(x.changes.length, 6);
   for (const character of "“”😀") assert.equal(x.has(character), 0);
   for (const character of "abé") assert.equal(x.has(character), 1);

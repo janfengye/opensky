@@ -757,6 +757,17 @@ test("every problem names a way forward", () => {
     ["Connection refused", "here", "onDevice", "retry"],
     ["Download timed out", "here", "missing", "setup:local"],
     ["The local model is still downloading.", "here", "missing", "setup:local"],
+    // What the AI did wrong is for the AI. People get normal words.
+    ["Invalid region", "here", "unusable", "retry"],
+    ["Expected 1–8 actions", "chatgpt", "unusable", "retry"],
+    ["Expected 1–20 workflow steps.", "chatgpt", "other", "retry"],
+    // This can also be what somebody asked for.
+    ["Unsupported app", "custom", "impossible", "retry"],
+    ["The model sent an invalid response.", "openai", "unusable", "retry"],
+    ["No answer from this model.", "openrouter", "unusable", "retry"],
+    ["Invalid Gemini Live tool call.", "gemini", "unusable", "retry"],
+    ["Missing screen image.", "chatgpt", "unseen", "retry"],
+    ["No screen image from the desktop.", "here", "unseen", "retry"],
     ["Something else", "openai", "other", "retry"],
   ]) {
     const page = ask(message, connection);

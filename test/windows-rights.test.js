@@ -1,0 +1,171 @@
+const { test, beforeEach } = require("node:test");
+const assert = require("node:assert/strict");
+
+// Load the Windows driver against stand-ins for three Windows libraries. Each
+// test file runs in its own process, so the platform override stays here.
+Object.defineProperty(process, "platform", { value: "win32" });
+const normal = 0x2000,
+  administrator = 0x3000;
+// Windows by handle: the program each belongs to, and what that may do.
+const owners = { 11: 501, 12: 502, 13: 503, 14: 504 };
+const levels = {
+  [process.pid]: normal,
+  501: normal,
+  502: administrator,
+  // On-screen keyboards and screen readers have a little more than normal.
+  503: normal + 0x10,
+};
+let front, below, moves, sent, wheels, asked;
+const open = new Set();
+beforeEach(() => {
+  front = 11;
+  below = 11;
+  moves = 1;
+  sent = [];
+  wheels = [];
+  asked = [];
+  open.clear();
+});
+const calls = {
+  GetForegroundWindow: () => front,
+  WindowFromPoint(point) {
+    asked.push(point);
+    return below;
+  },
+  GetWindowThreadProcessId(window, out) {
+    out?.writeUInt32LE(owners[window] ?? 0);
+    return owners[window] ? 1 : 0;
+  },
+  GetSystemMetrics: (index) => [-2560, -720, 4480, 2160][index - 76],
+  SetCursorPos: () => moves,
+  GetCursorPos(out) {
+    out.writeInt32LE(-40, 0);
+    out.writeInt32LE(70, 4);
+    return 1;
+  },
+  // Windows says that all of it arrived, even where it drops everything.
+  SendInput(count, input) {
+    sent.push(Buffer.from(input));
+    return count;
+  },
+  mouse_event: (...event) => wheels.push(event),
+  OpenProcess(access, inherit, pid) {
+    assert.equal(access, 0x1000);
+    if (pid === 504) return null;
+    open.add("p" + pid);
+    return "p" + pid;
+  },
+  OpenProcessToken(program, access, out) {
+    assert.equal(access, 8);
+    out[0] = "t" + program.slice(1);
+    open.add(out[0]);
+    return 1;
+  },
+  GetTokenInformation(token, kind, out, size, length) {
+    assert.equal(kind, 25);
+    out.writeUInt32LE(levels[token.slice(1)], 24);
+    length.writeUInt32LE(28);
+    return 1;
+  },
+  CloseHandle: (handle) => open.delete(handle),
+  GetKeyboardLayout: () => 1,
+  MapVirtualKeyExW: () => 30,
+  GetAsyncKeyState: () => 0,
+  GetClassNameW: () => 0,
+  GetGUIThreadInfo: () => 0,
+};
+const koffi = require.resolve("koffi");
+require.cache[koffi] = {
+  id: koffi,
+  filename: koffi,
+  loaded: true,
+  exports: {
+    load: () => ({
+      func(signature) {
+        const name = signature.match(/\w+(?=\()/)[0];
+        return (...args) => calls[name]?.(...args);
+      },
+    }),
+  },
+};
+const driver = require("../app/native");
+const spot = { x: 100, y: 200 };
+const click = () => driver.click(spot, "left", 1);
+const blocked = { message: "Windows blocked input to this window." };
+
+test("an app with the same rights gets every kind of input", () => {
+  click();
+  driver.type("a");
+  driver.press("ctrl+a");
+  driver.scroll(120);
+  assert.equal(sent.length, 1 + 2 + 4);
+  assert.equal(wheels.length, 1);
+  assert.equal(open.size, 0, "nothing stays open");
+});
+
+test("nothing is sent while an app that runs as administrator is in front", () => {
+  for (const window of [12, 13]) {
+    front = window;
+    for (const act of [
+      click,
+      () => driver.type("a"),
+      () => driver.press("ctrl+a"),
+      () => driver.press("enter"),
+      () => driver.scroll(120),
+    ])
+      assert.throws(act, blocked);
+  }
+  assert.deepEqual([sent, wheels], [[], []]);
+  assert.equal(open.size, 0, "nothing stays open");
+});
+
+test("a click or scroll over such an app isn’t sent either, but typing is", () => {
+  below = 12;
+  assert.throws(click, blocked);
+  assert.throws(() => driver.scroll(120), blocked);
+  assert.deepEqual([sent, wheels], [[], []]);
+  // Both places, also left of and above the main display.
+  assert.deepEqual(
+    asked.map((p) => [Number(BigInt.asIntN(32, p)), Number(p >> 32n)]),
+    [
+      [100, 200],
+      [-40, 70],
+    ],
+  );
+  driver.type("a");
+  assert.equal(sent.length, 2);
+});
+
+test("keys that are down come up again when such an app comes to the front", () => {
+  calls.SendInput = ((send) => (count, input) => {
+    // Ctrl + Shift + Esc opens Task Manager, which can run as administrator.
+    if (input.readUInt16LE(8) === 27) front = 12;
+    return send(count, input);
+  })(calls.SendInput);
+  driver.press("ctrl+shift+escape");
+  const events = sent.map((b) => [b.readUInt16LE(8), b.readUInt32LE(12) & 2]);
+  assert.deepEqual(
+    events.map(([, up]) => up),
+    [0, 0, 0, 2, 2, 2],
+  );
+  assert.throws(() => driver.type("a"), blocked);
+});
+
+test("a pointer that Windows won’t move is explained the same way", () => {
+  moves = 0;
+  assert.throws(() => driver.move(spot), blocked);
+  const { trouble } = require("../app/trouble");
+  const page = trouble(blocked.message, {
+    connection: "custom",
+    platform: "win32",
+    tr: (text) => text,
+  });
+  assert.equal(page.title, "Windows blocked this step");
+});
+
+test("an app whose rights Windows keeps to itself is used as before", () => {
+  front = below = 14;
+  click();
+  driver.type("a");
+  assert.equal(sent.length, 3);
+});

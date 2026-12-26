@@ -340,6 +340,10 @@ const korean = {
   "Can’t reach {service}": "{service}에 연결할 수 없습니다",
   "Check your internet connection. Quick commands like “Scroll down” still work.":
     "인터넷 연결을 확인하세요. “아래로 스크롤” 같은 빠른 명령은 계속 작동합니다.",
+  "The AI sent something Opensky can’t use. Try again, or use another AI.":
+    "AI가 보낸 내용을 Opensky가 사용할 수 없습니다. 다시 시도하거나 다른 AI를 사용하세요.",
+  "Opensky can’t do one of these steps. Say it another way, or use another AI.":
+    "Opensky가 이 단계 중 하나를 할 수 없습니다. 다르게 말하거나 다른 AI를 사용하세요.",
   "Your server isn’t answering": "서버가 응답하지 않습니다",
   "Check that {service} is open on {computer}.":
     "{computer}에서 {service}이(가) 열려 있는지 확인하세요.",
@@ -1238,6 +1242,10 @@ const simplifiedChinese = {
   "Can’t reach {service}": "无法连接 {service}",
   "Check your internet connection. Quick commands like “Scroll down” still work.":
     "请检查网络连接。“向下滚动”等快捷指令仍然可用。",
+  "The AI sent something Opensky can’t use. Try again, or use another AI.":
+    "Opensky 无法使用 AI 发来的内容。请重试，或使用其他 AI。",
+  "Opensky can’t do one of these steps. Say it another way, or use another AI.":
+    "Opensky 无法完成其中一个步骤。请换一种说法，或使用其他 AI。",
   "Your server isn’t answering": "你的服务器没有响应",
   "Check that {service} is open on {computer}.":
     "请检查 {service} 是否已在{computer}上打开。",
@@ -2168,6 +2176,10 @@ const traditionalChinese = {
   "Can’t reach {service}": "無法連接 {service}",
   "Check your internet connection. Quick commands like “Scroll down” still work.":
     "請檢查網路連線。「向下捲動」等快速指令仍然可用。",
+  "The AI sent something Opensky can’t use. Try again, or use another AI.":
+    "Opensky 無法使用 AI 傳來的內容。請再試一次，或使用其他 AI。",
+  "Opensky can’t do one of these steps. Say it another way, or use another AI.":
+    "Opensky 無法完成其中一個步驟。請換個說法，或使用其他 AI。",
   "Your server isn’t answering": "你的伺服器沒有回應",
   "Check that {service} is open on {computer}.":
     "請檢查 {service} 是否已在{computer}上開啟。",

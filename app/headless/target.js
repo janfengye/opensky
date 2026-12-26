@@ -115,20 +115,26 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
       // Moving onto a target sends nothing it could receive.
       if (method !== "move") started.add(step);
     },
-    async ready({ patience = 15000, interval = 150, onWait }) {
+    async ready({
+      patience = 15000,
+      interval = 150,
+      onWait,
+      remote = async () => false,
+    }) {
       const deadline = Date.now() + patience;
       // Answering needs the terminal focused. If the typing would go to that
       // same window, it would reach the CLI's own input. If the answering
-      // window can't be read, it may be that one.
+      // window can't be read, it may be that one. Only somebody who answers on
+      // another computer leaves this desktop as it was.
       if (window) {
         const answered = await focus();
         if (!answered)
           throw Error(
             "Paused · Can’t check which window answered the prompt. Nothing was sent.",
           );
-        if (answered === window)
+        if (answered === window && !(await remote(window)))
           throw Error(
-            "Paused · This would type into the terminal running Opensky. Nothing was sent.",
+            "Paused · This could type into the terminal running Opensky. Nothing was sent.",
           );
       }
       for (let waited = false; ; waited = true) {

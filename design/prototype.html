@@ -3922,6 +3922,15 @@
                     b2("Try again", 'data-m="work"'),
                 ),
               ),
+            noanswer: () =>
+              dock(
+                note(
+                  "That didn’t work",
+                  "The AI sent something Opensky can’t use. Try again, or use another AI.",
+                  b1("Use another AI", 'data-pg="switch"') +
+                    b2("Try again", 'data-m="work"'),
+                ),
+              ),
             unsure: () =>
               dock(
                 note(
@@ -6204,6 +6213,12 @@
                 S.ai = "Your server";
                 mode("noserver");
               },
+            ],
+            [
+              "off-answer",
+              "The AI’s answer can’t be used",
+              "Normal words instead of the technical reason.",
+              () => mode("noanswer"),
             ],
             [
               "off-unsure",

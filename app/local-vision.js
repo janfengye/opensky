@@ -5,6 +5,7 @@ const {
   tool,
   supportsReferences,
   usesReference,
+  InvalidCloseup,
   repeats,
   maxRounds,
   longPause,
@@ -463,17 +464,20 @@ class LocalVision {
         } catch (e) {
           // Small local models often misname an app or a key. Nothing ran yet,
           // so say why once and let the model correct the batch.
+          const closeup = e instanceof InvalidCloseup;
           if (
             rejected ||
-            view.region ||
-            steps.some((s) => s?.action === "zoom" || usesReference(s))
+            (!closeup && (view.region || steps.some(usesReference)))
           )
             throw e;
           rejected = true;
           retry =
             "Opensky rejected those steps before running them: " +
             e.message +
-            ". Nothing changed on screen. Reply again for the same request and follow the schema exactly.";
+            ". " +
+            // The next picture is of the full screen again.
+            (closeup && !view.region ? e.hint + " " : "") +
+            "Nothing changed on screen. Reply again for the same request and follow the schema exactly.";
           continue;
         }
         // Compare full-screen coordinates, even when the model used a

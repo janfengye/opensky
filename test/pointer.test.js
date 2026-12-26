@@ -128,6 +128,25 @@ test("a failed click isn't repeated, and the mouse still goes back", async () =>
   assert.deepEqual(d.at, { x: 10, y: 20 });
 });
 
+test("a click that opened something still counts if the mouse can't go back", async () => {
+  const d = desk();
+  const { driver } = d.pointer;
+  const { move } = driver;
+  let clicks = 0;
+  driver.move = (p) => {
+    // An app that runs as administrator came to the front.
+    if (clicks) throw Error("Windows blocked input to this window.");
+    move(p);
+  };
+  await d.pointer.borrow(target, fine, () => clicks++);
+  assert.equal(clicks, 1);
+  // Without a click, it still says why.
+  await assert.rejects(
+    d.pointer.borrow(target, fine, () => {}),
+    /blocked input/,
+  );
+});
+
 test("Windows holds it on the target and always lets go", async () => {
   for (const fails of [false, true]) {
     const d = desk();

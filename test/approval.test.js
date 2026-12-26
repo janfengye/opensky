@@ -84,6 +84,18 @@ test("a model can add a question but never remove one", () => {
   assert.equal(cost(click("made up"), { item: item("Continue") }), null);
 });
 
+test("the AI hears what every effect means, and what has none", () => {
+  const { effects } = require("../app/controls/cost");
+  const { tool } = require("../app/commands");
+  const { effect } = tool.parameters.properties.steps.items.properties;
+  assert.deepEqual(effect.enum, effects);
+  // Small models say that an ordinary click pays or agrees if only the costly
+  // effects have examples (#771).
+  const places = effects.map((name) => effect.description.indexOf(name + ": "));
+  assert.ok(places.every((place) => place > 0));
+  assert.equal(Math.min(...places), places[effects.indexOf("none")]);
+});
+
 test("anything Opensky can’t place asks first", () => {
   assert.equal(cost(click(), {}), "unknown");
   assert.equal(cost(press("enter"), { app: browser }), "unknown");

@@ -1,6 +1,11 @@
 // Only request/response vision connections can return a close-up as their
 // next (and only) image. The executor never accepts a zoom action.
-const { validate, modelTool, modelSteps } = require("./commands");
+const {
+  validate,
+  modelTool,
+  modelSteps,
+  InvalidCloseup,
+} = require("./commands");
 
 const zoomInstructions =
   ' If a small target is unclear, inspect it first. Use zoom alone in steps, for example [{"action":"zoom","x":400,"y":300,"w":200,"h":150,"effect":"none"}]. Give the top left and size as whole numbers on the 0–1000 full screen. Keep w and h between 10 and 500 and the rectangle inside the screen. This only reads the screen. At most three close-ups per request.';
@@ -9,6 +14,13 @@ const detailPrompt =
 const fullPrompt = "Full screen again. Use full-screen coordinates.";
 const outdatedPrompt =
   "That part of the screen changed in the meantime, so there is no close-up. This is the full screen now. Decide again from it without the same close-up. Use full-screen coordinates.";
+const wrongCloseup = {
+  shape:
+    "A zoom comes alone in steps, with effect none and whole numbers for x, y, w and h. Keep w and h between 10 and 500, and x + w and y + h at most 1000. To enlarge something in the app itself, use the app's own button or shortcut.",
+  nested:
+    "This already is a close-up. Act at one point in it, or wait to return to the full screen.",
+  used: "There are no close-ups left for this request. Decide from the full screen.",
+};
 const desktopTool = (client) =>
   modelTool(client, typeof client.zoom === "function" ? zoomInstructions : "");
 
@@ -172,18 +184,18 @@ class View {
   resolve(batch) {
     if (Array.isArray(batch) && batch.some((s) => s?.action === "zoom")) {
       const step = batch[0];
+      if (this.region) throw new InvalidCloseup(wrongCloseup.nested);
+      if (this.count >= 3) throw new InvalidCloseup(wrongCloseup.used);
       if (
         batch.length !== 1 ||
-        this.region ||
         !this.#source ||
-        this.count >= 3 ||
         step.effect !== "none" ||
         Object.keys(step).some(
           (k) => !["action", "x", "y", "w", "h", "effect"].includes(k),
         ) ||
         !validRegion(step)
       )
-        throw Error("Invalid region");
+        throw new InvalidCloseup(wrongCloseup.shape);
       this.count++;
       const { x, y, w, h } = step;
       return { box: { x, y, w, h } };

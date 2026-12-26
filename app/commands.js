@@ -343,8 +343,12 @@ const tool = {
             effect: {
               type: "string",
               enum: effects,
+              // Small models picked “pay” for a pause button and “agree” for a
+              // tab until none came first, with examples of its own. Larger ones
+              // then missed a “Yes, continue” until they were told to go by the
+              // request. Measure both before changing this.
               description:
-                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. Opensky asks the person first.",
+                "What this step itself causes. Go by what the user asked for and what the screen says, not only by the name of the button. none: nothing from this list, such as opening, playing, choosing or typing. pay: spends money, such as buying, booking, ordering or subscribing. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command or a script. agree: accepts terms, installs something or gives access. Opensky asks the person first, except for none.",
             },
           },
         },
@@ -379,6 +383,12 @@ class InvalidEffect extends InvalidPlan {
   }
 }
 class UnsupportedCommand extends InvalidPlan {}
+// A close-up only reads the screen, so asking again is safe.
+class InvalidCloseup extends InvalidPlan {
+  constructor(hint) {
+    super("Invalid region", hint);
+  }
+}
 
 // Each call needs its own picture. If several come at once, the first one runs,
 // and the AI hears this about the others.
@@ -551,6 +561,7 @@ module.exports = {
   InvalidStepCount,
   InvalidEffect,
   UnsupportedCommand,
+  InvalidCloseup,
   oneAtATime,
   openHint,
   shortcutHint,

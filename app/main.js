@@ -295,6 +295,20 @@ const status = (text) => {
 };
 // Show how a request ended: “done”, “reply”, “paused”, “missed” or “notice”.
 function end(kind, data) {
+  // On a desktop that Opensky doesn't support, its own dialogs look like the
+  // person taking over. Carrying on would only bring back the same dialog.
+  if (
+    driver.unsupported &&
+    !waylandOnly &&
+    (kind === "paused" || (kind === "notice" && data.right?.act === "carry"))
+  ) {
+    kind = "notice";
+    data = {
+      title: tr("That didn’t work"),
+      text: tr("Use GNOME, Hyprland or an X11 session."),
+      right: { label: tr("OK"), act: "dismiss" },
+    };
+  }
   ui("end", {
     kind,
     ...(kind === "notice" ? { notice: data } : { text: data }),

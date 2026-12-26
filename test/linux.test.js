@@ -20,6 +20,12 @@ test("only a native X11 session uses the XRandR screen ID conversion", () => {
   ])
     assert.ok(!linux(other).x11);
 });
+test("other Wayland desktops, such as Plasma, are known as not supported", () => {
+  const plasma = { DISPLAY: ":1", WAYLAND_DISPLAY: "wayland-0" };
+  assert.equal(linux(plasma).unsupported, true);
+  for (const env of [hypr, { DISPLAY: ":1", XDG_SESSION_TYPE: "x11" }])
+    assert.equal(linux(env).unsupported, false);
+});
 test("X11 reads the actual keyboard focus and rejects ambiguous window IDs", async () => {
   const controller = new AbortController();
   let output = "6291463\n";
