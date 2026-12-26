@@ -1,5 +1,5 @@
 const { chineseCommands, spoken } = require("../commands");
-const { hit } = require("./map");
+const { hit, pressable } = require("./map");
 
 const words =
   "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
@@ -102,7 +102,7 @@ function layout(items, { width, height }, buttonsOnly = false) {
         y - half < r.bottom,
     );
   for (const [i, item] of ordered.entries()) {
-    if (buttonsOnly && item.role !== "button") continue;
+    if (buttonsOnly && !pressable(item)) continue;
     if (hit(items, item.x, item.y) !== item) continue;
     const r = rects[i];
     const middle = (r.top + r.bottom) / 2;

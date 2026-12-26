@@ -922,9 +922,10 @@ const screens = {
         showModels();
         save = async () => {
           const model = chosen;
-          const valid = begin(deferred && tr("Testing"));
+          const untested = deferred || visible.find((m) => m.id === model).busy;
+          const valid = begin(untested && tr("Testing"));
           try {
-            if (deferred) {
+            if (untested) {
               const checked = await sky.invoke(
                 "inspectServer",
                 root,

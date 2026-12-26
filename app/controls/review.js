@@ -61,7 +61,10 @@ function region(frame, step, marker, area) {
 }
 // A text box is small, so it gets what a click's patch gets.
 const few = 78;
-function patchMatches(old, current, step, area) {
+// About a button and what lights up around it.
+const beside = { width: 360, height: 108 };
+// With `except`, whether everything but what's around that click is the same.
+function patchMatches(old, current, step, area, except) {
   if (!old || !current) return false;
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
   const a = region(old, step, null, area),
@@ -78,8 +81,19 @@ function patchMatches(old, current, step, area) {
     320,
     Math.max(area ? few : 0, Math.ceil((first.length / 4) * 0.003)),
   );
+  const own = except && around(size, except, beside);
+  const known = (i) => {
+    const x = (i % size.width) - own.x,
+      y = Math.floor(i / size.width) - own.y;
+    return x >= 0 && y >= 0 && x < own.width && y < own.height;
+  };
   for (let i = 0; i < first.length; i += 4)
-    if (differs(first, second, i) && ++different > limit) return false;
+    if (
+      differs(first, second, i) &&
+      !(own && known(i / 4)) &&
+      ++different > limit
+    )
+      return false;
   return true;
 }
 const apart = (a, b, i) =>

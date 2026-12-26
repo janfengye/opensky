@@ -532,3 +532,59 @@ test("something that passes through one picture isn't a late result", async (t) 
   assert.equal(guard.unverified, true);
   assert(time >= 1000 && time <= 1300, String(time));
 });
+test("late pictures of a slow Windows app don’t read as a click that did nothing", async (t) => {
+  let time = 0;
+  t.mock.method(performance, "now", () => time);
+  const step = { action: "click", x: 100, y: 700 };
+  const after = async (reacts, lag, more, light = 150) => {
+    time = 0;
+    let clicked = Infinity;
+    const guard = desk(
+      async () => {
+        time += 10;
+        const since = time - lag - clicked;
+        // The button lights up while the pointer is on it.
+        return since >= reacts
+          ? "changed"
+          : since > 0 && since < light
+            ? "lit"
+            : "start";
+      },
+      {
+        lag,
+        delay: async (ms) => void (time += ms),
+        // Only the button itself lit up.
+        patchMatches: (a, b, _step, _area, except) =>
+          a === b || (!!except && b === "lit"),
+      },
+    );
+    await guard.observe("start");
+    await guard.before(step, noop);
+    clicked = time;
+    time += 60;
+    const said = await guard.after(step, more, { settle: true, arrived: true });
+    return { said, took: time - clicked, seen: guard.takeFrame()?.frame };
+  };
+  // The AI looks next. A page can take most of a second to answer.
+  for (const reacts of [0, 100, 300, 450, 600, 750]) {
+    const { said, seen, took } = await after(reacts, 120);
+    assert.equal(seen, "changed", `${reacts}: ${said}`);
+    // What shows soon is over soon.
+    assert(took <= reacts + 700, `${reacts}: took ${took}`);
+  }
+  assert((await after(0, 120)).took <= 450);
+  const never = await after(Infinity, 120);
+  assert.equal(never.seen, "start");
+  assert(never.took <= 1400, String(never.took));
+  // A button can also stay lit before a window opens.
+  for (const reacts of [100, 300, 450])
+    assert.equal((await after(reacts, 120, null, 9000)).seen, "changed");
+  assert((await after(Infinity, 120, null, 9000)).took <= 900);
+  // Text that follows waits for what the click does, or it goes on as if
+  // somebody else had changed the screen.
+  const text = { action: "type", text: "sample" };
+  const box = await after(150, 120, text);
+  assert.equal(box.seen, "changed", box.said);
+  // Where pictures aren't late, nothing takes longer.
+  assert((await after(Infinity, 0)).took <= 700);
+});

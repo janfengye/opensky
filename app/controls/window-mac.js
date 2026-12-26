@@ -29,8 +29,9 @@ function createReader() {
     const value = get(info, k);
     return value && number(value, 3, buffer) ? buffer.readInt32LE(0) : null;
   }
-  // From front to back, for the apps that `wanted` accepts.
-  return (wanted) => {
+  // From front to back, for the apps that `wanted` accepts. Ordinary windows are
+  // on layer 0. Menus, panels and the Dock are on others.
+  return (wanted, everyLayer = false) => {
     const windows = list(1 | 16, 0); // Onscreen only, excluding desktop elements
     if (!windows) return null;
     try {
@@ -38,8 +39,9 @@ function createReader() {
       const length = count(windows);
       for (let i = 0; i < length; i++) {
         const info = at(windows, i);
-        const pid = integer(info, owner);
-        if (!wanted(pid) || integer(info, layer) !== 0) continue;
+        const pid = integer(info, owner),
+          level = integer(info, layer);
+        if (!wanted(pid) || (level !== 0 && !everyLayer)) continue;
         const box = get(info, bounds);
         if (!box || !rect(box, buffer)) return null;
         const [x, y, width, height] = [0, 8, 16, 24].map((offset) =>
@@ -47,7 +49,7 @@ function createReader() {
         );
         candidates.push({
           pid,
-          layer: 0,
+          layer: level,
           frame: { x, y, width, height },
           id: integer(info, id),
         });
@@ -58,7 +60,7 @@ function createReader() {
     }
   };
 }
-const find = (wanted) => (read ??= createReader())(wanted);
+const find = (...args) => (read ??= createReader())(...args);
 const windows = (pid) => find((owner) => owner === pid);
 module.exports = (pid, frame) => {
   const found = windows(pid);
@@ -110,4 +112,13 @@ module.exports.topAt = (point, own) => {
   } catch {
     return null;
   }
+};
+// The app whose window would get a click at each of these points, also if it's
+// this one. Null where there's none.
+module.exports.ownersAt = (points) => {
+  const ids = points.map((hit ??= createHit()));
+  const windows = find(() => true, true);
+  if (!windows) throw Error("Unknown windows");
+  const owners = new Map(windows.map(({ id, pid }) => [id, pid]));
+  return ids.map((id) => owners.get(id) ?? null);
 };

@@ -34,13 +34,16 @@ const tree = (name) =>
   parsers.babel.parse(fs.readFileSync(path.join(app, name), "utf8"), {})
     .program;
 
-// Passed to tr() as it is written.
+// Passed to tr() as it is written, or shown when a new connection is refused.
 function translated() {
   const found = new Map();
   for (const name of scripts)
     walk(tree(name), (node) => {
       const callee = node.callee?.property?.name || node.callee?.name;
-      if (node.type === "CallExpression" && callee === "tr")
+      if (
+        (node.type === "CallExpression" && callee === "tr") ||
+        (node.type === "NewExpression" && ["Refused", "Busy"].includes(callee))
+      )
         for (const value of text(node.arguments[0])) found.set(value, name);
     });
   return found;

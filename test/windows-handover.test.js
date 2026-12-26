@@ -27,6 +27,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     frame: 1,
     sent: [],
     opened: [],
+    shortcuts: new Map(),
     ended: [],
     marks: [],
   };
@@ -155,9 +156,9 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
       },
       ipcMain,
       globalShortcut: {
-        register() {},
-        unregister() {},
-        isRegistered: () => false,
+        register: (key, run) => state.shortcuts.set(key, run),
+        unregister: (key) => state.shortcuts.delete(key),
+        isRegistered: (key) => state.shortcuts.has(key),
       },
       screen: {
         getPrimaryDisplay: () => state.display ?? { id: 1, bounds },
@@ -647,6 +648,47 @@ test("changing focus or stopping during the first spoken request prevents input"
     assert.deepEqual(desk.sent, []);
     assert.ok(desk.now <= 500);
   }
+});
+
+test("Opensky's own Escape never stops it, even if another app looks at each key first", async (t) => {
+  const escape = { action: "press", text: "escape" };
+  // How long a text expander or a keyboard remapper keeps the key.
+  for (const kept of [0, 10, 100]) {
+    const desk = slowBlur(t, 1);
+    const arrive = (key) => {
+      const own = desk.shortcuts.get("Escape");
+      if (own) own();
+      else desk.sent.push([desk.front, key]);
+    };
+    desk.driver.press = (key) => desk.later(kept, () => arrive(key));
+    assert.ok(await desk.api.listen(true));
+    desk.api.arm();
+    assert(desk.shortcuts.has("Escape"));
+    await desk.api.act([escape], true);
+    await desk.api.act([escape], true);
+    assert.deepEqual(desk.sent, [
+      ["editor", "escape"],
+      ["editor", "escape"],
+    ]);
+    assert.deepEqual(desk.ended, []);
+    // Then the person's own Escape stops it as before.
+    arrive("escape");
+    assert.deepEqual(ends(desk), ["note"]);
+    assert.equal(desk.sent.length, 2);
+  }
+});
+
+test("Stop still counts while Opensky's own Escape is on its way", async (t) => {
+  const desk = slowBlur(t, 1);
+  assert.ok(await desk.api.listen(true));
+  desk.api.arm();
+  desk.driver.press = () => desk.later(50, () => desk.api.stop());
+  const steps = [
+    { action: "press", text: "escape" },
+    { action: "press", text: "tab" },
+  ];
+  await assert.rejects(desk.api.act(steps, true));
+  assert.equal(desk.shortcuts.has("Escape"), false);
 });
 
 // What really is a takeover, during the moment without a window and after it.

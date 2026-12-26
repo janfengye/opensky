@@ -15,7 +15,7 @@ const levels = {
   // On-screen keyboards and screen readers have a little more than normal.
   503: normal + 0x10,
 };
-let front, below, moves, sent, wheels, asked;
+let front, below, moves, sent, wheels, asked, swapped;
 const open = new Set();
 beforeEach(() => {
   front = 11;
@@ -24,6 +24,7 @@ beforeEach(() => {
   sent = [];
   wheels = [];
   asked = [];
+  swapped = 0;
   open.clear();
 });
 const calls = {
@@ -36,7 +37,8 @@ const calls = {
     out?.writeUInt32LE(owners[window] ?? 0);
     return owners[window] ? 1 : 0;
   },
-  GetSystemMetrics: (index) => [-2560, -720, 4480, 2160][index - 76],
+  GetSystemMetrics: (index) =>
+    index === 23 ? swapped : [-2560, -720, 4480, 2160][index - 76],
   SetCursorPos: () => moves,
   GetCursorPos(out) {
     out.writeInt32LE(-40, 0);
@@ -168,4 +170,26 @@ test("an app whose rights Windows keeps to itself is used as before", () => {
   click();
   driver.type("a");
   assert.equal(sent.length, 3);
+});
+
+// Somebody who uses the mouse with the left hand can swap its buttons. Windows
+// then swaps what a program sends too.
+test("a click stays a click when the mouse buttons are swapped", () => {
+  const flags = (button, count) => {
+    sent = [];
+    driver.click(spot, button, count);
+    const [events] = sent;
+    return Array.from({ length: events.length / 40 }, (_, i) =>
+      events.readUInt32LE(i * 40 + 20),
+    ).slice(1);
+  };
+  const left = [2, 4],
+    right = [8, 16];
+  assert.deepEqual(flags("left", 1), left);
+  assert.deepEqual(flags("right", 1), right);
+  // Somebody can change it at any time.
+  swapped = 1;
+  assert.deepEqual(flags("left", 1), right);
+  assert.deepEqual(flags("left", 2), [...right, ...right]);
+  assert.deepEqual(flags("right", 1), left);
 });

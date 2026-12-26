@@ -268,6 +268,12 @@ const korean = {
     "이미지를 볼 수 있는 모델이 없습니다. 볼 수 있는 모델을 불러오거나 이름을 입력하세요.",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "{service}에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.",
+  "{service} didn’t accept this key. Copy the whole key and try again.":
+    "{service}에서 이 키를 승인하지 않았습니다. 키 전체를 복사해 다시 시도하세요.",
+  "{service} accepted the key, but the account is out of credit or over its limit.":
+    "{service}에서 키를 승인했지만 계정의 크레딧이 부족하거나 사용 한도를 초과했습니다.",
+  "{service} isn’t answering. Try again soon.":
+    "{service}에서 응답하지 않습니다. 잠시 후 다시 시도하세요.",
   "{service} didn’t accept the request. Check your access or try again.":
     "{service}에서 요청을 거부했습니다. 접근 권한을 확인하거나 다시 시도하세요.",
   "This key can’t use that model. Choose another one.":
@@ -1174,6 +1180,12 @@ const simplifiedChinese = {
     "它的模型都看不了图片。请加载一个能看图片的，或输入模型名称。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "无法连接到 {service}。请检查网络连接，然后重试。",
+  "{service} didn’t accept this key. Copy the whole key and try again.":
+    "{service} 未接受此密钥。请复制完整的密钥，然后重试。",
+  "{service} accepted the key, but the account is out of credit or over its limit.":
+    "{service} 已接受密钥，但账户余额不足或已超出限额。",
+  "{service} isn’t answering. Try again soon.":
+    "{service} 没有响应。请稍后重试。",
   "{service} didn’t accept the request. Check your access or try again.":
     "{service} 未接受请求。请检查访问权限或重试。",
   "This key can’t use that model. Choose another one.":
@@ -2108,6 +2120,12 @@ const traditionalChinese = {
     "它的模型都看不了圖片。請載入一個能看圖片的，或輸入模型名稱。",
   "Couldn’t reach {service}. Check your internet connection, then try again.":
     "無法連接到 {service}。請檢查網路連線，然後重試。",
+  "{service} didn’t accept this key. Copy the whole key and try again.":
+    "{service} 未接受此金鑰。請複製完整的金鑰，然後重試。",
+  "{service} accepted the key, but the account is out of credit or over its limit.":
+    "{service} 已接受金鑰，但帳戶餘額不足或已超出限額。",
+  "{service} isn’t answering. Try again soon.":
+    "{service} 沒有回應。請稍後重試。",
   "{service} didn’t accept the request. Check your access or try again.":
     "{service} 未接受要求。請檢查存取權限或重試。",
   "This key can’t use that model. Choose another one.":

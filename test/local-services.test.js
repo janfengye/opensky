@@ -6,6 +6,7 @@ const {
   discover,
   transcribe,
 } = require("../app/local-services");
+const { wave } = require("../app/speech");
 
 const ok = (data) => ({ ok: true, json: async () => data });
 const wav = "data:audio/wav;base64,UklGRg==";
@@ -130,6 +131,23 @@ test("an expired Whisper request cannot return a command even when the body reso
     );
     assert.equal(reads, phase === "headers" ? 0 : 1);
   }
+});
+
+test("Whisper gets 30 seconds for each half minute of speech", async (t) => {
+  const limits = [];
+  const original = AbortSignal.timeout;
+  t.mock.method(AbortSignal, "timeout", (ms) => {
+    limits.push(ms);
+    return original(ms);
+  });
+  for (const seconds of [1, 30, 31, 120])
+    await transcribe(
+      wave(Buffer.alloc(seconds * 32000), 16000),
+      async () => ok({ text: "Hello" }),
+      new AbortController().signal,
+      "en",
+    );
+  assert.deepEqual(limits, [30000, 30000, 60000, 120000]);
 });
 
 test("transcribe keeps the original error when the caller cancelled", async () => {

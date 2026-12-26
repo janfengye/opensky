@@ -40,6 +40,9 @@ const windowButtons = new Map([
   ["AXZoomButton", "Zoom"],
   ["AXFullScreenButton", "Full screen"],
 ]);
+const windows = new Set(["AXWindow", "AXSheet"]);
+// kAXErrorCannotComplete: the app didn't answer in time.
+const cannotComplete = -25204;
 const fields = ["id", "role", "name", "x", "y", "width", "height"];
 const same = (a, b) => fields.every((key) => a[key] === b?.[key]);
 
@@ -160,6 +163,8 @@ function createAdapter(lib) {
     return list[0].id;
   }
 
+  // Whether the last look at an app got no answer in time.
+  let busy = false;
   let saved;
   function dispose() {
     forget();
@@ -175,7 +180,7 @@ function createAdapter(lib) {
   function run(
     target,
     press,
-    { signal, at: anchor, named = false, ownWindows = [] } = {},
+    { signal, at: anchor, owner: above, named = false } = {},
   ) {
     const asking = target === "focus";
     const reading = target === null;
@@ -184,9 +189,11 @@ function createAdapter(lib) {
     const deadline = performance.now() + (reading ? 160 : 240);
     const owned = [],
       keys = new Map();
+    busy = false;
     function check() {
-      if (signal?.aborted || performance.now() >= deadline)
-        throw Error("AX cancelled");
+      if (signal?.aborted) throw Error("AX cancelled");
+      busy ||= performance.now() >= deadline;
+      if (performance.now() >= deadline) throw Error("AX late");
     }
     function own(ref) {
       if (!ref) throw Error("Missing AX result");
@@ -201,6 +208,7 @@ function createAdapter(lib) {
       check();
       const out = [null];
       const code = fn(el, ...args, out);
+      busy ||= code === cannotComplete;
       if (code) {
         // Unsupported attributes and absent values are normal. A stale
         // element or failed call could hide another match for the name.
@@ -228,30 +236,22 @@ function createAdapter(lib) {
       check();
       if (!trusted()) return fail;
       const desktop = own(system());
-      // A system-wide AX hit on one of our own windows can call AppKit
-      // synchronously on this worker. Checking the returned pid is too late.
-      function hitAt(x, y) {
-        for (const box of ownWindows)
-          if (
-            x >= box.x &&
-            x < box.x + box.width &&
-            y >= box.y &&
-            y < box.y + box.height
-          )
-            return null;
-        return copy(hit, desktop, x, y);
-      }
+      // Never ask the system-wide element what is at a point. If one of our own
+      // windows is there, even for a moment, it calls AppKit on this worker.
+      // With a screen reader, or another app that reads Opensky's windows, that
+      // ends Opensky. An app only answers for itself, so the caller checks what
+      // is on top.
       function focus() {
         // The user is in a different app. Resolve the visible window at the
         // chosen point without raising it or sending a mouse event.
         let app, background;
         if (anchor) {
-          const point = hitAt(anchor.x, anchor.y);
+          if (!(above > 0) || above === process.pid) return null;
+          app = own(application(above));
+          if (timeout(app, 0.04)) return null;
+          const point = copy(hit, app, anchor.x, anchor.y);
           if (!point || timeout(point, 0.04)) return null;
           background = copy(attribute, point, key("AXWindow")) || point;
-          const id = pid(background);
-          if (id <= 0 || id === process.pid) return null;
-          app = own(application(id));
         } else app = copy(attribute, desktop, key("AXFocusedApplication"));
         const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
@@ -280,9 +280,9 @@ function createAdapter(lib) {
           "AXSize",
         );
         const rect = bounds(pos, size);
-        if (!rect || string(role) !== "AXWindow" || flag(minimized))
-          return null;
-        return { app, win, owner, rect };
+        // While a window asks something in a sheet, the sheet has the keyboard.
+        if (!rect || !windows.has(string(role)) || flag(minimized)) return null;
+        return { app, win, owner, rect, sheet: string(role) === "AXSheet" };
       }
       const active = focus();
       if (!active) return fail;
@@ -317,12 +317,13 @@ function createAdapter(lib) {
           window: remember(kept.win, win),
           frame: { ...rect },
           field: box && { id: remember(kept.el, el), ...box },
+          ...(active.sheet && { sheet: true }),
         };
       }
       function hitControl(el, x, y) {
         // Some AX providers hit the caption/icon inside a control. Do not
         // follow an interactive child, a different process or an overlay.
-        const top = hitAt(x, y);
+        const top = copy(hit, app, x, y);
         if (!top) return false;
         if (equal(el, top)) return true;
         if (pid(top) !== owner || timeout(top, 0.04)) return false;
@@ -362,15 +363,18 @@ function createAdapter(lib) {
         }
         if (!roles.has(role) || flag(enabled) !== true) return null;
         // Only request labels on known controls. Never visit a field's children.
-        const [parent, pos, size, title, description] = read(
+        // In a sheet, they name the sheet instead of a window.
+        const [parent, top, pos, size, title, description] = read(
           el,
           "AXWindow",
+          "AXTopLevelUIElement",
           "AXPosition",
           "AXSize",
           "AXTitle",
           "AXDescription",
         );
-        if (pid(parent) !== owner || !equal(win, parent)) return null;
+        if (![parent, top].some((ref) => pid(ref) === owner && equal(win, ref)))
+          return null;
         const box = bounds(pos, size);
         if (!box) return null;
         if (
@@ -384,7 +388,7 @@ function createAdapter(lib) {
           string(title) || string(description) || windowButtons.get(subrole),
         );
         if (!name) return null;
-        // System-wide AX hit testing respects z order, including other apps.
+        // Something else of this app can be in front of it.
         if (!hitControl(el, box.x + box.width / 2, box.y + box.height / 2))
           return null;
         const canonical =
@@ -402,12 +406,24 @@ function createAdapter(lib) {
           state = flag(selected) ?? choice(value);
         } else if (["checkbox", "radio", "switch"].includes(canonical))
           state = choice(read(el, "AXValue")[0]);
+        // Some buttons only listen to the mouse. Nobody knows while the app is
+        // busy, and then it's asked again before anything is pressed.
+        const press = canonical !== "button" || pressable(el);
+        if (press == null && !reading) return null;
         return {
           role: canonical,
           name,
           ...box,
           ...(state != null && { state }),
+          ...(press === false && { pointer: true }),
         };
+      }
+      function pressable(el) {
+        const list = copy(actions, el);
+        if (!list || type(list) !== arrayType) return null;
+        for (let i = 0; i < Math.min(64, count(list)); i++)
+          if (equal(at(list, i), key("AXPress"))) return true;
+        return false;
       }
 
       if (!reading) {
@@ -415,31 +431,31 @@ function createAdapter(lib) {
         const item = saved.items.find(({ control }) =>
           same(control, target.control),
         );
-        if (!item || (press && item.control.role !== "button")) return false;
+        if (!item) return false;
         const { el, control } = item;
+        if (press && (control.role !== "button" || control.pointer))
+          return false;
         const action = key("AXPress");
-        if (control.role === "button") {
-          const list = copy(actions, el);
-          if (!list || type(list) !== arrayType || count(list) > 64)
-            return false;
-          let supported = false;
-          for (let i = 0; i < count(list); i++)
-            if (equal(at(list, i), action)) supported = true;
-          if (!supported) return false;
-        }
         const live = inspect(el);
         if (
           !live ||
           !same({ id: control.id, ...live }, control) ||
           live.state !== target.control.state ||
+          live.pointer !== control.pointer ||
           !stillFocused()
         )
           return false;
+        check();
+        if (!press) return true;
         // Preserve identity across a fresh snapshot, but never replay an
         // activation, including when the application fails to acknowledge it.
-        if (press) saved.used = true;
-        check();
-        return !press || perform(el, action) === 0;
+        saved.used = true;
+        // A Mac button answers after it has shown the press, which takes a tenth
+        // of a second, or only once what it opened has closed. Without an answer
+        // in time, the app was still asked to press it.
+        timeout(el, 0.25);
+        const code = perform(el, action);
+        return code === cannotComplete ? "sent" : code === 0;
       }
 
       let truncated = false;
@@ -497,10 +513,16 @@ function createAdapter(lib) {
       while (owned.length) release(owned.pop());
     }
   }
+  // An app that is busy, such as with a page that just loaded, may not answer in
+  // time. That says nothing about the control. Nothing was pressed either.
+  function ask(target, press) {
+    const answer = run(target ?? {}, press, target ?? {});
+    return answer === false && busy && !saved?.used ? "late" : answer;
+  }
   return {
     snapshot: (options) => run(null, false, options),
-    matches: (target) => run(target ?? {}, false, target ?? {}),
-    press: (target) => run(target ?? {}, true, target ?? {}),
+    matches: (target) => ask(target, false),
+    press: (target) => ask(target, true),
     focus: (options) => run("focus", false, options),
     dispose,
   };

@@ -133,6 +133,8 @@ const unlikely = (id) =>
   /embed|whisper|tts|rerank|moderation|dall-e|speech|guard/i.test(id);
 
 const modelId = /^[^\p{Cc}]{1,256}$/u;
+// The server can’t test a model right now. That says nothing about the model.
+class Busy extends Refused {}
 
 async function serverRequest(root, path, key, request, data, ms = 8000) {
   const response = await request(root + path, {
@@ -147,6 +149,15 @@ async function serverRequest(root, path, key, request, data, ms = 8000) {
   if (response.status === 401 || response.status === 403)
     throw new Refused(
       "This server needs a key, or didn’t accept the one you entered.",
+    );
+  // Not 500. Some servers answer that when a model can’t take pictures.
+  const limit = response.status === 402 || response.status === 429;
+  if (data && (limit || response.status > 501))
+    throw new Busy(
+      key && limit
+        ? "{service} accepted the key, but the account is out of credit or over its limit."
+        : "{service} isn’t answering. Try again soon.",
+      { service: new URL(root).hostname },
     );
   if (!response.ok)
     throw Object.assign(Error("The server returned " + response.status), {
@@ -231,7 +242,7 @@ async function inspectServer(address, key, request = fetch, name = "") {
     } catch (error) {
       if (error instanceof Refused) throw error;
       throw new Refused(
-        error instanceof Unusable
+        error instanceof Unusable || error.status === 500
           ? "“{name}” didn’t give a usable answer. Check the name, or try another model."
           : error.status
             ? "The server didn’t accept “{name}”. Check the name."
@@ -279,11 +290,16 @@ async function inspectServer(address, key, request = fetch, name = "") {
   const models = [];
   const refused = [];
   for (const id of test) {
-    const sees = await look(root, id, key, request).catch((error) => {
-      if (error instanceof Refused) refused.push(error);
-      return false;
-    });
-    models.push({ id, sees });
+    const result = await look(root, id, key, request).then(
+      (sees) => ({ sees }),
+      (error) => {
+        // Setup tests this one again before it replaces a connection.
+        if (error instanceof Busy) return { sees: null, busy: true };
+        if (error instanceof Refused) refused.push(error);
+        return { sees: false };
+      },
+    );
+    models.push({ id, ...result });
   }
   // One model can need another plan. If all of them refuse, it's the key.
   if (refused.length === test.length) throw refused[0];

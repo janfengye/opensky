@@ -165,6 +165,16 @@ test("safe shortcuts, launches, waits and scrolls survive a round trip", async (
   );
 });
 
+test("a saved “press next” step still means Page Down", async (t) => {
+  const { run, actions } = setup(t);
+  await run('save workflow reading ["press next","press prior"]');
+  await run("run workflow reading");
+  assert.deepEqual(
+    actions.map(({ text }) => text),
+    ["pagedown", "pageup"],
+  );
+});
+
 test("a failed, partial, unsafe or overlong lesson cannot become a draft", () => {
   const first = local("new tab", "auto");
   for (const unsupported of [

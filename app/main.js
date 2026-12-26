@@ -117,7 +117,6 @@ const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
   Visibility,
-  MarkVisibility,
   coverage,
   everywhere,
   letGo,
@@ -126,7 +125,13 @@ const {
   trueFocus,
   watchActiveWindow,
 } = require("./visibility");
-const { Pointer, Unseen, gridPoint, wheelRest } = require("./pointer");
+const {
+  Pointer,
+  Unseen,
+  gridPoint,
+  pictureLag,
+  wheelRest,
+} = require("./pointer");
 const { createBrowser } = require("./browser");
 const {
   browserCommand,
@@ -430,6 +435,8 @@ async function foregroundWindow() {
     const before = linux ? null : await identifyWindow();
     const focused = await focusedWindow();
     if (!focused?.window || !focused.frame || bar?.isFocused()) return null;
+    // A sheet isn't the window they chose, and closes at any moment.
+    if (focused.sheet) return null;
     const { frame } = focused;
     if (!linux && (!before || before !== (await identifyWindow()))) return null;
     const pid = mac ? Number(before.split(":")[0]) : undefined;
@@ -483,7 +490,6 @@ const shared = () => {
   return display;
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
-const marks = new MarkVisibility(() => overlay);
 const monitorPixels = (display) => {
   // A selected window already has a native frame. It needn't fill a monitor.
   if (windowOnly.active) {
@@ -563,9 +569,10 @@ function topFrame() {
   }
 }
 const guard = new Guard({
-  access: platformAccess((read) => marks.behind(read)),
+  access: platformAccess(),
   scope: windowOnly,
   scrollChanged: scrollCheck(nativeImage),
+  lag: windows ? pictureLag : 0,
   multiple,
   oneStep: () => provider() === "here",
   area: sharedArea,
@@ -1235,7 +1242,7 @@ handle("models", async () => {
           config.customBaseUrl,
           readSavedServerKey(config.customBaseUrl),
         )
-      ).models.filter((m) => m.sees !== false),
+      ).models.filter((m) => m.sees !== false && !m.busy),
   }[id];
   return list ? (await list()).map((m) => ({ id: m.id })) : [];
 });
@@ -1747,7 +1754,7 @@ function clearOverlay() {
   clearTimeout(clearMarks);
   clearTimeout(pointerTimer);
   if (overlay && !overlay.isDestroyed()) {
-    marks.hide();
+    overlay.hide();
     if (pointing) overlay.setContentProtection(false);
     pointing = false;
     overlay.webContents.send("clear");
@@ -2279,7 +2286,7 @@ function coverScreen() {
 function mark(s, center) {
   if (!overlay || overlay.isDestroyed()) return;
   coverScreen();
-  marks.show();
+  overlay.showInactive();
   if (windows && s.action === "label") {
     const bounds = monitorPixels(shared());
     sendMark(s, center ?? gridPoint(bounds, s), bounds);
@@ -2298,15 +2305,19 @@ async function showPointer({ x, y }, point, bounds) {
   clearTimeout(pointerTimer);
   clearTimeout(clearMarks);
   coverScreen();
+  if (!pointing && overlay.isVisible()) unseen?.leave();
   pointing = true;
   overlay.setContentProtection(true);
-  marks.show();
+  unseen?.show();
+  overlay.showInactive();
   const slow = !!config.slow;
   sendMark({ action: "pointer", x, y, slow }, windows && point, bounds);
   await delay(slow ? 720 : 220);
 }
 function tapPointer() {
-  if (pointing) overlay.webContents.send("mark", { action: "tap" });
+  if (!pointing) return;
+  unseen?.show();
+  overlay.webContents.send("mark", { action: "tap" });
 }
 // It stays between steps and leaves soon after the work ends.
 function restPointer() {
@@ -3071,6 +3082,10 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (sendEscape) globalShortcut.unregister("Escape");
       try {
         await driver.press(s.text, signal, target);
+        // A text expander or a keyboard remapper looks at each key first and
+        // passes it on a moment later. Until then, our shortcut would catch it
+        // and end this request.
+        if (sendEscape) await delay(150);
       } finally {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
@@ -4242,12 +4257,12 @@ else
       ...primary().bounds,
     });
     overlay.setIgnoreMouseEvents(true);
-    if (process.platform === "win32") {
-      overlay.setContentProtection(true);
-      const needed = !driver.leftOut(overlay.getNativeWindowHandle());
-      overlay.setContentProtection(false);
-      unseen = new Unseen({ win: overlay, needed, showing: () => pointing });
-    }
+    if (windows)
+      unseen = new Unseen({
+        win: overlay,
+        leftOut: () => driver.leftOut(overlay.getNativeWindowHandle()),
+        showing: () => pointing,
+      });
     bar = windowFor("bar", compact);
     if (windows) trueFocus(bar, () => driver.active());
     toBar = mail(bar.webContents);

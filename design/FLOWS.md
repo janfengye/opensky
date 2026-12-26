@@ -93,6 +93,7 @@ If the computer can’t encrypt, Opensky doesn’t save the key. It says it will
 | Has a model that isn’t listed, a server that rejects listing or no listed model that can see | Offers a field for its name and tests that one. A rejected key or an unreachable server still shows the error. | `server-done`, `server-name` |
 | Changes the address, key, name or model after a test starts | Ignores the old result. **Connect** checks the new details. **Continue** tests a new local selection | `server` |
 | Names a model that answers with nothing, an error or half a reply | Says it didn’t give a usable answer, and keeps the AI they had | `server-name` |
+| Tests a model while the server says it’s busy or the account is out of credit | Says so and keeps the AI they had. **Try again** lists the models again | `server-name` |
 | Uses an address without encryption | Allowed for home networks, with an amber note. Refused for addresses on the internet | `server-done` |
 | Gets no answer | Lists what to check. **Try again** | `server-none` |
 

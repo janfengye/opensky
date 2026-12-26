@@ -155,6 +155,24 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
 }
 const changed = /target changed/;
 
+test("a highlight around the button is told from a change elsewhere", () => {
+  const desk = desktop();
+  const start = desk.picture();
+  const wait = { action: "wait" };
+  const box = { action: "click", x: 729, y: 462 };
+  const beside = (now) => patchMatches(start, now, wait, null, box);
+  // The box at the click lights up. Then something opens further away.
+  desk.draw("search", 90);
+  const lit = desk.picture();
+  assert.equal(patchMatches(start, lit, wait), false);
+  assert.equal(beside(lit), true);
+  desk.draw("list", 90);
+  assert.equal(beside(desk.picture()), false);
+  // A click at the edge of the screen has less around it.
+  const corner = { action: "click", x: 0, y: 1000 };
+  assert.equal(patchMatches(start, lit, wait, null, corner), false);
+});
+
 test("a video or a clock elsewhere doesn't stop typing or keys", async () => {
   for (const step of [type, enter]) {
     const desk = desktop();

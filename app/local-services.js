@@ -235,7 +235,12 @@ function timeoutError(error, signal, ms, text, tr) {
     cause: error,
   });
 }
+// Whisper reads speech in parts of 30 seconds. Each part gets this long.
 const whisperTimeout = 30000;
+const parts = (audio) =>
+  audio.length > 44
+    ? Math.ceil((audio.length - 44) / (audio.readUInt32LE(28) * 30)) || 1
+    : 1;
 // Whisper normally encodes up to 30 seconds, even for a short command.
 // Keep the whole clip plus at least 512 positions of padding on slower
 // machines. Only shorten the bundled server's window for our mono PCM16.
@@ -292,6 +297,7 @@ async function transcribe(wav, request, signal, language, tr) {
     ? await ready("whisper", request, signal)
     : endpoint("whisper");
   const audio = Buffer.from(wav.split(",")[1], "base64");
+  const limit = whisperTimeout * parts(audio);
   const window = server?.inferenceMs >= 300 && speechWindow(audio);
   async function read(spoken, report) {
     const form = new FormData();
@@ -307,17 +313,14 @@ async function transcribe(wav, request, signal, language, tr) {
     form.append("translate", "false");
     const hint = vocabulary[spoken];
     if (hint) form.append("prompt", hint);
-    const requestSignal = AbortSignal.any([
-      signal,
-      AbortSignal.timeout(whisperTimeout),
-    ]);
+    const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(limit)]);
     const timeout = (error) => {
       if (server && !signal.aborted && error?.name === "TimeoutError")
-        server.inferenceMs = whisperTimeout;
+        server.inferenceMs = limit;
       return timeoutError(
         error,
         signal,
-        whisperTimeout,
+        limit,
         "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.",
         tr,
       );

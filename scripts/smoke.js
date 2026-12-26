@@ -719,6 +719,12 @@ app
       const sent = [];
       let lists = 0;
       global.fetch = (url, init) => {
+        if (url === "https://busy.example.com/v1/models")
+          return Promise.resolve(
+            Response.json({ data: [{ id: "busy-vl" }, { id: "other-vl" }] }),
+          );
+        if (url.startsWith("https://busy.example.com/"))
+          return Promise.resolve(new Response("", { status: 429 }));
         if (url === "http://localhost:1234/v1/models") {
           lists++;
           return Promise.resolve(
@@ -794,6 +800,26 @@ app
         await type(1, "synthetic-last");
         assert.equal(await button(), "Connect");
         assert.equal(await tag(), "");
+        // A busy server keeps its models, and never replaces what worked.
+        await type(0, "https://busy.example.com/v1");
+        await setup('$("next").click()');
+        await until(async () => (await button()) === "Continue", "a busy list");
+        assert.match(await setup("view.innerText"), /Not tested yet/);
+        assert.equal(await setup('view.querySelector(".md").disabled'), false);
+        await setup('$("next").click()');
+        await until(
+          async () => (await tag()) === "Not connected",
+          "still busy",
+        );
+        assert.match(
+          await setup("view.innerText"),
+          /busy\.example\.com accepted the key, but the account is out of credit or over its limit/,
+        );
+        assert.equal(
+          await setup('view.querySelectorAll(".field")[2].hidden'),
+          false,
+        );
+        assert.equal((await prefs()).provider, "gemini");
         // Browsing local weights must not load them into the server.
         await type(0, "http://localhost:1234/v1");
         await type(1, "synthetic-local");

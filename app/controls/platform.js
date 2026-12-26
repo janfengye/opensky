@@ -1,7 +1,13 @@
 const { Worker } = require("node:worker_threads");
+const { setTimeout: delay } = require("node:timers/promises");
 
-function macAdapter(behindMarks = (read) => read()) {
-  let worker;
+const middle = ({ x, y, width, height }) => ({
+  x: x + width / 2,
+  y: y + height / 2,
+});
+
+function macAdapter() {
+  let worker, owner;
   function close({ keepWarm } = {}) {
     const old = worker;
     // One that nobody asked anything yet holds nothing. Leave it for the
@@ -66,34 +72,54 @@ function macAdapter(behindMarks = (read) => read()) {
       current.postMessage({ method, target, aborted });
     });
   }
-  async function hit(method, options) {
+  // The worker asks an app about its own windows only. Whether another app or
+  // Opensky covers a control is checked here, on the thread AppKit wants.
+  const onTop = (points) => require("./window-mac").ownersAt(points);
+  async function snapshot({ at, ...options }) {
+    const [above] = at ? onTop([at]) : [];
+    if (at && (!above || above === process.pid)) return null;
+    const found = await invoke("snapshot", { ...options, at, owner: above });
+    if (!found) return null;
+    owner = found.owner;
+    const points = found.controls.map(middle);
+    const tops = onTop(at ? [...points, at] : points);
+    if (at && tops.pop() !== owner) return null;
+    const controls = found.controls.filter((_, i) => tops[i] === owner);
+    return { ...found, controls };
+  }
+  async function check(method, options) {
+    const { at, control } = options;
+    const points = [middle(control), ...(at ? [at] : [])];
+    const clear = () => onTop(points).every((pid) => pid === owner);
+    if (!clear()) return false;
+    let ok;
+    // A busy app can answer a moment later. Nothing was sent until then.
+    for (let i = 0; i < 4 && (!i || ok === "late"); i++) {
+      if (i) {
+        await delay(40);
+        if (!clear()) return false;
+      }
+      ok = await invoke(method, { ...options, owner });
+    }
+    if (ok === "late") return false;
+    // A press is done by now. It reached this very button, whatever came over it.
+    return ok && method === "matches" ? clear() : ok;
+  }
+  const hit = (ask) => async (options) => {
     try {
-      return await behindMarks(() => {
-        const ownWindows = require("electron")
-          .BrowserWindow.getAllWindows()
-          .filter((win) => win.isVisible())
-          .map((win) => win.getBounds());
-        for (const { x, y, width, height } of ownWindows)
-          if (
-            ![x, y, width, height].every(Number.isFinite) ||
-            width <= 0 ||
-            height <= 0
-          )
-            throw Error("Unknown window bounds");
-        return invoke(method, { ...options, ownWindows });
-      });
+      return await ask(options);
     } catch {
-      // A partial list could leave an unsafe point in the old snapshot.
+      // Without knowing what is on top, the old snapshot can't be used either.
       close();
       return null;
     }
-  }
+  };
   return {
     close,
     warm,
-    snapshot: (options) => hit("snapshot", options),
-    matches: (options) => hit("matches", options),
-    press: (options) => hit("press", options),
+    snapshot: hit(snapshot),
+    matches: hit((options) => check("matches", options)),
+    press: hit((options) => check("press", options)),
     focus: (options) => invoke("focus", options),
   };
 }
@@ -144,7 +170,8 @@ class Access {
       () => controller.abort(),
       (walk ? this.namedLimit : undefined) ??
         this.limit ??
-        (method === "snapshot" ? 310 : 520),
+        { snapshot: 310, press: 700 }[method] ??
+        520,
     );
     try {
       const result = await this.adapter[method]({ ...target, signal });
@@ -158,14 +185,10 @@ class Access {
   }
 }
 
-function platformAccess(behindMarks) {
+function platformAccess() {
   switch (process.platform) {
     case "darwin":
-      return new Access(
-        macAdapter(behindMarks),
-        undefined,
-        new Access(macAdapter(), 600),
-      );
+      return new Access(macAdapter(), undefined, new Access(macAdapter(), 600));
     case "win32": {
       const { createAdapter, createKeys } = require("./windows");
       // These helpers all start the same program. If it keeps failing to

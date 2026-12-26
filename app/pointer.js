@@ -75,25 +75,53 @@ class Pointer {
   }
 }
 
+// How late the shared screen can be on Windows. It sends up to 24 pictures a
+// second, and what changed was in them 25 to 113 milliseconds later when
+// measured.
+const pictureLag = 120;
+
 // Opensky checks that nothing changed at a target before it clicks, and its own
 // pointer is right there. macOS and Windows 11 leave it out of pictures of the
 // screen. Windows 10 can't do that for a see-through window, so it fades there
 // until the picture is taken.
 class Unseen {
-  constructor({ win, needed, showing, delay = wait }) {
-    Object.assign(this, { win, needed, showing, delay, reading: 0 });
+  // Windows refuses while the window is hidden, even if it agrees as soon as it
+  // shows. So `leftOut` asks for every picture, which takes no time.
+  constructor({ win, leftOut, showing, delay = wait }) {
+    Object.assign(this, { win, leftOut, showing, delay, reading: 0 });
   }
   async read(picture) {
-    if (!this.needed || !this.showing() || this.win.isDestroyed())
+    if (this.win.isDestroyed() || !this.showing()) return picture();
+    if (this.leftOut()) {
+      await this.settled;
       return picture();
-    if (!this.reading++) this.win.setOpacity(0);
+    }
+    this.reading++;
+    clearTimeout(this.timer);
+    if (!this.gone) {
+      this.win.setOpacity(0);
+      this.gone = this.delay(pictureLag);
+    }
     try {
-      // A shared screen sends 24 pictures a second. Wait for a fresh one.
-      await this.delay(120);
+      await this.gone;
       return await picture();
     } finally {
-      if (!--this.reading && !this.win.isDestroyed()) this.win.setOpacity(1);
+      // The next picture often follows soon. It stays away until then, or each
+      // of them would wait again.
+      if (!--this.reading) this.timer = setTimeout(() => this.show(), 300);
     }
+  }
+  // From now on, Windows leaves out what was in its pictures before, such as a
+  // label. The latest one can still have it.
+  leave() {
+    this.settled = this.delay(pictureLag);
+  }
+  // Right away, such as when it starts to move. Never in a picture.
+  show() {
+    if (this.reading || !this.gone) return;
+    clearTimeout(this.timer);
+    this.gone = null;
+    if (!this.win.isDestroyed()) this.win.setOpacity(1);
   }
 }
 
@@ -108,4 +136,4 @@ function gridPoint(bounds, { x, y }) {
   };
 }
 
-module.exports = { Pointer, Unseen, gridPoint, wheelRest };
+module.exports = { Pointer, Unseen, gridPoint, pictureLag, wheelRest };

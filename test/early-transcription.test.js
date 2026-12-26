@@ -4,7 +4,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { setImmediate: tick } = require("node:timers/promises");
 const { endpoint } = require("../app/local-services");
-const { isLoud } = require("../app/speech");
+const { isLoud, Speech } = require("../app/speech");
 const LocalVision = require("../app/local-vision");
 const { Vercel, CustomGateway } = require("../app/vercel");
 const { OpenRouter } = require("../app/openrouter");
@@ -541,6 +541,117 @@ function busySpeech(recognize, working = () => true) {
   };
   return { speech, events, input };
 }
+
+// Somebody talks with short gaps between words, never long enough for a pause.
+function talker(local) {
+  const clips = [];
+  let starts = 0,
+    reads = 0;
+  const speech = new Speech(
+    () => starts++,
+    (audio) => clips.push(audio),
+    () => {},
+    16000,
+    () => clips.length > 0,
+  );
+  if (local)
+    speech.useLocalTranscription(async () => {
+      reads++;
+      return "words";
+    });
+  const say = async (seconds, loud = true) => {
+    for (let i = 0; i < seconds * 50; i++) {
+      speech.push(Buffer.alloc(640, loud && i % 32 < 16 ? 20 : 0));
+      if (i % 10 === 0) await tick();
+    }
+    await tick();
+  };
+  const seconds = () =>
+    clips
+      .map((audio) => Buffer.from(audio.split(",")[1], "base64").length)
+      .map((bytes) => Math.round((bytes - 44) / 32000));
+  return {
+    say,
+    seconds,
+    stop: () => speech.reset(),
+    starts: () => starts,
+    reads: () => reads,
+  };
+}
+
+for (const local of [true, false]) {
+  const who = local ? "this computer" : "the AI";
+  test(`40 seconds of speech stay one request when ${who} hears it`, async () => {
+    const { say, seconds, starts, reads } = talker(local);
+    await say(32);
+    const early = reads();
+    await say(8);
+    assert.deepEqual(seconds(), []);
+    // Reading a long clip again in every gap would keep a slow computer busy.
+    assert.equal(reads(), early);
+    await say(2, false);
+    assert.deepEqual(seconds(), [41]);
+    assert.equal(starts(), 1);
+  });
+
+  test(`speech past the limit never cancels the request when ${who} hears it`, async () => {
+    const { say, seconds, starts } = talker(local);
+    await say(150);
+    assert.deepEqual(seconds(), [120]);
+    assert.equal(starts(), 1);
+    // After a pause it listens again, so a new instruction still takes over.
+    await say(2, false);
+    await say(2);
+    await say(2, false);
+    assert.equal(starts(), 2);
+    assert.equal(seconds().length, 2);
+  });
+}
+
+for (const local of [true, false])
+  test(`after Stop, the next words count at once when ${local ? "this computer" : "the AI"} hears them`, async () => {
+    const { say, seconds, stop } = talker(local);
+    await say(121);
+    assert.deepEqual(seconds(), [120]);
+    stop();
+    await say(3);
+    await say(2, false);
+    assert.equal(seconds().length, 2);
+  });
+
+test("a late first half doesn’t let the rest of a long request cancel it", async () => {
+  // Something is under way, and this computer needs a while for the long clip.
+  const events = [];
+  let answer;
+  const speech = new Speech(
+    () => {
+      events.push("start");
+      speech.reset(); // As every connection does when it's interrupted.
+    },
+    () => events.push("sent"),
+    () => {},
+    16000,
+    () => true,
+  );
+  speech.useLocalTranscription(
+    () => new Promise((resolve) => (answer = () => resolve("words"))),
+  );
+  const say = async (seconds) => {
+    for (let i = 0; i < seconds * 50; i++) {
+      speech.push(Buffer.alloc(640, i % 32 < 16 ? 20 : 0));
+      if (i % 10 === 0) await tick();
+    }
+  };
+  await say(121);
+  assert.deepEqual(events, []);
+  answer();
+  await tick();
+  assert.deepEqual(events, ["start", "sent"]);
+  await say(5);
+  answer();
+  await tick();
+  assert.deepEqual(events, ["start", "sent"]);
+});
 
 test("a noise never interrupts the work under way", async () => {
   const { speech, events, input } = busySpeech(async () => "");

@@ -185,6 +185,39 @@ test("Chinese pointing stays label-only on local vision fallback", async () => {
     ]);
   }
 });
+test("a polite pointing request can only draw a marker too", async () => {
+  for (const provider of ["ollama", "studio"]) {
+    const { client, events } = setup(
+      [
+        {
+          answer: "",
+          steps: [{ action: "click", effect: "none", x: 502, y: 193 }],
+        },
+      ],
+      { provider },
+    );
+    await client.ask("Can you point to the Save button?");
+    assert.deepEqual(events, ["I couldn’t locate that control."]);
+  }
+});
+test("pointing with a second request isn’t cut down to a marker", async () => {
+  for (const text of [
+    "Can you point to the Save button and click it?",
+    "Point to the Save button, then press it.",
+    "Highlight the Save button and tell me what it does",
+  ]) {
+    const { client, events } = setup([
+      {
+        answer: "",
+        steps: [{ action: "click", effect: "none", x: 502, y: 193 }],
+      },
+      { answer: "It’s done.", steps: [] },
+    ]);
+    await client.ask(text);
+    assert(!events.includes("I couldn’t locate that control."), text);
+    assert(events.includes("It’s done."), text);
+  }
+});
 test("local vision turns off thinking so the token budget goes to the answer", async () => {
   const { client, calls, events } = setup([
     [502, 193],

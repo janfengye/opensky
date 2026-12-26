@@ -243,6 +243,53 @@ test("one listed model that refuses the key doesn't hide the others", async () =
   // that the key is wrong.
   await assert.rejects(inspect(listed), /needs a key, or didn’t accept/);
 });
+test("a busy server or an empty account says nothing about a model", async () => {
+  const listed = ["a-vl", "b-vl", "c-text"];
+  const inspect = (status, failing, name, key = "synthetic") =>
+    inspectServer(
+      "https://gateway.example.com/v1",
+      key,
+      async (url, init) => {
+        if (url.endsWith("/models"))
+          return Response.json({ data: listed.map((id) => ({ id })) });
+        const { model } = JSON.parse(init.body);
+        if (failing.includes(model)) return new Response("", { status });
+        const content = model === "b-vl" ? "Red, blue" : "No idea";
+        return Response.json({ choices: [{ message: { content } }] });
+      },
+      name,
+    );
+  const limit =
+    "gateway.example.com accepted the key, but the account is out of credit or over its limit.";
+  const down = "gateway.example.com isn’t answering. Try again soon.";
+  for (const [status, message] of [
+    [402, limit],
+    [429, limit],
+    [502, down],
+    [503, down],
+    [529, down],
+  ]) {
+    assert.deepEqual((await inspect(status, ["a-vl"])).models, [
+      { id: "b-vl", sees: true },
+      { id: "a-vl", sees: null, busy: true },
+      { id: "c-text", sees: false },
+    ]);
+    // The list stays, so people can still type a name that isn't on it.
+    assert.deepEqual(
+      (await inspect(status, listed)).models,
+      listed.map((id) => ({ id, sees: null, busy: true })),
+    );
+    await assert.rejects(inspect(status, listed, "a-vl"), { message });
+    // Without a key, there may be no account either.
+    await assert.rejects(inspect(status, listed, "a-vl", ""), {
+      message: down,
+    });
+  }
+  // Some servers answer 500 when a model can't take pictures.
+  const { models } = await inspect(500, ["a-vl"]);
+  assert.equal(models.find((m) => m.id === "a-vl").sees, false);
+  await assert.rejects(inspect(500, listed, "a-vl"), /usable answer/);
+});
 test("a public server’s likely models are checked with a test picture", async () => {
   const asked = [];
   const result = await inspectServer(

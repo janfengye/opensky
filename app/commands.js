@@ -210,7 +210,10 @@ function local(input, language, platform = process.platform) {
     if (!chord) continue;
     // Speech often omits the plus signs. Only split leading modifiers,
     // leaving names like "page down" and the model's grammar intact.
-    let press = normalizeShortcut(chord[1]);
+    // A hyphen between words joins them, as in "Ctrl-C" or "Page-Down".
+    let press = normalizeShortcut(
+      chord[1].replace(/([a-z])-(?=[a-z0-9])/gi, "$1 "),
+    );
     if (!press.includes("+") && press.includes(" ")) {
       const words = press.split(" ");
       const modifiers = [];
@@ -271,6 +274,9 @@ class LocalCommands {
           )))
     )
       return { action: "scroll", dy: previous.direction * 200 };
+    // A person who says "Press Next" means a button. These names for Page Down
+    // and Page Up are only for a model's shortcuts and saved workflow steps.
+    if (/^press (?:next|prior)$/.test(spoken(input))) return;
     return local(input, language);
   }
   completed(step) {

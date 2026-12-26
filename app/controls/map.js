@@ -100,6 +100,10 @@ function controlMap(snapshot, bounds, named = false) {
   return items;
 }
 
+// Whether an app can press this for Opensky. Some buttons need the mouse.
+const pressable = (item) =>
+  item?.role === "button" && !item.target?.control?.pointer;
+
 // Round only for the label sent to the model. On a wide display, rounding a
 // small control's center to thousandths can put it outside that control.
 const center = (item) => ({
@@ -114,7 +118,7 @@ function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
     const { role, name, x, y } = item;
     // A pinned or background window only allows direct button presses.
     // Keep other controls in the overlap check.
-    if ((buttonsOnly || item.target.at) && role !== "button") continue;
+    if ((buttonsOnly || item.target.at) && !pressable(item)) continue;
     const p = center(item);
     if (
       hit(items, p.x, p.y) !== item ||
@@ -156,14 +160,22 @@ function hit(items, x, y) {
   );
 }
 
+// “… and click it” asks for more than a marker, so an AI gets all of it. A name
+// such as “Save and close” doesn't.
+const another =
+  /(?:\band|\bthen|,) (?:then )?(?:click|press|tap|select|choose|open|close|type|scroll|drag|tell|explain|say|describe|read) (?:it|its|that|this|them|the|me|what|why|how)\b/i;
+
 function pointTarget(text, language = "auto", limit = 96) {
   if (typeof text !== "string") return;
-  const command = text.trim();
+  // Loaded here because the worker that reads controls needs only this file.
+  const { withoutCommandPrefix } = require("../commands");
+  const command = withoutCommandPrefix(text.trim());
   const label =
-    /^(?:point (?:to|at)|highlight) (?:the )?(.{1,160}?)\s*[.?]?$/i.exec(
+    /^(?:point (?:to|at)|highlight) (?:the )?(.{1,160}?)(?:,? please)?\s*[.?]?$/i.exec(
       command,
     )?.[1];
-  if (label) return label.length <= limit ? { label } : undefined;
+  if (label && !another.test(label))
+    return label.length <= limit ? { label } : undefined;
   if (!["auto", "zh", "zh-Hans", "zh-Hant"].includes(language)) return;
   // Only accept a single named button. Keep other requests intact for the model.
   const match = /^[请請]?指出(.{1,158})(按钮|按鈕)[。！？.!?]?$/.exec(command);
@@ -196,6 +208,7 @@ module.exports = {
   focusData,
   hints,
   hit,
+  pressable,
   pointTarget,
   findLabel,
   cleanName,

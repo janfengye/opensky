@@ -177,6 +177,32 @@ test("exact local pointing rechecks identity and never presses a button", async 
     assert(!events.includes("press"));
   }
 });
+test("pointing takes the same polite words as other built-in commands", async () => {
+  for (const input of [
+    "Hey Opensky, point to the Search button",
+    "Can you point to the Search button?",
+    "Please could you highlight the Search button",
+    "Point to the Search button, please.",
+  ]) {
+    const { guard, events } = setup();
+    assert.equal(await guard.point(input), true, input);
+    assert.deepEqual(events, [
+      "matches",
+      { action: "label", x: 500, y: 500, text: "Search button" },
+    ]);
+  }
+  // Other requests still go to the AI in one piece.
+  for (const input of [
+    "Can you point to the Search button and click it?",
+    "Point to the Search button, then tell me what it does",
+    "Can you find the Search button?",
+    "Please don’t point to the Search button",
+  ]) {
+    const { guard, events } = setup();
+    assert.equal(await guard.point(input), false, input);
+    assert.deepEqual(events, []);
+  }
+});
 test("Chinese pointing marks a unique button locally and checks its identity", async () => {
   for (const [language, input, name, label] of [
     ["auto", "指出静音按钮", "静音", "静音按钮"],
@@ -752,6 +778,12 @@ test("a repaint never allows a changed, ambiguous or interrupted click", async (
   stop.duringWait = () => stop.guard.reset();
   await assert.rejects(stop.guard.before(click, noop), /aborted/i);
   assert.deepEqual(stop.events, []);
+});
+test("a button that was pressed but didn't answer is judged by the screen", async () => {
+  const desk = await painted({ press: () => "sent" });
+  const before = await desk.guard.before(click, noop);
+  assert.equal(before.pressed, true);
+  assert.deepEqual(desk.events, ["matches", "press"]);
 });
 test("a repaint does not retry an uncertain activation", async () => {
   const desk = await painted({ press: () => null });

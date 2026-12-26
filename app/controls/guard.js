@@ -4,6 +4,7 @@ const {
   hints,
   hit,
   center,
+  pressable,
   pointTarget,
   findLabel,
 } = require("./map");
@@ -27,7 +28,7 @@ const safeKey =
 function centerButton(step, item) {
   return (
     step.action === "click" &&
-    item?.role === "button" &&
+    pressable(item) &&
     Math.abs(step.x - item.x) <= 1 &&
     Math.abs(step.y - item.y) <= 1
   );
@@ -209,6 +210,8 @@ class Guard {
     anyFrame,
     untouched = () => false,
     pressed = () => false,
+    // How late a picture of the screen can be, in milliseconds.
+    lag = 0,
   }) {
     Object.assign(this, {
       access,
@@ -235,6 +238,7 @@ class Guard {
       anyFrame,
       untouched,
       pressed,
+      lag,
     });
     this.reset();
   }
@@ -995,8 +999,9 @@ class Guard {
       }
       if (ok === "unsent" && before.verify) stale();
       if (ok === "unsent") return { ...before, unanswered: true };
-      // A timed-out activation may have succeeded. Never send a second click.
-      if (ok !== true)
+      // Never send a second click. If the app was asked but hasn't answered, the
+      // screen tells whether it worked, as after a click with the pointer.
+      if (ok !== true && ok !== "sent")
         throw Error(
           "Paused · Couldn’t confirm this button. No second click was sent.",
         );
@@ -1033,7 +1038,7 @@ class Guard {
     if (!watch || before.verify) return false;
     before.verify = watch;
     await watch();
-    await this.delay(100);
+    await this.delay(100 + this.lag);
     await watch();
     if ((await this.access.run("matches", target)) !== true) stale();
     await watch();
@@ -1386,7 +1391,8 @@ class Guard {
       (field && !this.leftText(earlier, frame, field, step.text));
     let frame = await next();
     let same = unchanged(frame);
-    if (same) {
+    // If pictures are late, the first one can still be from before.
+    for (let looks = this.lag ? 2 : 1; same && looks--;) {
       await this.delay(120);
       frame = await next();
       same = unchanged(frame);
@@ -1464,7 +1470,10 @@ class Guard {
       let quiet = 0,
         moved = looking && turned();
       for (let i = 0; i < rounds; i++) {
-        await this.delay(100);
+        // Until something shows, a slow computer gets more time in each round.
+        // An answer that nothing happened makes an AI click again.
+        const nothing = looking ? !moved : same || waiting;
+        await this.delay(nothing ? 100 + this.lag : 100);
         signal.throwIfAborted();
         const last = frame,
           from = at;
@@ -1475,7 +1484,8 @@ class Guard {
         if (scrolling || field) {
           if (frame !== last) same = unchanged(frame);
         } else same &&= unchanged(frame);
-        moved ||= looking && turned();
+        // A button that lit up under the pointer and went dark again isn't it.
+        moved = looking && turned();
         waiting =
           opening && ((!hand?.there && behind()) || hand?.atApp?.() === false);
         const early = opening && patience > 0 && (waiting || blank());
@@ -1495,7 +1505,20 @@ class Guard {
         const done = looking
           ? moved || i > 2
           : !early && ((!same && !waiting) || i > (opening || late ? 4 : 1));
-        if (!switchingTab && done && quiet >= (opening || looking ? 2 : 1))
+        // A button can light up long before what it does shows. If pictures are
+        // late, that needs more time than a change anywhere else.
+        const lit = () =>
+          this.lag > 0 &&
+          local &&
+          moved &&
+          quiet < 4 &&
+          this.patchMatches(earlier, frame, { action: "wait" }, null, step);
+        if (
+          !switchingTab &&
+          done &&
+          quiet >= (opening || looking ? 2 : 1) &&
+          !lit()
+        )
           break;
         if (performance.now() >= until + (early ? patience : 0)) break;
       }

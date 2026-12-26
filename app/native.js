@@ -437,7 +437,9 @@ function windows() {
     },
     // The click also carries its own position.
     click(p, button, count) {
-      const flag = button === "right" ? 8 : 2;
+      // With swapped mouse buttons, Windows also swaps what a program sends.
+      const swapped = !!metric(23 /* SWAPBUTTON */);
+      const flag = (button === "right") !== swapped ? 8 : 2;
       const area = [76, 77, 78, 79].map((index) => metric(index));
       const events = windowsClick(p, area, flag, count);
       mayUse(active(), windowAt(p));
