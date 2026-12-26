@@ -1,5 +1,5 @@
 const { WhisperGateway } = require("./vercel");
-const { events } = require("./chat-stream");
+const { events, cutOffReply } = require("./chat-stream");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -39,6 +39,11 @@ async function readResponse(response, signal, onText) {
       text += event.delta;
       onText?.(text);
     }
+    if (
+      event?.type === "response.incomplete" &&
+      event.response?.incomplete_details?.reason === "max_output_tokens"
+    )
+      throw cutOffReply();
     if (
       ["response.failed", "response.incomplete", "error"].includes(event?.type)
     )

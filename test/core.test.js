@@ -1,7 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { validate, local, longPause } = require("../app/commands");
+const {
+  validate,
+  validateModel,
+  local,
+  longPause,
+  nextLook,
+} = require("../app/commands");
 const Live = require("../app/realtime");
 class Socket extends EventEmitter {
   readyState = 0;
@@ -73,6 +79,28 @@ test("reject malformed actions before executing a batch", () => {
   ])
     assert.throws(() => validate([{ action: "click" }, step]));
   validate([local("screenshot"), local("record 3")]);
+});
+test("an AI can't click a named target without saying where it is", () => {
+  const steps = (...list) => list.map((s) => ({ effect: "none", ...s }));
+  for (const action of ["click", "double_click", "right_click"]) {
+    const named = { action, text: "YouTube" };
+    for (const before of [[], [{ action: "wait", ms: 200 }]])
+      assert.throws(() => validateModel(steps(...before, named)), {
+        message: "Invalid position",
+        hint: /^Give x and y from 0 to 1000/,
+      });
+    // It can't know yet where a later one will be. That one isn't sent.
+    const field = { action: "click", x: 300, y: 200 };
+    const plan = steps(field, { action: "type", text: "Ana" }, named);
+    assert.equal(nextLook(validateModel(plan)), 2);
+    // With a place, right after its own move, or meant for the pointer itself.
+    validateModel(steps({ ...named, x: 50, y: 60 }));
+    validateModel(steps({ action: "move", x: 50, y: 60 }, named));
+    validateModel(steps({ action }));
+    validateModel(steps({ action, text: "" }));
+  }
+  // What a person says or learned stays as it is.
+  validate([{ action: "click", text: "YouTube" }]);
 });
 test("cold request queues behind configuration and batches feedback on same socket", async () => {
   const { client, events, ws } = setup();
@@ -261,11 +289,19 @@ test("Realtime rejects a missing effect before the first action", async () => {
   const { client, ws, events } = setup();
   ws.open();
   await client.ask("inspect");
-  const batch = done(1, [
-    { action: "scroll", dy: 100, effect: "none" },
-    { action: "click" },
-  ]);
-  await assert.rejects(client.receive(batch), /invalid response/);
+  const batch = (id) => {
+    const reply = done(1, [
+      { action: "scroll", dy: 100, effect: "none" },
+      { action: "click" },
+    ]);
+    reply.response.output[0].call_id = id;
+    return reply;
+  };
+  // It hears why once. Without an effect in the second one, it's over.
+  await client.receive(batch("first"));
+  assert.match(JSON.stringify(ws.sent), /Give every step an effect/);
+  assert.equal(events.filter(Array.isArray).length, 0);
+  await assert.rejects(client.receive(batch("second")), /invalid response/);
   assert.equal(events.filter(Array.isArray).length, 0);
 });
 test("Realtime validates a whole completed group and rejects replayed tool IDs", async () => {

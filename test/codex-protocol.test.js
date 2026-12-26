@@ -113,6 +113,46 @@ test("setup can tell a working, an old and a broken Codex apart", async (t) => {
   }
 });
 
+test("a ChatGPT connector that stops doesn’t ask anyone to sign in again", async (t) => {
+  const { trouble } = require("../app/trouble");
+  const shown = (message) =>
+    trouble(message, { connection: "chatgpt", tr: (text) => text });
+  const stops = {
+    exit: (child) => child.emit("exit", 1),
+    pipe: (child) => child.stdin.emit("error", Error("write EPIPE")),
+  };
+  for (const [name, stop] of Object.entries(stops)) {
+    const { server, child } = withFakeCodex(t);
+    const errors = [];
+    server.onError = (message) => errors.push(message);
+    const open = server.open();
+    child.stdout.write('{"id":1,"result":{}}\n');
+    await open;
+    const asking = server.request("turn/start");
+    stop(child);
+    await assert.rejects(asking);
+    assert.deepEqual(
+      errors.map((e) => shown(e).id),
+      ["failed"],
+      name,
+    );
+    assert.equal(shown(errors[0]).right.act, "retry");
+    await assert.rejects(server.request("turn/start"), (error) => {
+      return shown(error.message).id === "failed";
+    });
+  }
+  // One that can’t even start needs setup, which can add a working one.
+  for (const stop of Object.values(stops)) {
+    const { server, child } = withFakeCodex(t);
+    const open = server.open();
+    stop(child);
+    await assert.rejects(
+      open,
+      (error) => shown(error.message).right.act === "setup:chatgpt",
+    );
+  }
+});
+
 test("Subscription guards malformed delta, completed item, and missing turn payload", async () => {
   const { Subscription } = require("../app/codex");
   const statuses = [];

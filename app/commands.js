@@ -352,9 +352,10 @@ const tool = {
               // Small models picked “pay” for a pause button and “agree” for a
               // tab until none came first, with examples of its own. Larger ones
               // then missed a “Yes, continue” until they were told to go by the
-              // request. Measure both before changing this.
+              // request. ChatGPT took a cookie notice for terms. Measure both
+              // before changing this.
               description:
-                "What this step itself causes. Go by what the user asked for and what the screen says, not only by the name of the button. none: nothing from this list, such as opening, playing, choosing or typing. pay: spends money, such as buying, booking, ordering or subscribing. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command or a script. agree: accepts terms, installs something or gives access. Opensky asks the person first, except for none.",
+                "What this step itself causes. Go by what the user asked for and what the screen says, not only by the name of the button. none: nothing from this list, such as opening, playing, choosing or typing. pay: spends money, such as buying, booking, ordering or subscribing. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command or a script. agree: accepts terms, installs something or gives access. Accepting cookies is none, not agree. Opensky asks the person first, except for none.",
             },
           },
         },
@@ -362,9 +363,10 @@ const tool = {
     },
   },
 };
-// Only these validation errors may request a new plan before dispatch. The hint
-// tells the model what to change. A reference to a control, a view boundary or a
-// driver failure must never request another click.
+// Only these errors may request a new plan before dispatch: a plan that can't
+// run, or a reply that isn't a whole call or answer. The hint tells the model what
+// to change. A reference to a control, a view boundary or a driver failure must
+// never request another click.
 class InvalidPlan extends Error {
   constructor(message, hint) {
     super(message);
@@ -396,6 +398,15 @@ class InvalidCloseup extends InvalidPlan {
   }
 }
 
+// The answer to a call that can't run, for an AI in a live conversation.
+const planAgain = ({ message, hint }) =>
+  [
+    `Nothing ran. ${message.replace(/\.$/, "")}.`,
+    hint,
+    "Do not repeat earlier actions. Send a corrected plan in a new desktop call, or answer if no action is needed.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 // Each call needs its own picture. If several come at once, the first one runs,
 // and the AI hears this about the others.
 const oneAtATime =
@@ -543,12 +554,37 @@ function validate(steps) {
   }
   return steps;
 }
+const mutates = (s) =>
+  s.action.includes("click") ||
+  ["type", "press", "scroll", "open"].includes(s.action);
+// The result of a click, scroll or app change cannot be the picture used to
+// choose a subsequent point. So a plan runs up to that click, and the AI looks
+// again before it decides about the rest.
+function nextLook(steps) {
+  let changes = false;
+  const end = steps.findIndex((step) => {
+    if (changes && step.action.includes("click")) return true;
+    changes ||= mutates(step);
+    return false;
+  });
+  return end < 0 ? steps.length : end;
+}
 // Only model tool calls must declare an effect. Opensky's own commands
 // are checked locally without a model supplying their consequences.
 function validateModel(steps) {
   validate(steps);
   if (steps.some((step) => !effects.includes(step.effect)))
     throw new InvalidEffect("The model sent an invalid response.");
+  // A click without a place lands wherever the person's mouse is. If it names
+  // a target, that isn't what the AI meant, unless it moved there itself.
+  // Later clicks can't have a place yet. They aren't sent.
+  let moved = false;
+  for (const { action, x, text } of steps.slice(0, nextLook(steps))) {
+    const named = typeof text === "string" && text.trim();
+    if (action.includes("click") && x == null && named && !moved)
+      throw new InvalidPosition("Invalid position");
+    moved ||= action === "move";
+  }
   return steps;
 }
 module.exports = {
@@ -576,9 +612,12 @@ module.exports = {
   repeats,
   referenceStep,
   modelSteps,
+  planAgain,
   modelTool,
   validate,
   validateModel,
+  mutates,
+  nextLook,
   tool,
   maxSteps,
   maxRounds,

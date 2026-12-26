@@ -7,6 +7,8 @@ const {
   transcribe,
 } = require("../app/local-services");
 const { wave } = require("../app/speech");
+const { trouble } = require("../app/trouble");
+const { translate } = require("../app/i18n");
 
 const ok = (data) => ({ ok: true, json: async () => data });
 const wav = "data:audio/wav;base64,UklGRg==";
@@ -88,6 +90,53 @@ test("transcribe explains a Whisper timeout instead of the abort message", async
     transcribe(wav, timedOut, new AbortController().signal, "en"),
     /Local Whisper took more than 30 seconds/,
   );
+});
+
+test("a speech server that stops isn’t shown as a lost connection to the AI", async () => {
+  const stopped = async () => {
+    throw new TypeError("fetch failed");
+  };
+  const { message } = await transcribe(
+    wav,
+    stopped,
+    new AbortController().signal,
+    "en",
+  ).catch((error) => error);
+  assert.match(message, /Restart whisper-server/);
+  for (const connection of ["vercel", "chatgpt", "custom", "here"])
+    for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+      const tr = (text, values) => translate(locale, text, values);
+      const page = trouble(message, { connection, platform: "linux", tr });
+      assert.equal(page.text, tr(message));
+      if (locale !== "en") assert.notEqual(page.text, message);
+      assert.equal(page.left.act, "dismiss");
+      assert.equal(page.right.act, "retry");
+    }
+});
+
+// The private AI stops for want of memory. Speech is another program, so closing
+// other apps because of it would be the wrong advice.
+test("any speech problem is about speech, also with the private AI", async () => {
+  const { message: rejected } = await transcribe(
+    wav,
+    async () => ({ ok: false }),
+    new AbortController().signal,
+    "en",
+  ).catch((error) => error);
+  assert.match(rejected, /^Local speech recognition failed/);
+  for (const message of [
+    rejected,
+    "Voice couldn’t start. Try again, or reopen Opensky. You can still type.",
+    "Voice stopped unexpectedly. Try again.",
+  ])
+    for (const connection of ["here", "ollama", "custom", "openai"])
+      for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+        const tr = (text, values) => translate(locale, text, values);
+        const page = trouble(message, { connection, platform: "darwin", tr });
+        assert.equal(page.text, tr(message), connection);
+        if (locale !== "en") assert.notEqual(page.text, message, locale);
+        assert.equal(page.right.act, "retry");
+      }
 });
 
 test("Whisper can time out while reading the response body", async () => {

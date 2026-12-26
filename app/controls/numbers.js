@@ -30,14 +30,16 @@ function selection(value, names) {
   return index > 0 && index <= limit ? index : 0;
 }
 
-// “Click three dots” or “click one of the results” names something on the
-// screen. It's no choice from the list.
+// “Click three dots”, “click one of the results”, “click 10:30” or “click 100%”
+// names something on the screen. It's no choice from the list.
 function names(value) {
   const next =
     value
       .split(" ")
-      .find((word) => !numerals.has(word) && !/^\d+$/.test(word)) ?? "";
-  return /^(?:\d+[a-z]+|[a-z]{2,})$/.test(next) && !added.has(next);
+      .find((word) => !numerals.has(word) && !/^\d+$/.test(word))
+      // Whisper writes “2 p.m.”
+      ?.replaceAll(".", "") ?? "";
+  return /^(?:\d+(?:[a-z]+|%|:\d+)|[a-z]{2,})$/.test(next) && !added.has(next);
 }
 
 // Zero reserves malformed selections locally. Never guess a target or ask a

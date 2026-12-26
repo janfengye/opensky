@@ -236,6 +236,67 @@ test("Windows never presses non-buttons or retries an uncertain invocation", asy
   }
 });
 
+// Windows answers a press only once the button's own code is done. A button that
+// opens a dialog keeps it waiting for as long as the dialog is open.
+test("a Windows button that opens a dialog counts as pressed without an answer", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const start = async () => {
+    const child = bridge();
+    const result = child.adapter.press(target);
+    child.send(snapshot);
+    await new Promise(setImmediate);
+    assert.deepEqual(child.lines.slice(1), ["invoke"]);
+    return { child, result };
+  };
+  const open = await start();
+  open.child.send("pressing");
+  await new Promise(setImmediate);
+  let answer;
+  open.result.then((value) => (answer = value));
+  t.mock.timers.tick(399);
+  await new Promise(setImmediate);
+  assert.equal(answer, undefined);
+  t.mock.timers.tick(1);
+  assert.equal(await open.result, "sent");
+  // The app may still be about to take it, so the helper stays, but not forever.
+  assert.equal(open.child.killed, undefined);
+  t.mock.timers.tick(5000);
+  assert.equal(open.child.killed, true);
+  assert.deepEqual(open.child.lines.slice(1), ["invoke"]);
+
+  // An answer in time counts, also if both come at once.
+  for (const [reply, code, expected] of [
+    ["true", 0, true],
+    ["false", 0, false],
+    ["true", 1, false],
+    ['"pressing"', 0, false],
+  ]) {
+    const { child, result } = await start();
+    child.stdout.write(`"pressing"\r\n${reply}\r\n`);
+    await new Promise(setImmediate);
+    child.close(code);
+    assert.equal(await result, expected);
+  }
+  // The app got it just before the time was up.
+  const last = await start();
+  t.mock.timers.tick(1800);
+  last.child.send("pressing");
+  await new Promise(setImmediate);
+  t.mock.timers.tick(50);
+  assert.equal(await last.result, "sent");
+  // Stop ends it at once.
+  const controller = new AbortController();
+  const child = bridge();
+  const stopped = child.adapter.press({ ...target, signal: controller.signal });
+  child.send(snapshot);
+  await new Promise(setImmediate);
+  child.send("pressing");
+  await new Promise(setImmediate);
+  controller.abort();
+  assert.equal(await stopped, false);
+  assert.equal(child.killed, true);
+});
+
 test("a matching Windows button without InvokePattern needs a pointer, never an invoke", async () => {
   const reply = { ...snapshot, pointerOnly: true };
   for (const [view, expected] of [

@@ -11,14 +11,17 @@
 // A list can be much smaller than the screen. Looking up and down from the
 // pointer, it ends where something clearly stayed.
 const common = 40; // A piece that fits in more places than this is ignored.
-const enough = 100; // This many pieces are plenty to decide.
+const enough = 100; // This many pieces can be plenty to decide.
 const still = 2; // This many pieces that stayed are where a pane ends.
+const patience = 250; // Milliseconds. Nothing else runs meanwhile, not even Stop.
 // The mouse pointer can be in the picture. It stays where it is, on top of what
 // moves. An arrow points at the spot from below, and a text cursor is around it.
 // `mouse` is where the person's own rests, if that isn't where Opensky scrolled.
 const cursor = { left: 12, right: 24, above: 16, below: 28 };
 
-function scrollMoved(a, b, { x, y, dy, mouse }) {
+// Returns true if it scrolled and false if it didn't. If much changed there and
+// nobody can tell how far it went, such as after a whole page, returns null.
+function compare(a, b, { x, y, dy, mouse }) {
   if (!a || !b || !(x >= 0 && y >= 0 && x <= 1000 && y <= 1000) || !dy)
     return false;
   const { width, height } = a;
@@ -45,12 +48,15 @@ function scrollMoved(a, b, { x, y, dy, mouse }) {
   // can move by half a pixel.
   const column = ({ bytes }, left) => {
     const rows = new Uint8Array(height * points);
+    rows.sums = new Int32Array(height * 4);
     for (let p = 0; p < points; p++) {
       const offset = (left + p * gap) * 4 + (p % 3);
       for (let row = 0; row < height; row++) {
         const at = (r) =>
           bytes[Math.min(height - 1, Math.max(0, r)) * width * 4 + offset];
-        rows[row * points + p] = (at(row - 1) + 2 * at(row) + at(row + 1)) >> 2;
+        const value = (at(row - 1) + 2 * at(row) + at(row + 1)) >> 2;
+        rows[row * points + p] = value;
+        rows.sums[row * 4 + Math.floor((p * 4) / points)] += value;
       }
     }
     return rows;
@@ -60,6 +66,14 @@ function scrollMoved(a, b, { x, y, dy, mouse }) {
     for (let p = 0; p < points && sum <= limit; p++)
       sum += Math.abs(from[row * points + p] - to[other * points + p]);
     return sum;
+  };
+  // The sums of the four quarters can't differ by more than all their points do.
+  // That rules out most rows at once.
+  const unlike = ({ sums }, row, { sums: others }, other, limit) => {
+    let sum = 0;
+    for (let quarter = 0; quarter < 4; quarter++)
+      sum += Math.abs(sums[row * 4 + quarter] - others[other * 4 + quarter]);
+    return sum > limit;
   };
   // One color all along, such as a line between two rows of a list.
   const flat = (from, row) => {
@@ -97,6 +111,7 @@ function scrollMoved(a, b, { x, y, dy, mouse }) {
     )
       if (
         Math.abs(other - row) >= (moved ? 2 : 4) &&
+        !unlike(from, row, to, other, limit) &&
         difference(from, row, to, other, limit) <= limit
       )
         fits.push(other - row);
@@ -178,29 +193,6 @@ function scrollMoved(a, b, { x, y, dy, mouse }) {
       }
     return stayed >= 1 && stayed > went;
   }
-  // Start at the pointer and look outward, also across blank space. Whatever
-  // stayed belongs to another pane, or to one that didn't scroll. Stop there.
-  const start = Math.min(width - wide, Math.max(0, cx - (wide >> 1)));
-  if (look(start, 1)) return false;
-  const open = [true, true];
-  // Another pane beside this one can have a text where this one is blank.
-  const rooms = [
-    [top, bottom],
-    [top, bottom],
-  ];
-  for (let i = 1; open.includes(true) && (i <= 2 || total < enough); i++)
-    for (const side of [0, 1]) {
-      const left = start + (side ? i : -i) * wide;
-      if (!total) [top, bottom] = rooms[side];
-      open[side] &&=
-        left >= 0 &&
-        left + wide <= width &&
-        !look(left, 1 << (1 + ((2 * i + side) % 30)));
-      if (!total) rooms[side] = [top, bottom];
-    }
-  // Close to where the search ended, it could still go on after a blank line.
-  if (low < cy - radius * 0.7) low = top;
-  if (high > cy + radius * 0.7) high = bottom;
   const several = (bits, least) => {
     for (; bits && least; least--) bits &= bits - 1;
     return !least;
@@ -214,43 +206,112 @@ function scrollMoved(a, b, { x, y, dy, mouse }) {
   // Text and images must reappear together in several parts and columns. Two
   // neighbors share the votes when something moved by half a pixel.
   function best(direction) {
+    // Close to where the search ended, it could still go on after a blank line.
+    const first = low < cy - radius * 0.7 ? top : low,
+      last = high > cy + radius * 0.7 ? bottom : high;
     let score = 0,
-      distance = 0;
-    const most = Math.min(farthest, Math.floor((high - low) * 0.88));
+      distance = 0,
+      spread = false;
+    const most = Math.min(farthest, Math.floor((last - first) * 0.88));
     for (let shift = 2; shift <= most; shift++) {
       const i = farthest + shift * direction;
-      const near = votes[i] + (votes[i + direction] || 0);
+      const both = votes[i] + (votes[i + direction] || 0);
       if (
-        near > score &&
+        both > score &&
         several(columns[i] | columns[i + direction], 2) &&
         several(parts[i] | parts[i + direction], 3)
       ) {
-        score = near;
+        score = both;
         distance = shift * direction;
+        spread = several(parts[i] | parts[i + direction], 5);
       }
     }
     // Leave out what the scroll moved past the edge.
     const possible =
-      sum(now, low - distance, high - distance) +
-      sum(then, low + distance, high + distance);
-    return { score, share: score / possible };
+      sum(now, first - distance, last - distance) +
+      sum(then, first + distance, last + distance);
+    return { score, distance, spread, share: score / possible };
+  }
+  // The most votes for any other distance, up or down.
+  function second(distance, votes) {
+    let most = 0;
+    for (let shift = 2 - farthest; shift < farthest; shift++) {
+      const i = farthest + shift;
+      if (Math.abs(shift - distance) > 3 && Math.abs(shift) > 1)
+        most = Math.max(most, votes[i] + votes[i - 1], votes[i] + votes[i + 1]);
+    }
+    return most;
   }
   // Reject ambiguous periodic patterns and motion in the opposite direction.
-  // A long scroll leaves less to compare, so the share that fits counts too.
-  const forward = best(Math.sign(dy)),
-    back = best(-Math.sign(dy));
-  return (
-    forward.score >= 5 &&
-    forward.share >= 0.4 &&
-    forward.score * forward.share > back.score * back.share * 3
-  );
+  // A long scroll leaves less to compare, so the share that fits counts too. On
+  // many pages, pictures and ads change meanwhile, and a smaller share fits. It
+  // must then be much, in more parts, and far ahead of any other distance.
+  function moved(way) {
+    const forward = best(way),
+      back = best(-way);
+    // A page can scroll beside a video. What's around the pointer must take
+    // part, and nothing there may fit another distance better.
+    if (near) {
+      const i = farthest + forward.distance;
+      const both = near.votes[i] + (near.votes[i + way] || 0);
+      if (
+        both < near.total * 0.01 ||
+        both < second(forward.distance, near.votes)
+      )
+        return false;
+    }
+    if (
+      forward.score >= 5 &&
+      forward.share >= 0.4 &&
+      forward.score * forward.share > back.score * back.share * 3
+    )
+      return true;
+    return (
+      forward.score >= 20 &&
+      forward.share >= 0.2 &&
+      forward.spread &&
+      forward.score > second(forward.distance, votes) * 3
+    );
+  }
+  const way = Math.sign(dy);
+  const began = performance.now();
+  let near = null;
+  // Start at the pointer and look outward, also across blank space. Whatever
+  // stayed belongs to another pane, or to one that didn't scroll. Stop there.
+  const start = Math.min(width - wide, Math.max(0, cx - (wide >> 1)));
+  if (look(start, 1)) return false;
+  const open = [true, true];
+  // Another pane beside this one can have a text where this one is blank.
+  const rooms = [
+    [top, bottom],
+    [top, bottom],
+  ];
+  for (let i = 1; open.includes(true); i++) {
+    // The first columns can be full of what came into view with a long scroll.
+    if (i > 2 && total >= enough) {
+      if (moved(way)) return true;
+      near ??= { votes: votes.slice(), total };
+      if (performance.now() - began > patience) return null;
+    }
+    for (const side of [0, 1]) {
+      const left = start + (side ? i : -i) * wide;
+      if (!total) [top, bottom] = rooms[side];
+      open[side] &&=
+        left >= 0 &&
+        left + wide <= width &&
+        !look(left, 1 << (1 + ((2 * i + side) % 30)));
+      if (!total) rooms[side] = [top, bottom];
+    }
+  }
+  return moved(way) || (near && !moved(-way) ? null : false);
 }
+const scrollMoved = (...pictures) => compare(...pictures) === true;
 function scrollCheck(nativeImage) {
   function decode(frame) {
     const image = nativeImage.createFromDataURL(frame);
     if (image.isEmpty()) return null;
     return { ...image.getSize(), bytes: image.toBitmap() };
   }
-  return (before, after, at) => scrollMoved(decode(before), decode(after), at);
+  return (before, after, at) => compare(decode(before), decode(after), at);
 }
-module.exports = { scrollCheck, scrollMoved };
+module.exports = { compare, scrollCheck, scrollMoved };

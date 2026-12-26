@@ -123,6 +123,27 @@ test("OpenAI replies that stop early, fail or ask for two actions never act", as
   }
 });
 
+test("OpenAI can send a reply again that ran out of room, but not one that was filtered", async () => {
+  const act = call([{ action: "scroll", effect: "none", dy: 600 }]);
+  const cut = (reason) => ({
+    type: "response.incomplete",
+    response: { incomplete_details: { reason }, output: [act] },
+  });
+  for (const [reason, sent] of [
+    ["max_output_tokens", 3],
+    ["content_filter", 1],
+  ]) {
+    const replies = [cut(reason), completed(act), completed(message("Down"))];
+    let requests = 0;
+    const { bot, log } = client(async () => stream(replies[requests++]));
+    await bot.ask("Go down");
+    assert.equal(requests, sent);
+    assert.equal(log.acts.length, sent === 3 ? 1 : 0);
+    assert.deepEqual(log.done, sent === 3 ? ["Down"] : []);
+    assert.equal(log.errors.length, sent === 3 ? 0 : 1);
+  }
+});
+
 test("Stop during an OpenAI reply drops the action", async () => {
   let release;
   const { bot, log } = client(

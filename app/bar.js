@@ -191,8 +191,19 @@ function inline(text) {
           : part,
     );
 }
+// The same marks would only be noise to a screen reader.
+const withoutMarks = (text) =>
+  text
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/^[^\S\n]*#{1,6}[^\S\n]+/gm, "");
 function reply(text) {
-  const node = h(".reply", { tabindex: "0", dir: "auto", lang: input.lang });
+  const node = h(".reply", {
+    role: "region",
+    "aria-label": tr("Answer"),
+    tabindex: "0",
+    dir: "auto",
+    lang: input.lang,
+  });
   let list;
   for (const line of text.split("\n")) {
     // Numbers have room for two digits. A year at the start of a line is text.
@@ -312,7 +323,7 @@ function finish({ kind, text, notice: problem }) {
   if (kind === "reply") {
     show(voice ? "listening" : "idle");
     showReply(text);
-    return announce(text);
+    return announce(withoutMarks(text));
   }
   show("done", text);
   doneTimer = setTimeout(() => {

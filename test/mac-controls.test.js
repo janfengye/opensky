@@ -331,6 +331,52 @@ test("a Mac app that is busy for a moment is asked again, only until it is press
   assert.equal(ax.performed.length, 1);
 });
 
+test(
+  "Stop while a busy Mac button is waiting cannot press it in a new request",
+  { timeout: 2000 },
+  async (t) => {
+    const waiting = Promise.withResolvers();
+    const retry = Promise.withResolvers();
+    const { ax, access, jobs } = screenOf(t, (ms) => {
+      assert.equal(ms, 40);
+      waiting.resolve();
+      return retry.promise;
+    });
+    t.after(() => retry.resolve());
+    const { window, controls } = await access.run("snapshot");
+    const target = { window, control: controls[0] };
+    let missed = true;
+    Object.defineProperty(ax.button, "readError", {
+      get: () => {
+        if (!missed) return 0;
+        missed = false;
+        return -25204;
+      },
+    });
+
+    jobs.length = 0;
+    const pending = access.run("press", target);
+    await waiting.promise;
+    assert.deepEqual(jobs, ["press"]);
+    access.close();
+
+    // A new observation can create a fresh worker before the old wait ends.
+    const fresh = await access.run("snapshot");
+    retry.resolve();
+    assert.equal(await pending, null);
+    assert.deepEqual(jobs, ["press", "snapshot"]);
+    assert.deepEqual(ax.performed, []);
+    assert.equal(
+      await access.run("press", {
+        window: fresh.window,
+        control: fresh.controls[0],
+      }),
+      true,
+    );
+    assert.deepEqual(ax.performed, [[ax.button, "AXPress"]]);
+  },
+);
+
 test("macOS names the window buttons, which have no title of their own", (t) => {
   const ax = fixture(t);
   for (const AXSubrole of [
@@ -631,10 +677,11 @@ test("macOS never guesses which control gets the keys", (t) => {
 });
 
 // The real lifecycle of the worker, without starting one.
-function loadAccess(Worker, ownersAt) {
+function loadAccess(Worker, ownersAt, delay) {
   const load = (name) => {
     if (name === "node:worker_threads") return { Worker };
-    if (name === "node:timers/promises") return require(name);
+    if (name === "node:timers/promises")
+      return { setTimeout: delay ?? require(name).setTimeout };
     assert.equal(name, "./window-mac");
     return { ownersAt };
   };
@@ -649,7 +696,7 @@ function loadAccess(Worker, ownersAt) {
 }
 // Everything a Mac shows, front to back. The worker is the real one, with a
 // synthetic app behind it.
-function screenOf(t) {
+function screenOf(t, delay) {
   const ax = fixture(t);
   const jobs = [];
   class Worker extends EventEmitter {
@@ -665,16 +712,20 @@ function screenOf(t) {
     }
   }
   const windows = [{ pid: ax.app.pid, x: -800, y: 0, width: 800, height: 600 }];
-  const access = loadAccess(Worker, (points) => {
-    if (!windows.length) throw Error("No answer");
-    return points.map(
-      ({ x, y }) =>
-        windows.find(
-          (w) =>
-            x >= w.x && x < w.x + w.width && y >= w.y && y < w.y + w.height,
-        )?.pid ?? null,
-    );
-  });
+  const access = loadAccess(
+    Worker,
+    (points) => {
+      if (!windows.length) throw Error("No answer");
+      return points.map(
+        ({ x, y }) =>
+          windows.find(
+            (w) =>
+              x >= w.x && x < w.x + w.width && y >= w.y && y < w.y + w.height,
+          )?.pid ?? null,
+      );
+    },
+    delay,
+  );
   t.after(() => access.close());
   return { ax, access, jobs, windows };
 }

@@ -43,7 +43,7 @@ test("the name of a file or a message in a list is not a command", () => {
     for (const effect of ["none", "send", "delete", undefined]) {
       const kind = cost(click(effect), { item: entry });
       assert.equal(kind, cost(click(effect), {}));
-      assert.equal(needsHand(click(effect), kind, entry), true);
+      assert.equal(needsHand(click(effect), kind), effect === "delete");
     }
     assert.equal(cost(click("none"), { item: entry }), null);
   }
@@ -82,6 +82,37 @@ test("a model can add a question but never remove one", () => {
   // The more expensive of two readings wins.
   assert.equal(cost(click("send"), { item: item("Pay now") }), "pay");
   assert.equal(cost(click("made up"), { item: item("Continue") }), null);
+});
+
+test("answering a cookie notice isn’t accepting terms", () => {
+  for (const name of [
+    "Accept All",
+    "Accept cookies",
+    "Allow all cookies",
+    "Allow Cookies",
+    "允许所有 Cookie",
+    "모든 쿠키 허용",
+    "クッキーを許可",
+  ])
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+  // The word alone excuses nothing else.
+  for (const [name, kind] of [
+    ["Delete all cookies", "delete"],
+    ["Pay to browse without cookies", "pay"],
+    ["Share cookies with partners", "send"],
+    ["Allow all", "agree"],
+    ["Install Cookie Helper", "agree"],
+    ["Allow Cookie Helper", "agree"],
+  ])
+    assert.equal(cost(click("none"), { item: item(name) }), kind, name);
+  // An AI can still add a question.
+  assert.equal(
+    cost(click("agree"), { item: item("Allow all cookies") }),
+    "agree",
+  );
+  const { tool } = require("../app/commands");
+  const { effect } = tool.parameters.properties.steps.items.properties;
+  assert.match(effect.description, /Accepting cookies is none, not agree\./);
 });
 
 test("the AI hears what every effect means, and what has none", () => {
@@ -143,13 +174,38 @@ test("keys that delete files ask on each system", () => {
     assert.equal(cost(press("delete"), { app, platform }), kind, platform);
 });
 
-test("paying, deleting, commands and unreadable buttons need a hand", () => {
-  for (const kind of ["pay", "delete", "run", "unknown"])
-    assert(needsHand(click(), kind, item("Continue")));
-  assert(needsHand(click("none"), null, null));
+test("paying, deleting, commands and unfamiliar keys need a hand", () => {
+  for (const kind of ["pay", "delete", "run"])
+    for (const step of [click(kind), press("enter", kind)])
+      assert(needsHand(step, kind), kind);
+  assert(needsHand(press("primary+shift+k"), "unknown"));
   for (const kind of ["send", "move", "agree", null])
-    assert(!needsHand(click(), kind, item("Continue")));
+    assert(!needsHand(click(), kind), kind);
   assert(!needsHand({ action: "record" }, "record"));
+});
+
+test("“Accept All” that Opensky can’t read can be allowed by voice", () => {
+  const ask = (step, options) => {
+    const kind = cost(step, {});
+    const hand = needsHand(step, kind);
+    return question({ step, kind, hand }, tr, {
+      keys: "⌘ ⇧ Return",
+      ...options,
+    });
+  };
+  // The app doesn’t name the button, and the AI says that it agrees to something.
+  const accept = ask(click("agree"), { voice: true });
+  assert.equal(accept.title, "Click here?");
+  assert.match(accept.details, /Check the picture first/);
+  assert(accept.spoken);
+  assert.equal(accept.how, "Say “Allow” or “Cancel”");
+  assert.equal(ask(click("agree")).how, "⌘ ⇧ Return allows. Esc cancels.");
+  // What the AI says about money and files still counts without a name.
+  for (const effect of ["pay", "delete", "run"]) {
+    const { spoken, how } = ask(click(effect), { voice: true });
+    assert(!spoken, effect);
+    assert.match(how, /Voice can’t approve this/);
+  }
 });
 
 test("the question names the action and shows the exact words", () => {

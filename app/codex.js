@@ -141,12 +141,15 @@ class Server {
     this.child.once("error", () =>
       this.close("Could not launch Codex. Check the CLI installation."),
     );
-    this.child.once("exit", () =>
-      this.close("Codex stopped. Update the Codex CLI and retry."),
-    );
-    this.child.stdin.on("error", () =>
-      this.close("Lost the connection to Codex."),
-    );
+    // One that never answered may be broken or too old, and setup can help.
+    const stopped = () =>
+      this.close(
+        this.opened
+          ? "Codex disconnected."
+          : "Codex stopped. Update the Codex CLI and retry.",
+      );
+    this.child.once("exit", stopped);
+    this.child.stdin.on("error", stopped);
     createInterface({ input: this.child.stdout }).on("line", (line) => {
       if (this.closed) return;
       let msg;
@@ -206,6 +209,7 @@ class Server {
       },
       capabilities: { experimentalApi: true },
     });
+    this.opened = true;
     this.outdated = tooOld(about?.userAgent);
     this.send({ method: "initialized", params: {} });
   }
@@ -255,14 +259,14 @@ function frameHash(url) {
 
 // Ask for one new plan before dispatch. Never infer a full screenshot
 // from a missing rectangle, or run even the valid prefix of a bad batch.
-function correction(steps, error, { view, rounds }) {
+function correction(steps, error, { view }) {
   if (Array.isArray(steps) && steps.some(usesReference)) return;
   if (Array.isArray(steps) && steps.length > maxSteps)
     return `Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`;
   if (!view.region && error instanceof InvalidPosition) return error.hint;
   if (error instanceof InvalidEffect || error instanceof InvalidCloseup)
     return error.hint;
-  if (rounds === 1 && error instanceof UnsupportedCommand)
+  if (error instanceof UnsupportedCommand)
     return error.message + ". " + error.hint;
 }
 
@@ -525,6 +529,8 @@ class Subscription {
       let next;
       try {
         next = active.view.resolve(steps);
+        // A plan that can run earns another chance for a later mistake.
+        active.replanned = null;
       } catch (error) {
         const fix = !active.replanned && correction(steps, error, active);
         if (!fix) throw error;

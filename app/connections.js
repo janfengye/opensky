@@ -1,4 +1,5 @@
 const { serviceName } = require("./ai");
+const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
 const { wholeMessage } = require("./chat-stream");
 const {
@@ -31,6 +32,15 @@ class Refused extends Error {
   }
 }
 class Unusable extends Error {}
+// Nothing answered, unless something did and its certificate was refused.
+function unanswered(error, provider, text, values) {
+  return untrusted(error?.cause?.code)
+    ? new Refused(
+        "Could not verify the {provider} server certificate. Check your device clock or contact your network administrator.",
+        { provider },
+      )
+    : new Refused(text, values);
+}
 // A Google 400 can mean the service is unavailable in this location.
 // Read only a small error envelope, within the existing key-check deadline.
 async function googleRejection(body, signal) {
@@ -85,8 +95,10 @@ async function checkKey(id, model, key, request = fetch) {
     },
     redirect: "error",
     signal,
-  }).catch(() => {
-    throw new Refused(
+  }).catch((error) => {
+    throw unanswered(
+      error,
+      service,
       "Couldn’t reach {service}. Check your internet connection, then try again.",
       values,
     );
@@ -227,7 +239,8 @@ function localServer(root) {
 // a typed name is tested by itself.
 async function inspectServer(address, key, request = fetch, name = "") {
   const root = normalizeBaseUrl(address);
-  const open = root.startsWith("http:") && !isLoopback(new URL(root).hostname);
+  const { hostname } = new URL(root);
+  const open = root.startsWith("http:") && !isLoopback(hostname);
   if (name) {
     if (typeof name !== "string" || !modelId.test(name.trim()))
       throw new Refused("That model name can’t be used.");
@@ -241,7 +254,9 @@ async function inspectServer(address, key, request = fetch, name = "") {
       };
     } catch (error) {
       if (error instanceof Refused) throw error;
-      throw new Refused(
+      throw unanswered(
+        error,
+        hostname,
         error instanceof Unusable || error.status === 500
           ? "“{name}” didn’t give a usable answer. Check the name, or try another model."
           : error.status
@@ -260,7 +275,7 @@ async function inspectServer(address, key, request = fetch, name = "") {
       if (error instanceof Refused) throw error;
       // A server can reject the list request but still accept a named model.
       if ([400, 404, 405, 422, 501].includes(error.status)) return {};
-      throw new Refused("No answer from this address.");
+      throw unanswered(error, hostname, "No answer from this address.");
     },
   );
   const deferred = localServer(root);

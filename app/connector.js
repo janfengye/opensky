@@ -7,6 +7,7 @@ const { pipeline } = require("node:stream/promises");
 const { Writable } = require("node:stream");
 const { createGunzip } = require("node:zlib");
 const { download, DownloadError } = require("./download");
+const { flush } = require("./save-file");
 
 const version = "0.178.0";
 const builds = {
@@ -127,6 +128,7 @@ async function extract(archive, name, output) {
   try {
     await pipeline(fs.createReadStream(archive), createGunzip(), file);
     if (!file.found) throw new DownloadError("changed");
+    await flush(file.output);
     fs.renameSync(file.output, output);
   } catch (error) {
     // Unpacked, it needs more room than the download that just fitted.

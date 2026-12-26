@@ -240,28 +240,29 @@ test("response.done completes normally for valid text-only responses", async () 
   assert.deepEqual(acted, []);
 });
 
-test("malformed function_call arguments surface a clean tool error", async () => {
-  const { client, ws } = setup();
+test("function_call arguments without any steps get a clean answer", async () => {
+  const { client, ws, errors, acted } = setup();
   ws.open();
   await client.ask("Hi");
-  await assert.rejects(
-    client.receive({
-      type: "response.done",
-      response: {
-        metadata: { turn: "1" },
-        status: "completed",
-        output: [
-          {
-            type: "function_call",
-            name: "desktop",
-            arguments: "null",
-            call_id: "c1",
-          },
-        ],
-      },
-    }),
-    /Expected 1–8 actions/,
-  );
+  await client.receive({
+    type: "response.done",
+    response: {
+      metadata: { turn: "1" },
+      status: "completed",
+      output: [
+        {
+          type: "function_call",
+          name: "desktop",
+          arguments: "null",
+          call_id: "c1",
+        },
+      ],
+    },
+  });
+  const answer = ws.sent.find((m) => m.item?.type === "function_call_output");
+  assert.match(answer.item.output, /^Nothing ran\. Expected 1–8 actions\./);
+  assert.deepEqual([errors, acted], [[], []]);
+  client.close();
 });
 
 test("an invalid later tool cannot leak its arguments or run a partial batch", async () => {
@@ -404,6 +405,61 @@ test("Realtime validates the completed response before spending one screen", asy
   });
   assert.deepEqual(acted, []);
   assert.deepEqual(sent, [{ frame: "data:image/jpeg;base64,AA==", steps }]);
+  client.close();
+});
+
+test("Realtime hears why a plan can't run and plans again, but not twice in a row", async () => {
+  const ran = [];
+  const { client, ws, done, errors } = setup({
+    bind:
+      () =>
+      async ([{ x }]) =>
+        void ran.push(x),
+  });
+  ws.open();
+  await client.ask("Click Save");
+  let id = 0;
+  const send = async (turn, ...plans) => {
+    const from = ws.sent.length;
+    await client.receive({
+      type: "response.done",
+      response: {
+        metadata: { turn: String(turn) },
+        status: "completed",
+        output: plans.map((step) => ({
+          type: "function_call",
+          status: "completed",
+          name: "desktop",
+          call_id: "c" + ++id,
+          arguments: JSON.stringify({ steps: [{ effect: "none", ...step }] }),
+        })),
+      },
+    });
+    return ws.sent
+      .slice(from)
+      .filter((m) => m.item?.type === "function_call_output")
+      .map((m) => m.item.output);
+  };
+  const click = (x) => ({ action: "click", x, y: 5 });
+  const wrong = { action: "open", text: "Blender" };
+  for (const x of [100, 300]) {
+    // A wrong second plan stops the first one too.
+    const outputs = await send(1, click(x), wrong);
+    assert.equal(outputs.length, 2);
+    for (const output of outputs)
+      assert.match(output, /^Nothing ran\. Unsupported app\. Use open only/);
+    assert.equal(ws.sent.at(-1).type, "response.create");
+    assert.deepEqual(await send(1, click(x)), ["Executed"]);
+  }
+  assert.deepEqual([ran, done, errors], [[100, 300], [], []]);
+  await send(1, wrong);
+  await assert.rejects(send(1, click(1920)), /Invalid position/);
+  // A new request starts with its own chance.
+  await client.ask("Click Save");
+  assert.equal((await send(2, wrong)).length, 1);
+  // Nothing ran, so silence doesn't mean that it's done.
+  await send(2);
+  assert.deepEqual([ran, done], [[100, 300], ["Paused. Ask to continue."]]);
   client.close();
 });
 

@@ -1,7 +1,10 @@
 const { ProxiedSocket } = require("./proxy");
+const { untrusted } = require("./certificates");
 const {
   modelTool,
   modelSteps,
+  planAgain,
+  InvalidPlan,
   shortcutHint,
   openHint,
   oneAtATime,
@@ -27,6 +30,8 @@ function toolSteps(call, client) {
 function connectionFailure(error) {
   if (error?.message === "Opening handshake has timed out")
     return "OpenAI Realtime connection timed out. Try again.";
+  if (untrusted(error?.code))
+    return "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.";
   switch (error?.code) {
     case "ENOTFOUND":
     case "EAI_AGAIN":
@@ -38,19 +43,6 @@ function connectionFailure(error) {
     case "ENETDOWN":
     case "ETIMEDOUT":
       return "Could not reach OpenAI Realtime. Check your network or proxy settings.";
-    case "CERT_NOT_YET_VALID":
-    case "CERT_HAS_EXPIRED":
-    case "CERT_REVOKED":
-    case "CERT_UNTRUSTED":
-    case "CERT_REJECTED":
-    case "CERT_SIGNATURE_FAILURE":
-    case "DEPTH_ZERO_SELF_SIGNED_CERT":
-    case "SELF_SIGNED_CERT_IN_CHAIN":
-    case "UNABLE_TO_GET_ISSUER_CERT":
-    case "UNABLE_TO_GET_ISSUER_CERT_LOCALLY":
-    case "UNABLE_TO_VERIFY_LEAF_SIGNATURE":
-    case "ERR_TLS_CERT_ALTNAME_INVALID":
-      return "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.";
     default:
       return "OpenAI Realtime connection failed. Try again.";
   }
@@ -379,6 +371,7 @@ class Live {
         )
           throw Error("Paused · The completed call changed.");
         const ids = new Set();
+        let wrong;
         for (const call of calls) {
           if (
             call.name !== "desktop" ||
@@ -393,18 +386,32 @@ class Live {
           if (this.seen.has(call.call_id) && call.call_id !== this.started?.id)
             throw Error("Paused · Duplicate or missing tool ID.");
           ids.add(call.call_id);
-          toolSteps(call, this);
+          try {
+            toolSteps(call, this);
+          } catch (error) {
+            // Nothing ran yet, so it can hear why and plan again, not twice in a row.
+            if (
+              this.started ||
+              this.corrected === g ||
+              !(error instanceof InvalidPlan)
+            )
+              throw error;
+            wrong ??= error;
+          }
         }
         if (!calls.length) {
           this.invoke = null;
-          this.done(this.reply || "Done");
+          // Silence after a plan that didn't run doesn't mean that it's done.
+          const paused = this.corrected === g && !this.reply.trim();
+          this.done(paused ? "Paused. Ask to continue." : this.reply || "Done");
           return;
         }
+        this.corrected = wrong && g;
         if (++this.rounds > maxRounds) throw Error(longPause);
         for (const [i, call] of calls.entries()) {
-          if (this.bind && i > 0) {
+          if (wrong || (this.bind && i > 0)) {
             this.seen.add(call.call_id);
-            this.report(call, oneAtATime);
+            this.report(call, wrong ? planAgain(wrong) : oneAtATime);
           } else if (call.call_id === this.started?.id && this.started)
             await this.started.work;
           else await this.perform(call, g);

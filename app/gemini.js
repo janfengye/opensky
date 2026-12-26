@@ -5,14 +5,23 @@ const {
   local,
   modelTool,
   modelSteps,
+  planAgain,
+  InvalidPlan,
   oneAtATime,
   maxRounds,
   longPause,
 } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
-const { google, router, nextStep, spokenAgain } = require("./gemini-wire");
+const {
+  google,
+  router,
+  usedUp,
+  nextStep,
+  spokenAgain,
+} = require("./gemini-wire");
 const { liveModels } = require("./providers");
+const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
 const { ProxiedSocket } = require("./proxy");
 
@@ -36,6 +45,8 @@ function finalReply({ reply, written, splits }) {
 // Before the socket opens, a transport error says nothing about the API key.
 // Match only known codes. The error text can contain a credential or URL.
 function openingFailure(code) {
+  if (untrusted(code))
+    return "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.";
   switch (code) {
     case "ECONNREFUSED":
       return "The Gemini Live connection was refused. Check your network or proxy settings.";
@@ -43,22 +54,24 @@ function openingFailure(code) {
     case "EHOSTUNREACH":
     case "ENETDOWN":
       return "Could not reach Gemini Live. Check your network or proxy settings.";
-    case "CERT_NOT_YET_VALID":
-    case "CERT_HAS_EXPIRED":
-    case "CERT_REVOKED":
-    case "CERT_UNTRUSTED":
-    case "CERT_REJECTED":
-    case "CERT_SIGNATURE_FAILURE":
-    case "DEPTH_ZERO_SELF_SIGNED_CERT":
-    case "SELF_SIGNED_CERT_IN_CHAIN":
-    case "UNABLE_TO_GET_ISSUER_CERT":
-    case "UNABLE_TO_GET_ISSUER_CERT_LOCALLY":
-    case "UNABLE_TO_VERIFY_LEAF_SIGNATURE":
-    case "ERR_TLS_CERT_ALTNAME_INVALID":
-      return "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.";
     default:
       return "Gemini Live connection failed. Try again.";
   }
+}
+
+const limitReached = "Gemini Live rate limit reached. Try again shortly.";
+const stopped = "Gemini Live stopped. Try again soon.";
+// Why a conversation ended. A used-up quota comes with the same code as any
+// other failure at Google, so only the reason tells them apart.
+function ending(code, reason, model) {
+  if (usedUp(reason)) return limitReached;
+  const refused = code === 1007 || code === 1008;
+  if (refused && !/invalid argument|not implemented|session not/i.test(reason))
+    return "Check your API key and access to " + model + ".";
+  // 1006 means that the connection broke off without a word.
+  return code && code !== 1006
+    ? stopped
+    : "Gemini Live disconnected. Start again to reconnect.";
 }
 
 // One capture at a time. Skip unchanged background frames.
@@ -240,7 +253,7 @@ class Gemini {
             401: "Check your Gemini Live provider key.",
             402: "OpenRouter needs more credits.",
             403: "Check your API key and access to this Live model.",
-            429: "Gemini Live rate limit reached. Try again shortly.",
+            429: limitReached,
             503: "Gemini Live is temporarily unavailable. Try again shortly.",
           }[res.statusCode] ||
             "Gemini Live refused the connection (" + res.statusCode + ").",
@@ -252,11 +265,7 @@ class Gemini {
           const message = googleLocationError(reason?.toString());
           if (message) return fail(this.tr?.(message) ?? message);
         }
-        fail(
-          code === 1008 || code === 1007
-            ? "Check your API key and access to " + this.model + "."
-            : "Gemini Live disconnected. Start again to reconnect.",
-        );
+        fail(ending(code, String(reason ?? ""), this.model));
       });
       ws.on("message", (data) => {
         if (!current()) return;
@@ -266,10 +275,7 @@ class Gemini {
         } catch {
           return fail("Invalid Gemini Live message.");
         }
-        if (event.error)
-          return fail(
-            "Gemini Live request failed. Check model access and quota.",
-          );
+        if (event.error) return fail(event.limit ? limitReached : stopped);
         if (event.setup) return setup();
         if (event.ready && !this.ready) {
           clearTimeout(this.timeout);
@@ -492,7 +498,9 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
-      if (!lost) this.done(finalReply(turn).trim() || "Done");
+      const reply = finalReply(turn).trim();
+      // Silence after a plan that didn't run doesn't mean that it's done.
+      if (!lost && (reply || !turn.corrected)) this.done(reply || "Done");
       else if (turn.rounds) this.done("Paused. Ask to continue.");
       // Without any words it was only a noise.
       else this.missed(!turn.asked);
@@ -550,6 +558,7 @@ class Gemini {
     if (turn.pending) throw Error("Paused. Ask to continue.");
     if (turn.rounds + calls.length > maxRounds) throw Error(longPause);
     const ids = new Set();
+    let wrong;
     const batches = calls.map((c) => {
       if (
         c.name !== "desktop" ||
@@ -560,7 +569,14 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
+      try {
+        return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
+      } catch (e) {
+        // Nothing ran yet, so it can hear why and plan again, not twice in a row.
+        if (single || turn.corrected || !(e instanceof InvalidPlan)) throw e;
+        wrong ??= e;
+        return [];
+      }
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");
@@ -588,6 +604,7 @@ class Gemini {
       (steps) => turn.invoke?.forComparison?.(steps) ?? steps,
     );
     const repeat =
+      !wrong &&
       batches.flat().some((s) => s.action !== "wait") &&
       isDeepStrictEqual(turn.previous, comparison);
     if (repeat && turn.skipped) {
@@ -597,8 +614,11 @@ class Gemini {
       this.renewIfIdle();
       return;
     }
-    turn.previous = comparison;
-    turn.skipped = repeat;
+    turn.corrected = !!wrong;
+    if (!wrong) {
+      turn.previous = comparison;
+      turn.skipped = repeat;
+    }
     turn.pending = ids;
     turn.toolTurn = this.direct;
     turn.rounds += calls.length;
@@ -616,7 +636,7 @@ class Gemini {
       }
       for (const [i, steps] of batches.entries()) {
         const later = !repeat && !single && this.bind && i > 0;
-        const skip = repeat || later || (i > 0 && single);
+        const skip = wrong || repeat || later || (i > 0 && single);
         let input = steps;
         if (!skip && turn.target && turn.reading) {
           const point = await turn.reading;
@@ -629,13 +649,15 @@ class Gemini {
         const already = turn.partly
           ? "The first part of this already ran, so nothing was sent now. Send only the rest."
           : "This action already ran. The duplicate was skipped. Stop and wait for a new request.";
-        const output = later
-          ? oneAtATime
-          : skip
-            ? already
-            : await (this.bind ? turn.invoke(input) : this.act(input));
+        const output = wrong
+          ? planAgain(wrong)
+          : later
+            ? oneAtATime
+            : skip
+              ? already
+              : await (this.bind ? turn.invoke(input) : this.act(input));
         if (this.turn !== turn) return;
-        if (turn.invoke?.unsent?.()) {
+        if (!wrong && turn.invoke?.unsent?.()) {
           // Nothing ran, so it isn't done, and the same call isn't a repeat.
           if (single) throw Error("Paused · The target changed. Ask again.");
           turn.previous = null;
@@ -647,9 +669,10 @@ class Gemini {
         });
       }
       // It can send the same again because it heard that the rest is missing.
-      turn.partly = results.some(({ response }) =>
-        /\bnot sent\b/i.test(response.output),
-      );
+      if (!wrong)
+        turn.partly = results.some(({ response }) =>
+          /\bnot sent\b/i.test(response.output),
+        );
       // The app already knows when an exact one-step request is complete.
       // Acknowledge it without asking the model to act or narrate again.
       if (single) {

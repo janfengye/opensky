@@ -578,7 +578,9 @@ const screens = {
         next.textContent = tr("Continue while it downloads");
         next.onclick = use;
       } else {
-        const stopped = ["stopped", "failed", "changed"].includes(state.state);
+        const refused = state.state === "certificate";
+        const stopped =
+          refused || ["stopped", "failed", "changed"].includes(state.state);
         const resume = state.done > 0;
         model.state(
           stopped ? "no" : "",
@@ -586,7 +588,9 @@ const screens = {
         );
         if (stopped)
           $("sub").textContent = tr(
-            "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
+            refused
+              ? "Opensky couldn’t verify the server’s certificate. Check this computer’s clock, or ask whoever runs your network."
+              : "The download stopped. What’s here is kept. Check your internet connection, then carry on.",
           );
         next.textContent = tr(
           !room ? "Check again" : resume ? "Resume" : "Download",

@@ -457,8 +457,10 @@ app
       // Each Back step returns to the row that opened that page.
       const before = await layout();
       assert.equal(before.command, 42);
-      assert.equal(Math.round(before.top), before.content - before.height);
-      assert(before.bottom <= 0);
+      // At a display size such as 125%, these end between two pixels.
+      const end = before.content - before.height;
+      assert(Math.abs(before.top - end) <= 1, `${before.top}, not ${end}`);
+      assert(before.bottom < 1);
       await run(row("More") + ".click()");
       assert.equal(await run('positions.get("main")'), before.top);
       await check(
@@ -500,7 +502,7 @@ app
       const shorter = await layout();
       assert.equal(shorter.height, 194);
       assert.equal(shorter.command, 42);
-      assert(shorter.top > before.top && shorter.bottom <= 0);
+      assert(shorter.top > before.top && shorter.bottom < 1);
       // Back can grow the page before the native window has caught up.
       await run(row("More") + ".click()");
       workHeight = 320;

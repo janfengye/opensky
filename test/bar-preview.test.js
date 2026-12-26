@@ -540,6 +540,21 @@ test("steps in a reply keep their numbers across blank lines and bullets", async
   }
 });
 
+test("a screen reader hears a reply without its marks, and its name", async () => {
+  const { get, ui, text } = loadBar();
+  await ui("end", {
+    kind: "reply",
+    text: "## Today\n\n**Three** things are open, 2 ** 3 and #4.\n\n1. First\n2. **Second**",
+  });
+  assert.equal(
+    text("live"),
+    "Today\n\nThree things are open, 2 ** 3 and #4.\n\n1. First\n2. Second",
+  );
+  const [reply] = get("sheet").children;
+  assert.equal(reply.role, "region");
+  assert.equal(reply["aria-label"], "Answer");
+});
+
 test("download progress doesn't cover a reply or come back after it is closed", async () => {
   const { get, ui, text } = loadBar();
   const update = (percent) =>

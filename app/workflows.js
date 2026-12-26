@@ -1,6 +1,5 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomUUID } = require("node:crypto");
 const { setTimeout: delay } = require("node:timers/promises");
 const {
   cleanTranscript,
@@ -12,6 +11,7 @@ const {
 const { withoutTrailingPunctuation } = require("./languages");
 const { findLabel, hit } = require("./controls/map");
 const { learningCommand } = require("./workflow-learning");
+const { saveFile } = require("./save-file");
 
 // Reserve these prefixes even on a typo in the arguments. Never forward a
 // malformed definition or a missing workflow's inputs to the model.
@@ -117,19 +117,6 @@ function bind({ steps, fields }, argument, single) {
       throw Error("Expected a control name up to 96 characters.");
     return step;
   });
-}
-
-function save(file, workflows) {
-  const next = file + "." + randomUUID();
-  try {
-    fs.writeFileSync(next, JSON.stringify(workflows), {
-      mode: 0o600,
-      flag: "wx",
-    });
-    fs.renameSync(next, file);
-  } finally {
-    fs.rmSync(next, { force: true });
-  }
 }
 
 // Check during a pause as well as at its boundaries. Keep the original
@@ -319,7 +306,7 @@ async function workflow(text, options) {
     // An older workflow could already have a literal label such as
     // "Selected photos". Never reinterpret it, even after a restart.
     workflows[name] = usesStates ? { version: 2, steps: lines } : lines;
-    save(file, workflows);
+    saveFile(file, JSON.stringify(workflows));
     const title = [name, ...fields].join(" · ");
     return options.tr
       ? options.tr("Saved {workflow}", { workflow: title })
@@ -329,7 +316,7 @@ async function workflow(text, options) {
   if (verb === "delete") {
     if (single || argument) throw Error("Specify only a workflow name.");
     delete workflows[name];
-    save(file, workflows);
+    saveFile(file, JSON.stringify(workflows));
     return "Deleted " + name;
   }
   const saved = workflows[name];

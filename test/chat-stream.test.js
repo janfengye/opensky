@@ -325,6 +325,38 @@ test("an aborted stream read preserves the request deadline", async () => {
   assert.equal(response.body.locked, false);
 });
 
+// Services wrap every few letters in a few hundred bytes.
+const piece = (part, finish_reason = null) =>
+  event({
+    id: "gen-1766700000-abcdefghijklmnopqrst",
+    object: "chat.completion.chunk",
+    created: 1766700000,
+    model: "example/thinking-model",
+    system_fingerprint: "fp_0123456789",
+    choices: [{ index: 0, delta: part, logprobs: null, finish_reason }],
+  });
+
+test("a model can think for a long time before it acts", async () => {
+  const thought = piece({ content: null, reasoning_content: " the" });
+  const stream = streaming();
+  const read = readMessage(stream.response);
+  for (let i = 0; i < 100; i++) stream.send(thought.repeat(100));
+  stream.send(piece(calls(tool(args))) + piece({}, "tool_calls"));
+  const message = await read;
+  assert.equal(message.reasoning_content, " the".repeat(10000));
+  assert.equal(message.tool_calls[0].function.arguments, args);
+});
+
+test("a stream that never finishes still has a limit", async () => {
+  const stream = streaming();
+  const read = readMessage(stream.response);
+  const pieces = piece({ reasoning_content: " the" }).repeat(3500);
+  const enough = Math.ceil((16 * 1024 * 1024) / pieces.length) + 1;
+  for (let i = 0; i < enough; i++) stream.send(pieces);
+  await assert.rejects(read, /too large/);
+  assert.equal(stream.cancelled, 1);
+});
+
 test("oversized streams stop before buffering an unterminated event", async () => {
   const stream = streaming();
   const read = readMessage(stream.response);

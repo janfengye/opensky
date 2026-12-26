@@ -95,7 +95,7 @@ A sheet that asks one question.
 
 **Accessibility.** `alertdialog`, labelled by the question and described by the details.
 
-**In the app.** `app/controls/review.html`, `review.js` and `question.js`. It’s a separate window that covers the bar, so nothing in the bar can answer. It never takes the keyboard from the app you’re using. Running a command and clicking something Opensky can’t read need a hand too, like paying and deleting.
+**In the app.** `app/controls/review.html`, `review.js` and `question.js`. It’s a separate window that covers the bar, so nothing in the bar can answer. It never takes the keyboard from the app you’re using. Running a command and a shortcut Opensky doesn’t know need a hand too, like paying and deleting.
 
 ## Notice
 

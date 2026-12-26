@@ -86,9 +86,11 @@ from types import SimpleNamespace as NS
 scene = os.environ['SCENE']
 pid = os.getppid() + (2 if scene == 'replaced' else 1)
 window = NS(id=17, get_wm_class=lambda: ('demo', 'Demo'))
-window.get_property = lambda *args: NS(value=[pid])
+window.get_property = lambda name, *args: (NS(value=[28, 28, 24, 34]) if scene == 'gtk4' else
+    None) if name == '_GTK_FRAME_EXTENTS' else NS(value=[pid])
+window.get_geometry = lambda: NS(width=896, height=658) if scene == 'gtk4' else NS(width=420, height=300)
 backdrop = NS(get_property=lambda *args: NS(value=[17]))
-backdrop.translate_coords = lambda *args: NS(child=None if scene == 'covered' else window)
+backdrop.translate_coords = lambda *args: NS(child=None if scene == 'covered' else window, x=-20, y=40)
 focus_checks = 0
 def focus():
     global focus_checks
@@ -139,6 +141,8 @@ def invoke(owner, path, interface, method, signature, args, timeout):
                 flags |= {'focus-defunct': 1 << 6, 'focus-iconified': 1 << 15,
                           'focus-stale': 1 << 27}.get(scene, 0)
         if path == '/button' and scene == 'disabled': flags &= ~enabled
+        if scene.startswith('gtk4'): flags &= ~(1 << 8) # it only says sensitive
+        if scene == 'gtk4-off' and path == '/link': flags &= ~(1 << 24)
         if path == '/button' and scene == 'checked': flags |= 1 << 4
         if path == '/button' and scene == 'mixed': return [flags, 1]
         if path == scene: flags |= 1 << 12
@@ -146,6 +150,11 @@ def invoke(owner, path, interface, method, signature, args, timeout):
     if method == 'GetRole':
         if path == '/button' and scene in ('unchecked', 'checked', 'mixed'): return 7
         return {'/win':23, '/inactive':16, '/password':40, '/link':88, '/panel':39}.get(path, 43)
+    if method == 'GetExtents' and scene.startswith('gtk4'):
+        # GTK 4 only knows places inside its window, without its shadow.
+        assert args == (1,)
+        return (0, 0, 420, 300) if path == '/win' else (
+            {'/link':180, '/outside':390, '/sensitive':300}.get(path, 40), 50, 80, 24)
     if method == 'GetExtents':
         assert args == (0,)
         if path == '/win': return (10, 10, 780, 580)
@@ -154,26 +163,48 @@ def invoke(owner, path, interface, method, signature, args, timeout):
             return (20 + n % 20 * 30, 20 + n // 20 * 30, 20, 20)
         return ({'/link':180, '/outside':790, '/sensitive':300}.get(path, 31 if scene == 'moved' else 30), 50, 80, 24)
     if method == 'Get':
-        if args[1] == 'NActions': return 2 if scene == 'multiple' else 1
+        if args[1] == 'NActions':
+            if scene == 'inert': raise DBusException('org.freedesktop.DBus.Error.UnknownInterface')
+            if scene == 'silent': raise DBusException('org.freedesktop.DBus.Error.NoReply')
+            return {'multiple': 2, 'qt': 2, 'toggle': 2, 'none': 0, 'odd': 99}.get(scene, 1)
+        if args[1] == 'ToolkitName':
+            assert path == '/org/a11y/atspi/accessible/root'
+            if scene == 'unnamed': raise DBusException('org.freedesktop.DBus.Error.UnknownInterface')
+            return 'GTK' if scene.startswith('gtk4') else 'gtk'
+        if args[1] == 'Parent':
+            assert scene.startswith('gtk4')
+            return ref({'/text':'/button', '/link':'/panel', '/overlay':'/panel', '/panel':'/win'}[path])
         assert args[1] == 'Name'
         if path.startswith('/cell'): return 'Save' if path in ('/cell0', '/cell64') else 'Other'
         return {'/app':'Opensky' if scene == 'self' else 'Demo', '/link':'Help',
                 '/sensitive':'sk-private', '/button':'Send' if scene == 'renamed' else 'Save'}[path]
+    if method == 'GetAccessibleAtPoint' and scene.startswith('gtk4'):
+        # It answers with what's innermost, such as the text on a button.
+        assert args[2] == 1 and args[1] == 62
+        if path != '/win': return ('', '/org/a11y/atspi/null')
+        return ref('/overlay' if scene == 'gtk4-covered' else {80:'/text', 220:'/link'}[args[0]])
     if method == 'GetAccessibleAtPoint':
         if path == '/win': return ref('/panel')
         if path != '/panel': return ('', '/org/a11y/atspi/null')
         if scene in ('many', 'cut'): return ref('/cell' + str((args[1] // 30 - 1) * 20 + args[0] // 30 - 1))
         if scene == 'overlay': return ref('/overlay')
         return ref('/link' if args[0] == 220 else '/button')
-    if method == 'GetName': return 'delete' if scene == 'unsafe' else 'click'
+    if method == 'GetName':
+        if scene in ('qt', 'toggle'):
+            return ['SetFocus', 'Press' if scene == 'qt' else 'Toggle'][args[0]]
+        return 'delete' if scene == 'unsafe' else 'click'
     if method == 'DoAction':
-        assert path == '/button' and interface == 'org.a11y.atspi.Action' and args == (0,)
+        assert path == '/button' and interface == 'org.a11y.atspi.Action'
+        assert args == ((1,) if scene == 'qt' else (0,))
         print('invoke', file=sys.stderr)
         return scene != 'failed'
     raise AssertionError(method)
 
+class DBusException(Exception):
+    def get_dbus_name(self): return self.args[0]
+
 fake_bus = NS(call_blocking=invoke)
-sys.modules['dbus'] = NS(SessionBus=lambda: fake_bus, bus=NS(BusConnection=lambda _: fake_bus))
+sys.modules['dbus'] = NS(DBusException=DBusException, SessionBus=lambda: fake_bus, bus=NS(BusConnection=lambda _: fake_bus))
 `;
 
 // Resolve the interpreter once. A fresh Windows launcher per helper changes
@@ -284,6 +315,10 @@ test(
       "disabled",
       "renamed",
       "multiple",
+      "none",
+      "odd",
+      "inert",
+      "toggle",
       "unsafe",
     ]) {
       assert.equal(await driver.press(target), false, scene);
@@ -295,6 +330,75 @@ test(
     scene = "normal";
     assert.equal(await driver.press(target), true);
     assert.deepEqual(calls, ["invoke", "invoke"]);
+    // An app built with Qt can also give a button the keyboard.
+    scene = "qt";
+    assert.deepEqual(await driver.snapshot(), first);
+    assert.equal(await driver.press(target), true);
+    assert.equal(calls.length, 3);
+    // GTK 4 only knows places inside its own window. X11 says where that is.
+    scene = "gtk4-plain";
+    const plain = await driver.snapshot();
+    assert.deepEqual(
+      plain.controls.map(({ id, ...rest }) => rest),
+      [
+        { role: "button", name: "Save", x: 20, y: 90, width: 80, height: 24 },
+        { role: "link", name: "Help", x: 160, y: 90, width: 80, height: 24 },
+      ],
+    );
+    assert.deepEqual((await driver.focus()).frame, {
+      x: -20,
+      y: 40,
+      width: 420,
+      height: 300,
+    });
+    // Its window can have a shadow, and be drawn at twice the size.
+    scene = "gtk4";
+    const large = await driver.snapshot();
+    assert.deepEqual(
+      large.controls.map(({ id, ...rest }) => rest),
+      [
+        { role: "button", name: "Save", x: 88, y: 164, width: 160, height: 48 },
+        { role: "link", name: "Help", x: 368, y: 164, width: 160, height: 48 },
+      ],
+    );
+    assert.deepEqual((await driver.focus()).frame, {
+      x: 8,
+      y: 64,
+      width: 840,
+      height: 600,
+    });
+    const doubled = { window, control: large.controls[0] };
+    assert.equal(await driver.matches(doubled), true);
+    assert.equal(await driver.press(doubled), true);
+    assert.equal(calls.length, 4);
+    scene = "gtk4-off";
+    assert.deepEqual((await driver.snapshot()).controls, [plain.controls[0]]);
+    scene = "gtk4-covered";
+    const under = { window, control: plain.controls[0] };
+    assert.equal(await driver.press(under), false);
+    // Not every app says what it was built with.
+    scene = "unnamed";
+    assert.deepEqual(await driver.snapshot(), first);
+    assert.equal(calls.length, 4);
+    // Some buttons can't be pressed for certain. The pointer has to click those,
+    // and they're still checked first.
+    for (scene of ["multiple", "none", "odd", "inert", "toggle", "unsafe"]) {
+      const [button] = (await driver.snapshot()).controls;
+      assert.deepEqual(button, { ...target.control, pointer: true }, scene);
+      const aim = { window, control: button };
+      assert.equal(await driver.matches(aim), true, scene);
+      assert.equal(await driver.matches(target), false, scene);
+      assert.equal(await driver.press(aim), false, scene);
+      scene = "normal";
+      assert.equal(await driver.matches(aim), false);
+    }
+    assert.equal(calls.length, 4);
+    assert.deepEqual(errors, []);
+    scene = "silent";
+    assert.equal(await driver.snapshot(), null);
+    assert.equal(await driver.press(target), false);
+    assert.equal(calls.length, 4);
+    errors.length = 0;
     scene = "unchecked";
     const box = (await driver.snapshot()).controls[0];
     assert.equal(box.state, false);

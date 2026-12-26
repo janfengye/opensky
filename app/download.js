@@ -2,6 +2,8 @@ const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
+const { flush } = require("./save-file");
+const { untrusted } = require("./certificates");
 
 class DownloadError extends Error {
   // `passing` is trouble that can be over in a moment.
@@ -100,6 +102,7 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
     } catch (error) {
       if (signal?.aborted) throw new DownloadError("cancelled");
       if (error instanceof DownloadError) throw error;
+      if (untrusted(error.cause?.code)) throw new DownloadError("certificate");
       throw new DownloadError(error.code === "ENOSPC" ? "space" : "stopped");
     } finally {
       clearTimeout(timer);
@@ -124,6 +127,10 @@ async function attempt(item, file, { signal, progress, request = fetch } = {}) {
     fs.rmSync(part, { force: true });
     throw new DownloadError("changed");
   }
+  // Only its size is checked from now on, so the name must not come first.
+  await flush(part).catch((error) => {
+    throw new DownloadError(error.code === "ENOSPC" ? "space" : "failed");
+  });
   fs.renameSync(part, file);
   return file;
 }

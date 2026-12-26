@@ -22,4 +22,22 @@ function trustSystem({
   }
 }
 
-module.exports = { trustSystem };
+// Why a secure connection was refused. The server answers and the network works,
+// so advice about either would send people the wrong way.
+const refusals = new Set([
+  "CERT_NOT_YET_VALID",
+  "CERT_HAS_EXPIRED",
+  "CERT_REVOKED",
+  "CERT_UNTRUSTED",
+  "CERT_REJECTED",
+  "CERT_SIGNATURE_FAILURE",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "ERR_TLS_CERT_ALTNAME_INVALID",
+]);
+const untrusted = (code) => refusals.has(code);
+
+module.exports = { trustSystem, untrusted };

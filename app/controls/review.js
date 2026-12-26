@@ -243,6 +243,37 @@ function leftText(old, current, area, text) {
     }
   return false;
 }
+// Whether anything there changed that patchMatches lets through, such as one
+// digit in the display of a calculator. A blinking cursor doesn't count. It's
+// tall and thin. With `except`, nor does what's around that click, where a
+// button can light up under the mouse.
+function smallChange(old, current, area, except) {
+  if (!old || !current || old === current) return false;
+  const step = { action: "wait" };
+  const a = region(old, step, null, area),
+    b = region(current, step, null, area);
+  const { width, height } = a.getSize(),
+    other = b.getSize();
+  if (width !== other.width || height !== other.height) return false;
+  const full = nativeImage.createFromDataURL(old).getSize();
+  const place = placeOf(full, step, area) ?? { x: 0, y: 0 };
+  const own = except && around(full, except, beside);
+  const spared = (x, y) =>
+    x >= own.x && y >= own.y && x < own.x + own.width && y < own.y + own.height;
+  const first = a.toBitmap(),
+    second = b.toBitmap();
+  const columns = new Set(),
+    rows = new Set();
+  for (let i = 0; i < first.length; i += 4) {
+    if (!differs(first, second, i)) continue;
+    const x = (i / 4) % width,
+      y = Math.floor(i / 4 / width);
+    if (own && spared(place.x + x, place.y + y)) continue;
+    columns.add(x);
+    rows.add(y);
+  }
+  return columns.size > 3 && rows.size > 1 && columns.size * 4 >= rows.size;
+}
 
 let pending,
   counter = 0;
@@ -454,6 +485,7 @@ module.exports = {
   approve,
   patchMatches,
   leftText,
+  smallChange,
   movement,
   reviewing: () => !!pending,
   reviewCount: () => counter,

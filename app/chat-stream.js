@@ -1,10 +1,30 @@
-const maxBytes = 1024 * 1024;
+const { InvalidPlan } = require("./commands");
+
+// Services wrap every few letters in a few hundred bytes, so long thinking adds
+// up to megabytes. A single event never needs that much.
+const maxBytes = 16 * 1024 * 1024;
+const maxEvent = 1024 * 1024;
+const tooLarge = "The model response was too large.";
 
 class IncompleteResponseError extends Error {}
 
 function invalid() {
   throw Error("The model sent an invalid response.");
 }
+
+// The service ran out of room or time in the middle of a reply.
+const cutOff = (reason) =>
+  ["length", "insufficient_system_resource"].includes(reason);
+const cutOffReply = () =>
+  new InvalidPlan(
+    "The model sent an invalid response.",
+    "Your reply was cut off before it was finished. Send a short, complete one.",
+  );
+const wrongCall = (message = "Unsupported tool request.") =>
+  new InvalidPlan(
+    message,
+    "Give each call an ID, the name desktop and one complete JSON object as its arguments.",
+  );
 
 function parse(text) {
   try {
@@ -17,6 +37,16 @@ function parse(text) {
 
 const object = (value) =>
   !!value && typeof value === "object" && !Array.isArray(value);
+
+// What a call asks for, or nothing if it isn't a JSON object.
+function readArguments(call) {
+  try {
+    const value = JSON.parse(call.function.arguments);
+    if (object(value)) return value;
+  } catch {
+    // Its text can be private, so the caller only says that it's invalid.
+  }
+}
 
 // SSE events end on a blank line. A transport chunk can split a UTF-8
 // character, a CRLF, a field, or the middle of a tool argument.
@@ -47,7 +77,7 @@ async function* events(body, signal) {
       const { done, value } = chunk;
       if (done) break;
       size += value.byteLength;
-      if (size > maxBytes) throw Error("The model response was too large.");
+      if (size > maxBytes) throw Error(tooLarge);
       let text = decoder.decode(value, { stream: true });
       if (!text) continue;
       if (lastCR && text[0] === "\n") text = text.slice(1);
@@ -69,6 +99,7 @@ async function* events(body, signal) {
         }
       }
       partial += text.slice(start);
+      if (partial.length + data.length > maxEvent) throw Error(tooLarge);
     }
   } finally {
     signal?.removeEventListener("abort", cancel);
@@ -128,21 +159,25 @@ function wholeMessage(result) {
   // Some gateways omit finish_reason. When present, it must match the
   // reply before we save an answer in history or dispatch a tool.
   const expected = message?.tool_calls?.length ? "tool_calls" : "stop";
+  const cut = cutOff(choice.finish_reason);
   if (
     choice.error != null ||
     (choice.index !== undefined && choice.index !== 0) ||
-    (choice.finish_reason !== undefined && choice.finish_reason !== expected)
+    (choice.finish_reason !== undefined &&
+      choice.finish_reason !== expected &&
+      !cut)
   )
     invalid();
-  if (message == null) return message;
+  if (message == null && !cut) return message;
   if (
-    message.error != null ||
-    message.refusal ||
-    (message.role != null && message.role !== "assistant") ||
-    message.function_call != null ||
-    (message.tool_calls != null && !Array.isArray(message.tool_calls))
+    message?.error != null ||
+    message?.refusal ||
+    (message?.role != null && message.role !== "assistant") ||
+    message?.function_call != null ||
+    (message?.tool_calls != null && !Array.isArray(message.tool_calls))
   )
     invalid();
+  if (cut) throw cutOffReply();
   return message;
 }
 
@@ -215,17 +250,19 @@ async function readMessage(response, signal, onText, label = "the model") {
     // Even valid JSON may be followed by another tool, an error, or more
     // arguments. Only an explicit, matching finish reason commits the choice.
     if (choice.finish_reason == null) continue;
+    if (cutOff(choice.finish_reason)) throw cutOffReply();
     if (calls.length) {
+      if (choice.finish_reason !== "tool_calls")
+        throw Error("Unsupported tool request.");
       if (
-        choice.finish_reason !== "tool_calls" ||
         calls.some(
           (call) =>
             !call.id.trim() ||
             !call.function.name.trim() ||
-            !object(parse(call.function.arguments)),
+            !readArguments(call),
         )
       )
-        throw Error("Unsupported tool request.");
+        throw wrongCall();
       message.tool_calls = calls;
     } else if (choice.finish_reason !== "stop") invalid();
     return message;
@@ -235,6 +272,9 @@ async function readMessage(response, signal, onText, label = "the model") {
 
 module.exports = {
   events,
+  cutOffReply,
+  wrongCall,
+  readArguments,
   readMessage,
   wholeMessage,
   IncompleteResponseError,

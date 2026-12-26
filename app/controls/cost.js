@@ -127,10 +127,14 @@ const patterns = Object.entries(latin).map(([kind, words]) => [
 // These look expensive but only open a page or sort a list.
 const harmless =
   /^(?:orders|order (?:by|history)|posts$|bookings$|payments?$|shared|move (?:up|down))/i;
+// “Allow all cookies” gives a website nothing that another click can't take back.
+const cookies =
+  /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可/i;
 function named(name) {
   if (!name || harmless.test(name)) return null;
   for (const [kind, pattern] of patterns)
-    if (pattern.test(name) || unspaced[kind]?.test(name)) return kind;
+    if (pattern.test(name) || unspaced[kind]?.test(name))
+      return kind === "agree" && cookies.test(name) ? null : kind;
   return null;
 }
 
@@ -222,11 +226,12 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
 }
 
 // A video playing on this computer could say “Allow”. Money, deletion and
-// terminal commands need a hand, and so does a click nobody can name.
-function needsHand(step, kind, item) {
+// terminal commands need a hand, and so do keys nobody knows. For a click that
+// nobody can name, the question shows a picture, and the voice is enough.
+function needsHand(step, kind) {
   return (
-    ["pay", "delete", "run", "unknown"].includes(kind) ||
-    (step.action.includes("click") && !command(item))
+    ["pay", "delete", "run"].includes(kind) ||
+    (kind === "unknown" && !step.action.includes("click"))
   );
 }
 module.exports = { cost, effects, named, needsHand, terminals };

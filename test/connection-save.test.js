@@ -11,7 +11,7 @@ const { credentials, modelSettings } = require("../app/providers");
 
 // Run the real connection and settings handlers with a fake key store, disk
 // and provider. Each key check completes when the test chooses.
-function session(initial = {}, env = {}, disk = {}) {
+function session(initial = {}, env = {}, file) {
   const handlers = {};
   const checks = [];
   const catalogs = [];
@@ -74,12 +74,9 @@ function session(initial = {}, env = {}, disk = {}) {
         return check.promise;
       },
     },
-    "node:fs": disk.fs || {
-      openSync: () => 1,
-      writeFileSync: (_, data) => writes.push(JSON.parse(data)),
-      closeSync() {},
-      renameSync() {},
-    },
+    "./save-file": file
+      ? require("../app/save-file")
+      : { saveFile: (_, data) => writes.push(JSON.parse(data)) },
   };
   const filename = require.resolve("../app/main");
   const load = createRequire(filename);
@@ -96,7 +93,7 @@ function session(initial = {}, env = {}, disk = {}) {
     (name) => mocks[name] ?? load(name),
     { platform: "win32", env: { ...env }, argv: [] },
     initial,
-    disk.file,
+    file,
   );
   const invoke = (name, ...args) => handlers[name]({}, ...args);
   const connect = (model) =>
@@ -203,11 +200,13 @@ test("setup replaces a missing, broken or old Codex and keeps a current one", as
   assert.equal(installs.length, 2);
   Object.assign(codex, { works: false, outdated: false });
   await assert.rejects(invoke("connector"), /couldn’t be downloaded/);
+  codex.download.kind = "certificate";
+  await assert.rejects(invoke("connector"), /server’s certificate/);
   codex.download.kind = "space";
   await assert.rejects(invoke("connector"), /enough free space/);
   delete codex.download;
   await invoke("connector");
-  assert.equal(installs.length, 5);
+  assert.equal(installs.length, 6);
 });
 
 test("a partial settings write or failed replacement preserves the saved preferences", async (t) => {
@@ -218,25 +217,24 @@ test("a partial settings write or failed replacement preserves the saved prefere
   const original = JSON.stringify(initial);
   fs.writeFileSync(file, original, { mode: 0o600 });
   let failure = "write";
-  const disk = {
-    file,
-    fs: {
-      ...fs,
-      writeFileSync(target, data, options) {
-        if (failure === "write") {
-          fs.writeFileSync(target, data.slice(0, 4), options);
-          throw Error("Disk full");
-        }
-        fs.writeFileSync(target, data, options);
-      },
-      renameSync(from, to) {
-        if (failure === "rename") throw Error("File in use");
-        fs.renameSync(from, to);
-      },
-    },
-  };
-  const { invoke } = session(initial, {}, disk);
-  for (failure of ["write", "rename"]) {
+  const { writeFileSync, fsyncSync, renameSync } = fs;
+  t.mock.method(fs, "writeFileSync", (target, data, options) => {
+    if (failure === "write") {
+      writeFileSync(target, data.slice(0, 4), options);
+      throw Error("Disk full");
+    }
+    writeFileSync(target, data, options);
+  });
+  t.mock.method(fs, "fsyncSync", (fd) => {
+    if (failure === "flush") throw Error("Disk full");
+    fsyncSync(fd);
+  });
+  t.mock.method(fs, "renameSync", (from, to) => {
+    if (failure === "rename") throw Error("File in use");
+    renameSync(from, to);
+  });
+  const { invoke } = session(initial, {}, file);
+  for (failure of ["write", "flush", "rename"]) {
     await assert.rejects(
       async () => invoke("set", "reviewMode", "matters"),
       /Disk full|File in use/,
@@ -253,6 +251,7 @@ test("a partial settings write or failed replacement preserves the saved prefere
   if (process.platform !== "win32")
     assert.equal(fs.statSync(file).mode & 0o077, 0);
   assert.deepEqual(fs.readdirSync(dir), ["preferences.json"]);
+  assert.equal(fs.fsyncSync.mock.callCount(), 3);
 });
 
 test("Switch AI can check an inactive OpenRouter environment key without exposing it", async () => {

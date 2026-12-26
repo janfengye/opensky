@@ -70,6 +70,36 @@ test("checking a key sends it to its own service and never repeats it in errors"
   }
 });
 
+test("connecting says when it’s the certificate that can’t be verified", async () => {
+  for (const code of ["CERT_NOT_YET_VALID", "DEPTH_ZERO_SELF_SIGNED_CERT"]) {
+    const failed = async () => {
+      throw Object.assign(TypeError("fetch failed synthetic-key"), {
+        cause: { code },
+      });
+    };
+    const says = (service) => (error) =>
+      error.message.startsWith(
+        `Could not verify the ${service} server certificate.`,
+      ) &&
+      !!error.text &&
+      !error.message.includes("synthetic-key");
+    await assert.rejects(
+      checkKey("openai", "mock/model", "synthetic-key", failed),
+      says("OpenAI"),
+    );
+    for (const name of ["", "my-model"])
+      await assert.rejects(
+        inspectServer(
+          "https://ai.example.com/v1",
+          "synthetic-key",
+          failed,
+          name,
+        ),
+        says("ai.example.com"),
+      );
+  }
+});
+
 test("the Google key check recognizes only an explicit location rejection", async () => {
   const message = "User location is not supported for the API use.";
   const reply =

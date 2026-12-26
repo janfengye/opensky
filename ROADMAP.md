@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.17 and reliability
+## Now · 0.9.18 and reliability
+
+[Opensky 0.9.18](https://github.com/saadkamal/opensky/releases/tag/v0.9.18) pauses far less when nothing has gone wrong. It notices more scrolls on web pages, and it can tell that a click worked even if the result shows elsewhere in the window. An AI that makes a mistake can correct itself, also in a live conversation. Opensky rarely asks before it accepts cookies, and its messages name the real cause, such as a used-up quota, instead of your internet connection. Steps on Windows 11 are faster, a crash on Macs is fixed, and typing and buttons work in GNOME’s newer apps and in apps built with Qt on X11.
 
 [Opensky 0.9.17](https://github.com/saadkamal/opensky/releases/tag/v0.9.17) finishes more of what you ask for. A long request pauses so you can carry on, instead of ending as a failure, and an AI that asks for an impossible close-up can correct itself. A small AI on your own computer makes Opensky ask far less often before harmless clicks. “Stop” ends listening in more than 60 languages. On Macs, the first click in another window counts. On Windows 11 26H2, Opensky can see the screen again. On Linux, it finds the right screen on more computers with two monitors, and `opensky-cli` can type when you answer over SSH.
 

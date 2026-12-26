@@ -18,6 +18,17 @@ const nextStep =
 const spokenAgain =
   "Your answer to what I just said got lost, and nothing was done. This is the screen now. Do what I asked.";
 
+// Whether the account has run out, by what the service says about an error. Its
+// words can hold private details, so nobody gets to see them.
+const usedUp = (reason) =>
+  /\b(?:402|429)\b|quota|rate.?limit|exhausted|credits/i.test(reason);
+const failure = (error) => ({
+  error: true,
+  limit: usedUp(
+    [error?.code, error?.status, error?.type, error?.message].join(" "),
+  ),
+});
+
 function google(key, model, preferences, tool = baseTool) {
   // Realtime audio/video streams can be reordered. For a typed command and
   // after a step, deliver the exact screen and the words together as an
@@ -112,7 +123,7 @@ function google(key, model, preferences, tool = baseTool) {
         calls: e.toolCall?.functionCalls,
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",
-        error: !!e.error,
+        ...(e.error && failure(e.error)),
       };
     },
   };
@@ -178,7 +189,8 @@ function router(key, model, preferences, tool = baseTool) {
           return { delta: e.delta };
         case "response.done": {
           if (e.response.status === "cancelled") return { interrupted: true };
-          if (e.response.status !== "completed") return { error: true };
+          if (e.response.status !== "completed")
+            return failure(e.response.status_details?.error);
           const calls = e.response.output?.filter(
             (i) => i.type === "function_call",
           );
@@ -192,7 +204,7 @@ function router(key, model, preferences, tool = baseTool) {
           };
         }
         case "error":
-          return { error: true };
+          return failure(e.error);
         case "openrouter.session.cost":
           return { cost: e.cost_dollars };
         default:
@@ -201,4 +213,4 @@ function router(key, model, preferences, tool = baseTool) {
     },
   };
 }
-module.exports = { google, router, nextStep, spokenAgain };
+module.exports = { google, router, usedUp, nextStep, spokenAgain };

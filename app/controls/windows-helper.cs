@@ -317,13 +317,16 @@ public sealed class ActiveWindow {
     }
   }
 
-  public bool Press() {
+  // `pressing` runs right before the app gets the press. The app may only answer
+  // once the dialog that this button opened has closed.
+  public bool Press(Action pressing) {
     object pattern;
     if (target == null || controls.Count != 1 || controls[0].role != "button" ||
         !target.TryGetCurrentPattern(InvokePattern.Pattern, out pattern)) return false;
     var current = target.GetUpdatedCache(cache);
     if (!Allowed(current) || !controls[0].Same(Read(current)) ||
         !current.Current.IsEnabled || !Active()) return false;
+    pressing();
     ((InvokePattern)pattern).Invoke();
     return true;
   }
@@ -407,7 +410,8 @@ public static class Helper {
     else view.Probe(Number(request, "x"), Number(request, "y"));
     if (!view.Active()) return 1;
     Send(view);
-    if (Flag(request, "press") && reader.ReadLine() == "invoke") Send(view.Press());
+    if (Flag(request, "press") && reader.ReadLine() == "invoke")
+      Send(view.Press(() => Send("pressing")));
     return 0;
   }
 }

@@ -98,6 +98,14 @@ test("an ordinary request that starts with a number isn't a selection", () => {
     "click 2-factor authentication",
     "click 3D view",
     "click 2nd result",
+    "Click 10:30.",
+    "Click 10:30 AM.",
+    "Click 9:00 a.m.",
+    "Click 2 p.m.",
+    "click 5:00 pm slot",
+    "click 16:9",
+    "Click 100%.",
+    "click 50% off",
   ]) {
     assert.equal(numberCommand(text), undefined, text);
     // With numbers on the screen, it could be a misheard one.
@@ -114,6 +122,11 @@ test("an ordinary request that starts with a number isn't a selection", () => {
     "click number three dots",
     "click 7, 8",
     "click seventy one",
+    "click number 10:30",
+    "click 7 and 10:30",
+    "click 7 then. scroll",
+    "click 7: 8",
+    "click 7.5",
   ])
     assert.equal(numberCommand(text), 0, text);
 });

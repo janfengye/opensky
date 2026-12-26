@@ -398,6 +398,23 @@ test("setup credits only completed model files and checks the remaining space", 
   assert.deepEqual(actions, ["check", "check", "check", "check", "download"]);
 });
 
+test("a download refused for its certificate isn’t blamed on the internet", async () => {
+  const page = renderSetup({ platform: "win32" }, async (name) =>
+    name === "onDevice"
+      ? { ...model, state: "getting" }
+      : new Promise(() => {}),
+  );
+  page.emit("go", "local");
+  await new Promise(setImmediate);
+  const sub = page.document.getElementById("sub");
+  page.emit("onDevice", { ...model, state: "stopped" });
+  assert.match(sub.textContent, /internet connection/);
+  page.emit("onDevice", { ...model, state: "certificate" });
+  assert.match(sub.textContent, /server’s certificate/);
+  assert.doesNotMatch(sub.textContent, /internet/);
+  assert.equal(page.button.textContent, "Resume");
+});
+
 for (const states of [["checking"], ["getting"], ["getting", "checking"]])
   test("local setup continues during " + states.join(" then "), async () => {
     const requests = [];

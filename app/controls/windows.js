@@ -97,6 +97,8 @@ function openHelper(start) {
 }
 
 const maxStartupFailures = 3;
+// How long an app gets to answer a press, in milliseconds.
+const patience = 400;
 
 function createAdapter(
   start = process.platform === "win32" && spawn,
@@ -150,6 +152,7 @@ function createAdapter(
         buffer = "",
         checking = false,
         confirmed = false,
+        handed,
         result,
         done = false;
       const finish = (value, failed = false) => {
@@ -160,8 +163,13 @@ function createAdapter(
         if (failed && !ready && !signal?.aborted) startup.failures++;
         clearTimeout(timer);
         clearTimeout(ready);
+        clearTimeout(handed);
         signal?.removeEventListener("abort", cancel);
-        if (child?.exitCode === null) child.kill();
+        if (child?.exitCode === null) {
+          // The app may still be about to take the press. Don't pull it back.
+          if (value === "sent") setTimeout(() => child.kill(), 5000).unref?.();
+          else child.kill();
+        }
         resolve(value);
       };
       const cancel = () => finish(failure);
@@ -176,6 +184,7 @@ function createAdapter(
       const late = (error) => {
         if (error?.code === "EACCES" || error?.code === "EPERM")
           return broken();
+        if (handed) return finish("sent");
         finish(confirmed || checking || stuck ? failure : unknown, !!error);
       };
       const deadline = performance.now() + timeout;
@@ -203,6 +212,12 @@ function createAdapter(
             startup.failures = 0;
             buffer = buffer.replace(/^"ready"\r?\n/, "");
             ready = setTimeout(() => (stuck = true), 600);
+          }
+          // The app has the press now. It only answers once its own code is done,
+          // which can be after the dialog that the button opened has closed.
+          if (confirmed && !handed && /^"pressing"\r?\n/.test(buffer)) {
+            buffer = buffer.replace(/^"pressing"\r?\n/, "");
+            handed = setTimeout(() => finish("sent"), patience);
           }
           if (!buffer.includes("\n")) return;
           try {

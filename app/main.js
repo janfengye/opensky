@@ -41,7 +41,6 @@ if (needsX11Relaunch(process.env, process.argv, process.platform))
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomUUID } = require("node:crypto");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
@@ -54,6 +53,7 @@ const {
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
+const { saveFile } = require("./save-file");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
@@ -160,6 +160,7 @@ const {
   approve,
   patchMatches,
   leftText,
+  smallChange,
   movement,
   reviewing,
   reviewCount,
@@ -261,6 +262,7 @@ let bar,
   escapeTime = 0,
   escapeTimer,
   idleTimer,
+  waiting = false, // Somebody needs the AI's answer.
   clearMarks,
   stopActiveWatch;
 // A custom port means someone runs their own speech server.
@@ -680,6 +682,7 @@ const guard = new Guard({
   reviewMode,
   patchMatches,
   leftText,
+  smallChange,
   movement,
 });
 function reviewMode() {
@@ -849,22 +852,8 @@ async function checkForUpdates() {
   await updates.check();
 }
 function write(next) {
-  // A full disk must not truncate the previous shortcut, approvals or keys.
-  // Keep the new file private and on the same volume for replacement.
-  const data = JSON.stringify(next);
-  const staged = configPath + "." + randomUUID();
-  const fd = fs.openSync(staged, "wx", 0o600);
-  try {
-    try {
-      fs.writeFileSync(fd, data);
-    } finally {
-      fs.closeSync(fd);
-    }
-    fs.renameSync(staged, configPath);
-  } catch (error) {
-    fs.rmSync(staged, { force: true });
-    throw error;
-  }
+  // A full disk or a power cut must not cost anyone their keys or approvals.
+  saveFile(configPath, JSON.stringify(next));
   config = next;
 }
 // The text of a setting's window never decides more than that setting.
@@ -1074,6 +1063,8 @@ handle("connector", async () => {
         space: "There isn’t enough free space for the ChatGPT connector.",
         changed:
           "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.",
+        certificate:
+          "Opensky couldn’t verify the server’s certificate. Check this computer’s clock, or ask whoever runs your network.",
       }[error.kind] ||
         "The ChatGPT connector couldn’t be downloaded. Check your internet connection.",
     );
@@ -1949,7 +1940,7 @@ function stop(message = "") {
   driver.close?.();
   // Release the OCR pool with the session; a new one is built on demand.
   closeLabelWorker();
-  voice = busy = holding = false;
+  voice = busy = waiting = holding = false;
   visibility?.cancelFocus?.();
   visibility?.restore(false);
   presence?.setToolTip("Opensky");
@@ -1970,11 +1961,11 @@ const ranHere = (request) =>
   !!request && (request.number !== undefined || isWorkflow(request.text));
 function finish(message, kind = "done") {
   clearThinkingBar();
-  if (guard.unverified || guard.unverifiedClick) {
+  const here =
+    lesson || request === null || (!request && voice) || ranHere(request);
+  if (guard.doubtful || (here && guard.unverified)) {
     kind = "notice";
     // It held the rest back, because the keys would have gone somewhere else.
-    const here =
-      lesson || request === null || (!request && voice) || ranHere(request);
     if (here) request = null;
     else if (request) request.inspect = true;
     message =
@@ -2007,7 +1998,7 @@ function finish(message, kind = "done") {
   disarm();
   voiceHandoff = undefined;
   placed = undefined;
-  busy = false;
+  busy = waiting = false;
   if (holding === "interrupted") holding = "clicked";
   end(kind, message);
   ui("busy", false);
@@ -2867,6 +2858,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (a === "move") return guard.hover(s, before);
       const feedback = await guard.after(s, steps[index + 1], {
         arrived,
+        handed: !!before.pressed,
         settle: true,
         hand,
         target: before.target,
@@ -3224,7 +3216,9 @@ function connect() {
       // that out for 0.15 seconds after the bar is gone.
       const named =
         driver.hypr && contains(bar.getBounds(), screen.getCursorScreenPoint());
-      settled = delay(named ? 200 : 55);
+      // Windows still sends pictures with the bar for a moment. Opensky would
+      // take it for a change on the screen and not send the step.
+      settled = delay(named ? 200 : windows ? pictureLag : 55);
     }
   }
   // The image stays bound to its original target while the bar is visible.
@@ -3267,7 +3261,7 @@ function connect() {
         beforeNextStep = showStop();
     }, 600);
   }
-  return (live = new Client(key, {
+  const client = new Client(key, {
     prepare,
     tr: trace,
     provider: mode,
@@ -3369,6 +3363,7 @@ function connect() {
       return act(steps);
     },
     done: (message) => {
+      waiting = false;
       if (message.startsWith("Paused · ")) return stop(message);
       // It ended without a word although a step is still missing.
       if (guard.unfinished && /^done[.!]?$/i.test(message))
@@ -3400,7 +3395,12 @@ function connect() {
       clearThinkingBar();
       return hide ?? showStop();
     },
-    error: stop,
+    error: (message) => {
+      if (waiting || voice) return stop(message);
+      // Nothing was asked of it. An answer stays, and the next request
+      // connects again.
+      if (live === client) live = null;
+    },
     status: (text) => {
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and
@@ -3409,7 +3409,7 @@ function connect() {
         visibility?.restore();
         hearing = true;
       }
-      busy = true;
+      busy = waiting = true;
       ui("busy", true);
       watchEscape();
       progress(text);
@@ -3462,7 +3462,8 @@ function connect() {
       return frame;
     },
     arm,
-  }));
+  });
+  return (live = client);
 }
 ipcMain.handle("settings", (event) => {
   if (ours(event)) return settings();
@@ -3564,6 +3565,7 @@ async function startListening(requested, automatic) {
   request = undefined;
   driver.beginInput?.();
   guard.access.warm?.();
+  waiting = true;
   const client = connect();
   if (requested !== epoch) return;
   if (!client.speech?.recognize) numbers.clear();
@@ -3628,13 +3630,6 @@ ipcMain.on("warm", () => {
     return;
   try {
     const candidate = connect();
-    const report = candidate.error;
-    candidate.error = (message) => {
-      if (busy || voice) report(message);
-      else if (live === candidate) {
-        live = null;
-      }
-    };
     idleTimer = setTimeout(() => {
       if (live === candidate) {
         candidate.close();
@@ -4064,6 +4059,7 @@ async function run(input, command) {
   clearTimeout(idleTimer);
   const token = epoch;
   busy = true;
+  waiting = false;
   ui("busy", true);
   try {
     // Only grant a release window to Enter already held at submission.
@@ -4142,6 +4138,7 @@ async function run(input, command) {
         return;
       }
       const client = connect();
+      waiting = true;
       const request = client.ask(input);
       // Realtime starts its own epoch synchronously inside ask().
       const requestEpoch = epoch;
