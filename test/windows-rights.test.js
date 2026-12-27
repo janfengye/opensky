@@ -105,6 +105,34 @@ test("an app with the same rights gets every kind of input", () => {
   assert.equal(open.size, 0, "nothing stays open");
 });
 
+test("a click checks the app now using a recycled process ID", (t) => {
+  const reads = t.mock.method(calls, "GetTokenInformation");
+  const pid = 505;
+  const start = (window, level) => {
+    front = below = window;
+    owners[window] = pid;
+    levels[pid] = level;
+    t.after(() => delete owners[window]);
+  };
+  t.after(() => delete levels[pid]);
+
+  start(15, administrator);
+  assert.throws(click, blocked);
+  assert.equal(sent.length, 0);
+
+  // The administrator app closes. A regular app gets its process ID.
+  start(16, normal);
+  click();
+  assert.equal(sent.length, 1);
+
+  // Reuse in the other direction must still stop the click.
+  start(17, administrator);
+  assert.throws(click, blocked);
+  assert.equal(sent.length, 1);
+  assert.equal(reads.mock.callCount(), 3, "one lookup per click");
+  assert.equal(open.size, 0, "nothing stays open");
+});
+
 test("nothing is sent while an app that runs as administrator is in front", () => {
   for (const window of [12, 13]) {
     front = window;

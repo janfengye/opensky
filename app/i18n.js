@@ -353,6 +353,8 @@ const korean = {
     "인터넷 연결을 확인하세요. “아래로 스크롤” 같은 빠른 명령은 계속 작동합니다.",
   "The AI sent something Opensky can’t use. Try again, or use another AI.":
     "AI가 보낸 내용을 Opensky가 사용할 수 없습니다. 다시 시도하거나 다른 AI를 사용하세요.",
+  "The AI used the same ID for two tool calls. Opensky stopped so nothing happens twice. Check your server, or use another AI.":
+    "AI가 도구 호출 두 번에 같은 ID를 사용했습니다. 같은 동작이 두 번 실행되지 않도록 Opensky가 멈췄습니다. 서버를 확인하거나 다른 AI를 사용하세요.",
   "Opensky can’t do one of these steps. Say it another way, or use another AI.":
     "Opensky가 이 단계 중 하나를 할 수 없습니다. 다르게 말하거나 다른 AI를 사용하세요.",
   "Your server isn’t answering": "서버가 응답하지 않습니다",
@@ -1271,6 +1273,8 @@ const simplifiedChinese = {
     "请检查网络连接。“向下滚动”等快捷指令仍然可用。",
   "The AI sent something Opensky can’t use. Try again, or use another AI.":
     "Opensky 无法使用 AI 发来的内容。请重试，或使用其他 AI。",
+  "The AI used the same ID for two tool calls. Opensky stopped so nothing happens twice. Check your server, or use another AI.":
+    "AI 在两次工具调用中使用了相同的 ID。为避免重复操作，Opensky 已停止。请检查你的服务器，或使用其他 AI。",
   "Opensky can’t do one of these steps. Say it another way, or use another AI.":
     "Opensky 无法完成其中一个步骤。请换一种说法，或使用其他 AI。",
   "Your server isn’t answering": "你的服务器没有响应",
@@ -2221,6 +2225,8 @@ const traditionalChinese = {
     "請檢查網路連線。「向下捲動」等快速指令仍然可用。",
   "The AI sent something Opensky can’t use. Try again, or use another AI.":
     "Opensky 無法使用 AI 傳來的內容。請再試一次，或使用其他 AI。",
+  "The AI used the same ID for two tool calls. Opensky stopped so nothing happens twice. Check your server, or use another AI.":
+    "AI 在兩次工具呼叫中使用了相同的 ID。為避免重複操作，Opensky 已停止。請檢查你的伺服器，或使用其他 AI。",
   "Opensky can’t do one of these steps. Say it another way, or use another AI.":
     "Opensky 無法完成其中一個步驟。請換個說法，或使用其他 AI。",
   "Your server isn’t answering": "你的伺服器沒有回應",

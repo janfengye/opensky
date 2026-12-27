@@ -17,10 +17,12 @@ const geometry = {
   GetKeyboardLayout: () => "US",
   MapVirtualKeyExW: (key) => codes[key] ?? 0,
   GetGUIThreadInfo: () => 0,
+  ImmGetDefaultIMEWnd: () => 9n,
+  SendMessageTimeoutW: () => 0,
 };
 const user32 = {
   func: (signature) =>
-    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId|GetKeyboardLayout|MapVirtualKeyExW|GetGUIThreadInfo/.test(
+    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId|GetKeyboardLayout|MapVirtualKeyExW|GetGUIThreadInfo|ImmGetDefaultIMEWnd|SendMessageTimeoutW/.test(
       signature,
     )
       ? (...args) => geometry[signature.match(/\w+(?=\()/)[0]](...args)
@@ -406,6 +408,47 @@ test("a line break in typed text reaches a browser, and never presses Return alo
     assert.deepEqual(take(), expected, name);
     driver.type("a");
     assert.equal(take().length, 2);
+  }
+});
+
+test("a Japanese or Taiwanese input method that's on is off for a text, then on again", (t) => {
+  // They would take the text for the start of a word, and Enter would only
+  // confirm the word.
+  let keyboard, on, answers, asked;
+  t.mock.method(geometry, "GetKeyboardLayout", () => keyboard);
+  t.mock.method(geometry, "ImmGetDefaultIMEWnd", () => (on === null ? 0n : 9n));
+  t.mock.method(
+    geometry,
+    "SendMessageTimeoutW",
+    (window, message, what, value, flags, wait, answer) => {
+      assert.deepEqual([window, message, flags], [9n, 0x283, 2]);
+      assert(wait > 0 && wait <= 100);
+      asked.push(what === 5 ? "on?" : value ? "on" : "off");
+      if (!answers) return 0;
+      if (what === 5) answer.writeUInt32LE(on ? 1 : 0);
+      else on = !!value;
+      return 1;
+    },
+  );
+  const japanese = 0x04110411;
+  for (const [name, layout, state, answering, expected] of [
+    ["on", japanese, true, true, ["on?", "off", "on"]],
+    ["on, 64-bit", 0xffffffffe0010411n, true, true, ["on?", "off", "on"]],
+    ["Taiwan", 0x04040404, true, true, ["on?", "off", "on"]],
+    ["off", japanese, false, true, ["on?"]],
+    ["none", japanese, null, true, []],
+    ["an app that hangs", japanese, true, false, ["on?"]],
+    ["Chinese", 0x08040804, true, true, []],
+    ["Hong Kong", 0x0c040c04, true, true, []],
+    ["Korean", 0x04120412, true, true, []],
+    ["English", 0x04090409, true, true, []],
+  ]) {
+    [keyboard, on, answers, asked] = [layout, state, answering, []];
+    const restore = driver.literal();
+    if (expected.length === 3) assert.equal(on, false, name);
+    restore?.();
+    assert.deepEqual(asked, expected, name);
+    assert.equal(on, state, name);
   }
 });
 

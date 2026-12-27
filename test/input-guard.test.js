@@ -21,11 +21,16 @@ test("Windows gamepad state cannot masquerade as typing or mask real keys", () =
   const state = (vk) => (held.has(vk) ? -32768 : 0);
   for (let vk = 0xc3; vk <= 0xda; vk++) held.add(vk);
   assert.equal(windowsTyping(state), false);
-  for (const key of [8, 13, 16, 27, 65, 0xc0, 0xdb, 0xde]) {
+  // The last two are ! on a French keyboard and < beside its left Shift.
+  for (const key of [8, 13, 16, 27, 65, 0xc0, 0xdb, 0xde, 0xdf, 0xe2]) {
     held.add(key);
     assert.equal(windowsTyping(state), true);
     held.delete(key);
   }
+  // Characters that Opensky sends, and the switches of an input method, which
+  // can stay down.
+  for (const key of [0xe5, 0xe7, 0xf0, 0xf2, 0xf3, 0xf4]) held.add(key);
+  assert.equal(windowsTyping(state), false);
   assert.equal(
     windowsTyping(() => 1),
     false,
@@ -129,6 +134,50 @@ test("Windows never sends the rest of a string to another window", async () => {
   }
 });
 
+test("an input method is off for the text on Windows and always comes back", async () => {
+  const run = async ({ stopAt, active = () => 1n, off = true } = {}) => {
+    const events = [];
+    const driver = {
+      active,
+      literal() {
+        events.push("off");
+        if (off) return () => events.push("on");
+      },
+      type: (value) => events.push(value),
+    };
+    let checks = 0;
+    const check = () => {
+      if (++checks === stopAt) throw Error("Cancelled");
+    };
+    const problem = await typeWindowsText(
+      "はい",
+      driver,
+      check,
+      (ms) => events.push(ms),
+      1n,
+    ).catch((e) => e.message);
+    return [events, problem];
+  };
+  // The app needs a moment for the last character before it's on again.
+  assert.deepEqual(await run(), [
+    ["off", "は", 15, "い", 15, 100, "on"],
+    undefined,
+  ]);
+  assert.deepEqual(await run({ off: false }), [
+    ["off", "は", 15, "い", 15],
+    undefined,
+  ]);
+  assert.deepEqual(await run({ stopAt: 2 }), [
+    ["off", "は", 15, "on"],
+    "Cancelled",
+  ]);
+  // Nothing changes in a window that doesn't get the text.
+  assert.deepEqual(await run({ stopAt: 1 }), [[], "Cancelled"]);
+  const [events, problem] = await run({ active: () => 2n });
+  assert(!events.includes("off"));
+  assert.match(problem, /target changed/);
+});
+
 function keySamples(waitForRelease, samples, { interruptAt, stopAt } = {}) {
   const controller = new AbortController();
   let index = 0,
@@ -195,7 +244,7 @@ test("Windows waits for the submitting Enter to lift alone", async () => {
 });
 
 test("Windows pauses typed commands on another key, focus change, pointer input, Stop or a stuck Enter", async () => {
-  for (const key of [1, 2, 4, 5, 6, 16, 17, 18, 27, 65]) {
+  for (const key of [1, 2, 4, 5, 6, 16, 17, 18, 27, 65, 0xdf, 0xe2]) {
     const keys = enterKeys([[13], [13, key], []]);
     await assert.rejects(keys.run(), /You took control/);
   }
@@ -370,4 +419,8 @@ test("key presses are counted, but not which ones or the modifiers", () => {
   // Mouse buttons are counted on their own.
   down.add(1);
   assert.equal(strokes(), 3);
+  // Keys that only some keyboards have.
+  down.add(0xdf).add(0xe2);
+  assert.equal(strokes(), 5);
+  assert.equal(strokes(), 5);
 });

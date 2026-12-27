@@ -1642,6 +1642,8 @@ function linuxDesk(backend, { onFocus = () => {}, onType = () => {} } = {}) {
       await onType(state, signal);
       return out("");
     }
+    // There's no input method on this computer.
+    if (/^(?:fcitx5?-remote|ibus)$/.test(file)) throw Error("Install " + file);
     state.keys.push(command);
     return out("ok");
   };

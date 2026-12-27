@@ -318,6 +318,36 @@ test("your own server gets no second correction, and none for a control it canâ€
   }
 });
 
+test("your own server that repeats an ID is named as the cause in every language", async () => {
+  const { tables, translate } = require("../app/i18n");
+  const { trouble } = require("../app/trouble");
+  const errors = [],
+    actions = [];
+  // The second step is another one. Only its ID is the same.
+  await gateway(
+    async () =>
+      desktop("same", [
+        { action: "scroll", dy: 100 + actions.length, effect: "none" },
+      ]),
+    {
+      error: (message) => errors.push(message),
+      act: async (steps) => void actions.push(steps),
+    },
+  ).ask("Scroll down");
+  assert.equal(actions.length, 1);
+  assert.equal(errors.length, 1);
+  const shown = ["en", ...Object.keys(tables)].map((locale) => {
+    const tr = (text, values) => translate(locale, text, values);
+    const page = trouble(errors[0], { connection: "custom", tr });
+    assert.match(page.text, /ID/);
+    assert.doesNotMatch(page.title + page.text, /Duplicate|Paused/);
+    assert.equal(page.left.act, "setup:ai");
+    return page.text;
+  });
+  assert.match(shown[0], /same ID for two tool calls.*Check your server/);
+  assert.equal(new Set(shown).size, shown.length);
+});
+
 test("Stop or a changed target discards your own serverâ€™s correction", async () => {
   for (const stop of [true, false]) {
     let calls = 0;

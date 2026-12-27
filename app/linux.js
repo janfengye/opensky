@@ -4,6 +4,7 @@ const { homedir } = require("node:os");
 const { join } = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
+const { plainKeys } = require("./input-method");
 const { waylandCommands, scrollSteps } = require("./wayland");
 const { spareKeys } = require("./x11-keys");
 
@@ -538,6 +539,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     },
     // Characters that aren't on the keyboard get their keys in one go.
     ...(x11 && { letters: (text) => keys(text) }),
+    ...((x11 || hypr) && { literal: () => plainKeys(exec) }),
     async type(text, signal, expected, check) {
       supported();
       signal?.throwIfAborted();

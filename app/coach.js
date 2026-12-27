@@ -41,9 +41,10 @@ document.onkeydown = (event) => {
   event.preventDefault();
   sky.send("coach", event.shiftKey ? "bar:last" : "bar");
 };
-new ResizeObserver(() => sky.send("height", $("coach").offsetHeight)).observe(
-  $("coach"),
-);
+// The body includes the panel's zoom, even when only the scale changes.
+new ResizeObserver(() =>
+  sky.send("height", document.body.offsetHeight),
+).observe(document.body);
 sky.invoke("settings").then(async (prefs) => {
   setPlatform(prefs.platform);
   setUiLanguage(prefs.locale);

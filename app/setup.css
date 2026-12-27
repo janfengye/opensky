@@ -638,6 +638,7 @@ h1 {
 #coach {
   border-radius: var(--radius-window);
   padding: 20px 22px 18px 26px;
+  zoom: min(1, 100vw / 320px);
 }
 #coach h1 {
   font-size: var(--size-title);

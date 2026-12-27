@@ -507,7 +507,7 @@ class Subscription {
     }
     if (method === "item/tool/call") {
       if (id == null || active.seen?.has(id))
-        throw Error("Paused · Duplicate tool request.");
+        throw Error("Duplicate tool request.");
       (active.seen ??= new Set()).add(id);
       if (p.tool !== "desktop") throw Error("Paused. Ask to continue.");
       if (++active.rounds > maxRounds) throw Error(longPause);

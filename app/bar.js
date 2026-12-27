@@ -95,7 +95,12 @@ function refresh() {
   );
   panel.classList.toggle("listening", mode === "listening");
   panel.classList.toggle("heard", mode === "listening" && !!said);
-  input.hidden = !idle;
+  // An input method such as Korean only works in a field that has the
+  // keyboard. While typing is possible the field is there, only unseen.
+  const unseen = !idle && typable();
+  const back = input.hidden;
+  panel.classList.toggle("unseen", unseen);
+  input.hidden = !idle && !unseen;
   const hasReply = !$("sheet").hidden && $("sheet").dataset.kind === "reply";
   input.placeholder = lesson
     ? lesson.editor
@@ -134,6 +139,13 @@ function refresh() {
   $("go").setAttribute("aria-label", $("go").title);
   if (mode === "listening") wave.start();
   else wave.stop();
+  // The button that had the keyboard may just have gone.
+  const at = document.activeElement;
+  if (
+    (unseen || (idle && back && !open)) &&
+    (!at || at === document.body || at.closest("[hidden]"))
+  )
+    input.focus();
   fit();
 }
 function show(next, text = "") {
@@ -146,7 +158,9 @@ function show(next, text = "") {
   announce(next === "listening" ? tr("Listening") : text);
   refresh();
 }
-let updateRequest;
+let updateRequest,
+  // The button of a pause that Enter in the empty bar presses.
+  carryOn;
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
   sky.send("next", action, updateRequest);
@@ -154,6 +168,7 @@ function answerUpdate(action = "dismiss") {
 }
 function closeSheet() {
   answerUpdate();
+  carryOn = undefined;
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
@@ -161,6 +176,7 @@ function closeSheet() {
 function openSheet(kind, ...nodes) {
   // A replacement can arrive without first closing the old sheet.
   answerUpdate();
+  carryOn = undefined;
   if (!$("settings").hidden) closeSettings();
   $("sheet").replaceChildren(...nodes.filter(Boolean));
   $("sheet").dataset.kind = kind;
@@ -280,6 +296,7 @@ function notice({
     (left || right) && two(...buttons.filter(Boolean)),
   );
   updateRequest = request;
+  if (right?.act === "carry") carryOn = buttons[1];
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
@@ -340,6 +357,7 @@ panel.onmouseleave = () => {
   refresh();
 };
 input.oninput = () => {
+  typing();
   refresh();
   if (!lesson && !prefs?.wayland && input.value.length === 1) sky.send("warm");
 };
@@ -382,19 +400,35 @@ function stopListening() {
   reset();
   sky.send("stop");
 }
+let silent = false;
 async function startVoice(automatic, trialId) {
   const v = version;
   const session = await sky.invoke("voice", automatic, trialId);
   if (v !== version || !session) return;
   voice = true;
   show("listening");
-  const mic = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-  });
+  const mic = await navigator.mediaDevices
+    .getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+      },
+    })
+    .catch(() => null);
   if (v !== version) {
-    mic.getTracks().forEach((t) => t.stop());
+    mic?.getTracks().forEach((t) => t.stop());
     return;
   }
+  // No microphone is connected, or the system or another app keeps it. Opening
+  // the bar says so once. Later only somebody who asks to speak hears about it.
+  if (!mic) {
+    const known = automatic && silent;
+    silent = true;
+    sky.send("stop", ...(known ? [] : ["microphone"]));
+    return reset();
+  }
+  silent = false;
   stream = mic;
   function audioFailed() {
     if (v !== version) return;
@@ -460,7 +494,8 @@ $("command").onsubmit = async (e) => {
       input.value = "";
     }
     refresh();
-  } else if (lesson || prefs?.wayland || prefs?.voice === false) return;
+  } else if (carryOn) carryOn.onclick();
+  else if (lesson || prefs?.wayland || prefs?.voice === false) return;
   else if (voice) sky.send("stop");
   else await beginVoice();
 };
@@ -509,23 +544,42 @@ async function listenOnOpen() {
   waiting = true;
   await beginVoice(true);
 }
-// Typing instead of speaking goes into the bar and stops listening.
-function typeInstead(e) {
-  const paused = mode === "paused";
-  if (!waiting && !paused && !(mode === "listening" && !said)) return;
-  if (e.metaKey || e.ctrlKey || e.altKey || [...e.key].length !== 1) return;
-  if (e.key === " " && e.target.closest?.("button")) return;
-  e.preventDefault();
-  if (paused) show("idle");
+// Typing instead of speaking goes into the bar and stops listening. Words that
+// were heard are already a request.
+const ended = () => ["paused", "done"].includes(mode);
+function typable() {
+  return (
+    $("settings").hidden &&
+    (waiting || ended() || (mode === "listening" && !said))
+  );
+}
+function typing() {
+  if (!typable()) return;
+  const quiet = ended() && !voice;
+  if (ended()) show("idle");
   // After a pause the microphone can still be on.
-  if (!paused || voice) {
+  if (!quiet) {
     reset();
     sky.send("stop");
   }
+}
+// A key pressed anywhere else in the bar, such as on Stop.
+function typeInstead(e) {
+  if (e.target === input || !typable()) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || [...e.key].length !== 1) return;
+  if (e.key === " " && e.target.closest?.("button")) return;
+  e.preventDefault();
+  typing();
   input.value += e.key;
   refresh();
   input.focus();
 }
+// A click on the words or the wave leaves the keyboard with the field.
+$("command").onmousedown = (e) => {
+  if (!panel.classList.contains("unseen") || e.target.closest("button")) return;
+  e.preventDefault();
+  input.focus();
+};
 closeReply.onclick = () => {
   if (closeReply.hidden || $("sheet").dataset.kind !== "reply") return;
   closeSheet();
@@ -544,6 +598,12 @@ document.onkeydown = (e) => {
     (e.target === input || e.target === $("go"))
   )
     return e.preventDefault();
+  // There is nothing to send while the field can't be seen.
+  if (e.key === "Enter" && e.target === input && mode !== "idle") {
+    e.preventDefault();
+    if (mode === "paused") $("carry").onclick();
+    return;
+  }
   // The practice buttons are in a separate window. Cross over only at
   // the ends of the idle bar, leaving the usual Tab order intact inside it.
   if (

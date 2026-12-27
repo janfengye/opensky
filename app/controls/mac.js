@@ -447,14 +447,15 @@ function createAdapter(lib) {
           return false;
         const action = key("AXPress");
         const live = inspect(el);
+        if (!stillFocused()) return false;
+        // Nothing was pressed, so the caller can look for it again.
         if (
           !live ||
           !same({ id: control.id, ...live }, control) ||
           live.state !== target.control.state ||
-          live.pointer !== control.pointer ||
-          !stillFocused()
+          live.pointer !== control.pointer
         )
-          return false;
+          return press && "changed";
         check();
         if (!press) return true;
         // Preserve identity across a fresh snapshot, but never replay an
@@ -527,7 +528,8 @@ function createAdapter(lib) {
   // time. That says nothing about the control. Nothing was pressed either.
   function ask(target, press) {
     const answer = run(target ?? {}, press, target ?? {});
-    return answer === false && busy && !saved?.used ? "late" : answer;
+    const unsure = answer === false || answer === "changed";
+    return unsure && busy && !saved?.used ? "late" : answer;
   }
   return {
     snapshot: (options) => run(null, false, options),

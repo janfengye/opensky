@@ -146,6 +146,8 @@ function windows() {
   const owner = lib.func("uint32_t GetWindowThreadProcessId(void *, void *)");
   const keyboardWindow = lib.func("int GetGUIThreadInfo(uint32_t, void *)");
   const layout = lib.func("void *GetKeyboardLayout(uint32_t)");
+  // The same as a number, whose lowest part is the language.
+  const language = lib.func("uintptr_t GetKeyboardLayout(uint32_t)");
   const scanCode = lib.func(
     "uint32_t MapVirtualKeyExW(uint32_t, uint32_t, void *)",
   );
@@ -192,17 +194,20 @@ function windows() {
       BigInt.asIntN(64, (BigInt(y) << 32n) | BigInt.asUintN(32, BigInt(x))),
     );
   const own = rights(process.pid);
-  let checked = {};
   // Windows drops input for an app with more rights, such as one that runs as
   // administrator, and still reports it as sent. While that app is in front,
   // this goes for every other window too.
   const mayUse = (...windows) => {
+    // The foreground and target can belong to the same app. Check it once
+    // here, but Windows can reuse its process ID before the next input.
+    let checked;
     for (const window of windows) {
       const id = Buffer.alloc(4);
       if (own == null || !window || !owner(window, id)) continue;
       const pid = id.readUInt32LE();
-      if (checked.pid !== pid) checked = { pid, level: rights(pid) };
-      if (checked.level > own) throw Error(blocked);
+      if (pid === checked) continue;
+      if (rights(pid) > own) throw Error(blocked);
+      checked = pid;
     }
   };
   const clip = lib.func("int ClipCursor(const void *)");
@@ -252,13 +257,21 @@ function windows() {
     data.writeUInt32LE(data.length);
     if (handle && info(handle, data)) return data;
   }
-  // Is it a web page that gets the text? It can be inside another app's window.
-  const inBrowser = () => {
+  // The box with the keyboard, if the app has a window for it.
+  const focused = () => {
     const state = Buffer.alloc(72); // GUITHREADINFO
     state.writeUInt32LE(state.length);
-    const box = keyboardWindow(0, state) && state.readBigUInt64LE(16);
-    return /^(?:Chrome_|Mozilla)/.test(className(box || active()));
+    return keyboardWindow(0, state) && state.readBigUInt64LE(16);
   };
+  // Is it a web page that gets the text? It can be inside another app's window.
+  const inBrowser = () =>
+    /^(?:Chrome_|Mozilla)/.test(className(focused() || active()));
+  const inputMethod = ffi
+    .load("imm32.dll")
+    .func("void *ImmGetDefaultIMEWnd(void *)");
+  const message = lib.func(
+    "intptr_t SendMessageTimeoutW(void *, uint32_t, uintptr_t, intptr_t, uint32_t, uint32_t, void *)",
+  );
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   // The Windows key has only an extended code.
@@ -461,6 +474,25 @@ function windows() {
       mouse(2048, 0, 0, -dy >>> 0, 0);
     },
     key: (code, down) => key(code, down),
+    // The input methods for Japanese and for Chinese in Taiwan take their own
+    // characters for the start of a word, also from another program. Enter would
+    // then only confirm the word and send nothing. Switch one that's on off for
+    // the text, and return how to switch it on again. Others leave it alone.
+    literal() {
+      const window = focused() || active();
+      const keyboard = BigInt(language(owner(window, null)));
+      if (![0x411n, 0x404n].includes(keyboard & 0xffffn)) return;
+      const ime = inputMethod(window);
+      const ask = (what, value) => {
+        const answer = Buffer.alloc(8);
+        // WM_IME_CONTROL. Don't wait for an app that hangs.
+        message(ime, 0x283, what, value, 2, 100, answer);
+        return answer.readUInt32LE();
+      };
+      if (!ime || !ask(5 /* GETOPENSTATUS */, 0)) return;
+      ask(6 /* SETOPENSTATUS */, 0);
+      return () => ask(6, 1);
+    },
     type(value) {
       for (let i = 0; i < value.length; i++)
         // Browsers and apps built like one ignore this character. Return alone

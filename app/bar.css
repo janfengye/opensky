@@ -34,6 +34,12 @@
   color: var(--color-text-3);
   opacity: 1;
 }
+/* While Opensky listens or is paused, the first key already goes in here. */
+.unseen #prompt {
+  opacity: 0;
+  position: absolute;
+  width: 0;
+}
 #words {
   flex: 1;
   letter-spacing: -0.01em;

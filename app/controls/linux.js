@@ -231,16 +231,16 @@ def snapshot(win, frame, wid, named):
     return controls, bool(pending)
 
 def verify(win, frame, owner, target, press):
+    if press and target.get('pointer'):
+        return False
     obj = hit(win, target)
-    if not obj:
-        return False
-    role = call(obj, 'GetRole')
-    if press and (role != 43 or target.get('pointer')):
-        return False
-    if describe(obj, role, state(obj), frame, owner[0]) != target:
-        return False
+    role = obj and call(obj, 'GetRole')
+    same = obj and describe(obj, role, state(obj), frame, owner[0]) == target
     if not state(win) & ACTIVE or focused() != owner:
         return False
+    # Nothing was pressed, so the caller can look for it again.
+    if not same or press and role != 43:
+        return press and 'changed'
     return not press or bool(call(obj, 'DoAction', 'i', press_action(obj), interface=ACTION))
 
 def keyboard(win):
@@ -394,7 +394,8 @@ function createAdapter({
     const expected = { id, role, name, x, y, width, height };
     if (typeof control.state === "boolean") expected.state = control.state;
     if (control.pointer === true) expected.pointer = true;
-    return (await run({ op, window, control: expected }, signal)) === true;
+    const answer = await run({ op, window, control: expected }, signal);
+    return op === "press" && answer === "changed" ? answer : answer === true;
   }
 
   async function focus({ signal } = {}) {

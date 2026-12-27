@@ -64,6 +64,19 @@ test("the practice panel keeps its width while it follows its text", (t) => {
   for (let i = 0; i < 500; i++) setup.fitCoach(150);
   whole();
 
+  // On a narrow portrait screen, leave room for the controls first.
+  for (const [width, panel] of [
+    [390, 320],
+    [320, 304],
+    [240, 224],
+  ]) {
+    Object.assign(workArea, { width, height: 500 });
+    screen.emit("display-metrics-changed");
+    t.mock.timers.tick(500);
+    assert(Math.abs(bounds.width - panel) <= 1, `It is ${bounds.width} wide`);
+    assert(bounds.x >= 0 && bounds.x + bounds.width <= width);
+  }
+
   // With another scale, Windows moves the panel after it reported the change,
   // and its page may have nothing to report.
   scale = 1;
@@ -77,6 +90,41 @@ test("the practice panel keeps its width while it follows its text", (t) => {
   t.mock.timers.tick(500);
   assert.equal(screen.listenerCount("display-metrics-changed"), 0);
 });
+
+// Very large text leaves little room, even on an ordinary laptop. The button
+// that goes on is at the bottom of the window.
+for (const [name, width, height, scale] of [
+  ["a 1080p laptop at 150% with text at 160%", 800, 420, 0.669],
+  ["a 1080p laptop at 150% with text at 225%", 569, 299, 0.476],
+  ["an old 1024 by 600 screen", 1024, 560, 0.892],
+  ["a narrow screen on its side", 480, 800, 0.638],
+  ["a 1080p screen", 1920, 1032, 1],
+  ["a 4K screen at 150%", 2560, 1392, 1],
+  ["a 5K screen at 100%", 5120, 2832, 1],
+])
+  test(`setup fits ${name}`, () => {
+    const workArea = { x: 40, y: 30, width, height };
+    Object.assign(display.workArea, workArea);
+    const setup = new Setup({});
+    let place, zoom;
+    setup.create = (file, options) => {
+      place = options;
+      return Object.assign(new EventEmitter(), {
+        isDestroyed: () => true,
+        webContents: Object.assign(new EventEmitter(), {
+          setZoomFactor: (factor) => (zoom = factor),
+        }),
+      });
+    };
+    setup.open();
+    setup.window.webContents.emit("did-finish-load");
+    Object.assign(display.workArea, { x: 0, y: 0 });
+    assert.equal(Math.round(zoom * 1000) / 1000, scale);
+    assert.equal(place.width, Math.round(720 * zoom));
+    assert.equal(place.height, Math.round(596 * zoom));
+    assert(place.x >= 40 && place.x + place.width <= 40 + width);
+    assert(place.y >= 30 && place.y + place.height <= 30 + height);
+  });
 
 function renderSetup(prefs, invoke) {
   const { readFileSync } = require("node:fs");
@@ -200,6 +248,54 @@ test("leaving ChatGPT before readiness cannot change the current AI", async () =
   ]);
 });
 
+test("setup waits for the microphone's switch in Windows, then goes on by itself", async () => {
+  const prefs = {
+    platform: "win32",
+    voice: true,
+    languages: [],
+    permissions: { mic: "settings" },
+  };
+  const asked = [];
+  const page = renderSetup(prefs, async (name, action) => {
+    if (name === "permissions") asked.push(action);
+    if (name === "permissions") return prefs.permissions;
+    if (name === "settings") return prefs;
+    if (name === "setup" && action === "listen") asked.push(action);
+    return new Promise(() => {});
+  });
+  const looks = [];
+  Object.assign(page, {
+    examples: [],
+    setTimeout: (look, ms) => ms === 800 && looks.push(look),
+  });
+  const look = async () => {
+    looks.shift()();
+    await new Promise(setImmediate);
+  };
+  page.emit("go", "mic");
+  assert.equal(page.heading, "The microphone is off");
+  assert.equal(page.button.textContent, "Open Microphone Settings");
+  await page.button.onclick();
+  // Trying again now would only be refused again.
+  await look();
+  assert.deepEqual(asked, ["mic"]);
+  assert.deepEqual(page.sent, [["step", "mic"]]);
+  prefs.permissions = { mic: "test" };
+  await look();
+  assert.deepEqual(asked, ["mic", "listen"]);
+  assert.deepEqual(page.sent.at(-1), ["step", "voice"]);
+  assert.equal(looks.length, 0);
+
+  // Turned off after setup had opened. The button says so at once.
+  prefs.permissions = { mic: "test" };
+  page.emit("prefs", { ...prefs });
+  page.emit("go", "mic");
+  assert.equal(page.heading, "Let Opensky hear you");
+  prefs.permissions = { mic: "settings" };
+  await page.button.onclick();
+  assert.equal(page.heading, "The microphone is off");
+});
+
 test("a rejected ChatGPT choice stays in setup and does not advance", async () => {
   const page = renderSetup(
     { platform: "darwin", onboarded: true, provider: "here" },
@@ -220,6 +316,99 @@ test("a rejected ChatGPT choice stays in setup and does not advance", async () =
     ["step", "chatgpt"],
     ["step", "chatgpt"],
   ]);
+});
+
+// Every step that Back leads to, starting from the given one. The step itself
+// decides whether there is a Back at all.
+function backFrom(platform, onboarded, first, { fail } = {}) {
+  const page = renderSetup(
+    { platform, onboarded, permissions: {}, languages: [], shortcutKeys: [] },
+    async (name) => {
+      if (fail && name === "connector") throw Error("Sign-in was cancelled.");
+      return new Promise(() => {});
+    },
+  );
+  let press;
+  Object.assign(page, require("../app/ai"), {
+    examples: [],
+    // The welcome page plays its sample requests. Hold it at the first one.
+    setTimeout() {},
+    matchMedia: () => ({ matches: true }),
+    Wave: class {
+      start() {}
+      stop() {}
+      set() {}
+    },
+    safe() {},
+    choices() {},
+    round: (kind, label, icon, onclick) => ((press = onclick), {}),
+  });
+  const element = page.h;
+  page.h = (...args) =>
+    Object.assign(element(...args), { value: "", replaceChildren() {} });
+  page.emit("go", first);
+  return {
+    page,
+    settle: () => new Promise(setImmediate),
+    // The next page draws its own Back, or none.
+    back() {
+      const last = press;
+      press = null;
+      if (!last) return null;
+      last();
+      return page.sent.at(-1)[1];
+    },
+    go(step) {
+      press = null;
+      page.go(step);
+    },
+  };
+}
+
+test("Back from an AI opened in Settings shows the others, never first-run setup", async () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    for (const way of ["chatgpt", "local", "key", "server"]) {
+      const setup = backFrom(platform, true, way);
+      assert.equal(setup.back(), "ai", `${platform}, ${way}`);
+      assert.equal(setup.back(), null, `${platform}, the list after ${way}`);
+    }
+    // Neither the list nor the permissions have an earlier page there.
+    for (const step of ["ai", "access"])
+      assert.equal(backFrom(platform, true, step).back(), null, step);
+
+    // The way back that a failed sign-in offers.
+    const setup = backFrom(platform, true, "chatgpt", { fail: true });
+    await setup.settle();
+    assert.equal(setup.page.heading, "ChatGPT isn’t connected yet");
+    setup.go("ai");
+    assert.equal(setup.back(), null, platform);
+  }
+});
+
+test("Back after a failed sign-in shows the ways in instead of signing in again", async () => {
+  for (const onboarded of [false, true]) {
+    const setup = backFrom("win32", onboarded, "chatgpt", { fail: true });
+    await setup.settle();
+    assert.equal(setup.page.heading, "ChatGPT isn’t connected yet");
+    assert.equal(setup.back(), "ai");
+    assert.equal(setup.page.heading, "Choose your AI");
+  }
+});
+
+test("Back walks through first-run setup to the welcome page", () => {
+  for (const platform of ["win32", "darwin", "linux"]) {
+    const setup = backFrom(platform, false, "practice");
+    const steps = [];
+    for (let step; (step = setup.back());) steps.push(step);
+    assert.deepEqual(steps, [
+      "shortcut",
+      ...(platform === "win32" ? [] : ["access"]),
+      "ai",
+      "mic",
+      "welcome",
+    ]);
+    assert.equal(backFrom(platform, false, "voice").back(), "mic");
+  }
 });
 
 test("an older key check cannot clear the new key or advance setup", async () => {

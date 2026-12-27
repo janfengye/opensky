@@ -820,6 +820,12 @@ test("every problem names a way forward", () => {
     ["The model sent an invalid response.", "openai", "unusable", "retry"],
     ["No answer from this model.", "openrouter", "unusable", "retry"],
     ["Invalid Gemini Live tool call.", "gemini", "unusable", "retry"],
+    ["Duplicate tool request.", "openrouter", "unusable", "retry"],
+    ["Duplicate tool request.", "chatgpt", "unusable", "retry"],
+    ["Duplicate or missing tool ID.", "api", "unusable", "retry"],
+    ["The completed call changed.", "api", "unusable", "retry"],
+    // Only somebody who runs the server can do something about it.
+    ["Duplicate tool request.", "custom", "sameId", "retry"],
     ["Missing screen image.", "chatgpt", "unseen", "retry"],
     ["No screen image from the desktop.", "here", "unseen", "retry"],
     ["Something else", "openai", "other", "retry"],
@@ -830,6 +836,9 @@ test("every problem names a way forward", () => {
     assert.ok(page.left.label && page.title && page.text);
     assert.doesNotMatch(page.title + page.text, /\{|undefined/);
   }
+  // Linux has no page with a switch to open.
+  const deaf = trouble("Check your microphone", { platform: "linux", tr });
+  assert.deepEqual(deaf.right, { label: "Try again", act: "listen" });
   // After “no”, trying again asks the question again. It never just acts.
   assert.equal(unanswered("no", "send", tr).title, "Not sent");
   assert.equal(unanswered("timeout", "pay", tr).right.act, "carry");

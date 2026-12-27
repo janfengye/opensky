@@ -7,7 +7,9 @@ const {
   movedDuringAction,
   typeWindowsText,
   macText,
+  macRest,
 } = require("../input-guard");
+const { typeLiterally } = require("../input-method");
 const { wheelRest } = require("../pointer");
 const { createOpen } = require("./open");
 
@@ -196,7 +198,11 @@ function createRunner({
       if (a === "type" && windows)
         await typeWindowsText(
           s.text,
-          { active: () => driver.active(), type: (c) => send("type", c) },
+          {
+            active: () => driver.active(),
+            literal: () => driver.literal?.(),
+            type: (c) => send("type", c),
+          },
           check,
           pause,
           keyTarget,
@@ -211,11 +217,14 @@ function createRunner({
           : platform === "darwin"
             ? macText(s.text)
             : s.text.match(/.{1,60}/gsu);
-        for (const chunk of chunks) {
-          await check();
-          await send("type", chunk, signal, keyTarget, () => verify(s, a));
-          await pause(12);
-        }
+        await check();
+        await typeLiterally(linux ? driver : {}, pause, async () => {
+          for (const chunk of chunks) {
+            await check();
+            await send("type", chunk, signal, keyTarget, () => verify(s, a));
+            await pause(platform === "darwin" ? macRest(chunk) : 12);
+          }
+        });
         // The last key can have gone to another window too.
         if (linux) await verify(s, a);
       }

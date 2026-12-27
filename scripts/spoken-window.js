@@ -10,7 +10,13 @@ const { execFileSync, spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
-const { app, BrowserWindow, nativeImage, screen } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  nativeImage,
+  screen,
+  systemPreferences,
+} = require("electron");
 
 const profile = process.argv[2];
 const mac = process.platform === "darwin";
@@ -19,6 +25,8 @@ const linux = process.platform === "linux";
 app.setPath("userData", path.join(profile, "opensky"));
 fs.mkdirSync(app.getPath("userData"), { recursive: true });
 app.getPreferredSystemLanguages = () => ["en-US"];
+// The switch for the real microphone is off on a hosted Windows machine.
+if (windows) systemPreferences.getMediaAccessStatus = () => "granted";
 env.OPENSKY_CUSTOM_API_KEY = "synthetic";
 env.OPENSKY_CUSTOM_BASE_URL = "https://gateway.example.com/v1/";
 env.OPENSKY_WHISPER_PORT = "8178";
@@ -449,6 +457,22 @@ async function verify() {
       await person.click(middle());
     },
   );
+  // The bar has the keyboard now, so one key is enough to go on.
+  await scenario("carrying on with Enter after that", {}, async () => {
+    thinks = 2500;
+    await listen();
+    await thinking();
+    await until(() => bar.isVisible(), "the bar with Stop");
+    await wait(300);
+    await person.click(middle());
+    await until(() => ended.length, "the pause");
+    assert.equal(ended.pop().kind, "paused");
+    thinks = 900;
+    await wait(500);
+    log("presses Enter");
+    if (linux) xdotool("key", "Return");
+    else driver.press("enter");
+  });
   // What the AI saw changes once while it's thinking, and nobody did that.
   const tint = async () => {
     thinks = 1200;

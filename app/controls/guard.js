@@ -1,4 +1,5 @@
 const { setTimeout: wait } = require("node:timers/promises");
+const { isDeepStrictEqual } = require("node:util");
 const {
   controlMap,
   hints,
@@ -529,7 +530,7 @@ class Guard {
     const frame = await this.read();
     signal.throwIfAborted();
     if (!frame || hit([item], item.x, item.y) !== item) stale();
-    this.observation = { frame, map: [item] };
+    this.observation = { frame, map: [item], exact: true };
   }
   async point(text, language) {
     const target = pointTarget(text, language);
@@ -847,6 +848,8 @@ class Guard {
       signal.throwIfAborted();
     }
     const before = { frame, target: item?.target };
+    // Someone chose or allowed exactly this one, so no other one will do.
+    before.exact = !!(goal || allowed || background || observation?.exact);
     before.place = {
       check,
       box: item && { x: item.left, y: item.top, w: item.w, h: item.h },
@@ -987,14 +990,25 @@ class Guard {
       }, 35);
       let ok;
       const hands = this.hands();
+      const press = (target) =>
+        this.access.run("press", { ...target, check: verify });
       try {
-        ok = await this.access.run("press", { ...item.target, check: verify });
+        ok = await press(item.target);
+        if (ok === "changed" && !paused) {
+          const again = await this.sameControl(before, step);
+          const now = again && (await this.read());
+          signal.throwIfAborted();
+          if (again && this.patchMatches(frame, now, step))
+            ok = await press(again);
+        }
       } finally {
         finished = true;
         clearInterval(poll);
       }
       if (paused) throw paused;
       signal.throwIfAborted();
+      // It went away before anything was sent.
+      if (ok === "changed") background ? stale() : redrawn(step);
       // Only a foreground button can fall back to the real pointer, and
       // only if the helper confirms it didn't send anything.
       if (goal && (ok === "unsent" || ok === "pointer")) stale();
@@ -1019,6 +1033,24 @@ class Guard {
       return { pressed: true, hands };
     }
     return before;
+  }
+  // A page can put the same button there anew, such as after a reload or when a
+  // list is brought up to date. The old one is gone then, and nothing was sent.
+  // It has to be in the same window and place with the same name and state. The
+  // caller checks that it looks the same too.
+  async sameControl(before, step) {
+    if (before.exact) return null;
+    const again = hit(await this.map(), step.x, step.y);
+    this.signal.throwIfAborted();
+    const { window, control } = again?.target ?? {};
+    const { target } = before;
+    if (
+      window !== target.window ||
+      !isDeepStrictEqual({ ...control, id: 0 }, { ...target.control, id: 0 })
+    )
+      return null;
+    this.attempt = signature(step, again);
+    return (before.target = again.target);
   }
   // Only Windows can identify the foreground window synchronously and count
   // both kinds of input. Movement of the person's own pointer is harmless.
@@ -1249,16 +1281,26 @@ class Guard {
         h = (24 * 1000) / height;
       area = { x: step.x - w / 2, y: step.y - h / 2, w, h };
     }
-    await this.recheck({ ...before, focus: null }, step, area);
+    const now = { ...before, focus: null };
+    await this.recheck(now, step, area);
+    before.target = now.target;
   }
   async recheck(before, step, area) {
-    const { target, frame, unanswered } = before;
+    const { frame, unanswered } = before;
+    let { target } = before;
     const { signal } = this;
     if (before.verify) await before.verify();
-    const same =
-      target &&
-      (unanswered ? "late" : await this.access.run("matches", target));
-    signal.throwIfAborted();
+    const matches = async () => {
+      const answer = await this.access.run("matches", target);
+      signal.throwIfAborted();
+      return answer;
+    };
+    let same = target && (unanswered ? "late" : await matches());
+    if (target && same !== "late" && same !== true) {
+      target = await this.sameControl(before, step);
+      same = target && (await matches());
+      if (same !== true) before.exact ? stale() : redrawn(step);
+    }
     if (same === "late") {
       // Pixels alone can't confirm a control after a redraw or tell whether
       // a toggle changed while the person was considering the click.
@@ -1274,7 +1316,7 @@ class Guard {
       const at = await this.focused();
       signal.throwIfAborted();
       if (at?.window !== target.window) stale();
-    } else if (target && same !== true) stale();
+    }
     const now = await this.read();
     signal.throwIfAborted();
     if (

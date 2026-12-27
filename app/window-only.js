@@ -31,12 +31,22 @@ function* scopedText(text, mac) {
     yield* text;
     return;
   }
+  // As in macText, a space comes together with the character before it.
+  let held = "";
   for (const { segment } of new Intl.Segmenter("und", {
     granularity: "grapheme",
   }).segment(text)) {
-    if (segment.length <= 20) yield [segment];
-    else for (const char of segment) yield [char];
+    if (segment === " " && held && held.length < 18) {
+      held += segment;
+      continue;
+    }
+    if (held) yield [held];
+    held = segment;
+    if (segment.length <= 20) continue;
+    for (const char of segment) yield [char];
+    held = "";
   }
+  if (held) yield [held];
 }
 function scopedBatch(steps) {
   for (const step of steps) {

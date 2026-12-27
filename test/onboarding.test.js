@@ -183,8 +183,16 @@ test("permission checks represent the active OS and missing Omarchy tools", () =
     [mac.input, mac.screen, mac.mic],
     ["allow", "ready", "settings"],
   );
-  const win = permissions("win32");
-  assert.deepEqual([win.input, win.screen, win.mic], ["ready", "test", "test"]);
+  // Windows never asks about the microphone, but its switch can be off.
+  for (const [status, mic] of [
+    ["granted", "test"],
+    ["not-determined", "test"],
+    ["denied", "settings"],
+    ["restricted", "restricted"],
+  ]) {
+    const win = permissions("win32", { getMediaAccessStatus: () => status });
+    assert.deepEqual([win.input, win.screen, win.mic], ["ready", "test", mic]);
+  }
   assert.match(
     permissions("linux", null, true, {}, (bin) => bin !== "wlrctl").detail,
     /wlrctl/,

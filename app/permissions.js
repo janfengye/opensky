@@ -41,7 +41,12 @@ function permissions(
     return {
       input: "ready",
       screen: "test",
-      mic: "test",
+      // Windows never asks. Its switch in Settings is on until somebody, or
+      // whoever manages the computer, turns it off.
+      mic:
+        { denied: "settings", restricted: "restricted" }[
+          system.getMediaAccessStatus("microphone")
+        ] ?? "test",
       detail: "Standard apps only. Windows protects elevated windows.",
     };
   if (gnome) {

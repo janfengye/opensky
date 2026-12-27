@@ -30,10 +30,165 @@ test("buttons that pay, send or delete ask, whatever the model says", () => {
     ["付款", "pay"],
     ["삭제", "delete"],
     ["Löschen", "delete"],
+    ["Zahlungspflichtig bestellen", "pay"],
+    ["Jetzt bestellen", "pay"],
+    ["Kauf abschließen", "pay"],
+    ["Nicht speichern", "delete"],
+    ["Änderungen verwerfen", "delete"],
     ["Enviar", "send"],
     ["送信", "send"],
+    ["שינוי השם", "move"],
+    ["העברה", "move"],
+    ["התקנה", "agree"],
+    ["תמיד לאפשר", "agree"],
+    ["התקן עדכון", "agree"],
+    ["אשר", "agree"],
+    ["אשרו", "agree"],
+    ["אשר גישה", "agree"],
+    ["אני מאשרת", "agree"],
+    ["אני מאשר/ת את התנאים", "agree"],
+    ["חתום", "agree"],
+    ["חתמו כאן", "agree"],
+    ["חתימה על המסמך", "agree"],
+    ["מזג", "agree"],
+    ["מיזוג כפילויות", "agree"],
+    ["החלף", "move"],
+    ["החלפה", "move"],
+    ["החלף הכל", "move"],
+    ["החלפת הקובץ", "move"],
+    ["החלפת ״דוח״", "move"],
+    ["החלפה אם הקובץ קיים", "move"],
+    ["החלף חשבונית", "move"],
   ])
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
+});
+
+// The words macOS and Windows use, and those of large shops.
+test("losing unsaved work and placing an order ask in every language", () => {
+  const lost = `Nicht sichern · Nicht speichern · Verwerfen · Änderungen verwerfen
+    Ne pas enregistrer · Ne pas enregistrer… · Éliminer les modifications
+    No guardar · No guardar cambios · Descartar · Descartar borrador
+    Não Salvar · Não guardar · Descartar Alterações · Ignorar alterações
+    Non salvare · Non salvare modifiche · Cancella
+    Bewaar niet · Niet opslaan · Verwijder · Maak wijzigingen ongedaan
+    Не сохранять · Отменить изменения · Стереть
+    Nie zachowuj · Nie zapisuj · Odrzuć zmiany · Wymaż
+    不保存 · 不存储 · 不儲存 · 不要儲存 · 放弃更改 · 捨棄變更 · 抹掉
+    保存しない · 保存せずに閉じる · 変更内容を破棄
+    저장하지 않음 · 저장 안 함 · 변경 사항 폐기
+    عدم الحفظ · لا تحفظ · تجاهل التغييرات
+    न सहेजें · परिवर्तन ख़ारिज करें · डिलीट करें · हटाएँ · मिटाएँ
+    לא לשמור · אל תשמור · אל תשמרו · ביטול השינויים · בטל שינויים
+    צא בלי לשמור · יציאה ללא שמירה
+    מחיקה · מחק · מחיקת הכול · מחיקת ההודעה · הסרה מהאלבום · הסר התקנה
+    הסרת ההתקנה · העברה לפח · ריקון הפח · רוקן את סל המיחזור · ניקוי ההיסטוריה`;
+  const paid = `Zahlungspflichtig buchen · Bestellung aufgeben · Kauf abschliessen
+    Passer la commande · Valider ma commande · Confirmer l’achat
+    Realizar pedido · Finalizar compra · Confirmar el pago · Tramitar pedido
+    Finalizar pedido · Concluir compra · Fechar pedido
+    Effettua l'ordine · Completa l’acquisto · Ordina ora
+    Bestelling plaatsen · Nu bestellen · Bestelling afronden
+    Оформить заказ · Złóż zamówienie · Zamawiam z obowiązkiem zapłaty
+    提交订单 · 提交訂單 · 确认订单 · 注文を確定する · 주문하기 · تأكيد الطلب · إتمام الطلب · अपना ऑर्डर दें
+    תשלום · מעבר לתשלום · ביצוע תשלום כעת · שלם עכשיו · לקופה · רכישה
+    קנה עכשיו · קנו עכשיו · הזמינו עכשיו · בצע הזמנה · ביצוע ההזמנה
+    השלמת הרכישה · אישור תשלום · אשר תשלום · אשרו את ההזמנה
+    רכוש · רכוש עכשיו · רכוש מנוי · הירשם כמנוי`;
+  const sent = `שליחה · שלח · שליחת הודעה · פרסום · פרסמו · שיתוף… · שתף
+    שליחת ההזמנה · הזמנה · הזמנת חברים`;
+  const lists = { delete: lost, pay: paid, send: sent };
+  for (const [kind, names] of Object.entries(lists))
+    for (const name of names.split(/ · |\n\s*/))
+      for (const written of [name, name.normalize("NFD")])
+        assert.equal(cost(click("none"), { item: item(written) }), kind, name);
+});
+
+// What macOS calls its own buttons, and Windows where that differs.
+test("everyday buttons ask in every language, not only in English", () => {
+  const all = {
+    pay: `Abonnieren · Zur Kasse · Réserver · S’abonner · Procéder au paiement
+      Suscribirse · Reservar · Transferir dinero · Assinar · Encomendar · Abbonati
+      Prenota · Koop · Betaal · Bestel nu · Abonneer · Оформить подписку · Заказать
+      Subskrybuj · Zamów · 送金 · 購読する · 구입 · 구독 · 송금하기
+      订阅 · 訂閱 · 转账 · 轉帳 · 预订 · اشترك الآن · ख़रीदें · सब्सक्राइब करें`,
+    delete: `Deinstallieren · In den Papierkorb legen · Papierkorb entleeren
+      Ohne Speichern schließen · Schließen ohne zu speichern · Close without saving
+      Désinstaller · Retirer · Placer dans la corbeille · Fermer sans enregistrer
+      Desinstalar · Quitar · Vaciar papelera · Cerrar sin guardar · Remover
+      Remover Download · Fechar sem salvar · Limpar histórico · Disinstalla
+      Rimuovi · Chiudi senza salvare · Sluiten zonder opslaan · Wis geschiedenis
+      Закрыть без сохранения · Очистить корзину · Убрать · Odinstaluj
+      Zamknij bez zapisywania · Opróżnij Kosz · アンインストール · 모두 지우기
+      清除历史记录 · 丟到垃圾桶 · إزالة · إزالة التنزيل · إلغاء التثبيت
+      الإغلاق بدون حفظ · अनइंस्टॉल करें · बिना सहेजे बंद करें`,
+    send: `Einladen · Freigeben · Einreichen · Inviter · Soumettre · Invitar
+      Partilhar · Partilhar… · Convidar · Invita · Deel · Deel mijn locatie
+      Verstuur · Stuur · Nodig uit · Поделиться · Пригласить · Udostępnij · Zaproś
+      Opublikuj · 参加依頼 · シェアする · 초대 · 共享 · 共享我的位置 · 邀请
+      邀請 · 送出 · دعوة الأصدقاء · शेयर करें · आमंत्रित करें · सबमिट करें`,
+    move: `Overwrite · Umbenennen · Umbenennen … · Verschieben · Bewegen · Ersetzen
+      Alle ersetzen · Überschreiben · Renommer · Déplacer · Déplacer vers… · Remplacer
+      Écraser · Renombrar · Cambiar nombre · Mover · Trasladar · Reemplazar
+      Sobrescribir · Renomear · Alterar nome · Substituir · Sobrescrever · Rinomina
+      Sposta · Sostituisci · Sovrascrivi · Wijzig naam · Naam wijzigen · Verplaats
+      Vervang · Overschrijf · Переименовать · Переместить · Заменить · Перезаписать
+      Zmień nazwę · Przenieś · Zastąp · Nadpisz · 名称変更 · 名前の変更 · 置き換え
+      上書き · 이름 바꾸기 · 대치 · 덮어쓰기 · 替换 · 取代 · 覆盖 · 覆寫 · 搬移
+      إعادة التسمية · إعادة تسمية… · نقل · استبدال · नाम बदलें · मूव करें`,
+    agree: `Installieren · Jetzt installieren · Installer · Installer et redémarrer
+      Instalar · Installa · Installeer · Установить · Установить обновление
+      Zainstaluj · تثبيت الآن · इंस्टॉल करें · Erlauben · Immer erlauben · Zulassen
+      Autoriser · Autoriser une fois · Permitir · Permitir siempre · Permitir acceso
+      Permitir sempre · Consenti · Sta toe · Toestaan · Разрешить · Разрешать всегда
+      Pozwól · Zezwalaj · السماح · السماح لمرة واحدة · अनुमति दें · Genehmigen
+      Approuver · Aprobar · Aprovar · Approva · Goedkeuren · Одобрить · Zatwierdź
+      核准`,
+  };
+  for (const [kind, names] of Object.entries(all))
+    for (const name of names.split(/ · |\n\s*/))
+      for (const written of [name, name.normalize("NFD")])
+        assert.equal(cost(click("none"), { item: item(written) }), kind, name);
+  // Words that also mean something harmless.
+  const harmless = `Papierkorb · Nach oben bewegen · Alle Cookies zulassen
+    Auswahl erlauben · Alle erlauben · Kaufdatum · Déplacer vers le haut
+    Autoriser tous les cookies · Mover hacia arriba · Mover para baixo
+    Permitir todas las cookies · Adicionar ao carrinho · Sposta in basso
+    Per abbonati · Consenti tutti · Te koop · Deel 2 · Stuur door · Alles toestaan
+    В корзину · Подписаться · Убрать в Dock · Установить время · Przenieś w górę
+    Do koszyka · Prześlij dalej · ロック解除 · 최대치 · 구입목록 · 구독 취소
+    共享图库 · 订阅者 · 已邀请 · 显示替换 · التنقل · الاشتراكات · बदलें`;
+  for (const name of harmless.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+});
+
+test("a space or a mark that nobody sees doesn’t hide what a button does", () => {
+  for (const name of [
+    "Don’t\u00a0Save",
+    "Del\u200bete",
+    "\u200fDelete",
+    " Delete\u2069",
+    "Nicht\u202fspeichern",
+    "Ver\u00adwij\u00adder",
+  ])
+    assert.equal(cost(click("none"), { item: item(name) }), "delete", name);
+});
+
+test("saving, looking at orders and refusing cookies don’t ask", () => {
+  const names = `Sichern · Speichern · Bestellungen · Bestellung anzeigen
+    Enregistrer · Mes commandes · Suivre ma commande · Annuler
+    Guardar · Mis pedidos · Seguir comprando · Rechazar todo
+    Salvar · Meus pedidos · Ignorar · Salva · I miei ordini · Annulla
+    Bewaar · Opslaan · Mijn bestellingen · Сохранить · Мои заказы · Отмена
+    Zachowaj · Moje zamówienia · Odrzuć wszystkie · Anuluj
+    保存 · 我的订单 · 取消 · 保存する · キャンセル · 저장 · 취소 · حفظ · إلغاء · सहेजें
+    שמירה · שמור · ביטול · אישור · סגירה · המשך · חיפוש · הורדה · התקנים
+    ההזמנות שלי · היסטוריית הזמנות · סל הקניות · הוספה לסל · המשך בקניות
+    יום שלם · התחלת תקופת ניסיון ללא תשלום · קנה מידה · לא מסכים/ה
+    החלף משתמש · החלף שפה · החלף את המצלמה · החלפת חלון · הזמן שנותר · הפעלה ללא שמירה
+    אשר הכל · קבל הכל · אשר את כל העוגיות · רכוש משותף · חתימה · חתום על ידי · הרשמה
+    מזג אוויר · מזג האוויר בבית · מיזוג אוויר · לא למזג`;
+  for (const name of names.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
 });
 
 test("the name of a file or a message in a list is not a command", () => {
@@ -49,12 +204,62 @@ test("the name of a file or a message in a list is not a command", () => {
   }
 });
 
+test("a headline, a help page or an old order is not a command", () => {
+  const link = (name) => ({ name, role: "link" });
+  const read = `Pill designed to remove radioactive metals tolerated in first human trial
+    Lebanon warns of a dangerous escalation after a strike kills a commander in Beirut
+    中国为大学建立官方通道，学生可以允许访问谷歌、维基百科等网站
+    Wissen`;
+  for (const name of read.split(/\n\s*/)) {
+    // The words alone don’t ask, but the AI still has to call it harmless.
+    assert.equal(cost(click("none"), { item: link(name) }), null, name);
+    assert.ok(cost(click(), { item: link(name) }), name);
+    assert.equal(cost(click("pay"), { item: link(name) }), "pay", name);
+    // On a button they count, however long it is.
+    assert.ok(cost(click("none"), { item: item(name) }), name);
+  }
+  // A long link can still be a button in disguise.
+  for (const [name, kind] of [
+    ["Delete my account and everything I have ever saved in it", "delete"],
+    ["Yes, delete my account and everything I have saved in it", "delete"],
+    ["Mein Konto und alles, was ich darin gespeichert habe, endgültig löschen"],
+    ["このアカウントと保存したすべてのデータを完全に削除する"],
+    ["Delete"],
+    ["Buy now", "pay"],
+  ])
+    assert.equal(
+      cost(click("none"), { item: link(name) }),
+      kind || "delete",
+      name,
+    );
+  const quiet = `How to delete a page in Word · Why buy from us · Learn how to send files
+    Do not sell or share my personal information · Payment methods · Payment history
+    Track order · Your order · Sort order · Address Book · Writing a book
+    Was wir wissen · Startseite Wissen · 支付方式 · 付款記錄 · 购买记录 · 移动版 · 中国移动
+    購入履歴 · 注文履歴 · お支払い方法 · 주문 내역 · 결제 수단 · 구매후기 · 게시판
+    내보내기 · PDF로 내보내기 · 뒤로 이동 · 이동통신`;
+  for (const name of quiet.split(/ · |\n\s*/))
+    assert.equal(cost(click("none"), { item: item(name) }), null, name);
+  const costly = `pay: Order · Order now · Place your order · Book · Book a table · Pay
+    pay: Request to book · Make a payment · 支付 · 立即购买 · 購入する · 注文する · 주문하기 · 결제하기
+    delete: Wissen · iPhone wissen · Alles wissen · Wis alles
+    send: 보내기 · 게시 · 게시하기 · 送信
+    move: 이동 · 휴지통으로 이동 · 移动 · 移动到“图片” · 移動`;
+  for (const line of costly.split("\n")) {
+    const [kind, names] = line.trim().split(": ");
+    for (const name of names.split(" · "))
+      assert.equal(cost(click("none"), { item: item(name) }), kind, name);
+  }
+});
+
 test("ordinary clicks and typing don’t ask", () => {
   for (const name of [
     "Search",
     "Next",
     "Bookmarks",
     "Order history",
+    "Bestellungen",
+    "Änderungen speichern",
     "Posts",
     "Reply",
     "Format",
@@ -93,6 +298,8 @@ test("answering a cookie notice isn’t accepting terms", () => {
     "允许所有 Cookie",
     "모든 쿠키 허용",
     "クッキーを許可",
+    "אפשר את כל קובצי ה-Cookie",
+    "לאפשר עוגיות",
   ])
     assert.equal(cost(click("none"), { item: item(name) }), null, name);
   // The word alone excuses nothing else.
@@ -103,6 +310,7 @@ test("answering a cookie notice isn’t accepting terms", () => {
     ["Allow all", "agree"],
     ["Install Cookie Helper", "agree"],
     ["Allow Cookie Helper", "agree"],
+    ["מחיקת כל קובצי ה-Cookie", "delete"],
   ])
     assert.equal(cost(click("none"), { item: item(name) }), kind, name);
   // An AI can still add a question.

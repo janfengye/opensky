@@ -20,16 +20,15 @@ function mac() {
   };
   return () => {
     const app = send(workspace, name("frontmostApplication"));
-    const id = string(app, "bundleIdentifier");
-    return id
-      ? {
-          id,
-          name: string(app, "localizedName"),
-          // The name on disk, which is the same in every language.
-          file: string(send(app, bundle), "lastPathComponent"),
-          pid: number(app, pid),
-        }
-      : null;
+    if (!app) return null;
+    return {
+      // A program that was started without an app around it has none.
+      id: string(app, "bundleIdentifier"),
+      name: string(app, "localizedName"),
+      // The name on disk, which is the same in every language.
+      file: string(send(app, bundle), "lastPathComponent"),
+      pid: number(app, pid),
+    };
   };
 }
 function windows() {

@@ -141,7 +141,7 @@ Order: the fix if something is off, Stop if busy, then Ask Opensky, Start listen
 
 | Property | Value |
 | --- | --- |
-| Size | 720 by 596, fixed. On a smaller screen it scales down, 80% at most |
+| Size | 720 by 596, fixed. On a smaller screen, or with very large text, it scales down just enough to fit |
 | Corner | `window` |
 | Heading | 72 from the left, 92 from the bottom. Screens with a card put it at the top, 56 down |
 | Buttons | Back at the bottom left. Quiet link, then the main button, at the bottom right |
@@ -210,7 +210,7 @@ Floats below System Settings. Left: a 74 tile to drag. Right: the instruction, w
 
 `#coach` · see `practice-1`, `practice-3`
 
-A panel at the bottom of the real desktop, 70 from each side. `title` heading with the words to say, one line of support, three dots, back and **Skip**. After a task, Skip becomes **Continue**. It never covers the bar or the window being used.
+A panel at the bottom of the real desktop, 70 from each side. If that leaves less than 320, the panel gives up its sides, down to 8. Only then does everything in it get smaller. `title` heading with the words to say, one line of support, three dots, back and **Skip**. After a task, Skip becomes **Continue**. It never covers the bar or the window being used.
 
 ## Summary chips
 

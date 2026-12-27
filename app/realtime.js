@@ -256,7 +256,7 @@ class Live {
       !call.call_id ||
       this.seen.has(call.call_id)
     )
-      throw Error("Paused · Duplicate or missing tool ID.");
+      throw Error("Duplicate or missing tool ID.");
     this.seen.add(call.call_id);
     const steps = toolSteps(call, this);
     try {
@@ -369,7 +369,7 @@ class Live {
             calls[0]?.arguments !== this.started.args ||
             calls[0]?.name !== "desktop")
         )
-          throw Error("Paused · The completed call changed.");
+          throw Error("The completed call changed.");
         const ids = new Set();
         let wrong;
         for (const call of calls) {
@@ -384,7 +384,7 @@ class Live {
           // Only the first call started by output_item.done can already be
           // in this turn's history. Check the rest before running any of them.
           if (this.seen.has(call.call_id) && call.call_id !== this.started?.id)
-            throw Error("Paused · Duplicate or missing tool ID.");
+            throw Error("Duplicate or missing tool ID.");
           ids.add(call.call_id);
           try {
             toolSteps(call, this);

@@ -275,7 +275,7 @@ test(
         window,
         control: { ...target.control, id: controls[1].id },
       }),
-      false,
+      "changed",
     );
     // Where keys go is an opaque ID and a place, never a name. The fixture fails
     // if a name or the inside of a password field is asked for.
@@ -321,7 +321,13 @@ test(
       "toggle",
       "unsafe",
     ]) {
-      assert.equal(await driver.press(target), false, scene);
+      // Only if its window still has the keyboard can the button be looked for
+      // again.
+      const other = ["blur", "ambiguous", "self", "replaced"];
+      const gone = !other.includes(scene);
+      const answer = await driver.press(target);
+      assert.equal(answer, gone ? "changed" : false, scene);
+      assert.equal(await driver.matches(target), false, scene);
     }
     assert.deepEqual(calls, []);
     scene = "failed";
@@ -375,7 +381,7 @@ test(
     assert.deepEqual((await driver.snapshot()).controls, [plain.controls[0]]);
     scene = "gtk4-covered";
     const under = { window, control: plain.controls[0] };
-    assert.equal(await driver.press(under), false);
+    assert.equal(await driver.press(under), "changed");
     // Not every app says what it was built with.
     scene = "unnamed";
     assert.deepEqual(await driver.snapshot(), first);

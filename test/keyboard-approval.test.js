@@ -1621,3 +1621,16 @@ test("Stop during a slow X11 lookup discards its screen selection", async () => 
   await desk.place();
   assert.equal(desk.shared(), 2);
 });
+
+test("Enter in a Mac program without an ID is asked about, since it could be a terminal", async () => {
+  for (const [id, asked] of [
+    ["", ["press"]],
+    ["com.apple.TextEdit", []],
+  ]) {
+    const desk = desktop("darwin");
+    desk.config.reviewMode = "sensitive";
+    desk.app = { id, name: "Editor", pid: 7 };
+    await desk.act([{ ...press, effect: "none" }]);
+    assert.deepEqual(desk.approvals, asked);
+  }
+});

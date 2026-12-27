@@ -336,7 +336,8 @@ test("a missing control, denial, Stop or stale screen cannot dispatch input", as
 });
 
 test("an unsupported native button press never turns into a pointer click", async () => {
-  for (const result of ["unsent", "pointer", "late", false]) {
+  // Not even if the same button is there again. The AI chose exactly this one.
+  for (const result of ["changed", "unsent", "pointer", "late", false]) {
     const { observe, events } = setup({ press: () => result });
     const { run, step } = await observe();
     await assert.rejects(run([step]), /target changed|confirm/);

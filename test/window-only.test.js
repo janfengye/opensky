@@ -157,4 +157,14 @@ test("keyboard input in a pinned window is split into individually checked event
   const { scopedText } = require("../app/window-only");
   assert.deepEqual([...scopedText("A💙Z", false)], ["A", "💙", "Z"]);
   assert.deepEqual([...scopedText("A👩‍💻Z", true)], [["A"], ["👩‍💻"], ["Z"]]);
+  // macOS can take a space on its own for the second of two.
+  assert.deepEqual(
+    [...scopedText(" to  be", true)],
+    [[" "], ["t"], ["o  "], ["b"], ["e"]],
+  );
+  const marks = "e" + "\u0301".repeat(30);
+  assert.equal(
+    [...scopedText("a " + marks + " b", true)].join(""),
+    "a " + marks + " b",
+  );
 });

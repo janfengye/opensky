@@ -202,6 +202,7 @@ test("data that is shown later is translated too", () => {
     "Check your API key.",
     "fetch failed",
     "Invalid region",
+    "Duplicate tool request.",
     "Unsupported app",
     "Missing screen image.",
   ])

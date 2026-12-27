@@ -18,6 +18,9 @@ using System.Windows.Automation;
 
 [assembly: AssemblyTitle("Opensky screen controls")]
 [assembly: AssemblyProduct("Opensky")]
+[assembly: AssemblyDescription("Reads the buttons of the window in front for Opensky.")]
+[assembly: AssemblyCompany("Saad Kamal and Opensky contributors")]
+[assembly: AssemblyCopyright("Copyright \u00a9 2026 Saad Kamal and Opensky contributors")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 public sealed class ControlInfo {
@@ -134,6 +137,15 @@ public sealed class ActiveWindow {
     return handle != IntPtr.Zero && visible &&
       GetWindowThreadProcessId(handle, out pid) != 0 && pid == owner &&
       IsWindowVisible(handle) && IsWindowEnabled(handle) && !IsIconic(handle);
+  }
+
+  // Windows loads the part that reads apps when it's first used. On a slow
+  // computer that takes longer than an answer may, so do it while starting. This
+  // looks at the desktop itself, never at a window, and says nothing about it.
+  public static void Load() {
+    var desktop = AutomationElement.RootElement;
+    Identity(desktop, "");
+    Place.From(desktop.Current.BoundingRectangle);
   }
 
   // Which control gets the keys. Only an opaque ID and a place. Its name, kind
@@ -389,6 +401,7 @@ public static class Helper {
             if (view.Active()) reply["view"] = view;
           }
         } else if (self != 0) reply["focus"] = ActiveWindow.Focus(self);
+        else ActiveWindow.Load();
       } catch (Exception) {
         // An app that can't be read right now is unknown.
       }

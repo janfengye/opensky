@@ -57,6 +57,11 @@ if (process.platform === "darwin") {
     return !access.refuse;
   };
 }
+// Windows never asks. The switch of a hosted machine is really off.
+if (process.platform === "win32") {
+  access.microphone = "granted";
+  systemPreferences.getMediaAccessStatus = (kind) => access[kind];
+}
 // The screen is simulated here. Don’t ask GNOME to share the real one.
 delete process.env.WAYLAND_DISPLAY;
 delete process.env.OPENSKY_WAYLAND_LOCAL;
@@ -669,11 +674,21 @@ app
       setupWindow().webContents.executeJavaScript(code, true);
     await until(() => setup('step === "key" && single'), "the key screen");
     assert.equal((await prefs()).provider, "openrouter");
+    // Back shows the other ways in. First-run setup is over, so that's as far
+    // as it goes.
+    await setup('view.querySelector(".foot .rnd").click()');
+    await until(() => setup('step === "ai" && single'), "the list of AIs");
     assert.equal(
       await setup('view.querySelector(".foot .rnd")'),
       null,
-      "Opened for one thing, so there's nothing to go back to",
+      "Nothing comes before the list",
     );
+    assert.equal(
+      await setup('$("next").textContent'),
+      "Keep OpenRouter",
+      "The AI that works can stay",
+    );
+    await setup('go("key")');
     await setup(
       `{const f=view.querySelector(".field");f.value="AIza"+"x".repeat(35);f.oninput();$("next").click()}`,
     );
@@ -1361,8 +1376,10 @@ app
           $("go").removeEventListener(type, press);`);
         await run("panel.onmouseleave()");
         console.log("Pointing at the microphone keeps its click target");
-        // A microphone that macOS turned off leads to its switch, not to Whisper.
-        if (process.platform === "darwin") {
+        // A microphone that macOS or Windows turned off leads to its switch,
+        // not to Whisper.
+        if (process.platform !== "linux") {
+          access.microphone = "denied";
           await run("beginVoice()");
           await notice("can’t hear you");
           assert.deepEqual(requests, []);
@@ -1718,6 +1735,14 @@ app
       'document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "o", bubbles: true }))',
     );
     await check('!voice && !stream && mode === "idle" && input.value === "o"');
+    await run('input.value = ""; refresh()');
+    // An input method such as Korean needs the field before the first key.
+    bar.webContents.send("ui", "opened");
+    await check(
+      'voice && audioReady && mode === "listening" && document.activeElement === input',
+    );
+    assert(await run('document.execCommand("insertText", false, "안")'));
+    await check('!voice && !stream && mode === "idle" && input.value === "안"');
     await run('input.value = ""; refresh()');
     // Coming back to a bar that's already open doesn't start it again.
     const callsSoFar = voiceCalls;

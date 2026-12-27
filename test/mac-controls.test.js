@@ -219,7 +219,9 @@ test("a visible Mac button on another screen stays bound to its window without f
   ]) {
     const old = object[key];
     object[key] = changed;
-    assert.equal(ax.press(request), false);
+    // Only the button is another one, so it can be looked for again.
+    const gone = object === ax.button || key === "overlay";
+    assert.equal(ax.press(request), gone ? "changed" : false, key);
     object[key] = old;
   }
   assert.equal(ax.press({ ...request, signal: { aborted: true } }), false);
@@ -445,7 +447,8 @@ test("macOS rejects stale data, other windows, overlays and unsupported actions"
     const old = obj[key];
     obj[key] = value;
     assert.equal(ax.matches(request), false, key);
-    assert.equal(ax.press(request), false, key);
+    const gone = ![ax.app, ax.win].includes(obj) && key !== "trusted";
+    assert.equal(ax.press(request), gone ? "changed" : false, key);
     obj[key] = old;
   }
   assert.deepEqual(ax.performed, []);
@@ -490,6 +493,7 @@ test("macOS distinguishes replacement controls and invalidates failed observatio
   const ax = fixture(t);
   const first = target(ax);
   ax.win.AXChildren[0] = { ...ax.button };
+  assert.equal(ax.press(first), "changed");
   const next = target(ax);
   assert.equal(next.window, first.window);
   assert.notEqual(next.control.id, first.control.id);

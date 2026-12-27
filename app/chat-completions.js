@@ -95,7 +95,7 @@ function callsIn(message, seen, label) {
   )
     throw wrongCall();
   for (const { id } of calls) {
-    if (seen.has(id)) throw Error("Paused · Duplicate tool request.");
+    if (seen.has(id)) throw Error("Duplicate tool request.");
     seen.add(id);
   }
   if (calls.length && !readArguments(calls[0]))

@@ -15,6 +15,7 @@ function voiceSetup(platform = "win32") {
   const loads = [];
   const events = [];
   let trialId;
+  let access = "granted";
   const bar = {
     isDestroyed: () => false,
     showInactive: () => events.push("show"),
@@ -35,6 +36,7 @@ function voiceSetup(platform = "win32") {
         on() {},
       },
       globalShortcut: { unregister() {}, isRegistered: () => false },
+      systemPreferences: { getMediaAccessStatus: () => access },
       screen: {
         getPrimaryDisplay: () => ({
           workArea: { x: 0, y: 0, width: 1000, height: 800 },
@@ -44,7 +46,10 @@ function voiceSetup(platform = "win32") {
     "./native": {},
     "./presence": {},
     "./controls/review": { reviewing: () => false },
-    "./permissions": { requestMicrophone: () => permission.promise },
+    "./permissions": {
+      ...require("../app/permissions"),
+      requestMicrophone: () => permission.promise,
+    },
     "./updates": { Updates: class {} },
     "./controls/platform": {
       platformAccess: () => ({ close() {}, run: async () => null }),
@@ -110,6 +115,9 @@ function voiceSetup(platform = "win32") {
       return trialId;
     },
     stop: () => ipcMain.emit("stop", { sender: bar.webContents }),
+    set access(status) {
+      access = status;
+    },
   };
 }
 
@@ -174,6 +182,26 @@ test("a delayed trial microphone request cannot become a normal request or join 
   await retry;
   assert.equal(await page.microphone(trialId), undefined);
   assert.deepEqual(await page.microphone(page.trialId), local);
+});
+
+test("a voice trial that Windows refuses leads to the microphone's switch", async () => {
+  for (const [status, reason] of [
+    ["denied", "microphone"],
+    ["restricted", "microphone"],
+    // No microphone is connected, or another app keeps it.
+    ["granted", ""],
+  ]) {
+    const page = voiceSetup();
+    const heard = [];
+    page.setup.send = (name, data) => name === "heard" && heard.push(data);
+    const start = page.invoke("listen");
+    page.loads[0].resolve();
+    await start;
+    page.access = status;
+    page.stop();
+    assert.deepEqual(heard, [{ failed: true, reason }], status);
+    assert.ok(!page.setup.trial);
+  }
 });
 
 test("a failed voice trial can be tried again", async () => {

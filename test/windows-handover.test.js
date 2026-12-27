@@ -143,7 +143,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
   const ipcMain = new EventEmitter();
   ipcMain.handle = (name, handler) => {
     if (name === "voice")
-      state.startVoice = () => handler({ sender: bar.webContents });
+      state.startVoice = (automatic) =>
+        handler({ sender: bar.webContents }, automatic);
     if (name === "openSetup")
       state.openSetup = (step) => handler({ sender: bar.webContents }, step);
   };
@@ -163,6 +164,9 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         },
       },
       ipcMain,
+      systemPreferences: {
+        getMediaAccessStatus: () => state.microphone ?? "granted",
+      },
       globalShortcut: {
         register: (key, run) => state.shortcuts.set(key, run),
         unregister: (key) => state.shortcuts.delete(key),
@@ -1719,6 +1723,25 @@ test("a click while Windows names no window stops a key press too", async (t) =>
     });
     await assert.rejects(desk.api.act([step]), /took control/);
     assert.deepEqual(desk.sent, []);
+  }
+});
+
+test("a microphone that Windows blocks is explained before anything starts", async (t) => {
+  for (const status of ["denied", "restricted"]) {
+    const desk = desktop(t);
+    desk.microphone = status;
+    // Opening the bar listens by itself, and then a blocked one stays quiet.
+    assert.equal(await desk.startVoice(true), undefined);
+    assert.deepEqual(desk.ended, []);
+    assert.equal(await desk.startVoice(false), undefined);
+    assert.equal(desk.api.voice, false);
+    assert.deepEqual(ends(desk), ["notice"]);
+    const { notice } = desk.ended[0];
+    assert.equal(notice.title, "Opensky can’t hear you");
+    assert.deepEqual(notice.right, { label: "Turn on", act: "mic" });
+    // The menu says so as well, and opens the switch in Windows.
+    desk.api.choose("mic");
+    assert.deepEqual(desk.opened, ["ms-settings:privacy-microphone"]);
   }
 });
 

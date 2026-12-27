@@ -338,6 +338,16 @@ If the transcript matches a built-in command like `scroll down`, Opensky runs it
 
 If the bar shows `{"steps": ...}` or `</tool_call>`, the model may have written an action as plain text. Opensky displays text in `message.content` and only considers actions sent through `message.tool_calls`. In **Settings → Your AI**, choose a model that supports both images and native tool calls. If you run the gateway, check that it forwards tool calls in the Chat Completions response.
 
+### My antivirus program blocks Opensky. What should I do?
+
+Opensky reads the buttons on your screen, moves the mouse and types for you. Harmful programs can do that too, so an antivirus program can take it for one, most often right after a new version. Leave your protection on and the files where it put them.
+
+1. **Check your download.** On Windows, right-click the installer and choose **Properties → Digital Signatures**. It should say **Monstar Lab Pte Ltd**. You can also compare the [SHA-256 checksum](#download).
+2. **Report a false alarm** in your antivirus program. In Avast, for example, that’s **Quarantine → Send for analysis → False positive**. Only its maker can correct it.
+3. **[Tell us](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)** the name of the alert and of the file, and what you were doing.
+
+If the signature or the checksum is different, delete the file and download Opensky again from [the official page](https://github.com/saadkamal/opensky/releases/latest).
+
 ### Can I ask Opensky to show me where to click?
 
 Try **“Point to the mute button.”** Opensky can mark the control on screen. It can also press the button for you. If that could cost something, it asks first. [When Opensky asks](docs/commands.md#reviewing-an-action).

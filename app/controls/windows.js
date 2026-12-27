@@ -225,8 +225,10 @@ function createAdapter(
             buffer = "";
             if (reading) return (result = snapshotData(reply, request.named));
             if (confirmed) return (result = reply === true);
-            if (signal?.aborted || !sameTarget(reply, window, expected))
-              return cancel();
+            if (signal?.aborted || reply?.window !== window) return cancel();
+            // Nothing was pressed, so the caller can look for it again.
+            if (!sameTarget(reply, window, expected))
+              return press ? finish("changed") : cancel();
             if (!press) return (result = true);
             if (
               reply.pointerOnly !== undefined &&
