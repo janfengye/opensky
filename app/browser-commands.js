@@ -20,7 +20,9 @@ function browserCommand(input) {
   const invalid = { action: "invalid" };
   const open = /^open\s+browser\s+(.+)$/iu.exec(value);
   if (open) {
-    const url = browserURL(open[1]);
+    // An address has no spaces, so what follows one isn't part of it.
+    const polite = /^(\S+?),?\s+please[.!]?$/i.exec(open[1]);
+    const url = browserURL(polite?.[1] ?? open[1]);
     return url ? { action: "open", url } : invalid;
   }
   // Only an explicit prefix scopes the search. Names such as “Sign in”

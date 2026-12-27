@@ -19,3 +19,11 @@ hl.window_rule({
     move = { 0, 0 },
     size = { "monitor_w", "monitor_h" },
 })
+-- They have a round edge of their own, and blur would cover the whole screen.
+hl.window_rule({
+    name = "opensky-plain",
+    match = { title = "^Opensky( Overlay)?$" },
+    border_size = 0,
+    no_shadow = true,
+    no_blur = true,
+})

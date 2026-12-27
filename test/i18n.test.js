@@ -13,6 +13,42 @@ test("Korean regional variants select Korean and unsupported UI locales fall bac
   assert.equal(translate("ko", "External diagnostic"), "External diagnostic");
 });
 
+test("setup translates server and key errors without changing the examples", () => {
+  const { normalizeBaseUrl } = require("../app/gateway-url");
+  const { defaults, saveConfig } = require("../app/providers");
+  // Setup passes the validator's message to tr() at runtime.
+  function check(run, example) {
+    assert.throws(run, ({ message }) => {
+      for (const [locale, script] of [
+        ["ko", /[가-힣]/],
+        ["zh-Hans", /\p{Script=Han}/u],
+        ["zh-Hant", /\p{Script=Han}/u],
+      ]) {
+        const shown = translate(locale, message);
+        assert.match(shown, script, message);
+        assert.ok(shown.includes(example), shown);
+      }
+      return true;
+    });
+  }
+  const base = "https://gateway.example.com/v1";
+  check(() => normalizeBaseUrl(base + "?sample=1"), base);
+  check(() => normalizeBaseUrl("http://gateway.example.com"), "https://");
+  const path = "/chat/completions";
+  check(() => normalizeBaseUrl(base + path + path), path);
+  for (const [provider, key, example] of [
+    ["openrouter", "sample", "sk-or-"],
+    ["openai", "sk-or-sample", "OpenRouter"],
+    ["deepseek", "sk-proj-sample", "OpenAI"],
+    ["openai", "AIza-sample", "Google"],
+    ["openai", "vck_sample", "Vercel AI Gateway"],
+    ["google", "sk-sample", "Google AI Studio"],
+  ]) {
+    const prefs = { provider, model: defaults[provider], key, preferences: "" };
+    check(() => saveConfig({}, prefs, {}, {}), example);
+  }
+});
+
 test("Chinese UI honors the script before the region and survives a second lookup", () => {
   for (const locale of [
     "zh",
@@ -164,6 +200,70 @@ test("everything the app says is translated, and nothing else is kept", () => {
       locale + " has translations the app no longer uses",
     );
   }
+});
+// Errors are translated where they are shown, not where they are thrown.
+test("an error somebody can read as written is translated", () => {
+  const { tree, walk, text, scripts } = require("./fixtures/ui-strings");
+  const { tables } = require("../app/i18n");
+  const { kind } = require("../app/trouble");
+  // These stay inside the app. Something else is shown, or nothing.
+  const internal = new Set([
+    "AX cancelled",
+    "AX late",
+    "Action cancelled",
+    "Cannot reach GitHub Releases.",
+    "Choose on or off.",
+    "Choose true or false for start at login.",
+    "Clipboard contents are unreadable",
+    "Couldn’t read a Windows setting.",
+    "Empty preview",
+    "Incomplete AX search",
+    "Invalid pointer coordinates.",
+    "Missing AX result",
+    "Opensky is closing.",
+    "Opensky only opens secure web addresses.",
+    "Pointer outside the shared display.",
+    "Recording failed",
+    "The X server can't tell.",
+    "The X server closed the connection.",
+    "The server stopped.",
+    "The update manifest does not match the release.",
+    "Too slow",
+    "Typing only.",
+    "Unexpected release data.",
+    "Unknown Linux application",
+    "Unknown local provider.",
+    "Unknown local service.",
+    "Unknown window.",
+    "Unknown windows",
+    "Unsupported character in the login path.",
+    "Update unavailable",
+  ]);
+  const seen = new Set();
+  const missing = [];
+  for (const name of scripts)
+    walk(tree(name), (node) => {
+      if (!["CallExpression", "NewExpression"].includes(node.type)) return;
+      if (node.callee.name !== "Error") return;
+      // ChatGPT’s sign-in has a page of its own. Elsewhere it can’t happen.
+      const connection = name === "codex.js" ? "chatgpt" : undefined;
+      // Setup and Settings show what these say, whatever went wrong.
+      const direct = ["gateway-url.js", "providers.js"].includes(name);
+      for (const message of text(node.arguments[0])) {
+        if (!message) continue;
+        if (!direct && kind(message, connection) !== "other") continue;
+        if (internal.has(message)) seen.add(message);
+        else
+          for (const [locale, table] of Object.entries(tables))
+            if (!Object.hasOwn(table, message))
+              missing.push(locale + " " + name + ": " + message);
+      }
+    });
+  assert.deepEqual(missing, [], "translate these, or list them above");
+  assert.deepEqual(
+    [...internal].filter((message) => !seen.has(message)),
+    [],
+  );
 });
 test("translations keep the same gaps to fill in", () => {
   const { tables } = require("../app/i18n");

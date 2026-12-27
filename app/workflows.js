@@ -289,13 +289,20 @@ async function workflow(text, options) {
       line,
     ) ||
     (!/\swith(?:\s|$)/i.test(command) &&
-      /^(run|delete)\s+workflow\s+([a-z][a-z0-9 -]*)$/i.exec(command));
+      /^(run|delete)\s+workflow\s+([a-z][a-z0-9 -]*?)(?:\s*,\s*please)?$/i.exec(
+        command,
+      ));
   if (!match) throw Error("Check the workflow name and arguments.");
   const [, operation, words, single, argument] = match;
   const verb = operation.toLowerCase();
   if (voice && verb !== "run")
     throw Error("Type changes to saved workflows in the bar.");
-  const name = words.trim().toLowerCase().replace(/\s+/g, "-");
+  const named = (text) => text.trim().toLowerCase().replace(/\s+/g, "-");
+  let name = named(words);
+  // "Please" can be the end of a saved name. If it isn't, it's politeness.
+  // Deleting has no undo, so there it counts as that only after a comma.
+  if (verb === "run" && !Object.hasOwn(workflows, name))
+    name = named(words.replace(/\s+please\s*$/i, ""));
   if (!/^[a-z][a-z0-9-]{0,47}$/.test(name))
     throw Error("Use a short workflow name with letters, numbers or hyphens.");
   const exists = Object.hasOwn(workflows, name);

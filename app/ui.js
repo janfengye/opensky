@@ -80,11 +80,11 @@ const row = (title, detail, right, status) =>
     right && h("span.r", null, right),
   );
 // The whole row flips the switch. If saving fails it flips back and says why.
-function toggles(title, detail, on, change, props) {
+function toggles(title, detail, on, change, { warn, ...props } = {}) {
   const node = h(
     "button.ln",
     { role: "switch", "aria-checked": String(!!on), ...props },
-    words(title, detail),
+    words(title, detail, warn),
     h("span.r", null, h("span.sw")),
   );
   node.onclick = async () => {

@@ -221,6 +221,22 @@ test("review reveals only a parked bar and preserves focus takeover", () => {
   assert.doesNotThrow(() => visibility.review(false));
 });
 
+test("on Hyprland the bar stays away until a question is answered", async () => {
+  // It comes back a moment later there, and would cover the question.
+  const win = fakeWindow();
+  const visibility = new Visibility(win, {
+    hypr: true,
+    activeWindow: async () => ({ pid: process.pid + 1, address: "0x11" }),
+  });
+  assert(visibility.park());
+  visibility.review(true);
+  await new Promise((done) => setTimeout(done, 150));
+  assert.equal(win.isVisible(), false);
+  assert.equal(visibility.handoff, undefined);
+  visibility.review(false);
+  assert.equal(win.isVisible(), false);
+});
+
 test("Visibility.park ignores a destroyed window instead of throwing", () => {
   const win = fakeWindow();
   const visibility = new Visibility(win);

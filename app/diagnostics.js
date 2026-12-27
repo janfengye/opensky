@@ -1,9 +1,6 @@
-const { withoutCommandPrefix } = require("./commands");
+const { spoken } = require("./commands");
 function desktopCommand(input) {
-  const line = withoutCommandPrefix(input.trim().replace(/\s+/g, " "))
-    .replace(/[.!?]+$/, "")
-    .trim()
-    .toLowerCase();
+  const line = spoken(input).trim();
   if (line === "use this window") return "window";
   if (line === "check my computer") return "check";
   if (/^(?:use this window|check my computer)\b/.test(line)) return "invalid";

@@ -205,8 +205,9 @@ class LocalVision {
   async complete(messages, point, signal, options = {}) {
     const { textOnly = false, schema = strict(this) } = options;
     const { studio, here } = this;
+    const own = here && (await this.server());
     const url = here
-      ? (await this.server()) + "/v1/chat/completions"
+      ? own + "/v1/chat/completions"
       : studio
         ? endpoint("studio") + "/v1/chat/completions"
         : endpoint("ollama") + "/api/chat";
@@ -240,14 +241,21 @@ class LocalVision {
       signal,
       AbortSignal.timeout(modelTimeout),
     ]);
-    const requestError = (error) =>
-      timeoutError(
-        requestSignal.reason ?? error,
+    const requestError = (error) => {
+      const reason = requestSignal.reason ?? error;
+      if (this.pace && !signal.aborted && reason?.name === "TimeoutError") {
+        // The first time, the computer may only be slow.
+        if (this.pace.slow) this.restart?.(own);
+        this.pace.slow = true;
+      }
+      return timeoutError(
+        reason,
         signal,
         modelTimeout,
         "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.",
         this.tr,
       );
+    };
     const response = await this.request(url, {
       method: "POST",
       redirect: "error",
@@ -259,6 +267,8 @@ class LocalVision {
     });
     // The transport can finish even after its deadline fired.
     if (requestSignal.aborted) throw requestError();
+    // Such as after a problem with the graphics chip. It doesn't pass by itself.
+    if (here && response.status >= 500) this.restart?.(own);
     if (!response.ok)
       throw Error(
         (here ? "The local server" : studio ? "MonstarX Studio" : "Ollama") +

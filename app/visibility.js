@@ -171,11 +171,13 @@ class Visibility {
     return true;
   }
   // Temporarily reveal a bar we hid for capture. Hide it again before
-  // rechecking the target, unless the user has taken focus.
+  // rechecking the target, unless the user has taken focus. On Hyprland it
+  // takes a moment and would land on the question, which has its own Stop.
   review(visible) {
     if (!this.parked || this.win.isDestroyed()) return;
-    if (visible) this.reveal();
-    else if (this.handoff?.hidden) this.cancelFocus();
+    if (visible) {
+      if (!this.hypr) this.show();
+    } else if (this.handoff?.hidden) this.cancelFocus();
     else if (!this.win.isFocused()) this.hide();
   }
   restore(recover = true) {

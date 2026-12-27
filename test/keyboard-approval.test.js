@@ -282,10 +282,9 @@ function hyprland() {
   });
   win.on("focus", desk.barFocused);
   const visibility = desk.remap(win);
-  const remap = async (review = false) => {
+  const remap = async () => {
     assert.equal(visibility.park(), true);
-    if (review) visibility.review(true);
-    else visibility.restore();
+    visibility.restore();
     await turn();
   };
   const down = () => desk.act([{ action: "press", text: "down" }], true);
@@ -296,7 +295,7 @@ test("Hyprland waits for both a successful release and blur in either order", as
   for (const blurFirst of [false, true]) {
     const { desk, releases, blur, remap, down } = hyprland();
     await down();
-    await remap(blurFirst);
+    await remap();
     assert.equal(releases.length, 1);
     const pending = down();
     if (blurFirst) blur();

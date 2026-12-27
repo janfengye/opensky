@@ -16,13 +16,14 @@ const geometry = {
   GetWindowThreadProcessId: () => 1,
   GetKeyboardLayout: () => "US",
   MapVirtualKeyExW: (key) => codes[key] ?? 0,
+  VkKeyScanExW: () => -1,
   GetGUIThreadInfo: () => 0,
   ImmGetDefaultIMEWnd: () => 9n,
   SendMessageTimeoutW: () => 0,
 };
 const user32 = {
   func: (signature) =>
-    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId|GetKeyboardLayout|MapVirtualKeyExW|GetGUIThreadInfo|ImmGetDefaultIMEWnd|SendMessageTimeoutW/.test(
+    /GetCursorPos|MonitorFromRect|GetMonitorInfoW|GetSystemMetrics|ClipCursor|GetWindowRect|DwmGet|IsWindowVisible|IsIconic|GetClassNameW|GetTopWindow|GetWindow\(|GetWindowLongW|GetWindowThreadProcessId|GetKeyboardLayout|MapVirtualKeyExW|VkKeyScanExW|GetGUIThreadInfo|ImmGetDefaultIMEWnd|SendMessageTimeoutW/.test(
       signature,
     )
       ? (...args) => geometry[signature.match(/\w+(?=\()/)[0]](...args)
@@ -361,6 +362,80 @@ test("a key is named by the keyboard of the window in front", (t) => {
       [17, 0x1d],
     ],
   );
+});
+
+test("a sign pressed on its own is the one typed, whichever keyboard is in use", (t) => {
+  // The key and what to hold with it: 1 is Shift, 2 is Ctrl and 4 is Alt.
+  const layouts = {
+    US: { "/": 0xbf, "[": 0xdb, "-": 0xbd },
+    German: { "/": 0x137, "[": 0x638, "]": 0x639, "=": 0x130, "-": 0xbd },
+    French: { "/": 0x1bf, "[": 0x635, "-": 0x36, ".": 0x1be, ",": 0xbc },
+    // No [ here. The others need something that isn't Shift, Ctrl or Alt.
+    Other: { "/": 0x837, "=": 0x80bb - 0x10000 },
+  };
+  // In Notepad, the box has a keyboard of its own. Its window still says US.
+  const box = 2n;
+  let current;
+  t.mock.method(geometry, "GetGUIThreadInfo", (thread, out) => {
+    out.writeBigUInt64LE(box, 16);
+    return 1;
+  });
+  t.mock.method(geometry, "GetWindowThreadProcessId", (window) =>
+    window === box ? 7 : 1,
+  );
+  t.mock.method(geometry, "GetKeyboardLayout", (thread) =>
+    thread === 7 ? current : "US",
+  );
+  t.mock.method(
+    geometry,
+    "VkKeyScanExW",
+    (character, layout) =>
+      layouts[layout][String.fromCharCode(character)] ?? -1,
+  );
+  t.mock.method(geometry, "MapVirtualKeyExW", (key, kind, layout) =>
+    kind === 0 && layout === current ? key ^ 0x55 : 0,
+  );
+  const [shift, ctrl, alt] = [16, 17, 18];
+  for (const [layout, name, ...expected] of [
+    ["US", "/", 191],
+    ["US", "[", 219],
+    ["US", "-", 189],
+    ["German", "/", shift, 55],
+    ["German", "[", ctrl, alt, 56],
+    ["German", "]", ctrl, alt, 57],
+    ["German", "=", shift, 48],
+    ["German", "-", 189],
+    ["French", "/", shift, 191],
+    ["French", "[", ctrl, alt, 53],
+    ["French", "-", 54],
+    ["French", ".", shift, 190],
+    ["French", ",", 188],
+    // Nothing better is known, so these stay as they were.
+    ["Other", "/", 191],
+    ["Other", "[", 219],
+    ["Other", "=", 187],
+    // Apps know a shortcut by its usual key, also where that has another sign.
+    ["German", "ctrl+/", ctrl, 191],
+    ["German", "shift+/", shift, 191],
+    ["French", "ctrl+-", ctrl, 189],
+    // Letters, digits and other keys have the same name on every keyboard.
+    ["French", "a", 65],
+    ["French", "1", 49],
+    ["French", "enter", 13],
+  ]) {
+    current = layout;
+    driver.press(name);
+    assert.deepEqual(
+      take(),
+      [
+        ...expected.map((key) => ({ key, scan: key ^ 0x55, flags: 0 })),
+        ...expected
+          .toReversed()
+          .map((key) => ({ key, scan: key ^ 0x55, flags: 2 })),
+      ],
+      `${name} on ${layout}`,
+    );
+  }
 });
 
 test("a line break in typed text reaches a browser, and never presses Return alone", (t) => {

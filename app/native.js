@@ -106,8 +106,9 @@ function quartz() {
         }
     },
     scroll: (dy) => emit(wheel(null, 0, 1, -dy)),
-    // Where the last key of a shortcut is on this Mac's keyboard.
-    find: macKeys(ffi),
+    // Where the last key of a shortcut is on this Mac's keyboard, and whether a
+    // digit needs Shift there.
+    ...macKeys(ffi),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
@@ -151,6 +152,7 @@ function windows() {
   const scanCode = lib.func(
     "uint32_t MapVirtualKeyExW(uint32_t, uint32_t, void *)",
   );
+  const keyFor = lib.func("int16_t VkKeyScanExW(uint16_t, void *)");
   const visible = lib.func("int IsWindowVisible(void *)");
   const minimized = lib.func("int IsIconic(void *)");
   const classOf = lib.func("int GetClassNameW(void *, void *, int)");
@@ -276,10 +278,12 @@ function windows() {
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   // The Windows key has only an extended code.
   const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46, 91]);
+  // The keyboard of the box that gets the key. In Notepad, its window can still
+  // have another one.
+  const typedOn = () => layout(owner(focused() || active(), null));
   // Web apps, games and remote desktops tell keys apart by their scan code. It
-  // depends on the keyboard of the window that gets the key.
-  const scan = (code) =>
-    scanCode(code, 0, layout(owner(active(), null))) & 0xff;
+  // depends on the keyboard.
+  const scan = (code) => scanCode(code, 0, typedOn()) & 0xff;
   function key(code, down, unicode = false) {
     // A key that is down has to come up again, whatever is in front by then.
     if (down) mayUse(active());
@@ -474,6 +478,21 @@ function windows() {
       mouse(2048, 0, 0, -dy >>> 0, 0);
     },
     key: (code, down) => key(code, down),
+    // The usual key for / has # on a German keyboard, where / is Shift + 7. With
+    // Ctrl or another key held, keep the usual one. Many apps go by its code.
+    find(sign, usual, chord) {
+      if (chord.length > 1 || !/^[=,./[\]-]$/.test(sign)) return;
+      const found = keyFor(sign.charCodeAt(), typedOn());
+      const held = found >> 8;
+      // No key has it, or it needs something other than Shift, Ctrl and Alt.
+      if (held < 0 || held > 7) return;
+      return {
+        place: found & 0xff,
+        shift: !!(held & 1),
+        ctrl: !!(held & 2),
+        alt: !!(held & 4),
+      };
+    },
     // The input methods for Japanese and for Chinese in Taiwan take their own
     // characters for the start of a word, also from another program. Enter would
     // then only confirm the word and send nothing. Switch one that's on off for
@@ -525,7 +544,8 @@ driver.press = (value) => {
     throw Error("Unsupported shortcut");
   const last = chord.at(-1);
   const found = driver.find?.(last, keys[last][0], chord);
-  if (found?.shift && !chord.includes("shift")) chord.splice(-1, 0, "shift");
+  for (const k of ["ctrl", "alt", "shift"])
+    if (found?.[k] && !chord.includes(k)) chord.splice(-1, 0, k);
   const code = (k) =>
     found && k === last ? found.place : keys[k][mac ? 0 : 1];
   let mask = 0;

@@ -93,8 +93,8 @@ async function conflict(value, platform = process.platform, run) {
 const standards = ["Control+Space", "Alt+Space", "Control+Alt+Space"];
 // Holds the one shortcut that opens Opensky from any app.
 class Hotkey {
-  constructor(globalShortcut, toggle, { platform, run } = {}) {
-    Object.assign(this, { globalShortcut, toggle, platform, run });
+  constructor(globalShortcut, toggle, { platform, run, needsShift } = {}) {
+    Object.assign(this, { globalShortcut, toggle, platform, run, needsShift });
     this.platform ??= process.platform;
     this.current = null;
   }
@@ -132,7 +132,10 @@ class Hotkey {
     }
   }
   async change(value, save) {
-    if (!parse(value, this.platform)) {
+    const parsed = parse(value, this.platform);
+    // On a French Mac, a digit needs Shift. A shortcut with one is accepted there
+    // but never arrives.
+    if (!parsed || (/^\d$/.test(parsed.key) && this.needsShift?.(parsed.key))) {
       this.resume();
       return { error: "unsuitable" };
     }

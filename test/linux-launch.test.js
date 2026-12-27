@@ -5,6 +5,7 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { runInNewContext } = require("node:vm");
 const {
+  hyprlandScale,
   isGnomeWayland,
   needsX11Relaunch,
   relaunchX11,
@@ -241,6 +242,64 @@ test("an unflagged packaged Hyprland or GNOME launch relaunches once, never for 
   }
   assert(!needsX11Relaunch({ DISPLAY: ":99" }, [], "linux"));
   assert(!needsX11Relaunch(nativeWayland, [], "linux"));
+});
+
+test("windows on Hyprland get the display’s own scale, whatever GDK_SCALE says", () => {
+  // What Hyprland 0.57 answers. Omarchy sets GDK_SCALE=2 on every display.
+  const option = (on) =>
+    JSON.stringify({ option: "xwayland:force_zero_scaling", bool: on });
+  const displays = (...scales) =>
+    JSON.stringify(scales.map((scale) => ({ scale })));
+  const env = {
+    ...hyprland,
+    PATH: "/usr/bin",
+    GDK_SCALE: "2",
+    OPENAI_API_KEY: "synthetic",
+  };
+  const ask = (unscaled, monitors) =>
+    hyprlandScale(env, (file, [json, command, name], options) => {
+      assert.equal(file, "hyprctl");
+      assert.equal(json, "-j");
+      assert(options.timeout <= 1000);
+      assert.equal(options.env.PATH, "/usr/bin");
+      assert.equal(options.env.OPENAI_API_KEY, undefined);
+      if (command === "monitors") return monitors;
+      assert.deepEqual(
+        [command, name],
+        ["getoption", "xwayland:force_zero_scaling"],
+      );
+      return unscaled;
+    });
+  for (const scale of [1, 1.6, 2])
+    assert.equal(ask(option(true), displays(scale)), scale);
+  // Older versions say 1 and 0.
+  assert.equal(ask('{"int":1}', displays(2)), 2);
+  assert.equal(ask('{"int":0}', displays(2)), 1);
+  // Otherwise Hyprland enlarges the windows itself.
+  assert.equal(ask(option(false), displays(2)), 1);
+  assert.equal(ask(option(false), displays(2, 1)), 1);
+  // With one scale for two displays, one of them is wrong.
+  assert.equal(ask(option(true), displays(1, 1)), 1);
+  assert.equal(ask(option(true), displays(2, 1)), null);
+  // Anything else leaves it to Chromium, as before.
+  for (const [unscaled, monitors] of [
+    ["no such option", displays(2)],
+    [option(true), "[]"],
+    [option(true), "{}"],
+    [option(true), displays("2")],
+    [option(true), displays(0)],
+    [option(true), displays(40)],
+    ["{}", displays(2)],
+  ])
+    assert.equal(ask(unscaled, monitors), null, monitors + unscaled);
+  assert.equal(
+    hyprlandScale(env, () => {
+      throw Error("ENOENT");
+    }),
+    null,
+  );
+  for (const other of [gnome, nativeWayland, { DISPLAY: ":0" }])
+    assert.equal(hyprlandScale(other, assert.fail), null);
 });
 
 test("the main process relaunches before initializing providers on both compositors", () => {

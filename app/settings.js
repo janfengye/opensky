@@ -125,20 +125,37 @@ function hearing() {
             computer,
           ),
     );
-  return (
-    prefs.voice &&
+  if (!prefs.voice) return null;
+  const direct = prefs.hears === "ai";
+  // Starting the connector tells whether this model can hear. No sound or
+  // picture goes anywhere, and the page is drawn again with the answer.
+  if (direct && prefs.deaf === null) sky.send("warm");
+  const able = direct && prefs.deaf && hearer();
+  return [
     toggles(
       tr("Turn speech into text on {computer}", computer),
       tr(
-        prefs.hears === "here"
+        !direct
           ? "The sound is never saved or sent"
-          : "Off. ChatGPT hears you directly.",
+          : prefs.deaf
+            ? "Off. This ChatGPT model can’t hear you."
+            : "Off. ChatGPT hears you directly.",
       ),
-      prefs.hears === "here",
+      !direct,
       attempt((on) => set("localVoice", on)),
-    )
-  );
+      { warn: direct && prefs.deaf },
+    ),
+    able &&
+      section(
+        "ai",
+        tr("Choose another model"),
+        tr("{model} can hear you", { model: modelName(able) }),
+      ),
+  ];
 }
+// A ChatGPT model that can hear, preferably one from the short list.
+const hearer = () =>
+  chatModels.find((m) => prefs.hearers.includes(m.id))?.id || prefs.hearers[0];
 const connect = async (connection, model) => {
   const saved = await sky.invoke("connect", { connection, model });
   if (saved) applyPrefs(saved);
@@ -190,11 +207,14 @@ const pages = {
         tr("Voice"),
         !prefs.voice
           ? tr("Off")
-          : prefs.hears === "ai"
-            ? tr("Heard by {service}", {
-                service: tr(serviceName(prefs.provider)),
-              })
-            : tr("Turned into text on {computer}", { computer: here() }),
+          : prefs.deaf
+            ? tr("This ChatGPT model can’t hear you")
+            : prefs.hears === "ai"
+              ? tr("Heard by {service}", {
+                  service: tr(serviceName(prefs.provider)),
+                })
+              : tr("Turned into text on {computer}", { computer: here() }),
+        { warn: prefs.voice && prefs.deaf },
       ),
       section("ask", tr("Ask before"), tr(askNames[prefs.reviewMode])),
       section(
@@ -412,6 +432,7 @@ const pages = {
         toggles(
           tr("Start listening when Opensky opens"),
           prefs.hears === "ai" &&
+            !prefs.deaf &&
             (followsWindow()
               ? tr(
                   "Your voice and the screen with the active window go to {service} until you stop. This can cost money.",
@@ -424,7 +445,7 @@ const pages = {
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
         ),
-      hearing(),
+      ...[hearing()].flat(),
     ];
   },
   language() {
@@ -737,12 +758,18 @@ function stopRecording(action = "cancel") {
   // Leaving the page resumes the old shortcut. A change registers its own.
   if (action === "cancel") sky.invoke("shortcut", "cancel").catch(fail);
 }
-// Electron's names for the keys. The physical key counts, so the shortcut
-// stays the same on every keyboard layout.
-function keyOf({ code }) {
+// Electron's names for the keys. It finds a letter or a digit by what the key
+// types. Named by its place on a US keyboard, it would be another key on a
+// French one.
+function keyOf({ code, keyCode }) {
+  // An input method can hide what the key types. Its keyboard has the letters
+  // where a US one has them.
+  const typed =
+    keyCode === 229
+      ? code.replace(/^(?:Key|Digit)/, "")
+      : String.fromCharCode(keyCode);
+  if (/^[A-Z0-9]$/.test(typed) && !code.startsWith("Numpad")) return typed;
   if (code === "Space") return "Space";
-  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
-  if (/^Digit\d$/.test(code)) return code.slice(5);
   if (/^F\d{1,2}$/.test(code)) return code;
   return {
     ArrowUp: "Up",

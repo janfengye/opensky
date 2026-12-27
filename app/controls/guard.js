@@ -271,6 +271,8 @@ class Guard {
     this.unverifiedLaunch = false;
     // How to tell from a later picture that the last step worked after all.
     this.awaited = null;
+    // A checkbox that didn't change: whether the app still shows it as it was.
+    this.asWas = null;
     this.lost = this.unseen = this.strayed = false;
     this.skipped = this.unplaced = this.answered = this.unfinished = false;
     this.looks = this.unclear = 0;
@@ -659,10 +661,11 @@ class Guard {
     return run;
   }
   // An app can react after the time it was given. Its result still counts then.
-  notice(frame) {
-    const seen = !this.lost && this.awaited?.(frame);
+  // It takes more than a picture if the app itself said that it didn't work.
+  notice(frame, asked = !this.asWas) {
+    const seen = asked && !this.lost && this.awaited?.(frame);
     if (!seen || (seen === "elsewhere" && this.unverified)) return;
-    this.awaited = this.reason = null;
+    this.awaited = this.reason = this.asWas = null;
     this.unverified = this.unverifiedClick = this.unseen = false;
     this.unmeasured = false;
     // After a click or a key, something else can have changed meanwhile. Only
@@ -692,9 +695,13 @@ class Guard {
     while (this.uncertain) {
       const frame = await this.read();
       if (signal.aborted || observation !== this.observation) return;
-      const seen = frame ? this.awaited(frame) : null;
+      let seen = frame ? this.awaited(frame) : null;
+      if (seen && this.asWas) {
+        if (await this.asWas()) seen = null;
+        if (signal.aborted || observation !== this.observation) return;
+      }
       // The bar can still be fading out of one picture. A result stays.
-      if (seen === "certain" || (seen && last)) this.notice(frame);
+      if (seen === "certain" || (seen && last)) this.notice(frame, true);
       last = seen;
       if (performance.now() >= until + (seen ? 200 : 0)) return;
       if (this.uncertain) await this.delay(seen ? 120 : 200);
@@ -1730,9 +1737,7 @@ class Guard {
     // Unless what they did can be the reason for it.
     const now = this.hands();
     this.awaited =
-      ((this.unseen && !unconfirmed) || this.unverifiedClick) &&
-      !disturbed &&
-      !this.strayed
+      (this.unseen || this.unverifiedClick) && !disturbed && !this.strayed
         ? (later) => {
             if (opening && hand?.atApp?.() === false) return null;
             // Their own click or key since then can be the reason, even
@@ -1746,6 +1751,12 @@ class Guard {
             return local ? "elsewhere" : "here";
           }
         : null;
+    // A focus ring around a checkbox isn't its tick. But one that got its tick
+    // late, or that left the list with its finished task, did react. Without an
+    // answer, nobody can tell.
+    this.asWas = unconfirmed
+      ? async () => (await this.access.run("matches", target)) !== false
+      : null;
     // A long scroll can leave nothing to compare. The AI sees where it went, so
     // it may go on, but not forever.
     const unmeasured = same && scrolled === null;

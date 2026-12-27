@@ -2,7 +2,7 @@
 
 # Every screen
 
-111 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+112 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -11,7 +11,7 @@
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (21)
+- [Settings](#settings) (22)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (16)
 - [Updates](#updates) (5)
@@ -410,6 +410,12 @@
 `settings-voice-chatgpt` · Only with ChatGPT. On Linux it starts this way.
 
 <img src="screens/settings-voice-chatgpt.jpg" width="500" alt="Voice heard by ChatGPT" />
+
+### Voice with a ChatGPT model that can’t hear
+
+`settings-voice-deaf` · Says so before anyone speaks, and names a model that can.
+
+<img src="screens/settings-voice-deaf.jpg" width="500" alt="Voice with a ChatGPT model that can’t hear" />
 
 ### Voice with a live conversation
 

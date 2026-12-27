@@ -734,6 +734,33 @@ test("ChatGPT drops paused, corrected and stopped Whisper requests", async () =>
     }
   }
 });
+test("a ChatGPT model that can't hear says what helps, and which ones could", async () => {
+  const data = [
+    { model: "sees", inputModalities: ["image"] },
+    { model: "hears", inputModalities: ["image", "audio"] },
+  ];
+  const told = [];
+  const { bot } = client(catalog(data), {
+    model: "sees",
+    selected: (id, models) =>
+      told.push([id, models.map((m) => [m.id, m.audio])]),
+  });
+  await assert.rejects(bot.voiceReady(), {
+    message:
+      "This ChatGPT model can’t hear you. Choose another model, or turn speech into text on this computer.",
+  });
+  assert.deepEqual(told, [
+    [
+      "sees",
+      [
+        ["hears", true],
+        ["sees", false],
+      ],
+    ],
+  ]);
+  bot.close();
+});
+
 test("an unavailable local server cannot switch ChatGPT back to uploading microphone audio", async () => {
   const { bot, events } = client(Mock, {
     localVoice: true,

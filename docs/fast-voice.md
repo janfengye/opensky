@@ -126,7 +126,32 @@ I had 40 macOS voices say four built-in examples each, or up to nine in English,
 
 French, Arabic and Turkish got 2 to 4 points worse, and Bengali stayed unusable. On an English computer the other languages came to 41%. English requests with a fan in five accents had 12% wrong words instead of 18%, and 6% instead of 8% in a quiet room. English took no longer than before. Another language takes one more reading when you switch to it.
 
-These are synthetic voices on one Mac on 24 December 2026. If Opensky often mishears you, choose your language under **Settings → Voice → Language**.
+These are synthetic voices on one Mac on 24 December 2026.
+
+The version after 0.9.18 changes three things. English counts for three times as much as other foreign languages on every computer, because an accent can make it sound like Hindi or Malay. French and Chinese get common computer words too. The Chinese ones also tell the model which characters you read. Without them it wrote traditional characters for everyone.
+
+| Wrong letters | 0.9.18 | Now |
+| --- | ---: | ---: |
+| English from India, Britain and Australia | 13% | 9% |
+| French | 15% | 12% |
+| Chinese, simplified characters | 55% | 8% |
+| Chinese, traditional characters | 16% | 8% |
+
+Arabic, Hindi, Japanese and Korean stayed the same. On a computer that is only set to English, Hindi got worse, from 30% to 37% with the only voice I have. Adding Hindi to the computer’s languages or choosing it in Settings avoids that.
+
+**A cough isn’t a request.** With common words as a hint, the model finds words in noise, most often in Japanese. I played 40 doors, coughs, keyboards and cutlery sounds with a language chosen in Settings, and counted how many became words.
+
+| Noises that became words, of 40 | 0.9.18 | Now |
+| --- | ---: | ---: |
+| Japanese | 29 | 0 |
+| French | 32 | 0 |
+| Arabic | 25 | 5 |
+| Hindi | 19 | 0 |
+| Korean | 14 | 0 |
+
+A voice repeats itself 80 to 400 times a second, and a door doesn’t. If a sound has no voice in it, Opensky reads it again without the hint, in these languages and in Chinese. It counts only if there are words then too, and they’re similar. Whispered requests still get through. I tested that with 65 of them, made from the same voices, and only lost some that 0.9.18 turned into nonsense.
+
+I measured this on the same Mac on 28 December 2026, also with synthetic voices and made-up noises. If Opensky often mishears you, choose your language under **Settings → Voice → Language**.
 
 ## Run the test
 

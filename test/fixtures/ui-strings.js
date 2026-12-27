@@ -64,4 +64,4 @@ function written() {
   }
   return found;
 }
-module.exports = { translated, written, tree, walk, text };
+module.exports = { translated, written, tree, walk, text, scripts };

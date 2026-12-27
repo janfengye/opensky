@@ -4318,15 +4318,25 @@
               S.ai === "ChatGPT"
                 ? line(
                     `Turn speech into text on ${here()}`,
-                    S.set.away
-                      ? "Off. ChatGPT hears you directly."
-                      : "The sound is never saved or sent",
+                    !S.set.away
+                      ? "The sound is never saved or sent"
+                      : S.set.deaf
+                        ? '<span style="color:var(--color-warn)">Off. This ChatGPT model can’t hear you.</span>'
+                        : "Off. ChatGPT hears you directly.",
                     sw(
                       !S.set.away,
                       "away",
                       `Turn speech into text on ${here()}`,
                     ),
-                  )
+                  ) +
+                  (S.set.away && S.set.deaf
+                    ? link(
+                        "Choose another model",
+                        "GPT-6.3 Astra can hear you",
+                        "",
+                        'data-pg="ai"',
+                      )
+                    : "")
                 : `<p class="tip">${S.live ? `${S.ai} hears you directly while Live conversation is on.` : `Speech is turned into text on ${here()}. The sound is never saved or sent.`}</p>`
             }`,
           );
@@ -5925,6 +5935,15 @@
               "Only with ChatGPT. On Linux it starts this way.",
               () => {
                 S.set.away = 1;
+                sett("voice");
+              },
+            ],
+            [
+              "settings-voice-deaf",
+              "Voice with a ChatGPT model that can’t hear",
+              "Says so before anyone speaks, and names a model that can.",
+              () => {
+                S.set.away = S.set.deaf = 1;
                 sett("voice");
               },
             ],

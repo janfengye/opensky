@@ -659,6 +659,43 @@ test("a state check needs both the expected result and a visible response", asyn
   }
 });
 
+test("only the app can clear a checkbox that stayed as it was", async () => {
+  const box = { ...button, role: "checkbox", state: false };
+  for (const [name, now, late] of [
+    ["a focus ring", () => box, false],
+    ["ticked a moment later", () => ({ ...box, state: true }), true],
+    ["a finished task leaves the list", () => null, true],
+    ["the app doesn’t answer", () => "busy", false],
+  ]) {
+    let shows = box,
+      screen = "before";
+    const { guard } = setup({
+      snapshot: () => view(box),
+      matches: ({ control }) =>
+        shows === "busy" ? null : !!shows && control.state === shows.state,
+    });
+    guard.read = async () => screen;
+    await guard.observe("before");
+    const before = await guard.before(click, noop);
+    await guard.recheck(before, click);
+    await guard.after(click, false, { target: before.target, arrived: true });
+    assert.equal(guard.reason, "state", name);
+    shows = now();
+    screen = "after";
+    // The AI looks at it first and then finishes.
+    guard.saw(screen);
+    await guard.observe(screen);
+    assert.equal(guard.reason, "state", name);
+    assert.equal(guard.doubtful, true, name);
+    await guard.late();
+    assert.equal(guard.doubtful, !late, name);
+    assert.equal(guard.reason, late ? null : "state", name);
+    // Either way, the same click would undo it.
+    await guard.observe(screen);
+    await assert.rejects(guard.before(click, noop), /target changed/, name);
+  }
+});
+
 // Only the Windows desktop can give both input counters and the foreground
 // window synchronously. Use the default review level, as for a typed request.
 async function painted(options = {}) {

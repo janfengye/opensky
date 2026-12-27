@@ -96,6 +96,18 @@ test("a lesson keeps only a local template and replay binds new controls and val
   for (const name of ["", "../file", "a".repeat(49), "8-view", "x !"])
     assert.equal(learningCommand("learn workflow " + name).action, "invalid");
   assert.equal(learningCommand("Explain how I can learn workflows"), undefined);
+  for (const end of [", please", " please", ", please."])
+    for (const action of ["review", "cancel"])
+      assert.deepEqual(learningCommand(action + " workflow" + end), { action });
+  assert.deepEqual(
+    learningCommand("learn workflow Select View, please"),
+    command,
+  );
+  // Without a comma it can be the end of the new name, which is shown.
+  assert.equal(learningCommand("learn workflow say please").name, "say-please");
+  assert.deepEqual(learningCommand("learn workflow Select View."), command);
+  for (const text of ["review workflow, please now", "cancel workflow, no"])
+    assert.equal(learningCommand(text).action, "invalid");
   const lesson = new WorkflowLesson(command.name);
   assert.equal(lesson.draft(), undefined);
   lesson.add([

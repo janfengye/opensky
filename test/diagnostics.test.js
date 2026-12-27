@@ -122,6 +122,11 @@ test("only complete computer commands select a window or open Access", () => {
     "window",
   );
   assert.equal(desktopCommand("check my computer"), "check");
+  for (const end of [", please", " please.", ", please!", "。"]) {
+    assert.equal(desktopCommand("Use this window" + end), "window", end);
+    assert.equal(desktopCommand("check my computer" + end), "check", end);
+  }
+  assert.equal(desktopCommand("use this window, please wait"), "invalid");
   assert.equal(desktopCommand("use this window first"), "invalid");
   assert.equal(desktopCommand("type use this window"), undefined);
 });

@@ -5,7 +5,12 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
-const { createOpen, linuxFolder } = require("../app/headless/open");
+const {
+  createOpen,
+  linuxFolder,
+  windowsFolder,
+} = require("../app/headless/open");
+const { folders } = require("../app/commands");
 const { windowsApps } = require("../app/windows-apps");
 
 const bounds = { x: 100, y: 50, width: 1280, height: 800 };
@@ -552,8 +557,13 @@ test("Windows opens allowlisted apps with the app's launcher", async () => {
 });
 
 function fakeSpawn(calls) {
-  return (file, args) => {
-    calls.push([file, ...args]);
+  return (file, args, { windowsVerbatimArguments: ready } = {}) => {
+    // Windows gets one line. Node only adds quotes to a path with a space.
+    const line = (arg) =>
+      file === "explorer.exe" && !ready && /\s/.test(arg)
+        ? '"' + arg + '"'
+        : arg;
+    calls.push([file, ...args.map(line)]);
     const child = new EventEmitter();
     child.unref = () => {};
     setImmediate(() => child.emit("spawn"));
@@ -570,6 +580,7 @@ test("open videos uses Movies only on a Mac", async (t) => {
       platform,
       home,
       env: {},
+      knownFolder: () => path.join(home, "Videos"),
       exec: async (file, args) => calls.push([file, ...args]),
       run: fakeSpawn(calls),
     })("videos");
@@ -583,7 +594,7 @@ test("open videos uses Movies only on a Mac", async (t) => {
   await open("linux");
   assert.deepEqual(calls, [
     ["/usr/bin/open", movies],
-    ["explorer.exe", videos],
+    ["explorer.exe", '"' + videos + '"'],
     ["xdg-open", videos],
   ]);
 });
@@ -622,6 +633,7 @@ test("open on Linux finds folders the desktop renamed, like the app", async (t) 
       platform,
       home,
       env,
+      knownFolder: () => path.join(home, "Desktop"),
       exec: async (file, args) => calls.push([file, ...args]),
       run: fakeSpawn(calls),
     })(name);
@@ -638,10 +650,114 @@ test("open on Linux finds folders the desktop renamed, like the app", async (t) 
     ["xdg-open", path.join(home, "Downloads")],
     ["xdg-open", path.join(home, "Dokumente")],
     ["xdg-open", path.join(home, "Téléchargements")],
-    ["explorer.exe", path.join(home, "Desktop")],
+    ["explorer.exe", '"' + path.join(home, "Desktop") + '"'],
     ["/usr/bin/open", path.join(home, "Desktop")],
   ]);
 });
+
+test("Windows opens the folder where it is now, such as in OneDrive", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  // Moving a folder to OneDrive can leave the old one behind.
+  const moved = path.join(home, "OneDrive", "桌面");
+  fs.mkdirSync(path.join(home, "Desktop"));
+  fs.mkdirSync(moved, { recursive: true });
+  const calls = [],
+    asked = [];
+  let answer = () => moved;
+  const open = createOpen({
+    platform: "win32",
+    home,
+    run: fakeSpawn(calls),
+    knownFolder: (name) => (asked.push(name), answer()),
+  });
+  await open("desktop");
+  assert.deepEqual(asked, ["desktop"]);
+  assert.deepEqual(calls, [["explorer.exe", '"' + moved + '"']]);
+  // Never the old folder instead, and never a private path in the message.
+  for (const failed of [
+    () => null,
+    () => path.join(home, "Gone"),
+    () => {
+      throw Error("private " + home);
+    },
+  ]) {
+    answer = failed;
+    await assert.rejects(open("desktop"), {
+      message: "Could not open the desktop folder.",
+    });
+  }
+  assert.equal(calls.length, 1);
+});
+
+test("a comma in a folder's name doesn't open another folder on Windows", async (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-open-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  // File Explorer reads what follows a bare comma as something else, and then
+  // opens Documents.
+  for (const name of ["Fotos,2026", "OneDrive - Foo, Inc", "Bilder"]) {
+    const dir = path.join(home, name);
+    fs.mkdirSync(dir);
+    const calls = [];
+    await createOpen({
+      platform: "win32",
+      home,
+      run: fakeSpawn(calls),
+      knownFolder: () => dir,
+    })("pictures");
+    assert.deepEqual(calls, [["explorer.exe", '"' + dir + '"']]);
+  }
+});
+
+test("Windows is asked for a folder by its fixed ID, and the answer is freed", () => {
+  const ids = [],
+    freed = [];
+  let result = 0;
+  const system = {
+    SHGetKnownFolderPath(id, flags, user, out) {
+      assert.deepEqual([id.length, flags, user], [16, 0, null]);
+      ids.push(id.toString("hex"));
+      out[0] = result ? null : 7n;
+      return result;
+    },
+    CoTaskMemFree: (pointer) => freed.push(pointer),
+  };
+  const ffi = {
+    load: () => ({
+      func: (signature) => system[signature.match(/\w+(?=\()/)[0]],
+    }),
+    decode: { string16: (pointer) => pointer === 7n && "D:\\Bilder" },
+  };
+  for (const name of folders)
+    assert.equal(windowsFolder(name, ffi), "D:\\Bilder");
+  // The first three parts of a GUID are stored with the lowest byte first.
+  assert.deepEqual(
+    Object.fromEntries(folders.map((name, i) => [name, ids[i]])),
+    {
+      desktop: "3accbfb42cdb4c42b0297fe99a87c641",
+      downloads: "90e24d373f126545916439c4925e467b",
+      documents: "d09ad3fd8f23af46adb46c85480369c7",
+      pictures: "3081e2331e4e7646835a98395c3bc3bb",
+      videos: "1d9b9818b5995b45841cab7c74e4ddfc",
+    },
+  );
+  assert.deepEqual(
+    freed,
+    folders.map(() => 7n),
+  );
+  result = -2147024894; // The folder isn't there.
+  assert.equal(windowsFolder("desktop", ffi), null);
+  assert.equal(freed.at(-1), null);
+});
+
+test(
+  "Windows itself names every folder",
+  { skip: process.platform !== "win32" },
+  () => {
+    for (const name of folders)
+      assert(path.isAbsolute(windowsFolder(name)), name);
+  },
+);
 
 test("Linux config uses POSIX paths even when tested on Windows", () => {
   const pictures = (text) => linuxFolder(text, "pictures", "/home/user");

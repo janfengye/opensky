@@ -1,4 +1,9 @@
-const { quickCommand, withoutTrailingPunctuation } = require("./languages");
+const {
+  quickCommand,
+  spoken,
+  withoutCommandPrefix,
+  withoutTrailingPunctuation,
+} = require("./languages");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
@@ -131,20 +136,6 @@ function normalizeShortcut(value) {
     .join("+");
 }
 
-// Workflows also accept these prefixes but their values are case-sensitive.
-// Whisper can write the greeting as a sentence, such as “Hey Opensky. Scroll down.”
-function withoutCommandPrefix(input) {
-  return input
-    .replace(/^(?:hey,?\s+)?open\s*sky[,.!]?\s+/i, "")
-    .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
-    .replace(/^please,?\s+/i, "");
-}
-function spoken(input) {
-  const text = withoutTrailingPunctuation(input.trim().toLowerCase())
-    .trim()
-    .replace(/\s+/g, " ");
-  return withoutCommandPrefix(text).replace(/,? please$/, "");
-}
 function cleanTranscript(input, language) {
   const line = input.trim();
   // A literal period can be the key in an otherwise complete shortcut.

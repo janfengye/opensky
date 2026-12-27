@@ -103,6 +103,22 @@ test("a Mac shortcut presses the key with that letter on it", () => {
   assert.deepEqual(press("French", "primary+left"), usual(123));
 });
 
+test("a Mac says which digits need Shift", () => {
+  for (const [name, needed] of [
+    ["US", false],
+    ["French", true],
+    ["German", false],
+    ["Russian", false],
+  ]) {
+    layout = layouts[name];
+    for (const digit of "1234567890")
+      assert.equal(driver.needsShift(digit), needed, name + " " + digit);
+  }
+  // Without an answer from macOS, any digit can be chosen.
+  layout = null;
+  assert.equal(driver.needsShift("1"), false);
+});
+
 test("a Mac key that needs Shift gets it, and everything is let go", () => {
   const both = cmd | (1 << 17);
   const slash = [

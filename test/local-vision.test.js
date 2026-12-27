@@ -535,6 +535,38 @@ test("a computer that reads a picture slowly gets smaller ones from then on", as
   assert.deepEqual((await ask(31, task.slice())).pictures, [frame, less]);
 });
 
+test("the private model’s program is replaced once it’s stuck", async () => {
+  const late = async () => {
+    throw new DOMException("The operation timed out", "TimeoutError");
+  };
+  const ask = async (reply, pace) => {
+    const restarted = [];
+    const { client, errors } = setup(
+      {
+        provider: "here",
+        model: "qwen3-vl-2b",
+        server: async () => "http://127.0.0.1:1/secret",
+        restart: (url) => restarted.push(url),
+        pace,
+      },
+      reply,
+    );
+    await client.ask("Where did I go over budget?");
+    assert.equal(errors.length, 1);
+    return restarted;
+  };
+  const own = ["http://127.0.0.1:1/secret"];
+  const broken = async () => ({ ok: false, status: 500 });
+  assert.deepEqual(await ask(broken, {}), own);
+  // A picture that's too long for it says nothing about the program.
+  const refused = async () => ({ ok: false, status: 400 });
+  assert.deepEqual(await ask(refused, {}), []);
+  // A slow computer can run out of time once.
+  const pace = {};
+  assert.deepEqual(await ask(late, pace), []);
+  assert.deepEqual(await ask(late, pace), own);
+});
+
 test("the next picture is smaller after the private model ran out of time", async (t) => {
   let clock = 0;
   t.mock.method(performance, "now", () => (clock += 120000));

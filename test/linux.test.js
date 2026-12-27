@@ -180,9 +180,18 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
   // Only Opensky's own windows, never one that a browser gave this title.
   for (const [command, script] of [steady, quiet]) {
     assert.equal(command, "eval");
-    assert.match(script, /title = "\^Opensky\$", xwayland = true/);
+    assert.match(script, /match = \{ title = title, xwayland = true \}/);
     assert.equal(script.match(/match =/g).length, 1);
+    const titles = [...script.matchAll(/rule\("[a-z-]+", ("[^"]*")/g)];
+    assert.deepEqual(
+      titles.map(([, title]) => title),
+      ['"^Opensky( Overlay)?$"', '"^Opensky$"', '"^Opensky$"'],
+    );
   }
+  // They draw their own round edge. The desktop's would be a box around it, and
+  // its blur would cover the whole screen while a mark is on it.
+  for (const look of ["border_size = 0", "no_shadow = true", "no_blur = true"])
+    assert(steady[1].includes(look), look);
   assert.match(quiet[1], /set_enabled\(true\)[^]+set_enabled\(false\)/);
   assert.doesNotMatch(steady[1], /set_enabled/);
 

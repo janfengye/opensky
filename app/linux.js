@@ -215,22 +215,29 @@ async function launch(name, list = apps) {
 // Hyprland gives every new window the keyboard, fades windows out and lets the
 // mouse pick the one that gets the keys. The bar comes back during a request,
 // so it would take the keys, end up in the next picture and pause the request
-// when the mouse passes over it. These rules cover Opensky's own windows only.
+// when the mouse passes over it. It also draws a box around every window and
+// blurs what's behind it, over the whole screen for the one with the marks.
+// These rules cover Opensky's own windows only.
 // They live in the running compositor, never in a file, and a reload drops them.
 const barRules = `
 if not opensky_quiet then
-  local function rule(name, effects)
+  local function rule(name, title, effects)
     effects.name = name
-    effects.match = { title = "^Opensky$", xwayland = true }
+    effects.match = { title = title, xwayland = true }
     return hl.window_rule(effects)
   end
-  rule("opensky-steady", {
+  rule("opensky-look", "^Opensky( Overlay)?$", {
+    border_size = 0,
+    no_shadow = true,
+    no_blur = true,
+  })
+  rule("opensky-steady", "^Opensky$", {
     no_anim = true,
     no_follow_mouse = true,
     focus_on_activate = true,
     no_initial_focus = false,
   })
-  opensky_quiet = rule("opensky-quiet", { enabled = false, no_initial_focus = true })
+  opensky_quiet = rule("opensky-quiet", "^Opensky$", { enabled = false, no_initial_focus = true })
 end`;
 // The bar still gets the keyboard when somebody opens it, so this ends by itself.
 const quietBar = `${barRules}

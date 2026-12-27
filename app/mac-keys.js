@@ -75,13 +75,21 @@ function currentKeyboard(ffi) {
 
 function macKeys(ffi) {
   let keyboard;
-  return (key, usual, chord) => {
-    // Every layout has the digits in the same places, some only with Shift. Apps
-    // expect them without it.
-    if (!/^[a-z=,./[\]-]$/.test(key)) return;
-    keyboard ??= currentKeyboard(ffi);
-    const held = chord.some((k) => k === "primary" || k === "meta");
-    return keyboard((typed) => findKey(key, usual, typed, held ? command : 0));
+  const look = (use) => (keyboard ??= currentKeyboard(ffi))(use);
+  return {
+    find(key, usual, chord) {
+      // Every layout has the digits in the same places, some only with Shift.
+      // Apps expect them without it.
+      if (!/^[a-z=,./[\]-]$/.test(key)) return;
+      const held = chord.some((k) => k === "primary" || k === "meta");
+      return look((typed) => findKey(key, usual, typed, held ? command : 0));
+    },
+    needsShift: (digit) =>
+      !!look((typed) => {
+        const types = (held) =>
+          places.some((place) => typed(place, held) === digit);
+        return !types(0) && types(shift);
+      }),
   };
 }
 module.exports = { findKey, macKeys };

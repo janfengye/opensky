@@ -29,6 +29,11 @@ test("browser commands keep the older app launcher and unrelated requests intact
     ),
     { action: "open", url: "https://example.org/News?q=City" },
   );
+  for (const end of [", please", " please", ", please."])
+    assert.deepEqual(
+      browserCommand("open browser https://example.org/please" + end),
+      { action: "open", url: "https://example.org/please" },
+    );
   assert.deepEqual(browserCommand("Browser click   Find  flights"), {
     action: "click",
     name: "Find flights",
@@ -55,6 +60,10 @@ test("a long browser command is refused at once", () => {
     assert.deepEqual(browserCommand(start + ".".repeat(100_000) + "x"), {
       action: "invalid",
     });
+  assert.deepEqual(
+    browserCommand("open browser x" + " ".repeat(100_000) + "x"),
+    { action: "invalid" },
+  );
   assert.ok(performance.now() - started < 1000);
 });
 

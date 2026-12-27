@@ -1,6 +1,7 @@
 const { whisperLanguage } = require("./languages");
 const { cleanTranscript } = require("./commands");
-const { translate } = require("./i18n");
+const { translate, language: interfaceLanguage } = require("./i18n");
+const { voiced } = require("./voiced");
 // The only configurable part of a local endpoint is its TCP port. Never follow
 // redirects, send API credentials or route local requests through a hosted fallback.
 const ports = { studio: 8080, whisper: 8178, minicpm: 9060, ollama: 11434 };
@@ -222,10 +223,62 @@ async function discover(provider, request = fetch, checkSpeech = true) {
 const vocabulary = {
   en: "Chrome, Gmail, Google Docs, Excel, Slack, YouTube, Spotify, browser, tab, window, folder, desktop, spreadsheet, document, calendar, settings, button, workflow.",
   ar: "الحاسوب، الآلة الحاسبة، المتصفح، البريد، الإعدادات، التقويم.",
+  fr: "navigateur, onglet, fenêtre, dossier, bureau, paramètres, bouton.",
   hi: "डेस्कटॉप, कैलकुलेटर, ब्राउज़र, ईमेल, सेटिंग्स, कैलेंडर।",
   ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
   ko: "데스크톱, 계산기, 브라우저, 메일, 설정, 달력.",
+  "zh-Hans":
+    "浏览器、标签页、窗口、文件夹、桌面、设置、按钮、邮件、消息、会议、计算器、日历、视频、网页、链接、图标、键盘、鼠标、应用。",
+  "zh-Hant": "瀏覽器、分頁、視窗、資料夾、桌面、設定、按鈕。",
 };
+// Whisper has one Chinese for both kinds of characters. Without words in
+// simplified ones, it writes almost everything in traditional ones.
+let chinese;
+const hintFor = (token, language) =>
+  token === "zh"
+    ? (vocabulary[language] ?? vocabulary[chinese])
+    : vocabulary[token];
+// In these, the hint words can turn a cough into words, most often in Japanese.
+// Each with the script it's written in.
+const misled = {
+  ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  ko: /\p{Script=Hangul}/u,
+  zh: /\p{Script=Han}/u,
+  hi: /\p{Script=Devanagari}/u,
+  ar: /\p{Script=Arabic}/u,
+};
+// In noise, Whisper describes sounds, repeats the hint words with one missing
+// or thanks people for watching.
+const listed = (text) =>
+  text
+    .replace(/[「」.。।]/gu, "")
+    .split(/[,、，،]/u)
+    .map((item) => item.trim());
+const noise =
+  /^(?:\[.*\]|\(.*\)|\*.*\*|♪.*|字幕\S*[:：].*|you|thank you|thanks for watching)$/i;
+function wordless(text, hint) {
+  if (noise.test(text)) return true;
+  const items = listed(text);
+  const words = hint ? listed(hint) : [];
+  return items.length > 2 && items.every((item) => words.includes(item));
+}
+// Whether a second reading, without the hint words, heard the same. A whisper
+// is spelled differently each time, but a noise shares next to nothing, or has
+// no words at all then. Whispered Hindi can come back in Urdu's letters.
+function heardAgain(text, again, script) {
+  if (!again || !script.test(again)) return Boolean(again);
+  const letters = (text) => text.toLowerCase().match(/[\p{L}\p{N}]/gu) ?? [];
+  const rest = letters(again);
+  const most = Math.max(letters(text).length, rest.length);
+  let same = 0;
+  for (const letter of letters(text)) {
+    const at = rest.indexOf(letter);
+    if (at < 0) continue;
+    rest.splice(at, 1);
+    same++;
+  }
+  return same > most * 0.2;
+}
 // A request that hit its own deadline, not a turn the person cancelled.
 // The message reports the limit, so it can't drift from the timer.
 function timeoutError(error, signal, ms, text, tr) {
@@ -235,6 +288,8 @@ function timeoutError(error, signal, ms, text, tr) {
     cause: error,
   });
 }
+const memoryFull =
+  "Your computer’s memory is full. Close some apps or browser tabs, then try again.";
 // Whisper reads speech in parts of 30 seconds. Each part gets this long.
 const whisperTimeout = 30000;
 const parts = (audio) =>
@@ -242,23 +297,23 @@ const parts = (audio) =>
     ? Math.ceil((audio.length - 44) / (audio.readUInt32LE(28) * 30)) || 1
     : 1;
 const fullWindow = 1500; // 30 seconds at 20 ms per position.
+// Mono PCM16 at 16 kHz, as our own microphone code sends it.
+const ourSound = (audio) =>
+  audio.length > 44 &&
+  audio.toString("latin1", 0, 4) === "RIFF" &&
+  audio.toString("latin1", 8, 16) === "WAVEfmt " &&
+  audio.readUInt32LE(16) === 16 &&
+  audio.readUInt16LE(20) === 1 &&
+  audio.readUInt16LE(22) === 1 &&
+  audio.readUInt32LE(24) === 16000 &&
+  audio.readUInt16LE(34) === 16 &&
+  audio.toString("latin1", 36, 40) === "data" &&
+  audio.readUInt32LE(40) === audio.length - 44;
 // Whisper normally encodes up to 30 seconds, even for a short command.
 // Keep the whole clip plus at least 512 positions of padding on slower
 // machines. Only shorten the bundled server's window for our mono PCM16.
 function speechWindow(audio) {
-  if (
-    audio.length <= 44 ||
-    audio.toString("latin1", 0, 4) !== "RIFF" ||
-    audio.toString("latin1", 8, 16) !== "WAVEfmt " ||
-    audio.readUInt32LE(16) !== 16 ||
-    audio.readUInt16LE(20) !== 1 ||
-    audio.readUInt16LE(22) !== 1 ||
-    audio.readUInt32LE(24) !== 16000 ||
-    audio.readUInt16LE(34) !== 16 ||
-    audio.toString("latin1", 36, 40) !== "data" ||
-    audio.readUInt32LE(40) !== audio.length - 44
-  )
-    return;
+  if (!ourSound(audio)) return;
   // One position per 20 ms at 16 kHz.
   const positions = Math.max(1024, Math.ceil((audio.length - 44) / 640) + 512);
   if (positions < fullWindow) return positions;
@@ -268,15 +323,16 @@ let own = [];
 function expectLanguages(tags) {
   const known = tags.map((tag) => whisperLanguage(tag.split("-")[0]));
   own = [...new Set(known)].filter((token) => token && token !== "auto");
+  const tag = tags.find((tag) => /^zh\b/i.test(tag));
+  chinese = tag && interfaceLanguage(tag);
 }
 // The small model easily takes a short request for another language: it hears
-// Polish in "Abre Chrome". So this computer's own languages count for ten times
-// as much, and English for three times, since most apps have English names. On
-// an English computer that would drown out every other language.
+// Polish in "Abre Chrome", and Hindi in English with an Indian accent. So this
+// computer's own languages count for ten times as much, and English for three
+// times, since most apps have English names. On an English computer it doesn't
+// get more than that, or it would drown out short requests in other languages.
 function likeliest(odds) {
-  const weighed = own.some((token) => token !== "en");
-  const weight = (token) =>
-    !weighed ? 1 : token === "en" ? 3 : own.includes(token) ? 10 : 1;
+  const weight = (token) => (token === "en" ? 3 : own.includes(token) ? 10 : 1);
   let best = null,
     most = 0;
   for (const [token, odd] of Object.entries(odds ?? {}))
@@ -300,7 +356,7 @@ async function transcribe(wav, request, signal, language, tr) {
   const audio = Buffer.from(wav.split(",")[1], "base64");
   const limit = whisperTimeout * parts(audio);
   const window = server?.inferenceMs >= 300 && speechWindow(audio);
-  async function read(spoken, report) {
+  async function read(spoken, report, hint = hintFor(spoken, language)) {
     const form = new FormData();
     form.append(
       "file",
@@ -312,12 +368,25 @@ async function transcribe(wav, request, signal, language, tr) {
     form.append("temperature", "0");
     form.append("language", spoken);
     form.append("translate", "false");
-    const hint = vocabulary[spoken];
     if (hint) form.append("prompt", hint);
     const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(limit)]);
+    // Our own server got sound that it can read, so it is what's broken.
+    const failed = (text) => {
+      server?.restart(url);
+      return Error(server ? "Voice stopped unexpectedly. Try again." : text);
+    };
     const timeout = (error) => {
-      if (server && !signal.aborted && error?.name === "TimeoutError")
+      if (server && !signal.aborted && error?.name === "TimeoutError") {
+        // On a slow computer, or while memory is full, a clip can take too long
+        // once. The next one gets a shorter window. One that was quick before,
+        // or takes too long again, is stuck.
+        const { crowded, inferenceMs } = server;
+        const slow = crowded || inferenceMs >= limit / 4;
+        if (!slow || inferenceMs >= limit) return failed();
         server.inferenceMs = limit;
+        // Starting it again would take even longer.
+        if (crowded) return Error(memoryFull);
+      }
       return timeoutError(
         error,
         signal,
@@ -334,47 +403,44 @@ async function transcribe(wav, request, signal, language, tr) {
     }).catch((error) => {
       if (error.message === "fetch failed")
         throw Error(
-          server
-            ? "Voice stopped unexpectedly. Try again."
-            : "Local Whisper disconnected. Restart whisper-server and try again.",
+          !server
+            ? "Local Whisper disconnected. Restart whisper-server and try again."
+            : server.crowded
+              ? memoryFull
+              : "Voice stopped unexpectedly. Try again.",
         );
       throw timeout(error);
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
     if (!res.ok)
-      throw Error("Local speech recognition failed. Check whisper-server.");
+      throw failed("Local speech recognition failed. Check whisper-server.");
     const data = await res.json().catch((error) => {
       if (requestSignal.aborted || error?.name === "TimeoutError")
         throw timeout(requestSignal.reason ?? error);
-      throw Error("Local speech recognition failed. Check whisper-server.");
+      throw failed("Local speech recognition failed. Check whisper-server.");
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
     if (typeof data?.text !== "string")
-      throw Error("Missing local transcript.");
+      throw failed("Missing local transcript.");
     // A longer request can come back in several lines.
     const line = data.text.replace(/\s+/g, " ");
     const trimmed = cleanTranscript(line, language);
-    const empty =
-      (hint && hint.replace(/[.。]+$/u, "") === trimmed) ||
-      /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
-        trimmed,
-      );
-    return { text: empty ? "" : trimmed, odds: data.language_probabilities };
+    return {
+      text: wordless(trimmed, hint) ? "" : trimmed,
+      odds: data.language_probabilities,
+    };
   }
   const started = performance.now();
-  let text;
+  let text,
+    heard = token;
   if (server && token === "auto") {
     // Whisper can write one language and say how likely each one is, for the
     // same work as finding the language first. Start with the one that was
     // spoken last, and read again only if it was another.
     const guess = server.spoken ?? own[0] ?? "en";
     const first = await read(guess, true);
-    const spoken = likeliest(first.odds);
-    text =
-      spoken === guess
-        ? first.text
-        : (await read(spoken ?? "auto", false)).text;
-    if (text && spoken) server.spoken = spoken;
+    heard = likeliest(first.odds) ?? token;
+    ({ text } = heard === guess ? first : await read(heard, false));
   } else ({ text } = await read(token, false));
   if (server) {
     // Estimate the cost of the next full window. Otherwise a 290 ms read
@@ -382,6 +448,19 @@ async function transcribe(wav, request, signal, language, tr) {
     const elapsed = performance.now() - started;
     server.inferenceMs = window ? (elapsed * fullWindow) / window : elapsed;
   }
+  // A sound without a voice may still be a whisper, so it has to be heard twice.
+  const script = Object.hasOwn(misled, heard) && misled[heard];
+  if (
+    text &&
+    script &&
+    hintFor(heard, language) &&
+    ourSound(audio) &&
+    !voiced(audio.subarray(44)) &&
+    !heardAgain(text, (await read(heard, false, null)).text, script)
+  )
+    text = "";
+  if (server && text && token === "auto" && heard !== token)
+    server.spoken = heard;
   return text;
 }
 module.exports = {

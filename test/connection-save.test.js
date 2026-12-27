@@ -7,7 +7,7 @@ const { readFileSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const { compileFunction, runInNewContext } = require("node:vm");
 const { EventEmitter } = require("node:events");
-const { credentials, modelSettings } = require("../app/providers");
+const { codexModels, credentials, modelSettings } = require("../app/providers");
 
 // Run the real connection and settings handlers with a fake key store, disk
 // and provider. Each key check completes when the test chooses.
@@ -17,6 +17,7 @@ function session(initial = {}, env = {}, file) {
   const catalogs = [];
   const writes = [];
   const installs = [];
+  const clients = [];
   const codex = { works: true, outdated: false };
   const ipcMain = new EventEmitter();
   ipcMain.handle = (name, fn) => (handlers[name] = fn);
@@ -50,6 +51,12 @@ function session(initial = {}, env = {}, file) {
           const catalog = Promise.withResolvers();
           catalogs.push(catalog);
           return catalog.promise;
+        }
+        close() {}
+      },
+      Subscription: class {
+        constructor(_, callbacks) {
+          clients.push(callbacks);
         }
         close() {}
       },
@@ -90,11 +97,16 @@ function session(initial = {}, env = {}, file) {
       `\nconfigPath = file;
       config = { provider: "chatgpt", ...initial };
       setup = { owns: () => true, send() {}, ended() {}, stopTrial() {} };
-      settings = () => ({ provider: provider(), model: config.models?.[provider()] });`,
+      settings = () => ({
+        provider: provider(),
+        model: config.models?.[provider()],
+        ...chatHearing(),
+      });
+      return () => settings();`,
     ["require", "process", "initial", "file"],
     { filename },
   );
-  boot(
+  const settings = boot(
     (name) => mocks[name] ?? load(name),
     { platform: "win32", env: { ...env }, argv: [] },
     initial,
@@ -107,7 +119,19 @@ function session(initial = {}, env = {}, file) {
       model,
       key: "synthetic-" + model,
     });
-  return { checks, writes, invoke, connect, catalogs, codex, installs };
+  const warm = () => ipcMain.emit("warm", {});
+  return {
+    checks,
+    writes,
+    invoke,
+    connect,
+    catalogs,
+    codex,
+    installs,
+    clients,
+    settings,
+    warm,
+  };
 }
 
 test("More models checks just the chosen local model before switching", async () => {
@@ -171,6 +195,37 @@ test("a ChatGPT model change requires a current, available vision model", async 
     writes.map((w) => w.provider),
     ["chatgpt", "here"],
   );
+});
+
+test("Settings knows whether the chosen ChatGPT model can hear", async () => {
+  const data = [
+    { model: "sees", inputModalities: ["image"] },
+    { model: "hears", inputModalities: ["image", "audio"] },
+  ];
+  const { invoke, catalogs, settings, clients, warm } = session({
+    models: { chatgpt: "sees" },
+  });
+  const known = ({ deaf, hearers }) => [deaf, [...hearers]];
+  assert.deepEqual(known(settings()), [null, []], "nobody asked yet");
+  // The connector tells when it starts, without another question.
+  warm();
+  clients[0].selected("sees", codexModels(data));
+  assert.deepEqual(known(settings()), [true, ["hears"]]);
+  const choose = async (model) => {
+    const pending = invoke("connect", { connection: "chatgpt", model });
+    await Promise.resolve();
+    catalogs.shift().resolve({ data });
+    return pending;
+  };
+  assert.deepEqual(known(await choose("hears")), [false, ["hears"]]);
+  assert.deepEqual(known(await choose("sees")), [true, ["hears"]]);
+  // With text from this computer, or another AI, it makes no difference.
+  await invoke("set", "localVoice", true);
+  assert.equal(settings().deaf, false);
+  await invoke("set", "localVoice", false);
+  assert.equal(settings().deaf, true);
+  await invoke("connect", { connection: "here", model: "qwen3-vl-2b" });
+  assert.equal(settings().deaf, false);
 });
 
 test("a model that an old Codex doesn't know says how to get it", async () => {

@@ -6,6 +6,7 @@ const os = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { wave } = require("./speech");
+const { keepInMemory } = require("./windows-memory");
 
 // scripts/whisper.js builds these files for the installer.
 const model = "ggml-base-q5_1.bin";
@@ -52,14 +53,16 @@ class PackagedServer {
       list = programs(platform, arch),
       spawn = childProcess.spawn,
       prioritize = os.setPriority,
+      keep = keepInMemory,
+      free = () => os.freemem() / os.totalmem(),
       request = fetch,
       timeout = 60000,
       // Windows on ARM is running the x64 app.
       translated = false,
     } = {},
   ) {
-    Object.assign(this, { dir, platform, arch, spawn, prioritize });
-    Object.assign(this, { request, timeout });
+    Object.assign(this, { dir, platform, arch, spawn, prioritize, keep });
+    Object.assign(this, { free, request, timeout });
     // It would run these programs too, but several times slower than its own.
     const own = forArm(list[0]);
     this.programs =
@@ -70,6 +73,11 @@ class PackagedServer {
     return this.dir;
   }
   started() {}
+  // Windows moves programs out to the disk then. A Mac counts what it could
+  // free up as used, so this says nothing there.
+  get crowded() {
+    return this.platform === "win32" && this.free() < 0.15;
+  }
   // Resolves to the address of a server that has already proved it works.
   start() {
     if (this.closed) return Promise.reject(Error("Opensky is closing."));
@@ -137,7 +145,7 @@ class PackagedServer {
           delay(500, undefined, { signal: controller.signal }).catch(() => {}),
         ]);
       controller.abort();
-      child.kill();
+      child.kill("SIGKILL");
       if (this.child === child) this.child = null;
       throw cause;
     }
@@ -160,11 +168,20 @@ class PackagedServer {
     }
     await this.warm(url, options);
   }
+  // It runs, but doesn't answer any more or only with errors, such as after a
+  // problem with the graphics chip. That doesn't pass by itself, so the next
+  // request starts a new one. A program that hangs can ignore a polite request.
+  restart(url) {
+    if (!url || url !== this.url) return;
+    const { child } = this;
+    this.child = this.url = null;
+    child.kill("SIGKILL");
+  }
   close() {
     this.closed = true;
     this.url = null;
     this.child?.stdin?.end();
-    this.child?.kill();
+    this.child?.kill("SIGKILL");
     this.child = null;
   }
 }
@@ -214,6 +231,13 @@ class WhisperServer extends PackagedServer {
     if (!res.ok) throw Error("Whisper returned " + res.status + ".");
     await res.arrayBuffer();
     this.inferenceMs = performance.now() - started;
+    if (this.platform !== "win32") return;
+    // Now it has everything in memory that it needs for your words.
+    try {
+      this.keep(this.child.pid);
+    } catch {
+      // It’s only slower when memory is full.
+    }
   }
 }
 module.exports = {

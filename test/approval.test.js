@@ -491,6 +491,11 @@ test("only a whole “Allow” allows, and no is easy", () => {
     "Stop.",
     "¡Para!",
     "停止",
+    "Stop, please.",
+    "Hey Opensky, stop",
+    "No, no, no!",
+    "Cancel, please.",
+    "Please don't.",
   ])
     assert.equal(spokenAnswer(text, words), false, text);
   for (const text of [
@@ -500,6 +505,11 @@ test("only a whole “Allow” allows, and no is easy", () => {
     "don't allow",
     "yes",
     "a loud",
+    "Allow, please",
+    "Please allow",
+    "Allow, allow",
+    "Hey Opensky, allow",
+    "No, allow",
   ])
     assert.notEqual(spokenAnswer(text, words), true, text);
   assert.equal(spokenAnswer("허용", { yes: "허용", no: "취소" }), true);

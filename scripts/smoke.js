@@ -180,6 +180,11 @@ app.whenReady().then(() => {
     });
   };
 });
+// At another display scale, the page can say that it's one unit larger than the
+// bar. checkCompactBounds() compares the real size.
+const near = (side, size) =>
+  `Math.abs(${side} - ${size}) <= (devicePixelRatio === 1 ? 0 : 1)`;
+const small = `${near("innerWidth", 240)} && ${near("innerHeight", 42)}`;
 function checkCompactBounds(bar) {
   const bounds = bar.getBounds();
   if (process.platform !== "win32") {
@@ -221,6 +226,8 @@ app
       );
       return bar;
     }, "the bar");
+    // Windows can make a new window higher than the bar.
+    if (process.platform === "win32") checkCompactBounds(bar);
     // On a slow line, a server can take this long to answer.
     assert(getDefaultAutoSelectFamilyAttemptTimeout() >= 1000);
     // Antivirus programs sign connections with a certificate of their own.
@@ -341,7 +348,7 @@ app
     ]) {
       await open(page);
       await check(
-        "innerWidth === 352 && panel.scrollWidth <= panel.clientWidth",
+        `${near("innerWidth", 352)} && panel.scrollWidth <= panel.clientWidth`,
       );
       assert(
         await run(
@@ -380,6 +387,18 @@ app
         "the choice to be saved",
       );
     }
+    // Not every ChatGPT model takes sound. The page says so and leads to one
+    // that does.
+    assert.deepEqual(
+      await run(
+        `applyPrefs({ ...prefs, provider: "chatgpt", hears: "ai", voice: true, deaf: true, hearers: ["gpt-6.3-astra"] }); openSettings("voice"); { const other = ${row("Choose another model")}; const said = [${choice}.querySelector(".warn").textContent, other.textContent]; other.click(); [...said, page] }`,
+      ),
+      [
+        "Off. This ChatGPT model can’t hear you.",
+        "Choose another modelGPT-6.3 Astra can hear you",
+        "ai",
+      ],
+    );
     // On a short display the page scrolls and the window never grows past it.
     const reduced = await run(
       'matchMedia("(prefers-reduced-motion: reduce)").matches',
@@ -404,7 +423,7 @@ app
         });
         screen.dispatchEvent(new Event("change"));
       `);
-      await check("innerWidth === 352 && Math.abs(innerHeight - 296) <= 1");
+      await check(`${near("innerWidth", 352)} && ${near("innerHeight", 296)}`);
       await check(
         '$("settings").offsetHeight === 254 && getComputedStyle($("sheet")).maxHeight === "254px"',
       );
@@ -500,7 +519,7 @@ app
         screen.dispatchEvent(new Event("change"));
       `);
       await check(
-        'screen.availHeight === 260 && page === "more" && $("settings").offsetHeight === 236 && Math.abs(innerHeight - 236) <= 1',
+        `screen.availHeight === 260 && page === "more" && $("settings").offsetHeight === 236 && ${near("innerHeight", 236)}`,
       );
       await run('$("settings").querySelector(".head button").click()');
       assert(await run("document.activeElement === " + row("More")));
@@ -519,7 +538,7 @@ app
         `),
         [0, 254],
       );
-      await check("Math.abs(innerHeight - 296) <= 1");
+      await check(near("innerHeight", 296));
       assert.deepEqual(await layout(), before);
     } finally {
       screen.getDisplayMatching = matchDisplay;
@@ -1235,10 +1254,12 @@ app
     // The renderer and the frameless native window must agree on the size.
     // An invisible larger window could still intercept desktop clicks.
     await run('over = false; closeSheet(); show("idle")');
-    await check("innerWidth === 240 && innerHeight === 42");
+    await check(small);
     checkCompactBounds(bar);
     await run('finish({ kind: "reply", text: "مرحبا ".repeat(200) })');
-    await check("innerHeight > 200 && innerHeight < 340 && innerWidth === 352");
+    await check(
+      `innerHeight > 200 && innerHeight < 340 && ${near("innerWidth", 352)}`,
+    );
     const reply = 'document.querySelector(".reply")';
     await check(
       `panel.scrollWidth <= panel.clientWidth && ${reply}.scrollHeight > ${reply}.clientHeight`,
@@ -1291,7 +1312,7 @@ app
     );
     await until(() => !bar.isVisible(), "Esc to close the reply, then hide");
     secondLaunch([], false);
-    await check('$("sheet").hidden && innerHeight === 42');
+    await check(`$("sheet").hidden && ${near("innerHeight", 42)}`);
     await run('finish({ kind: "reply", text: "Over budget. ".repeat(200) })');
     await check(`${reply}.scrollHeight > ${reply}.clientHeight`);
     await run(`${reply}.scrollTop = ${reply}.scrollHeight`);
@@ -1301,15 +1322,11 @@ app
     await run('$("close-reply").click()');
     await until(() => !bar.isVisible(), "Close to hide the reply and bar");
     secondLaunch([], false);
-    await check(
-      '$("sheet").hidden && innerWidth === 240 && innerHeight === 42',
-    );
+    await check(`$("sheet").hidden && ${small}`);
     await run('$("gear").click()');
-    await check('innerWidth === 352 && page === "main"');
+    await check(`${near("innerWidth", 352)} && page === "main"`);
     await run('$("gear").click()');
-    await check(
-      "innerWidth === 240 && innerHeight === 42 && document.activeElement === input",
-    );
+    await check(`${small} && document.activeElement === input`);
     console.log("Compact bar, long reply and settings round trip passed");
     await send("label مرحبًا");
     await check('said === "Done"');
@@ -1335,7 +1352,7 @@ app
         };
         await run('sky.invoke("set", "voice", true)');
         await run('over = false; closeSheet(); show("idle")');
-        await check('innerWidth === 240 && !$("go").hidden');
+        await check(`${near("innerWidth", 240)} && !$("go").hidden`);
         // Check the actual hit target as Settings appears. The native window and
         // the microphone must both stay put, including with reduced motion.
         const micCenter = await run(`(() => {
@@ -1756,11 +1773,11 @@ app
     await check('voice && audioReady && mode === "listening"');
     // Listening is visible and Stop is always in reach.
     await check(
-      'innerHeight === 42 && !$("wave").hidden && !$("stop").hidden && $("stop").getBoundingClientRect().right <= innerWidth',
+      `${near("innerHeight", 42)} && !$("wave").hidden && !$("stop").hidden && $("stop").getBoundingClientRect().right <= innerWidth`,
     );
     bar.webContents.send("ui", "partial", "where did I go over budget");
     await check(
-      '$("words").offsetWidth > 0 && innerWidth > 240 && $("stop").getBoundingClientRect().right <= innerWidth',
+      '$("words").offsetWidth > 0 && innerWidth > 241 && $("stop").getBoundingClientRect().right <= innerWidth',
     );
     const idle = "!voice && !stream && !context";
     await run('$("stop").click()');

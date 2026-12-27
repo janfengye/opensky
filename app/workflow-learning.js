@@ -1,4 +1,5 @@
 const { local, maxSteps, withoutCommandPrefix } = require("./commands");
+const { withoutTrailingPunctuation } = require("./languages");
 
 // Reserve malformed requests too. Only a typed request from the bar can
 // change what is being learned. Other entry points just recognize the prefix.
@@ -6,9 +7,17 @@ function learningCommand(text) {
   const line = withoutCommandPrefix(text.trim());
   const match = /^(learn|review|cancel)\s+workflows?\b/i.exec(line);
   if (!match) return;
-  if (/^cancel\s+workflow$/i.test(line)) return { action: "cancel" };
-  if (/^review\s+workflow$/i.test(line)) return { action: "review" };
-  const learn = /^learn\s+workflow\s+([a-z][a-z0-9 -]*)$/i.exec(line);
+  const command = withoutTrailingPunctuation(line).replace(
+    /\s*,\s*please$/i,
+    "",
+  );
+  if (/^cancel\s+workflow(?:\s+please)?$/i.test(command))
+    return { action: "cancel" };
+  if (/^review\s+workflow(?:\s+please)?$/i.test(command))
+    return { action: "review" };
+  const learn = /^learn\s+workflow\s+([a-z](?:[a-z0-9 -]*[a-z0-9-])?)$/i.exec(
+    command,
+  );
   const name = learn?.[1].toLowerCase().replace(/ +/g, "-");
   if (!name || name.length > 48) return { action: "invalid" };
   return { action: "learn", name };

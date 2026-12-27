@@ -109,6 +109,8 @@ test("Google setup blocks media until handshake and typed input starts no backgr
     "NON_BLOCKING",
   );
   assert.match(config.systemInstruction.parts[0].text, /test preferences/);
+  // It has to answer in sound, but nobody hears it (#990).
+  assert.match(config.systemInstruction.parts[0].text, /only as text/);
   assert.deepEqual(config.contextWindowCompression, { slidingWindow: {} });
   // A spoken request starts from these frames alone.
   assert.deepEqual(config.generationConfig, {
