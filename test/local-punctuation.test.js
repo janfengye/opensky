@@ -39,6 +39,26 @@ test("only sentence endings are ignored on complete local commands", () => {
   assert.equal(local("press ctrl+。"), undefined);
 });
 
+test("Spanish commands also accept the mark that opens an exclamation", () => {
+  for (const phrase of [
+    "Desplázate hacia abajo",
+    "Desplázate hacia arriba",
+    "Abre la calculadora",
+    "Abre el navegador",
+  ])
+    for (const language of ["es", "auto"]) {
+      assert.ok(local(phrase, language));
+      assert.deepEqual(local(`¡${phrase}!`, language), local(phrase, language));
+      // A transcript has already lost its last mark.
+      assert.deepEqual(local("¡" + phrase, language), local(phrase, language));
+    }
+  assert.equal(
+    local("¡Abre la calculadora y suma dos números!", "es"),
+    undefined,
+  );
+  assert.equal(local("type ¡Hola!").text, "¡Hola!");
+});
+
 test("number commands accept final marks without guessing an invalid selection", () => {
   assert.equal(numberCommand("show numbers？"), "show");
   assert.equal(numberCommand("Click 7。"), 7);

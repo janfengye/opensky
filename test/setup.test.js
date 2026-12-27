@@ -209,6 +209,7 @@ async function shortcutPage(platform = "win32", save) {
     tr,
     refresh() {},
     closeSheet() {},
+    stopListening() {},
     fail: assert.fail,
     sky: {
       async invoke(channel, action, value) {

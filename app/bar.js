@@ -375,6 +375,13 @@ function reset() {
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
 }
+// Opening Settings ends listening and screen sharing, also when voice is
+// still connecting.
+function stopListening() {
+  if (!voice && starting !== version) return;
+  reset();
+  sky.send("stop");
+}
 async function startVoice(automatic, trialId) {
   const v = version;
   const session = await sky.invoke("voice", automatic, trialId);

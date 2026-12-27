@@ -73,10 +73,11 @@ function shortcutLanguage(id) {
 function withoutTrailingPunctuation(text) {
   return text.replace(/[。.!！?？؟۔।።]+$/u, "");
 }
+// Spanish puts a mark at both ends of an exclamation.
 function sentence(text) {
-  return withoutTrailingPunctuation(
-    text.replace(/\s+/gu, " ").trimEnd(),
-  ).trim();
+  return withoutTrailingPunctuation(text.replace(/\s+/gu, " ").trimEnd())
+    .replace(/^\s*¡/u, "")
+    .trim();
 }
 function normalize(text) {
   return sentence(
@@ -91,13 +92,7 @@ function normalize(text) {
 // every character inside the words. The phrasebook leaves out words that also
 // mean “close it”, such as “বন্ধ করো”.
 const stopText = (text) =>
-  sentence(
-    text
-      .normalize("NFC")
-      .toLowerCase()
-      .replaceAll("’", "'")
-      .replace(/^\s*¡/u, ""),
-  );
+  sentence(text.normalize("NFC").toLowerCase().replaceAll("’", "'"));
 const stops = new Set(
   Object.values(phrases).flatMap(({ stop }) => [stop].flat().map(stopText)),
 );

@@ -263,7 +263,7 @@ class Guard {
     this.stalled = [];
     this.blocked = false;
     this.reason = null;
-    this.hovered = this.aimed = this.newest = this.newestAt = null;
+    this.hovered = this.aimed = this.newest = this.newestHands = null;
     this.sights = new Map();
     this.unverified = false;
     this.unverifiedClick = false;
@@ -455,9 +455,10 @@ class Guard {
     const hands = this.hands();
     const at =
       (bounds && (await this.access.focus())) ?? (await this.windowAt?.());
-    // Hyprland measures a window on its own display.
-    const screen = at?.bounds ?? bounds;
-    if (!at || !screen) return null;
+    // Hyprland measures a window on its own display. With a scale on X11, the
+    // places of controls mean nothing, but a window is still known in pixels.
+    const screen = at && (at.bounds ?? bounds ?? this.area());
+    if (!screen) return null;
     const { window, source, field } = at;
     return {
       window,
@@ -507,7 +508,7 @@ class Guard {
     const { sights } = this;
     if (frame) {
       this.newest = frame;
-      this.newestAt = hands?.at ?? null;
+      this.newestHands = hands ?? null;
     }
     if (!frame || !this.access.focus || sights.has(frame)) return;
     const focus = this.focusedIn(hands).then((at) => {
@@ -581,7 +582,8 @@ class Guard {
       frame,
       map: this.map({ named }),
       focus: this.sights.get(frame) ?? null,
-      at: frame === this.newest ? this.newestAt : null,
+      hands: frame === this.newest ? this.newestHands : null,
+      app: this.front()?.id,
     });
     const capture = (this.capture = { observation: current, used: false });
     if (share !== true) {
@@ -1145,7 +1147,7 @@ class Guard {
     // After a key of theirs, the AI has to click the box again. That's fine as
     // long as they are still in that window and haven't moved the mouse either.
     const stayed = async () => {
-      if (!pressed) return this.stayed(step, seen, observation.at);
+      if (!pressed) return this.stayed(step, seen, observation);
       const now = await this.focused();
       if (!seen || !now || !sameWindow(seen, now)) return false;
       return this.pressed(this.placed.at);
@@ -1205,15 +1207,23 @@ class Guard {
   // Whether the person is still where they were when that picture was taken, as
   // far as the system says. They may click elsewhere in the same window while
   // Opensky clicks, but text could follow them into another chat.
-  async stayed(step, seen, since) {
+  async stayed(step, seen, { hands, app }) {
+    // An app that is busy can fail to name its window for that picture.
+    if (!seen)
+      return this.front()?.id === app && this.idle(hands, this.hands());
     const now = await this.focused();
-    if (!seen || !now) return this.untouched(since ?? -Infinity);
+    if (!now) return this.untouched(hands?.at ?? -Infinity);
     if (!sameWindow(seen, now)) return false;
     if (!keys(step)) return true;
     if (keyArea(seen, now) === false) return false;
-    if ([seen, now].some((at) => at.clicks == null || at.strokes == null))
-      return this.untouched(since ?? -Infinity);
-    return seen.clicks === now.clicks && seen.strokes === now.strokes;
+    return this.idle({ ...seen, at: hands?.at }, now);
+  }
+  // Whether nobody clicked or pressed a key from one count to the next. Where
+  // nobody counts, the system may still tell.
+  idle(from, to) {
+    if ([from, to].some((at) => at?.clicks == null || at.strokes == null))
+      return this.untouched(from?.at ?? -Infinity);
+    return from.clicks === to.clicks && from.strokes === to.strokes;
   }
   // Typing takes a while, and by clicking the person can choose another box, or
   // another chat in the same one. Call this before each part of the text. A page
@@ -1683,10 +1693,11 @@ class Guard {
       !this.strayed
         ? (later) => {
             if (opening && hand?.atApp?.() === false) return null;
-            if (scrolling || field) return unchanged(later) ? null : "certain";
-            // Their own click or key since then can be the reason too.
+            // Their own click or key since then can be the reason, even
+            // for text in the same field or a page that moved.
             const { clicks, strokes } = this.hands();
             if (clicks !== now.clicks || strokes !== now.strokes) return null;
+            if (scrolling || field) return unchanged(later) ? null : "certain";
             if (local && !unchanged(later)) return "here";
             if (this.patchMatches(earlier, later, { action: "wait" }))
               return null;
@@ -1733,7 +1744,8 @@ class Guard {
     this.cached = { frame, hands, at: captured };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
-    this.observation = { frame, map: null, focus: at, at: hands.at };
+    const app = this.front()?.id;
+    this.observation = { frame, map: null, focus: at, hands, app };
     // What was seen before this input no longer counts.
     this.sights.clear();
     if (at) this.sights.set(frame, Promise.resolve(at));

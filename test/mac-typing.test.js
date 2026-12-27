@@ -45,6 +45,8 @@ const type = (text) => {
 
 test("a failed modifier press releases held keys with their remaining flags", (t) => {
   const keys = [];
+  // mac-keys.test.js covers other keyboards.
+  t.mock.method(driver, "find", () => {});
   t.mock.method(driver, "key", (code, down, flags) => {
     keys.push([code, down, flags]);
     if (down && code === 58) throw Error("Cannot press Option");

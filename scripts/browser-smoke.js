@@ -1,6 +1,7 @@
 // Real, isolated Chromium. The HTTPS handler only serves this synthetic
 // fixture. It never reaches a site, desktop input driver or model.
 const assert = require("node:assert/strict");
+const { setTimeout: wait } = require("node:timers/promises");
 const { app, BrowserWindow, session } = require("electron");
 const { createBrowser } = require("../app/browser");
 const { waitForFixturePaint } = require("./browser-fixture");
@@ -45,6 +46,13 @@ const type = (name, text) => ({ action: "type", name, text });
 const select = (name, text) => ({ action: "select", name, text });
 const run = (step, approve, options) =>
   browser.perform(step, { check: () => {}, approve, ...options });
+async function until(read, value) {
+  for (let i = 0; i < 100; i++) {
+    if ((await read()) === value) return;
+    await wait(20);
+  }
+  assert.fail("The page didn't get there");
+}
 const timer = setTimeout(() => {
   console.error("Browser smoke timeout");
   app.exit(1);
@@ -146,6 +154,58 @@ async function test() {
   if (!hadFocus) assert(!win.isFocused());
   foreground.destroy();
   console.log("One dispatch per approval, exact text as data, no focus change");
+  // The mouse goes from the button to the question, and a cursor blinks nearby.
+  // Neither is another page. Something as small as a digit is.
+  await evalFixture(`(() => {
+    const box = go.getBoundingClientRect();
+    window.shown = [1, 9].map((width) => {
+      const mark = document.createElement("i");
+      mark.style = "position:fixed;background:black;height:14px;width:" + width +
+        "px;left:" + (box.right + 3) + "px;top:" + box.top + "px";
+      document.body.append(mark);
+      const change = mark.animate({ opacity: [0, 1] }, { duration: 9, fill: "both" });
+      change.pause();
+      return change;
+    });
+  })()`);
+  const button = await evalFixture(
+    "(({x, y, width, height}) => ({x: Math.round(x + width / 2), y: Math.round(y + height / 2)}))(go.getBoundingClientRect())",
+  );
+  const drawn = () =>
+    evalFixture(
+      "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))",
+    );
+  // A window that just appeared can miss the first move.
+  const move = async (to, hovers) => {
+    await until(() => {
+      wc.sendInputEvent({ type: "mouseMove", ...to });
+      return evalFixture("go.matches(':hover')");
+    }, hovers);
+    await drawn();
+  };
+  await move(button, true);
+  await run(click("Next"), async () => {
+    await move({ x: 2, y: 300 }, false);
+    return true;
+  });
+  assert.equal(await evalFixture("clicks"), 2);
+  await run(click("Next"), async () => {
+    await evalFixture("shown[0].currentTime = 9");
+    await drawn();
+    return true;
+  });
+  assert.equal(await evalFixture("clicks"), 3);
+  await assert.rejects(
+    run(click("Next"), async () => {
+      await evalFixture("shown[1].currentTime = 9");
+      await drawn();
+      return true;
+    }),
+    { code: "changed" },
+  );
+  assert.equal(await evalFixture("clicks"), 3);
+  await evalFixture("shown.forEach((change) => change.effect.target.remove())");
+  console.log("The mouse and a blinking cursor don't count as another page");
   for (const change of [
     "go.replaceWith(go.cloneNode(true))",
     "go.style.marginLeft='10px'",
@@ -202,7 +262,7 @@ async function test() {
   signal.abort();
   await assert.rejects(blocked, { code: "cancelled" });
   review.resolve(true);
-  assert.equal(await evalFixture("clicks"), 1);
+  assert.equal(await evalFixture("clicks"), 3);
   assert(!wc.debugger.isAttached());
   console.log(
     "Replacement, movement, redraw, duplication, takeover, navigation and Stop prevent dispatch",
@@ -218,6 +278,7 @@ async function test() {
   assert.equal(wc.getURL(), origin + "/next");
   await waitForFixturePaint(wc);
   await testControls(evalFixture, wc);
+  await testMoves(evalFixture, wc);
   await evalFixture(
     "sessionStorage.setItem('sample','yes');localStorage.setItem('sample','yes')",
   );
@@ -239,6 +300,63 @@ async function test() {
   console.log(
     "Only same-origin navigation, no popups, close cancels and drops site data",
   );
+}
+// What the action does to the address is no reason to ask for it again. The
+// site already got it.
+async function testMoves(page, wc) {
+  const to = (how) => `sessionStorage.acts = 1 + +sessionStorage.acts; ${how}`;
+  const push = to("history.pushState({}, '', '/pushed')");
+  const leave = to("location.href = '/left'");
+  for (const [html, step, ends = ["done"]] of [
+    [`<button onclick="${push}">Move</button>`, click("Move")],
+    [
+      `<button onclick="${to("history.replaceState({}, '', '/replaced')")}">Move</button>`,
+      click("Move"),
+    ],
+    [`<a href="#part" onclick="${to("")}">Move</a>`, click("Move")],
+    [`<input aria-label="City" oninput="${push}">`, type("City", "Seoul")],
+    [
+      `<select aria-label="City" onchange="${push}"><option>Lima</option><option>Seoul</option></select>`,
+      select("City", "Seoul"),
+    ],
+    [
+      `<label><input type="checkbox" onchange="${push}">Direct</label>`,
+      click("Direct"),
+    ],
+    // Nobody can look at the control once its page is gone.
+    [
+      `<button aria-expanded="false" onclick="${leave}">Move</button>`,
+      click("Move"),
+      ["unconfirmed"],
+    ],
+    [
+      `<select aria-label="City" onchange="${leave}"><option>Lima</option><option>Seoul</option></select>`,
+      select("City", "Seoul"),
+      ["done", "unconfirmed"],
+    ],
+    [
+      `<form action="/sent"><label><input type="checkbox" onchange="${to("this.form.submit()")}">Direct</label></form>`,
+      click("Direct"),
+      ["done", "unconfirmed"],
+    ],
+  ]) {
+    await page(`
+      history.replaceState({}, "", "/start");
+      sessionStorage.acts = 0;
+      document.body.innerHTML = ${JSON.stringify(html)};
+      undefined;
+    `);
+    const { href } = new URL("/start", origin);
+    const end = await run(step, () => true).then(
+      () => "done",
+      ({ code }) => code,
+    );
+    assert(ends.includes(end), `${end}: ${html}`);
+    await until(() => wc.getURL() !== href && !wc.isLoading(), true);
+    assert.equal(await page("sessionStorage.acts"), "1", html);
+    assert(!wc.debugger.isAttached());
+  }
+  console.log("A page that moves on by itself got the action once");
 }
 async function testControls(page, wc) {
   let reviews = 0;

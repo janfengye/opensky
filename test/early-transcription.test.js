@@ -718,12 +718,62 @@ test("loud typing holds up the work only until Whisper finds no words in it", as
   }
 });
 
+test("“no words” is never about a word that Whisper hasn’t read yet", async () => {
+  // A click of the mouse or half of the word, then the rest of “stop”.
+  for (const [noise, gap, word] of [
+    [4, 6, 20],
+    [12, 0, 4],
+  ]) {
+    const answers = [];
+    const { speech, events, input } = busySpeech((audio, signal) => {
+      const { promise, resolve, reject } = Promise.withResolvers();
+      signal.addEventListener("abort", () => reject(signal.reason));
+      answers.push(resolve);
+      return promise;
+    });
+    await input(noise, 20);
+    await input(gap);
+    assert.equal(answers.length, 1);
+    answers.pop()("");
+    await tick();
+    await input(word, 20);
+    assert.equal(speech.unclear, true);
+    // The next step waits until the whole word was read, also when that takes
+    // longer than the pause after it.
+    await input(1);
+    assert.equal(speech.unclear, true);
+    await input(65);
+    assert.equal(speech.unclear, true);
+    assert.deepEqual(events, []);
+    answers.at(-1)("Stop.");
+    await tick();
+    assert.deepEqual(events, ["start", "submit Stop."]);
+    assert.equal(speech.unclear, false);
+  }
+});
+
+test("a noise that goes on doesn’t hold up the work forever", async () => {
+  const { speech, events, input } = busySpeech(async () => "");
+  let held = 0;
+  // Thirty seconds of hammering.
+  for (let hit = 0; hit < 55; hit++) {
+    await input(15, 20);
+    held += speech.unclear;
+    await input(12);
+  }
+  assert.ok(held <= 3, String(held));
+  assert.deepEqual(events, []);
+});
+
 test("a sound that Whisper couldn’t check stops the work and says so", async () => {
   const { speech, events, input } = busySpeech(async () => {
     throw Error("Voice stopped unexpectedly. Try again.");
   });
   await input(20, 20);
-  await input(70);
+  // An answer that never came doesn’t say that there were no words.
+  await input(10);
+  assert.equal(speech.unclear, true);
+  await input(60);
   assert.deepEqual(events, [
     "start",
     "submit Voice stopped unexpectedly. Try again.",
@@ -808,15 +858,17 @@ test("a slow computer makes no previews and one early guess", async () => {
     );
     // Each answer updates the measurement, so keep it slow.
     Object.defineProperty(speech, "took", { get: () => 5000, set() {} });
+    // Half a sound says nothing, and the whole one would have to wait for it.
     await input(60, 20);
-    // During work one look decides if this is speech at all.
-    const decided = working ? 1 : 0;
-    assert.equal(calls, decided);
+    assert.equal(calls, 0);
+    assert.equal(speech.unclear, working);
     for (let pause = 0; pause < 3; pause++) {
       await input(8);
       await input(6, 20);
     }
-    assert.equal(calls, decided + 1);
+    // One look decides if this is speech at all.
+    assert.equal(calls, 1);
+    assert.equal(speech.unclear, false);
     assert.deepEqual(events, working ? [] : ["start"]);
   }
 });

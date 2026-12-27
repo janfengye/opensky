@@ -12,6 +12,7 @@ const {
   transcribe,
   usePackagedWhisper,
   expectLanguages,
+  canPreviewSpeech,
   WhisperUnavailable,
 } = require("../app/local-services");
 
@@ -51,6 +52,7 @@ function fixture(options = {}) {
     platform: "win32",
     arch: "x64",
     request: healthy,
+    prioritize() {},
     ...options,
     spawn,
   });
@@ -76,6 +78,42 @@ test("the packaged server is private to Opensky and starts once", async () => {
     new URL(await other.server.start()).pathname,
     new URL(a).pathname,
   );
+});
+
+// A program that keeps one processor busy makes the others wait for it.
+test("the packaged Whisper leaves one processor to everything else", async (t) => {
+  for (const [processors, threads] of [
+    [1, "1"],
+    [2, "1"],
+    [4, "3"],
+    [5, "4"],
+    [16, "4"],
+  ]) {
+    t.mock.method(os, "availableParallelism", () => processors);
+    const { server, launched } = fixture();
+    await server.start();
+    const { args } = launched[0];
+    assert.equal(args[args.indexOf("--threads") + 1], threads);
+  }
+});
+
+test("on Windows, speech goes before programs that use the whole processor", async () => {
+  const raised = [];
+  const prioritize = (...change) => raised.push(change);
+  const windows = fixture({ prioritize });
+  await windows.server.start();
+  assert.deepEqual(raised, [[1, os.constants.priority.PRIORITY_ABOVE_NORMAL]]);
+  // Other systems only let an administrator do that.
+  await fixture({ prioritize, platform: "darwin" }).server.start();
+  assert.equal(raised.length, 1);
+  // Speech still works on a PC that doesn't allow it.
+  const refused = fixture({
+    prioritize() {
+      throw Error("EACCES");
+    },
+  });
+  assert.match(await refused.server.start(), /^http:/);
+  assert.equal(refused.launched.length, 1);
 });
 
 test("a slow packaged Whisper skips previews and still runs the final command", async (t) => {
@@ -407,6 +445,39 @@ test("a slow warm-up helps the first short command without trimming a word", asy
   usePackagedWhisper(null);
   await speak(2, 90);
   assert.deepEqual(sizes, ["1024", "1112", null, null, null]);
+});
+
+test("a barely fast enough short window does not put a full preview ahead of the next command", async (t) => {
+  const { wave } = require("../app/speech");
+  const { server } = fixture();
+  t.after(() => {
+    server.close();
+    usePackagedWhisper(null);
+  });
+  usePackagedWhisper(server);
+  await server.start();
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const wav = wave(Buffer.alloc(32000), 16000);
+  const { signal } = new AbortController();
+  server.inferenceMs = 420;
+  for (const [ms, size, preview] of [
+    [290, "1024", false],
+    [190, "1024", true],
+    [310, null, false],
+  ]) {
+    await transcribe(
+      wav,
+      async (_, { body }) => {
+        assert.equal(body.get("audio_ctx"), size);
+        now += ms;
+        return ok({ text: "Scroll down." });
+      },
+      signal,
+      "en",
+    );
+    assert.equal(canPreviewSpeech(300), preview);
+  }
 });
 
 test("a timeout changes only the next request on the same server and never resends audio", async (t) => {

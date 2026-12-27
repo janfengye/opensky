@@ -887,6 +887,7 @@ function go(next) {
 }
 function openSettings(next = "main") {
   if (prefs?.wayland) return;
+  stopListening();
   closeSheet();
   positions.clear();
   page = "";

@@ -22,7 +22,12 @@ function session(initial = {}, env = {}, file) {
   ipcMain.handle = (name, fn) => (handlers[name] = fn);
   const mocks = {
     electron: {
-      app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+      app: {
+        commandLine: { appendSwitch() {} },
+        requestSingleInstanceLock: () => false,
+        quit() {},
+        on() {},
+      },
       ipcMain,
       globalShortcut: { unregister() {}, isRegistered: () => false },
       safeStorage: {

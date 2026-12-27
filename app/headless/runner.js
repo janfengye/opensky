@@ -46,8 +46,9 @@ function createRunner({
 }) {
   const mode = pointerMode(pointer, platform);
   const windows = platform === "win32";
+  const linux = platform === "linux";
   // These drivers click wherever the pointer is, not at the point passed in.
-  const exactClick = windows || platform === "linux";
+  const exactClick = windows || linux;
   let busy = false;
 
   // Same policy as alignWindowsPointer, without Electron's DIP conversion:
@@ -65,10 +66,20 @@ function createRunner({
     throw Error("Paused · The pointer moved off target");
   }
 
-  async function execute(steps, signal, verify = async () => {}, geometry) {
+  async function execute(steps, signal, verify, geometry) {
     let step, keyTarget;
     const cancelled = () => {
       if (signal?.aborted) throw Error("Cancelled");
+    };
+    // A built-in command isn't bound to what was on the screen. On Linux its
+    // keys go to whichever window has the keyboard, so ask before each one.
+    const builtin = !verify;
+    verify ??= async ({ action }) => {
+      if (!linux || (action !== "press" && action !== "type")) return;
+      const target = await driver.keyboardTarget?.(signal);
+      if (target === undefined) return;
+      if (!target || target !== (keyTarget ??= target))
+        throw Error("Paused · The target changed. Ask again.");
     };
     // A cancel can land during any await, so check right before every input.
     // verify() can take a while, so look at the pointer again after it.
@@ -118,8 +129,10 @@ function createRunner({
       cancelled();
       // verify() enforces the original approval. Also pin the foreground
       // window across the waits in send(), including the last cursor read.
-      if (windows && (a === "press" || a === "type"))
-        keyTarget = driver.active();
+      if (a === "press" || a === "type") {
+        keyTarget = windows ? driver.active() : undefined;
+        if (builtin) await verify(s, a);
+      }
       const pointerInput = a.includes("click") || a === "scroll";
       let observed;
       if (!marks.includes(a) && a !== "open") observed = await check();
@@ -177,7 +190,7 @@ function createRunner({
         await check();
         await send("scroll", s.dy);
       }
-      if (a === "press") await send("press", s.text, signal);
+      if (a === "press") await send("press", s.text, signal, keyTarget);
       // Paced like the app, stopping once the foreground window changes. Each
       // character still goes through send(), so cancel and verify apply.
       if (a === "type" && windows)
@@ -191,7 +204,6 @@ function createRunner({
       else if (a === "type") {
         // One code point per helper on Linux, so focus, takeover and cancel
         // are checked before each one, and a cancel stops the running helper.
-        const linux = platform === "linux";
         // A Mac gets the same key events as in the app, in parts of at most 60
         // characters. A line break never goes out alone.
         const chunks = linux
@@ -201,9 +213,11 @@ function createRunner({
             : s.text.match(/.{1,60}/gsu);
         for (const chunk of chunks) {
           await check();
-          await send("type", chunk, signal);
+          await send("type", chunk, signal, keyTarget, () => verify(s, a));
           await pause(12);
         }
+        // The last key can have gone to another window too.
+        if (linux) await verify(s, a);
       }
       await pause(slow ? 250 : 55);
     }

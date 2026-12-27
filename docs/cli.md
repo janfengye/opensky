@@ -98,6 +98,8 @@ Typing and key presses from the model are bound to the focused window even when 
 
 The focused window can be read on X11 (`xdotool getactivewindow`) and Hyprland (`hyprctl activewindow`). On macOS and Windows it can't be read yet, so any batch from the model that types or presses keys is rejected there and nothing is sent. Batches that only click still work, and so do built-in commands such as `press escape`. Windows has no `/dev/tty`, so batches that need approval never run there, as described above.
 
+The built-in `type` and `press` commands go to the window that has the keyboard when they start. If another window gets it while the CLI types, the CLI stops and reports `The target changed`. That works on Windows, X11 and Hyprland. On X11, the one character that’s being sent at that moment can still arrive in the other window. On macOS the CLI can’t check this yet.
+
 ## Output
 
 The final answer goes to stdout. Progress, actions and errors go to stderr, so `answer=$(opensky-cli "…")` captures only the answer.

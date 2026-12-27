@@ -108,6 +108,7 @@ function fixture(t, { numbers = true } = {}) {
     },
     AXUIElementCopyAttributeValue(el, key, out) {
       state.onFocus?.();
+      if (el === desktop && state.silent) return -25204;
       return put(out, el[key]);
     },
     AXUIElementCopyMultipleAttributeValues(el, keys, _, out) {
@@ -337,10 +338,12 @@ test(
   async (t) => {
     const waiting = Promise.withResolvers();
     const retry = Promise.withResolvers();
-    const { ax, access, jobs } = screenOf(t, (ms) => {
-      assert.equal(ms, 40);
-      waiting.resolve();
-      return retry.promise;
+    const { ax, access, jobs } = screenOf(t, {
+      delay(ms) {
+        assert.equal(ms, 40);
+        waiting.resolve();
+        return retry.promise;
+      },
     });
     t.after(() => retry.resolve());
     const { window, controls } = await access.run("snapshot");
@@ -676,12 +679,53 @@ test("macOS never guesses which control gets the keys", (t) => {
   assert.equal(ax.focus(), null);
 });
 
+// macOS can't say which app has the keyboard if it's Google Chrome or made with
+// Electron, such as Slack or VS Code, and at first not for Safari. The app can.
+test("an app that macOS doesn't name is asked itself, if it's the one in front", (t) => {
+  const ax = fixture(t);
+  ax.app.AXFocusedUIElement = ax.add({ AXRole: "AXTextArea" });
+  const { focus, snapshot } = ax;
+  const known = focus();
+  const { pid: front } = ax.app;
+  ax.silent = true;
+  for (const options of [undefined, { front: null }, { front: 0 }]) {
+    assert.equal(focus(options), null);
+    assert.equal(snapshot(options), null);
+  }
+  assert.deepEqual(focus({ front }), known);
+  // Also where every match of a name counts.
+  assert.equal(snapshot({ front, named: true }).controls.length, 1);
+  const { window, controls } = snapshot({ front });
+  assert.deepEqual(
+    controls.map((c) => c.name),
+    ["Save"],
+  );
+  const request = { window, control: controls[0], front };
+  assert.equal(ax.matches(request), true);
+  // Neither Opensky's own windows nor another app.
+  for (const other of [process.pid, front + 1])
+    assert.equal(focus({ front: other }), null);
+  assert.deepEqual(focus({ front }), known);
+  // Somebody went on to another app since then.
+  ax.app.AXFrontmost = false;
+  assert.equal(focus({ front }), null);
+  assert.equal(ax.press(request), false);
+  assert.deepEqual(ax.performed, []);
+  ax.app.AXFrontmost = true;
+  assert.equal(ax.press(request), true);
+  // What macOS says counts more, such as for a panel over that app.
+  ax.silent = false;
+  ax.desktop.AXFocusedApplication = { ...ax.app, AXFrontmost: false };
+  assert.equal(focus({ front }), null);
+});
+
 // The real lifecycle of the worker, without starting one.
-function loadAccess(Worker, ownersAt, delay) {
+function loadAccess(Worker, ownersAt, { delay, front = () => null } = {}) {
   const load = (name) => {
     if (name === "node:worker_threads") return { Worker };
     if (name === "node:timers/promises")
       return { setTimeout: delay ?? require(name).setTimeout };
+    if (name === "./front") return { frontApp: front };
     assert.equal(name, "./window-mac");
     return { ownersAt };
   };
@@ -696,7 +740,7 @@ function loadAccess(Worker, ownersAt, delay) {
 }
 // Everything a Mac shows, front to back. The worker is the real one, with a
 // synthetic app behind it.
-function screenOf(t, delay) {
+function screenOf(t, options) {
   const ax = fixture(t);
   const jobs = [];
   class Worker extends EventEmitter {
@@ -724,12 +768,30 @@ function screenOf(t, delay) {
           )?.pid ?? null,
       );
     },
-    delay,
+    options,
   );
   t.after(() => access.close());
   return { ax, access, jobs, windows };
 }
 const names = (snapshot) => snapshot.controls.map((c) => c.name);
+
+test("Opensky tells its Mac worker which app is in front", async (t) => {
+  let app;
+  const { ax, access } = screenOf(t, { front: () => app });
+  ax.silent = true;
+  assert.equal(await access.run("snapshot"), null);
+  assert.equal(await access.focus(), null);
+  app = { id: "chat", pid: ax.app.pid };
+  assert.equal((await access.focus()).frame.x, -800);
+  const { window, controls } = await access.run("snapshot");
+  const target = { window, control: controls[0] };
+  assert.equal(await access.run("matches", target), true);
+  // The person went to another app, and macOS knows it before that app does.
+  app = { id: "mail", pid: ax.app.pid + 1 };
+  assert.equal(await access.run("press", target), false);
+  app = { id: "chat", pid: ax.app.pid };
+  assert.equal(await access.run("press", target), true);
+});
 
 test("a window that appears over a Mac button during a scan leaves only that button out", async (t) => {
   const { ax, access, jobs, windows } = screenOf(t);

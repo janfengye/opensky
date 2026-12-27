@@ -2,6 +2,7 @@ const childProcess = require("node:child_process");
 const { randomBytes } = require("node:crypto");
 const { existsSync } = require("node:fs");
 const { createServer } = require("node:net");
+const os = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { wave } = require("./speech");
@@ -24,6 +25,10 @@ const files = (platform, arch) => [
   "LICENSE",
 ];
 const illegalInstruction = 0xc000001d;
+// The threads wait for each other many times a second. If another program has
+// one of their processors, they all wait, so one processor stays free. On a PC
+// with four, one busy program made “Scroll down” take 9 seconds, not 1.3.
+const threads = () => Math.min(4, Math.max(1, os.availableParallelism() - 1));
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -46,13 +51,15 @@ class PackagedServer {
       arch = process.arch,
       list = programs(platform, arch),
       spawn = childProcess.spawn,
+      prioritize = os.setPriority,
       request = fetch,
       timeout = 60000,
       // Windows on ARM is running the x64 app.
       translated = false,
     } = {},
   ) {
-    Object.assign(this, { dir, platform, arch, spawn, request, timeout });
+    Object.assign(this, { dir, platform, arch, spawn, prioritize });
+    Object.assign(this, { request, timeout });
     // It would run these programs too, but several times slower than its own.
     const own = forArm(list[0]);
     this.programs =
@@ -62,6 +69,7 @@ class PackagedServer {
   folder() {
     return this.dir;
   }
+  started() {}
   // Resolves to the address of a server that has already proved it works.
   start() {
     if (this.closed) return Promise.reject(Error("Opensky is closing."));
@@ -98,6 +106,7 @@ class PackagedServer {
       stdio: ["pipe", "ignore", "ignore"],
     });
     this.child = child;
+    this.started(child);
     const controller = new AbortController();
     const exited = new Promise((_, reject) => {
       const end = (error) => {
@@ -171,8 +180,19 @@ class WhisperServer extends PackagedServer {
     // characters outside the Windows code page, like some account names.
     return [
       ["--host", "127.0.0.1", "--port", String(port)],
+      ["--threads", String(threads())],
       ["--request-path", path, "--model", model],
     ].flat();
+  }
+  // It only works while someone waits for their words. Windows would make it
+  // take turns with programs that keep every processor busy.
+  started(child) {
+    if (this.platform !== "win32") return;
+    try {
+      this.prioritize(child.pid, os.constants.priority.PRIORITY_ABOVE_NORMAL);
+    } catch {
+      // It’s only slower.
+    }
   }
   async warm(url, options) {
     // Transcribe silence once. This loads the graphics code on a Mac and finds

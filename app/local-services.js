@@ -241,6 +241,7 @@ const parts = (audio) =>
   audio.length > 44
     ? Math.ceil((audio.length - 44) / (audio.readUInt32LE(28) * 30)) || 1
     : 1;
+const fullWindow = 1500; // 30 seconds at 20 ms per position.
 // Whisper normally encodes up to 30 seconds, even for a short command.
 // Keep the whole clip plus at least 512 positions of padding on slower
 // machines. Only shorten the bundled server's window for our mono PCM16.
@@ -260,7 +261,7 @@ function speechWindow(audio) {
     return;
   // One position per 20 ms at 16 kHz.
   const positions = Math.max(1024, Math.ceil((audio.length - 44) / 640) + 512);
-  if (positions < 1500) return String(positions);
+  if (positions < fullWindow) return positions;
 }
 // The languages this computer is set to, as Whisper names them.
 let own = [];
@@ -375,7 +376,12 @@ async function transcribe(wav, request, signal, language, tr) {
         : (await read(spoken ?? "auto", false)).text;
     if (text && spoken) server.spoken = spoken;
   } else ({ text } = await read(token, false));
-  if (server) server.inferenceMs = performance.now() - started;
+  if (server) {
+    // Estimate the cost of the next full window. Otherwise a 290 ms read
+    // with less padding can queue a much slower preview ahead of the command.
+    const elapsed = performance.now() - started;
+    server.inferenceMs = window ? (elapsed * fullWindow) / window : elapsed;
+  }
   return text;
 }
 module.exports = {

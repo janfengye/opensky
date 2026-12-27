@@ -38,6 +38,10 @@ const {
 // browser and GPU process start on X11, with the original environment intact.
 if (needsX11Relaunch(process.env, process.argv, process.platform))
   return relaunchX11(app);
+// Chromium gives a window that isn't shown yet only the time that other apps
+// leave over. With every core busy, a question would never get to appear, and
+// not answering means no.
+app.commandLine.appendSwitch("disable-renderer-backgrounding");
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -1001,7 +1005,12 @@ handle("openLink", (address) => {
     throw Error("Opensky only opens secure web addresses.");
   return shell.openExternal(url.href);
 });
-handle("openSetup", (step) => setup.open(step));
+// Setup is a window of its own to read and type in. Don't listen meanwhile.
+function openSetup(step) {
+  if (voice || busy) stop();
+  return setup.open(step);
+}
+handle("openSetup", openSetup);
 // Setup reports where it is. Once somebody reaches the practice, Opensky is
 // ready to use, so closing the window there doesn't start it over next time.
 const onboard = (next) => ({
@@ -1328,6 +1337,8 @@ setupHandler("testAccess", async (event) => {
   if (!fromBar(event) || !canCheck())
     throw Error("Stop the current task and check again.");
   const { signal } = guard;
+  // Without a chosen screen, any of them will do. Take the one with the pointer.
+  if (multiple() && workScreen.automatic) workOn(pointerDisplay());
   checkingComputer = true;
   let portalMonitor, portalPointer;
   try {
@@ -3301,7 +3312,6 @@ function connect() {
         stop();
         return tr("Stopped");
       }
-      if (request?.readOnly) return undefined;
       if (learningCommand(text)) {
         request = null;
         return tr("Type workflow learning commands in the bar.");
@@ -3402,6 +3412,10 @@ function connect() {
       if (live === client) live = null;
     },
     status: (text) => {
+      // Somebody says something new in a live conversation. There are no words
+      // to keep, and what was typed before must not stand in for them.
+      if (request && hearsDirectly() && (text === "Listening…" || !busy))
+        request = undefined;
       if (text === "Listening…") {
         // New speech interrupts the previous task before it can finish and
         // return the bar. Restore it without taking the keyboard back.
@@ -3594,9 +3608,10 @@ async function startListening(requested, automatic) {
       });
       return;
     }
+    // A newer request may be running by now.
+    if (requested !== epoch) return;
     busy = false;
   }
-  if (requested !== epoch) return;
   const target = origin();
   holding = automatic && !linux && !hearsDirectly() && bar.isFocused();
   const version = barFocusVersion;
@@ -3992,7 +4007,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
       setup.focusCoach(act === "practice:last");
     return;
   }
-  if (act.startsWith("setup:")) return setup.open(act.slice(6));
+  if (act.startsWith("setup:")) return openSetup(act.slice(6));
   if (act === "listen") return ui("listen");
   if (act !== "retry" && act !== "carry") return;
   // A stale retry for a local lesson must not reopen the microphone.

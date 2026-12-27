@@ -1,6 +1,7 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
 const { execFile, spawn } = require("node:child_process");
 const { homedir } = require("node:os");
+const { join } = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { waylandCommands, scrollSteps } = require("./wayland");
@@ -84,45 +85,97 @@ function chord(value) {
     throw Error("Unsupported shortcut");
   return { mods: parts.map((k) => modifiers[k]), key: symbols[key] || key };
 }
+// An app from Flatpak starts by its ID, from a folder that usually isn't on the
+// PATH. One is for everybody on this computer, the other for this person.
+const flatpak = (id) => ({ id });
+const flatpakFolders = ({
+  FLATPAK_SYSTEM_DIR: system = "/var/lib/flatpak",
+  XDG_DATA_HOME: data = join(homedir(), ".local/share"),
+  FLATPAK_USER_DIR: user = join(data, "flatpak"),
+}) => [system, user];
+// An app can have several names, in this order. Its package decides which one.
+const textEditors = [
+  ["gnome-text-editor"],
+  ["gedit"],
+  ["xed"],
+  ["mousepad"],
+  ["pluma"],
+  ["kwrite"],
+  ["kate"],
+  flatpak("org.gnome.TextEditor"),
+  flatpak("org.kde.kwrite"),
+];
 const apps = {
-  files: ["xdg-open", homedir()],
-  browser: ["xdg-open", "https://www.google.com"],
-  mail: ["xdg-email"],
-  calculator: ["gnome-calculator"],
-  calendar: ["gnome-calendar"],
-  notes: ["obsidian"],
-  // Alternatives for the same app, in order. Its package decides the name.
+  files: [["xdg-open", homedir()]],
+  browser: [["xdg-open", "https://www.google.com"]],
+  mail: [["xdg-email"]],
+  calculator: [
+    ["gnome-calculator"],
+    ["mate-calc"],
+    ["galculator"],
+    ["kcalc"],
+    flatpak("org.gnome.Calculator"),
+    flatpak("org.kde.kcalc"),
+  ],
+  calendar: [["gnome-calendar"], ["korganizer"], flatpak("org.gnome.Calendar")],
+  notes: [["obsidian"], flatpak("md.obsidian.Obsidian")],
   chrome: [
     ["google-chrome-stable"],
     ["google-chrome"],
+    flatpak("com.google.Chrome"),
     ["chromium-browser"],
     ["chromium"],
+    flatpak("org.chromium.Chromium"),
   ],
-  music: ["spotify"],
-  spotify: ["spotify"],
-  slack: ["slack"],
-  discord: ["discord"],
-  camera: ["snapshot"],
-  settings: ["omarchy-menu"],
-  textedit: ["gnome-text-editor"],
-  notepad: ["gnome-text-editor"],
+  music: [["spotify"], flatpak("com.spotify.Client")],
+  spotify: [["spotify"], flatpak("com.spotify.Client")],
+  slack: [["slack"], flatpak("com.slack.Slack")],
+  discord: [["discord"], flatpak("com.discordapp.Discord")],
+  camera: [["snapshot"], ["cheese"], ["kamoso"], flatpak("org.gnome.Snapshot")],
+  settings: [["omarchy-menu"]],
+  textedit: textEditors,
+  notepad: textEditors,
 };
-const gnomeApps = { ...apps, settings: ["gnome-control-center"] };
-const desktopSettings = {
-  KDE: "systemsettings",
-  "X-Cinnamon": "cinnamon-settings",
-  XFCE: "xfce4-settings-manager",
-  MATE: "mate-control-center",
+const gnomeApps = { ...apps, settings: [["gnome-control-center"]] };
+// What a desktop comes with goes before the same kind of app from another one.
+const desktops = {
+  KDE: {
+    settings: "systemsettings",
+    calculator: "kcalc",
+    calendar: "korganizer",
+    camera: "kamoso",
+    textedit: "kwrite",
+    notepad: "kwrite",
+  },
+  "X-Cinnamon": {
+    settings: "cinnamon-settings",
+    textedit: "xed",
+    notepad: "xed",
+  },
+  XFCE: {
+    settings: "xfce4-settings-manager",
+    textedit: "mousepad",
+    notepad: "mousepad",
+  },
+  MATE: {
+    settings: "mate-control-center",
+    calculator: "mate-calc",
+    textedit: "pluma",
+    notepad: "pluma",
+  },
 };
 // omarchy-menu only exists on Omarchy. Other desktops have their own settings.
 function desktopApps(env) {
   if (env.HYPRLAND_INSTANCE_SIGNATURE) return apps;
   const desktop = (env.XDG_CURRENT_DESKTOP || "")
     .split(":")
-    .find((name) => Object.hasOwn(desktopSettings, name));
-  return desktop
-    ? { ...apps, settings: [desktopSettings[desktop]] }
-    : gnomeApps;
+    .find((name) => Object.hasOwn(desktops, name));
+  if (!desktop) return gnomeApps;
+  const list = { ...apps };
+  for (const [name, own] of Object.entries(desktops[desktop]))
+    // The settings of another desktop don't change this one.
+    list[name] = name === "settings" ? [[own]] : [[own], ...apps[name]];
+  return list;
 }
 function start([bin, ...args]) {
   return new Promise((resolve, reject) => {
@@ -138,18 +191,25 @@ function start([bin, ...args]) {
 }
 async function launch(name, list = apps) {
   if (!Object.hasOwn(list, name)) throw Error("Unknown Linux application");
-  const command = list[name];
-  const choices = Array.isArray(command[0]) ? command : [command];
-  for (const [i, choice] of choices.entries()) {
+  const choices = list[name].flatMap((choice) =>
+    choice.id
+      ? flatpakFolders(process.env).map((dir) => [
+          join(dir, "exports/bin", choice.id),
+        ])
+      : [choice],
+  );
+  let missing;
+  for (const choice of choices)
     try {
       return await start(choice);
     } catch (error) {
       // Only a missing program leads to the next name. Never start a second
       // one after a program that exists has failed.
-      if (error.cause?.code !== "ENOENT" || i === choices.length - 1)
-        throw error;
+      if (error.cause?.code !== "ENOENT") throw error;
+      missing ??= error;
     }
-  }
+  // Name the one that people here know.
+  throw missing;
 }
 // Hyprland gives every new window the keyboard, fades windows out and lets the
 // mouse pick the one that gets the keys. The bar comes back during a request,

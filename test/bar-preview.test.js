@@ -142,6 +142,15 @@ function loadBar(options = {}) {
   };
   const source = fs.readFileSync(path.join(__dirname, "../app/bar.js"), "utf8");
   vm.runInNewContext(source, sandbox, { filename: "bar.js" });
+  if (options.settings) {
+    sandbox.window = new EventTarget();
+    sandbox.document.addEventListener = () => {};
+    get("bar").addEventListener = () => {};
+    const file = path.join(__dirname, "../app/settings.js");
+    vm.runInContext(fs.readFileSync(file, "utf8"), sandbox);
+    // Drawing a page needs everything in it. Opening one is enough here.
+    vm.runInContext("go = (next) => (page = next)", sandbox);
+  }
   if (options.platform) {
     sandbox.platform = options.platform;
     vm.runInContext("prefs = { platform }", sandbox);
@@ -1154,6 +1163,60 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.deepEqual(sent, []);
   await ui("reset");
   assert.equal(stopped, 1);
+});
+
+test("opening Settings ends the microphone and screen sharing", async (t) => {
+  const track = { stop: t.mock.fn() };
+  const screen = { stop: t.mock.fn() };
+  const { sent, ui, get, submit } = loadBar({
+    settings: true,
+    invoke: async (name) =>
+      name === "voice" ? { rate: 24000, capture: true } : new Promise(() => {}),
+    getUserMedia: async () => ({
+      getAudioTracks: () => [track],
+      getTracks: () => [track],
+    }),
+    getDisplayMedia: async () => ({
+      getVideoTracks: () => [screen],
+      getTracks: () => [screen],
+    }),
+  });
+  t.after(() => ui("reset"));
+  // Without a microphone in use, there's nothing to stop.
+  get("gear").onclick();
+  assert.equal(get("settings").hidden, false);
+  assert.deepEqual(sent, []);
+  get("settings").hidden = true;
+  await submit();
+  await ui("end", { kind: "missed", text: "Didn’t catch that" });
+  assert.equal(get("gear").hidden, false);
+  get("gear").onclick();
+  assert.equal(get("settings").hidden, false);
+  assert.deepEqual(sent, [["stop"]]);
+  assert.equal(track.stop.mock.callCount(), 1);
+  assert.equal(screen.stop.mock.callCount(), 1);
+});
+
+test("opening Settings while voice connects never opens the microphone", async () => {
+  const connecting = Promise.withResolvers();
+  let microphones = 0;
+  const { sent, get, submit } = loadBar({
+    settings: true,
+    invoke: (name) =>
+      name === "voice" ? connecting.promise : new Promise(() => {}),
+    getUserMedia: async () => {
+      microphones++;
+      throw Error("Opened behind Settings");
+    },
+  });
+  const start = submit();
+  get("gear").onclick();
+  connecting.resolve({ rate: 24000, capture: true });
+  await start;
+  assert.equal(microphones, 0);
+  assert.equal(get("settings").hidden, false);
+  assert.equal(get("wave").hidden, true);
+  assert.deepEqual(sent, [["stop"]]);
 });
 
 test("Carry on with no transcript resumes the same live microphone", async (t) => {

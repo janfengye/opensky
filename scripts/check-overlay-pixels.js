@@ -11,8 +11,11 @@ async function checkOverlayPixels(page) {
     scale: 1,
   });
   try {
+    // Some graphics cards make 1.5000000596046448 of the ratio.
     assert.deepEqual(
-      await run("[innerWidth, innerHeight, devicePixelRatio]"),
+      await run(
+        "[innerWidth, innerHeight, Math.round(devicePixelRatio * 1e6) / 1e6]",
+      ),
       [1707, 960, 1.5],
     );
     for (const [x, y, px, py] of [

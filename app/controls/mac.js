@@ -180,7 +180,7 @@ function createAdapter(lib) {
   function run(
     target,
     press,
-    { signal, at: anchor, owner: above, named = false } = {},
+    { signal, at: anchor, owner: above, front, named = false } = {},
   ) {
     const asking = target === "focus";
     const reading = target === null;
@@ -236,6 +236,16 @@ function createAdapter(lib) {
       check();
       if (!trusted()) return fail;
       const desktop = own(system());
+      // macOS can't name Google Chrome or an app made with Electron, such as Slack
+      // or VS Code, and at first not Safari. The app in front answers for itself.
+      function keyboardApp() {
+        if (!(front > 0))
+          return copy(attribute, desktop, key("AXFocusedApplication"));
+        check();
+        const out = [null];
+        const code = attribute(desktop, key("AXFocusedApplication"), out);
+        return own(code ? application(front) : out[0]);
+      }
       // Never ask the system-wide element what is at a point. If one of our own
       // windows is there, even for a moment, it calls AppKit on this worker.
       // With a screen reader, or another app that reads Opensky's windows, that
@@ -252,13 +262,13 @@ function createAdapter(lib) {
           const point = copy(hit, app, anchor.x, anchor.y);
           if (!point || timeout(point, 0.04)) return null;
           background = copy(attribute, point, key("AXWindow")) || point;
-        } else app = copy(attribute, desktop, key("AXFocusedApplication"));
+        } else app = keyboardApp();
         const owner = pid(app);
         // Setting a timeout on the system-wide object changes the entire
         // process. Limit individual application/element calls instead.
         if (owner <= 0 || owner === process.pid || timeout(app, 0.04))
           return null;
-        const [front, hidden, focused] = read(
+        const [frontmost, hidden, focused] = read(
           app,
           "AXFrontmost",
           "AXHidden",
@@ -266,7 +276,7 @@ function createAdapter(lib) {
         );
         const win = background || focused;
         if (
-          flag(front) !== !anchor ||
+          flag(frontmost) !== !anchor ||
           flag(hidden) !== false ||
           pid(win) !== owner ||
           timeout(win, 0.04)

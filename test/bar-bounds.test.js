@@ -211,6 +211,28 @@ test("the bar opens on the display in use until somebody drags it", () => {
   assert.equal(layout.open(other, layout.last), null);
 });
 
+// Measured on X11 at 125%, 150%, 175% and 225%: Electron can put a window one
+// unit further left and up than it was told to.
+test("the bar neither creeps nor counts as dragged when X11 rounds its place", () => {
+  const bar = new BarBounds();
+  const screen = { getDisplayMatching: () => primary };
+  const start = bar.place(primary.workArea, null);
+  const rounded = ({ x, y, width, height }) => ({
+    x: x - 1,
+    y: y - 1,
+    width: width + 1,
+    height: height + 1,
+  });
+  let now = start;
+  for (let i = 0; i < 20; i++) {
+    const wide = bar.fit(screen, rounded(now), { width: 372, height: 42 });
+    now = bar.fit(screen, rounded(wide), compact);
+  }
+  assert.deepEqual(now, start);
+  const there = bar.open(secondary.workArea, rounded(now));
+  assert.deepEqual(there, { x: -840, y: 37, ...compact });
+});
+
 // Measured on X11: the corner for up to 76 ms, in a quarter of the times on a
 // busy computer. The bar moved 66 pixels aside and stopped changing screens.
 test("a wrong place right after the bar appears isn’t a drag", () => {

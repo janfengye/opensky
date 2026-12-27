@@ -482,6 +482,61 @@ test("Windows rechecks keyboard focus after the final asynchronous verification"
   }
 });
 
+test("Linux keys stop as soon as another window has the keyboard", async () => {
+  const text = "private note";
+  for (const [keys, step] of [
+    [3, { action: "type", text }],
+    // During the last key, so even a single character isn't reported as done.
+    [text.length, { action: "type", text }],
+    [1, { action: "type", text: "a" }],
+    // While Opensky looks at the pointer before the first key.
+    [0, { action: "type", text }],
+    [0, { action: "press", text: "enter" }],
+  ]) {
+    const d = desk();
+    let window = "one";
+    const sent = [];
+    d.driver.keyboardTarget = async () => window;
+    d.driver.type = d.driver.press = async (value) => {
+      sent.push([window, value]);
+      if (sent.length === keys) window = "two";
+    };
+    if (!keys)
+      d.state.drift = (point, reads) => {
+        if (reads > 1) window = "two";
+        return point;
+      };
+    await assert.rejects(runner(d).act([step]), /target changed/);
+    assert.equal(sent.length, keys);
+    assert(sent.every(([to]) => to === "one"));
+  }
+  // The driver looks once more itself, after it had to wait for a new key.
+  const d = desk();
+  const windows = ["one", "one"];
+  d.driver.keyboardTarget = async () => windows.shift() ?? "two";
+  d.driver.type = async (value, signal, expected, check) => {
+    assert.equal(expected, "one");
+    await check();
+    assert.fail("typed after the check");
+  };
+  await assert.rejects(
+    runner(d).act([{ action: "type", text }]),
+    /target changed/,
+  );
+});
+
+test("Linux sends no key if the window with the keyboard can't be read", async () => {
+  for (const step of [
+    { action: "type", text: "hello" },
+    { action: "press", text: "enter" },
+  ]) {
+    const d = desk();
+    d.driver.keyboardTarget = async () => null;
+    await assert.rejects(runner(d).act([step]), /target changed/);
+    assert.deepEqual(d.log, []);
+  }
+});
+
 test("Windows opens allowlisted apps with the app's launcher", async () => {
   const opened = [];
   const open = createOpen({

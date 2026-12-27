@@ -80,11 +80,18 @@ const briefBlocks = 15;
 // A computer that needs this many milliseconds for a clip has none to spare for
 // guesses that the next word throws away.
 const slow = 600;
+// Longer than a loud key. A sound like this needs an answer of its own, because
+// “no words” was only about what had been read by then: the noise before “stop”,
+// or the first half of it.
+const wordBlocks = 8;
+// After this many answers without words, it's a noise that goes on.
+const noiseAnswers = 3;
 // What belongs to the clip being spoken now.
 const clipState = [
   ...["parts", "active", "loud", "quiet", "attempts", "partialBlocks", "sound"],
   ...["limit", "overflow"],
-  ...["pending", "partialRequest", "held", "wordless", "late", "skipPreviews"],
+  ...["pending", "partialRequest", "held", "late", "skipPreviews"],
+  ...["blocks", "steady", "checked", "noises"],
 ];
 class Speech {
   // `working` says whether an earlier request is still under way.
@@ -146,11 +153,12 @@ class Speech {
       return;
     const controller = new AbortController();
     const request = { controller };
+    const { blocks } = this;
     this.partialRequest = request;
     this.read(controller.signal)
       .then((text) => {
         if (this.partialRequest !== request) return;
-        this.heard(text);
+        this.heard(text, blocks);
         if (text) this.onPartial(text);
       })
       .catch(() => {})
@@ -188,6 +196,7 @@ class Speech {
   hear(last) {
     const controller = new AbortController();
     const pending = { controller, last };
+    const { blocks } = this;
     this.pending = pending;
     pending.result = this.read(controller.signal)
       .then(
@@ -197,7 +206,7 @@ class Speech {
       .then(() => {
         pending.settled = true;
         if (this.pending === pending) {
-          this.heard(pending.text);
+          if (!pending.error) this.heard(pending.text, blocks);
           this.decide();
         }
         const clip = this.late.find((late) => late.pending === pending);
@@ -213,10 +222,21 @@ class Speech {
   get undecided() {
     return this.held && !this.wordless;
   }
-  heard(text) {
+  // No words in it so far, and nothing since then that could be one.
+  get wordless() {
+    return (
+      this.noises >= noiseAnswers ||
+      (this.noises > 0 && this.steady < this.checked)
+    );
+  }
+  // `blocks` is how much of the clip was read.
+  heard(text, blocks) {
     if (!this.held) return;
-    this.wordless = !text;
-    if (!text) return;
+    if (!text) {
+      if (this.undecided) this.noises++;
+      this.checked = Math.max(this.checked, blocks);
+      return;
+    }
     this.held = false;
     this.interject();
   }
@@ -283,7 +303,10 @@ class Speech {
   clear() {
     this.discardTranscript();
     this.discardPartial();
-    this.held = this.wordless = false;
+    this.held = false;
+    // How long this clip is, where its last long sound was, how much of it was
+    // read without finding words, and how often.
+    this.blocks = this.steady = this.checked = this.noises = 0;
     this.partialBlocks = 0;
     this.sound = 0;
     this.skipPreviews = false;
@@ -325,6 +348,7 @@ class Speech {
         if (!this.held) this.start();
         this.parts = prefix;
         this.active = true;
+        this.blocks = onsetBlocks;
         this.partialBlocks = 0;
         this.sound = onsetBlocks;
         this.limit = this.room.limit;
@@ -332,6 +356,8 @@ class Speech {
     } else {
       if (this.room.limit > 2 * this.limit) this.settle();
       this.loud = loud ? this.loud + 1 : 0;
+      this.blocks++;
+      if (this.loud >= wordBlocks) this.steady = this.blocks;
       if (loud) this.sound++;
       const limit = this.recognize ? thinkingBlocks : this.pauseBlocks;
       // Ignore brief noises in the middle of a pause. Near the end there
@@ -349,7 +375,10 @@ class Speech {
         this.partialBlocks++;
         // Find out sooner whether to stop the work under way.
         const enough = this.undecided && this.quick ? 8 : previewBlocks;
-        if (this.partialBlocks >= enough) {
+        // Half a word often reads as none. A slow computer has no time for
+        // that, and hears the whole sound sooner if it waits for its end.
+        const cut = this.loud >= wordBlocks && this.took > slow;
+        if (this.partialBlocks >= enough && !cut) {
           this.partialBlocks = 0;
           this.startPartial();
         }
@@ -361,8 +390,8 @@ class Speech {
       if (
         this.recognize &&
         this.quiet === this.pauseBlocks - 7 &&
-        this.parts.length <= 150 &&
-        this.attempts < (this.took > slow ? 1 : 2)
+        (this.undecided || this.parts.length <= 150) &&
+        this.attempts < (this.took > slow ? 1 : this.undecided ? Infinity : 2)
       ) {
         this.attempts++;
         this.hear(false);

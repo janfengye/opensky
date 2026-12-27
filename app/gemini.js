@@ -431,9 +431,12 @@ class Gemini {
     if (e.started) this.speaking = true;
     // The picture after a step can cut Google off in the middle of a sentence.
     // Nobody spoke then, and the answer to that picture is still to come.
-    if (e.interrupted && !e.started && this.turn?.handed) {
-      this.turn.reply = "";
-      this.turn.written = this.turn.splits = undefined;
+    const cut = this.turn;
+    if (e.interrupted && !e.started && cut?.handed) {
+      cut.reply = "";
+      cut.written = cut.splits = undefined;
+      // The end of that sentence can come along with it.
+      if (e.done) cut.toolTurn = cut.handed = cut.answered = false;
       return;
     }
     if (

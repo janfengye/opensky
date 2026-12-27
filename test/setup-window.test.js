@@ -3,13 +3,80 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const Module = require("node:module");
 
-// Only the window events matter here, so Electron itself isn't needed.
+// Only the window events and places matter here, so Electron itself isn't
+// needed.
+const display = { workArea: { x: 0, y: 0, width: 1536, height: 816 } };
+const screen = Object.assign(new EventEmitter(), {
+  getPrimaryDisplay: () => display,
+  getDisplayMatching: () => display,
+});
 const load = Module._load;
 Module._load = function (name, ...rest) {
-  return name === "electron" ? {} : load.call(this, name, ...rest);
+  return name === "electron"
+    ? { screen, ipcMain: new EventEmitter() }
+    : load.call(this, name, ...rest);
 };
-const { whenDrawn } = require("../app/setup-window");
+const { Setup, whenDrawn } = require("../app/setup-window");
 Module._load = load;
+
+// With a scale like 175%, the window lands on whole pixels and Electron reports
+// the smallest size that holds them all. That can be one more than it was given.
+test("the practice panel keeps its width while it follows its text", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { workArea } = display;
+  let scale = 1.75;
+  let bounds;
+  const setup = new Setup({ guideBar() {} });
+  setup.create = (file, place) => {
+    const panel = Object.assign(new EventEmitter(), {
+      webContents: Object.assign(new EventEmitter(), { send() {} }),
+      isDestroyed: () => false,
+      destroy: () => panel.emit("closed"),
+      setAlwaysOnTop() {},
+      invalidateShadow() {},
+      getBounds: () => bounds,
+      setBounds({ x, y, width, height }) {
+        bounds = {
+          x: Math.floor(Math.floor(x * scale) / scale),
+          y: Math.floor(Math.floor(y * scale) / scale),
+          width: Math.ceil(Math.ceil(width * scale + 0.5) / scale),
+          height: Math.ceil(Math.ceil(height * scale + 0.5) / scale),
+        };
+      },
+    });
+    panel.setBounds(place);
+    return panel;
+  };
+  const whole = () => {
+    assert(Math.abs(bounds.width - 660) <= 1, `It is ${bounds.width} wide`);
+    assert(
+      Math.abs(bounds.x + bounds.width / 2 - workArea.width / 2) <= 1,
+      `It starts at ${bounds.x}`,
+    );
+    assert(
+      Math.abs(bounds.y + bounds.height - (workArea.height - 22)) <= 1,
+      `It ends at ${bounds.y + bounds.height}`,
+    );
+  };
+  Object.assign(workArea, { width: 1098, height: 570 });
+  setup.startCoach();
+  // The page reports its height again after every change of its size.
+  for (let i = 0; i < 500; i++) setup.fitCoach(150);
+  whole();
+
+  // With another scale, Windows moves the panel after it reported the change,
+  // and its page may have nothing to report.
+  scale = 1;
+  Object.assign(workArea, { width: 1920, height: 1032 });
+  screen.emit("display-metrics-changed");
+  Object.assign(bounds, { x: 383, y: 711 });
+  t.mock.timers.tick(500);
+  whole();
+  screen.emit("display-metrics-changed");
+  setup.endCoach();
+  t.mock.timers.tick(500);
+  assert.equal(screen.listenerCount("display-metrics-changed"), 0);
+});
 
 function renderSetup(prefs, invoke) {
   const { readFileSync } = require("node:fs");

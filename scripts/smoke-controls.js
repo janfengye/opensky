@@ -1,8 +1,15 @@
 // Exercise the isolated approval surface without reading the desktop, sending
 // input to a real app, or contacting a model.
-const { BrowserWindow, ipcMain, nativeImage, screen } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  nativeImage,
+  screen,
+} = require("electron");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
+const { getPriority } = require("node:os");
 const { setTimeout: wait } = require("node:timers/promises");
 const { approve, patchMatches, reviewing } = require("../app/controls/review");
 const { translate } = require("../app/i18n");
@@ -55,6 +62,7 @@ module.exports = async function checkControls(bar) {
       allow &&
       once(ipcMain, "opensky:read", { signal }).then(([event]) => press(event));
     const visibility = [];
+    const created = once(app, "browser-window-created", { signal });
     const approval = approve(
       { ...request, signal: controller.signal },
       (text, values) => translate(allow ? "zh-Hans" : "en", text, values),
@@ -66,6 +74,15 @@ module.exports = async function checkControls(bar) {
       },
     );
     try {
+      // It gets its share of a busy computer before it's shown, too. Only
+      // Windows tells what share a process gets.
+      if (process.platform === "win32") {
+        const [, { webContents }] = await created;
+        let id;
+        while (!(id = webContents.getOSProcessId()))
+          await wait(1, null, { signal });
+        assert.equal(getPriority(id), 0);
+      }
       // Wait for the same ready message as the app. A closed panel should
       // fail immediately, even when the renderer never sent that message.
       const result = await Promise.race([

@@ -105,9 +105,14 @@ require("../app/main");
 const driver = linux ? null : require("../app/native");
 const xdotool = (...args) =>
   execFileSync("xdotool", args.map(String), { encoding: "utf8" }).trim();
+const pixels = ({ x, y }) => {
+  const { scaleFactor } = screen.getPrimaryDisplay();
+  return [x, y].map((value) => Math.round(value * scaleFactor));
+};
 const person = {
   move(point) {
-    if (linux) return xdotool("mousemove", point.x, point.y);
+    // X11 has its own pixels, whatever the scale is.
+    if (linux) return xdotool("mousemove", ...pixels(point));
     driver.move(windows ? screen.dipToScreenPoint(point) : point);
   },
   async click(point) {
@@ -528,7 +533,8 @@ async function verify() {
         await listen();
         await thinking();
         const first = asked;
-        const there = `x:${editor.x} y:${editor.y} `;
+        const [x, y] = pixels(editor);
+        const there = `x:${x} y:${y} `;
         await until(
           () => xdotool("getmouselocation").startsWith(there),
           "Opensky's click",

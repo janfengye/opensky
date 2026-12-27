@@ -16,6 +16,13 @@ class BarBounds {
     this.since = this.now();
   }
 
+  // Whether somebody dragged it. At a scale such as 150%, X11 can put it one
+  // unit from where we set it.
+  moved({ x, y }) {
+    const { last } = this;
+    return !last || Math.abs(x - last.x) > 1 || Math.abs(y - last.y) > 1;
+  }
+
   // At fractional scale Electron can report a larger size than we set.
   fit(screen, reported, size = this.last ?? reported) {
     const current = this.now() - this.since < 500 ? this.last : reported;
@@ -35,8 +42,7 @@ class BarBounds {
   // because the person put it there.
   open(workArea, current) {
     const { last } = this;
-    if (this.dragged || !last || current.x !== last.x || current.y !== last.y)
-      return null;
+    if (this.dragged || this.moved(current)) return null;
     return this.place(workArea, null, last);
   }
 
@@ -54,7 +60,7 @@ class BarBounds {
       this.center = area.x + area.width / 2;
       this.top = area.y + 7;
       this.dragged = false;
-    } else if (current.x !== this.last?.x || current.y !== this.last?.y) {
+    } else if (this.moved(current)) {
       this.center = current.x + (this.last?.width ?? current.width) / 2;
       this.top = current.y;
       this.dragged = true;

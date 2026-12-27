@@ -96,10 +96,31 @@ class WorkScreen {
         return pairX11(displays, sources, id);
       }
     }
+    if (number && unlisted(sources, displays, id))
+      return numbered(sources, number(display));
     return primarySource(sources, id, () =>
       number && sources.length === displays.length ? number(display) : null,
     );
   }
+}
+
+// On Windows, DirectX only lists the screens it can read. In a laptop with two
+// graphics cards, those of one card can be missing. Chromium reads such a screen
+// without DirectX if it's asked for by the number that Windows gives it.
+function unlisted(sources, displays, id) {
+  const names = new Set(sources.map((s) => s.display_id));
+  return (
+    sources.length > 0 &&
+    names.size === sources.length &&
+    !names.has(String(id)) &&
+    [...names].every((name) => displays.some((d) => String(d.id) === name))
+  );
+}
+function numbered(sources, number) {
+  const id = `screen:${number}:0`;
+  if (!Number.isSafeInteger(number)) return null;
+  const others = sources.every((s) => /^screen:\d+:0$/.test(s.id));
+  return others && sources.every((s) => s.id !== id) ? { id, name: id } : null;
 }
 
 // Electron 45's X11 desktop capturer stores the EDID display ID in a

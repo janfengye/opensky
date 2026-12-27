@@ -47,7 +47,11 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     screen: {
       getCursorScreenPoint: cursor,
       getPrimaryDisplay: () => display,
-      getAllDisplays: () => [display],
+      getAllDisplays: () => [display, ...(options.displays ?? [])],
+      getDisplayNearestPoint: ({ x }) =>
+        [display, ...(options.displays ?? [])].find(
+          ({ bounds }) => x >= bounds.x && x < bounds.x + bounds.width,
+        ),
       getDisplayMatching: () => ({
         ...display,
         workArea: display.bounds,
@@ -183,6 +187,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
         fakeBar.settings = settings;
         fakeBar.stepped = () => (acted = true);
       }
+      fakeBar.listening = () => (voice = true);
+      fakeBar.busy = () => busy;
       fakeBar.uncertain = () => {
         guard.unverified = true;
         guard.reason = "scroll";
@@ -213,6 +219,12 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.last = () => webContents.last;
   submit.opened = () => webContents.opened;
   submit.diagnostics = (event) => handles.get("testAccess")(event);
+  submit.choose = (value) =>
+    handles.get("set")(
+      { sender: webContents, senderFrame: webContents.mainFrame },
+      "workScreen",
+      value,
+    );
   submit.permission = (action, event = {}) =>
     handles.get("permissions")(
       { sender: webContents, senderFrame: webContents.mainFrame, ...event },
@@ -221,6 +233,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.bar = fakeBar;
   submit.lesson = () => webContents.lesson;
   submit.retry = () => next({ sender: webContents }, "retry");
+  submit.listen = () => handles.get("voice")({ sender: webContents }, false);
   submit.next = (act) =>
     new Promise((resolve) => {
       ends.once("end", resolve);
@@ -1027,6 +1040,28 @@ test("computer commands stay local, and diagnostic IPC rejects an unrelated fram
   );
 });
 
+// "Move the pointer onto the selected display" made no sense if none was chosen.
+test("without a chosen screen, the computer check is about the one with the pointer", async (t) => {
+  const bounds = { x: 1000, y: 0, width: 1600, height: 900 };
+  const submit = loadCommand(t, class {}, {}, () => ({ x: 1200, y: 300 }), {
+    platform: "win32",
+    displays: [{ id: 2, bounds, scaleFactor: 1.5 }],
+    media: () => ({ value: "data:image/jpeg;base64,QUJD" }),
+    nativeImage: { createFromDataURL: () => ({ isEmpty: () => false }) },
+  });
+  const { webContents } = submit.bar;
+  const event = { sender: webContents, senderFrame: webContents.mainFrame };
+  const check = async () => {
+    const rows = await submit.diagnostics(event);
+    const row = (name) => rows.find((r) => r.name === name);
+    return [row("Display").detail, row("Pointer").ok];
+  };
+  assert.deepEqual(await check(), ["1600 × 900 · 150%", true]);
+  // A chosen screen stays, wherever the pointer is.
+  await submit.choose(1);
+  assert.deepEqual(await check(), ["1000 × 800 · 100%", false]);
+});
+
 test("window selection, reviewed native press, capture and Stop stay bound to the same source", async (t) => {
   const frame = { x: 100, y: 80, width: 800, height: 600 };
   const workArea = { x: 0, y: 20, width: 1080, height: 940 };
@@ -1161,6 +1196,118 @@ test("Look again can inspect a model result but cannot execute more desktop acti
   assert.equal(blocked, true);
   assert.equal(inputs.length, 2);
   assert.match(inputs[1], /without taking any action/);
+});
+
+test("words spoken after Look again are a new request, with its actions and local commands", async (t) => {
+  for (const [localVoice, interrupted] of [
+    [true, false],
+    [true, true],
+    // Here the AI hears people directly.
+    [false, false],
+    [false, true],
+  ]) {
+    let spoken;
+    const scrolls = [];
+    const asked = [];
+    class Client {
+      constructor(_, callbacks) {
+        spoken = callbacks;
+        this.interrupt = callbacks.cancel;
+      }
+      async ask(text) {
+        asked.push(text);
+        // New speech can also cut the look at the result short.
+        if (asked.length === 2 && !interrupted) spoken.done("It scrolled");
+      }
+      close() {}
+    }
+    const submit = loadCommand(
+      t,
+      Client,
+      {
+        active: () => 7n,
+        typing: () => false,
+        scroll: (...args) => scrolls.push(args),
+      },
+      () => ({ x: 10, y: 10 }),
+      { config: { localVoice, reviewMode: "never" } },
+    );
+    t.after(submit.stop);
+    await submit({}, "Read a document");
+    submit.bar.uncertain();
+    submit.bar.listening();
+    const looked = submit.next("carry");
+    if (!interrupted) await looked;
+    await tick();
+    assert.equal(asked.length, 2);
+    spoken.cancel();
+    spoken.status("Listening…");
+    if (localVoice) {
+      // This one must stay on the computer. Nothing returned means that it
+      // goes to the AI.
+      assert.equal(
+        spoken.workflow("browser open https://example.com"),
+        "Type browser commands in the bar.",
+      );
+      assert.equal(spoken.workflow("scroll down"), undefined);
+    }
+    await spoken.act([{ action: "scroll", dy: 40 }], true);
+    assert.equal(scrolls.length, 1);
+  }
+});
+
+test("voice that was still connecting leaves a newer request running", async (t) => {
+  const connected = Promise.withResolvers();
+  const answered = Promise.withResolvers();
+  class Client {
+    constructor(_, callbacks) {
+      this.interrupt = callbacks.cancel;
+      this.voiceReady = () => connected.promise;
+    }
+    ask() {
+      return answered.promise;
+    }
+    close() {}
+  }
+  const submit = loadCommand(t, Client);
+  t.after(submit.stop);
+  const listening = submit.listen();
+  await tick();
+  assert.equal(submit.bar.busy(), true);
+  const request = submit({}, "Describe this picture");
+  await tick();
+  connected.resolve();
+  assert.equal(await listening, undefined);
+  // Without this, the menu has no Stop while the request goes on.
+  assert.equal(submit.bar.busy(), true);
+  answered.resolve();
+  await request;
+});
+
+test("Carry on in a live conversation never repeats an older typed request", async (t) => {
+  let live;
+  const asked = [];
+  class Client {
+    constructor(_, callbacks) {
+      live = callbacks;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask(text) {
+      asked.push(text);
+      live.done("Bought");
+    }
+    close() {}
+  }
+  const submit = loadCommand(t, Client);
+  t.after(submit.stop);
+  await submit({}, "Buy the tickets");
+  submit.bar.listening();
+  live.status("Thinking…");
+  live.done("Paused · The target changed. Ask again.");
+  assert.equal(submit.last().notice.right.act, "carry");
+  submit.next("carry");
+  await tick();
+  assert.deepEqual(asked, ["Buy the tickets"]);
 });
 
 for (const platform of ["darwin", "win32", "linux"]) {

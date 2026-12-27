@@ -167,7 +167,7 @@ async function locateControl(debuggerClient, step, origin, wait) {
         awaitPromise: true,
       }),
     );
-    if (answer.exceptionDetails) fail("changed");
+    if (answer.exceptionDetails) throw Error();
     return answer.result.value;
   };
   return {
@@ -222,6 +222,36 @@ async function preview(wc, box, wait) {
   };
 }
 
+// The mouse leaves the control for the question, so the control can look
+// different. What it is and where, the page is asked again. A cursor can blink
+// in a text box nearby. Anything else is not what the person saw.
+function looksSame(old, now) {
+  if (old.frame === now.frame) return true;
+  const { nativeImage } = require("electron");
+  const { patchMatches, smallChange } = require("../controls/review");
+  const [before, after] = [old, now].map(({ frame, x, y, w, h }) => {
+    const image = nativeImage.createFromDataURL(frame);
+    const { width, height } = image.getSize();
+    const pixels = image.toBitmap();
+    // Its shadow or ring is a little outside.
+    const edge = (6 * width) / Math.min(width, 240);
+    const left = Math.max(0, Math.floor(((x - w / 2) * width) / 1000 - edge)),
+      right = Math.min(width, Math.ceil(((x + w / 2) * width) / 1000 + edge)),
+      top = Math.max(0, Math.floor(((y - h / 2) * height) / 1000 - edge)),
+      bottom = Math.min(
+        height,
+        Math.ceil(((y + h / 2) * height) / 1000 + edge),
+      );
+    for (let row = top; row < bottom; row++)
+      pixels.fill(255, (row * width + left) * 4, (row * width + right) * 4);
+    return nativeImage.createFromBitmap(pixels, { width, height }).toDataURL();
+  });
+  return (
+    patchMatches(before, after, { action: "wait" }) &&
+    !smallChange(before, after)
+  );
+}
+
 function createBrowser(electron) {
   let current, pending;
   function isOpen() {
@@ -236,12 +266,13 @@ function createBrowser(electron) {
     current = undefined;
   }
 
+  // `code` says what an error or a long wait means at that moment.
   async function operation(signal, code, run) {
     if (signal?.aborted) fail("cancelled");
     if (pending) fail("refused");
     const controller = (pending = new AbortController());
     const timeout = setTimeout(
-      () => controller.abort(new BrowserError(code)),
+      () => controller.abort(new BrowserError(code())),
       30000,
     );
     signal?.addEventListener("abort", cancel, { once: true });
@@ -257,7 +288,7 @@ function createBrowser(electron) {
     } catch (error) {
       if (controller.signal.aborted) throw controller.signal.reason;
       if (error instanceof BrowserError) throw error;
-      fail(code);
+      fail(code());
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener("abort", cancel);
@@ -270,7 +301,8 @@ function createBrowser(electron) {
     const url = browserURL(raw);
     if (!url || isOpen()) fail("refused");
     const origin = new URL(url).origin;
-    return operation(signal, "load", async (controller, wait) => {
+    const loading = () => "load";
+    return operation(signal, loading, async (controller, wait) => {
       const win = windowFor(electron || require("electron"), origin);
       const tab = (current = { win, origin });
       win.once("closed", () => {
@@ -315,9 +347,16 @@ function createBrowser(electron) {
     const tab = current;
     const { win, origin } = tab;
     const wc = win.webContents;
-    return operation(signal, "changed", async (controller, wait) => {
+    // Once the page got the action, nothing may sound as if it didn't.
+    let sent = false;
+    const code = () => (sent ? "unconfirmed" : "changed");
+    return operation(signal, code, async (controller, wait) => {
       const local = controller.signal;
-      const changed = () => controller.abort(new BrowserError("changed"));
+      const changed = () => controller.abort(new BrowserError(code()));
+      // The action can change the address itself, or open the next page.
+      const moved = () => {
+        if (!sent) changed();
+      };
       const mouse = (_event, input) => {
         if (["mouseDown", "mouseWheel"].includes(input.type)) changed();
       };
@@ -346,8 +385,8 @@ function createBrowser(electron) {
       const events = [
         ["before-input-event", changed],
         ["before-mouse-event", mouse],
-        ["did-start-navigation", changed],
-        ["did-navigate-in-page", changed],
+        ["did-start-navigation", moved],
+        ["did-navigate-in-page", moved],
         ["render-process-gone", changed],
       ];
       for (const [event, fn] of events) wc.on(event, fn);
@@ -388,15 +427,17 @@ function createBrowser(electron) {
         await checkpoint();
         if (
           action === "click" &&
-          (await preview(wc, info, wait)).frame !== picture.frame
+          !looksSame(picture, await preview(wc, info, wait))
         )
           fail("changed");
         await checkpoint();
         // No await between the last cancellation check and dispatch. The
         // isolated world rechecks the same DOM node in the dispatch task.
         validate();
+        sent = true;
         const result = await control.commit(text ?? null);
         if (result === "unconfirmed") fail("unconfirmed");
+        // It looked once more and left the page alone.
         if (result !== true) fail("changed");
         return true;
       } finally {

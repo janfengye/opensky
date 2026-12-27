@@ -28,7 +28,12 @@ function voiceSetup(platform = "win32") {
   const mocks = {
     electron: {
       ipcMain,
-      app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
+      app: {
+        commandLine: { appendSwitch() {} },
+        requestSingleInstanceLock: () => false,
+        quit() {},
+        on() {},
+      },
       globalShortcut: { unregister() {}, isRegistered: () => false },
       screen: {
         getPrimaryDisplay: () => ({

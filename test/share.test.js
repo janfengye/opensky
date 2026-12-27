@@ -153,6 +153,46 @@ test("unnamed Windows sources need a distinct number for every active display", 
   );
 });
 
+test("a Windows screen that DirectX leaves out is asked for by its number", () => {
+  // As on a laptop with two graphics cards. DirectX only lists the screens of
+  // one of them, and names their displays.
+  const main = { id: 7, bounds: { x: 0, y: 0, width: 1920, height: 1080 } };
+  const other = { id: 9, bounds: { ...main.bounds, x: 1920 } };
+  const third = { id: 11, bounds: { ...main.bounds, x: 3840 } };
+  const displays = [main, other];
+  const work = new WorkScreen({
+    getPrimaryDisplay: () => main,
+    getAllDisplays: () => displays,
+  });
+  const listed = source("screen:4:0", "9");
+  const number = (display) => (display === main ? 0 : 5);
+  const missing = work.source([listed], number);
+  // Electron needs a name as well.
+  assert.deepEqual(missing, { id: "screen:0:0", name: "screen:0:0" });
+  // The other one is still taken from the list.
+  work.choose(9);
+  assert.equal(work.source([listed], number), listed);
+  work.choose("auto");
+  displays.push(third);
+  assert.equal(work.source([listed], number).id, "screen:0:0");
+  // Not on a guess: Windows has to say the number, no listed screen may have it,
+  // and each of them has to be another display that is there now.
+  for (const [sources, says] of [
+    [[listed], () => null],
+    [[listed], () => undefined],
+    [[listed], () => 4],
+    [[], number],
+    [[source("screen:4:0")], number],
+    [[source("screen:4:0", "42")], number],
+    [[listed, source("screen:5:0")], number],
+    [[listed, source("screen:5:0", "9")], number],
+    [[source("window:4:0", "9")], number],
+  ])
+    assert.equal(work.source(sources, says), null);
+  // Only Windows numbers its screens this way.
+  assert.equal(work.source([listed]), null);
+});
+
 test("the person chooses a screen for this run, never the pointer or source order", () => {
   const main = { id: 5, bounds: { x: 0, y: 0, width: 1000, height: 700 } };
   const editor = { id: 8, bounds: { ...main.bounds, x: -1000 } };

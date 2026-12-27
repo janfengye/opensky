@@ -406,22 +406,31 @@ test("Hyprland rechecks the native target after a slow final guard", async () =>
   );
   assert.deepEqual(sent, []);
 });
-// Put harmless stand-ins on an otherwise empty PATH, so no real app opens.
+// Put harmless stand-ins on an otherwise empty PATH and in empty folders for
+// Flatpak, so no real app opens.
 async function opened(t, name, installed, env, mode = 0o755) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-apps-"));
-  const before = process.env.PATH;
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const bin of installed)
-    fs.writeFileSync(
-      path.join(dir, bin),
-      `#!/bin/sh\necho ${bin} >> "${dir}/log"\n`,
-      { mode },
-    );
-  process.env.PATH = dir;
+  for (const bin of installed) {
+    const file = path.join(dir, bin);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `#!/bin/sh\necho ${bin} >> "${dir}/log"\n`, {
+      mode,
+    });
+  }
+  const own = {
+    PATH: dir,
+    FLATPAK_SYSTEM_DIR: path.join(dir, "system"),
+    FLATPAK_USER_DIR: path.join(dir, "user"),
+  };
+  const before = Object.keys(own).map((key) => [key, process.env[key]]);
+  Object.assign(process.env, own);
   try {
     await linux(env).launch(name);
   } finally {
-    process.env.PATH = before;
+    for (const [key, value] of before)
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
   }
   const log = path.join(dir, "log");
   for (let i = 0; i < 100 && !fs.existsSync(log); i++) await delay(20);
@@ -450,7 +459,7 @@ test(
   posix,
   async (t) => {
     await assert.rejects(opened(t, "chrome", ["firefox"], x11), {
-      message: "Could not open chromium. Is it installed?",
+      message: "Could not open google-chrome-stable. Is it installed?",
     });
     // A program that exists but fails isn't a reason to start a different one.
     await assert.rejects(
@@ -486,3 +495,67 @@ test("Linux opens the settings of the desktop in use", posix, async (t) => {
     );
   assert.deepEqual(await opened(t, "settings", all, hypr), ["omarchy-menu"]);
 });
+test(
+  "Linux opens the calculator and editor that the desktop comes with",
+  posix,
+  async (t) => {
+    const on = (desktop) => ({ ...x11, XDG_CURRENT_DESKTOP: desktop });
+    const all = ["gnome-calculator", "mate-calc", "kcalc"];
+    const editors = ["gnome-text-editor", "xed", "mousepad", "pluma", "kwrite"];
+    for (const [desktop, calculator, editor] of [
+      ["ubuntu:GNOME", "gnome-calculator", "gnome-text-editor"],
+      ["KDE", "kcalc", "kwrite"],
+      ["X-Cinnamon", "gnome-calculator", "xed"],
+      ["XFCE", "gnome-calculator", "mousepad"],
+      ["MATE", "mate-calc", "pluma"],
+    ]) {
+      const env = on(desktop);
+      assert.deepEqual(await opened(t, "calculator", all, env), [calculator]);
+      for (const name of ["textedit", "notepad"])
+        assert.deepEqual(await opened(t, name, editors, env), [editor]);
+    }
+    // Another one counts too if it's the only one here.
+    for (const [desktop, name, only] of [
+      ["KDE", "calculator", "gnome-calculator"],
+      ["XFCE", "calculator", "galculator"],
+      ["GNOME", "calculator", "kcalc"],
+      ["GNOME", "textedit", "gedit"],
+      ["GNOME", "camera", "cheese"],
+      [undefined, "calendar", "korganizer"],
+    ])
+      assert.deepEqual(await opened(t, name, [only], on(desktop)), [only]);
+    // If none is here, the message names the one that people there know. The
+    // settings of another desktop never open instead.
+    for (const [desktop, name, first] of [
+      ["KDE", "calculator", "kcalc"],
+      ["GNOME", "calculator", "gnome-calculator"],
+      ["KDE", "settings", "systemsettings"],
+    ])
+      await assert.rejects(
+        opened(t, name, ["gnome-control-center"], on(desktop)),
+        { message: `Could not open ${first}. Is it installed?` },
+      );
+  },
+);
+test(
+  "Linux opens an app from Flatpak that isn't on the PATH",
+  posix,
+  async (t) => {
+    for (const dir of ["system", "user"]) {
+      const spotify = dir + "/exports/bin/com.spotify.Client";
+      for (const name of ["spotify", "music"])
+        assert.deepEqual(await opened(t, name, [spotify], x11), [spotify]);
+      // One that is on the PATH goes first, and Chrome before Chromium.
+      assert.deepEqual(await opened(t, "spotify", [spotify, "spotify"], x11), [
+        "spotify",
+      ]);
+      const chrome = dir + "/exports/bin/com.google.Chrome";
+      assert.deepEqual(await opened(t, "chrome", ["chromium", chrome], x11), [
+        chrome,
+      ]);
+      await assert.rejects(opened(t, "slack", [spotify], x11), {
+        message: "Could not open slack. Is it installed?",
+      });
+    }
+  },
+);

@@ -69,7 +69,10 @@ function macAdapter() {
       };
       signal.addEventListener("abort", abort, { once: true });
       current.once("message", finish).once("error", abort).once("exit", abort);
-      current.postMessage({ method, target, aborted });
+      // Accessibility can't name every app that has the keyboard, but macOS
+      // knows which one is in front. Only this thread may ask that.
+      const front = require("./front").frontApp()?.pid;
+      current.postMessage({ method, target: { ...target, front }, aborted });
     });
   }
   // The worker asks an app about its own windows only. Whether another app or

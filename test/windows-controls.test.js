@@ -477,17 +477,22 @@ test(
     fs.copyFileSync(helper, at("opensky-controls.exe"));
     fs.writeFileSync(
       at("check.cs"),
+      // Also where Windows writes a comma in numbers, as in Brazil or Germany.
       `using System;
+using System.Globalization;
+using System.Threading;
+using System.Web.Script.Serialization;
 using System.Windows;
 static class Check {
   static void Main() {
+    Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR", false);
+    Console.WriteLine(0.5.ToString());
     foreach (var box in new[] {
       new Rect(-279.5, 50, 101, 37), Rect.Empty, new Rect(0, 0, 0.5, 9),
       new Rect(double.NaN, 0, 9, 9), new Rect(0, 0, 9, double.NaN),
       new Rect(double.NegativeInfinity, 0, 9, 9), new Rect(0, 1e15, 9, 9)
     }) {
-      var place = Place.From(box);
-      Console.WriteLine(place == null ? "none" : place.x + " " + place.width);
+      Console.WriteLine(new JavaScriptSerializer().Serialize(Place.From(box)));
     }
   }
 }`,
@@ -503,6 +508,7 @@ static class Check {
         "/out:" + at("check.exe"),
         "/reference:" + at("opensky-controls.exe"),
         "/reference:" + path.join(net, "WPF/WindowsBase.dll"),
+        "/reference:" + path.join(net, "System.Web.Extensions.dll"),
         at("check.cs"),
       ],
       { encoding: "utf8", windowsHide: true },
@@ -513,10 +519,16 @@ static class Check {
       windowsHide: true,
       timeout: 15_000,
     });
-    assert.deepEqual(stdout.trim().split(/\r?\n/), [
-      "-279.5 101",
-      ...Array(6).fill("none"),
-    ]);
+    const [half, place, ...others] = stdout.trim().split(/\r?\n/);
+    assert.equal(half, "0,5");
+    assert.deepEqual(JSON.parse(place), {
+      id: null,
+      x: -279.5,
+      y: 50,
+      width: 101,
+      height: 37,
+    });
+    assert.deepEqual(others, Array(6).fill("null"));
   },
 );
 
