@@ -17,6 +17,13 @@ function googleLocationError(reason) {
   )
     return unavailableHere;
 }
+// OpenAI refuses every key there, and says so with a code.
+const openaiUnavailableHere =
+  "OpenAI isn’t available in your location. Choose another AI.";
+const openaiLocationError = (code) =>
+  code === "unsupported_country_region_territory"
+    ? openaiUnavailableHere
+    : undefined;
 
 // Technical reasons for the AI, or for a log. People get normal words instead.
 // The AI sent something that isn’t a plan, or nothing at all.
@@ -261,8 +268,10 @@ function trouble(message, { connection, platform, tr, original = message }) {
       text: message,
       left: dismiss("OK"),
       right:
-        ["gemini", "google"].includes(connection) &&
-        original === unavailableHere
+        (["gemini", "google"].includes(connection) &&
+          original === unavailableHere) ||
+        (["openai", "api"].includes(connection) &&
+          original === openaiUnavailableHere)
           ? another
           : retry,
     },
@@ -329,4 +338,11 @@ function unsure(tr, reason, canLook = true) {
       : { right: dismiss(tr("OK")) }),
   };
 }
-module.exports = { trouble, unanswered, unsure, kind, googleLocationError };
+module.exports = {
+  trouble,
+  unanswered,
+  unsure,
+  kind,
+  googleLocationError,
+  openaiLocationError,
+};

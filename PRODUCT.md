@@ -1052,6 +1052,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | Vercel wants a payment card before it answers | Add one there, then try again |
 | ChatGPT signed you out | Sign in |
 | ChatGPT refuses a request, for example because of your location | Try again, or use another AI |
+| Gemini or an OpenAI key can’t be used in your location | Use another AI |
 | Your own Codex settings have something Codex can’t read | Correct the file it names, or use another AI |
 | Your Codex is too old for the ChatGPT model | Let Opensky add its own copy |
 | The AI’s service fails or never answers, or ChatGPT’s connector stops during a request | Try again, or use another AI. It isn’t shown as a problem with your internet, key or sign-in |
@@ -1074,7 +1075,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Opensky asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. |
 | **FIX-2** | No error codes. Name the company or the thing, then the way out. If the local model can’t start, the steps help you with that model. A failed download has its own recovery steps. If a reply contains an error instead of an answer, Opensky keeps the service’s raw reply private. The same goes for the web addresses and request numbers that Codex adds when ChatGPT refuses a request. If the AI sends steps that Opensky can’t run, people don’t get the technical reason either. |
 | **FIX-3** | Messages and logs never contain a key. |
-| **FIX-4** | Opensky offers another AI. It never switches for you. When Google explicitly declines Gemini because of your location, setup, live voice and every other request explain why. You can choose another AI. |
+| **FIX-4** | Opensky offers another AI. It never switches for you. When Google or OpenAI explicitly declines because of your location, setup, live voice and every other request explain why, and never blame your key. You can choose another AI. |
 
 ### Screens
 

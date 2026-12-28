@@ -145,6 +145,41 @@ test("the Google key check recognizes only an explicit location rejection", asyn
     );
   }
 });
+// As OpenAI really answers there, whatever the key and the model.
+test("the OpenAI key check tells a location and a missing model from a wrong key", async () => {
+  const error = (code) => ({ error: { code, message: "private" } });
+  const wrong = /^Error: OpenAI didn’t accept this key\./;
+  for (const [status, body, message] of [
+    [
+      403,
+      error("unsupported_country_region_territory"),
+      /^Error: OpenAI isn’t available in your location\. Choose another AI\.$/,
+    ],
+    [403, error("model_not_found"), /^Error: This key can’t use that model\./],
+    [403, error("insufficient_permissions"), wrong],
+    [403, error(["unsupported_country_region_territory"]), wrong],
+    [403, "{private", wrong],
+    [401, error("unsupported_country_region_territory"), wrong],
+  ])
+    for (const id of ["openai", "api"])
+      await assert.rejects(
+        checkKey(id, "gpt-test", "synthetic-key", async () => {
+          const text = typeof body === "string" ? body : JSON.stringify(body);
+          return new Response(text, { status });
+        }),
+        (e) =>
+          message.test(String(e)) && !!e.text && !/private/.test(e.message),
+      );
+  // The code means nothing from anybody else.
+  await assert.rejects(
+    checkKey("deepseek", "mock", "synthetic-key", async () =>
+      Response.json(error("unsupported_country_region_territory"), {
+        status: 403,
+      }),
+    ),
+    /DeepSeek didn’t accept this key/,
+  );
+});
 test("a Google rejection stops reading at the size limit or request deadline", async (t) => {
   const deadline = new AbortController();
   t.mock.method(AbortSignal, "timeout", () => deadline.signal);

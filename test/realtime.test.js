@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
+const { Readable } = require("node:stream");
 const { setImmediate: tick } = require("node:timers/promises");
 const Live = require("../app/realtime");
 
@@ -295,6 +296,44 @@ test("an invalid later tool cannot leak its arguments or run a partial batch", a
   assert.deepEqual(done, []);
 });
 
+// OpenAI answers before the live connection opens, and only its code says why.
+test("Realtime tells a location that OpenAI doesn’t serve from a wrong key", async () => {
+  const { translate } = require("../app/i18n");
+  const other = "Check your OpenAI API key and access to this Realtime model.";
+  const error = (code) =>
+    JSON.stringify({ error: { code, message: "private" } });
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"])
+    for (const [body, message] of [
+      [
+        error("unsupported_country_region_territory"),
+        "OpenAI isn’t available in your location. Choose another AI.",
+      ],
+      [error("model_not_found"), other],
+      ["{private", other],
+      ["", other],
+    ]) {
+      const tr = (text) => translate(locale, text);
+      const { ws, errors } = setup({ tr });
+      const res = Readable.from(body ? [Buffer.from(body)] : []);
+      ws.emit(
+        "unexpected-response",
+        {},
+        Object.assign(res, { statusCode: 403 }),
+      );
+      for (let i = 0; i < 50 && !errors.length; i++) await tick();
+      assert.deepEqual(errors, [tr(message)]);
+    }
+  // Stopped before the reason arrived: nothing more to say.
+  const { client, ws, errors } = setup();
+  const res = new Readable({ read() {} });
+  ws.emit("unexpected-response", {}, Object.assign(res, { statusCode: 403 }));
+  client.close();
+  res.push(error("unsupported_country_region_territory"));
+  res.push(null);
+  for (let i = 0; i < 20; i++) await tick();
+  assert.deepEqual(errors, []);
+});
+
 test("Realtime connection failures use fixed messages without upstream text", () => {
   const { translate } = require("../app/i18n");
   const unreachable =
@@ -308,7 +347,6 @@ test("Realtime connection failures use fixed messages without upstream text", ()
     const tr = (text) => translate(locale, text);
     for (const [status, message] of [
       [401, "Check your OpenAI API key."],
-      [403, "Check your OpenAI API key and access to this Realtime model."],
       [
         429,
         "OpenAI rate limit or quota reached. Check your usage and try again.",

@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const { OpenAI, Google } = require("../app/openai");
 const { endpoint } = require("../app/local-services");
 const { defaults } = require("../app/providers");
-const { kind } = require("../app/trouble");
+const { kind, trouble } = require("../app/trouble");
 
 const stream = (...events) =>
   new Response(
@@ -342,6 +342,64 @@ test("a key that Google refuses is called a key, whatever the status", async () 
     assert.deepEqual([requests, errors], [1, [message]]);
     assert.equal(kind(message, "google"), id);
   }
+});
+
+test("OpenAI in a country it doesn’t serve isn’t called a missing model", async () => {
+  const { translate } = require("../app/i18n");
+  const location =
+    "OpenAI isn’t available in your location. Choose another AI.";
+  const other = "OpenAI returned 403. Check model availability.";
+  const error = (code) => ({ error: { code, message: "private" } });
+  for (const [status, body, message] of [
+    [403, error("unsupported_country_region_territory"), location],
+    [403, error("model_not_found"), other],
+    [403, "{private", other],
+    [
+      401,
+      error("unsupported_country_region_territory"),
+      "Check your OpenAI API key.",
+    ],
+  ]) {
+    const errors = [];
+    let requests = 0;
+    const bot = new OpenAI(
+      "synthetic",
+      {
+        model: defaults.openai,
+        preferences: "",
+        arm() {},
+        cancel() {},
+        status() {},
+        frame: async () => "data:image/jpeg;base64,frame",
+        act: assert.fail,
+        error: (text) => errors.push(text),
+        done: assert.fail,
+      },
+      async () => {
+        requests++;
+        const text = typeof body === "string" ? body : JSON.stringify(body);
+        return new Response(text, { status });
+      },
+    );
+    await bot.ask("Click Save");
+    assert.deepEqual([requests, errors], [1, [message]]);
+  }
+  // Another try can’t help there. Another AI can.
+  for (const [connection, message] of [
+    ["openai", location],
+    ["api", location],
+    ["google", "Gemini isn’t available in your location. Choose another AI."],
+  ]) {
+    const page = trouble(message, {
+      connection,
+      platform: "win32",
+      tr: (text) => text,
+    });
+    assert.equal(page.text, message);
+    assert.equal(page.right.act, "setup:ai");
+  }
+  for (const locale of ["ko", "zh-Hans", "zh-Hant"])
+    assert.notEqual(translate(locale, location), location);
 });
 
 test("Stop while Google explains a refusal says nothing more", async () => {

@@ -1,6 +1,6 @@
 const { serviceName } = require("./ai");
 const { untrusted } = require("./certificates");
-const { googleLocationError } = require("./trouble");
+const { googleLocationError, openaiLocationError } = require("./trouble");
 const { wholeMessage, refusal } = require("./chat-stream");
 const {
   normalizeBaseUrl,
@@ -76,19 +76,28 @@ async function checkKey(id, model, key, request = fetch) {
     );
   });
   const { status } = response;
-  // A Google 400 can also mean that it's unavailable in this location.
-  const location =
-    header === "x-goog-api-key" &&
-    status === 400 &&
-    googleLocationError((await refusal(response, signal)).reason);
+  // A Google 400 or an OpenAI 403 can also mean that it's unavailable in this
+  // location. OpenAI uses the same status for a model this key can't use.
+  const google = header === "x-goog-api-key" && status === 400;
+  const openai = checks[id] === checks.openai && status === 403;
+  const { reason, code } =
+    google || openai ? await refusal(response, signal) : {};
   response.body?.cancel().catch(() => {});
+  const location = google
+    ? googleLocationError(reason)
+    : openaiLocationError(openai && code);
   if (location) throw new Refused(location);
-  if (status === 401 || status === 403 || (header && status === 400))
+  const noModel = status === 404 || (openai && code === "model_not_found");
+  if (
+    status === 401 ||
+    (status === 403 && !noModel) ||
+    (header && status === 400)
+  )
     throw new Refused(
       "{service} didn’t accept this key. Copy the whole key and try again.",
       values,
     );
-  if (status === 404)
+  if (noModel)
     throw new Refused(
       "This key can’t use that model. Choose another one.",
       values,

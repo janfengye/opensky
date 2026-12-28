@@ -1,4 +1,7 @@
+const { Readable } = require("node:stream");
 const { ProxiedSocket } = require("./proxy");
+const { refusal } = require("./chat-stream");
+const { openaiLocationError } = require("./trouble");
 const { untrusted } = require("./certificates");
 const {
   modelTool,
@@ -119,9 +122,16 @@ class Live {
         if (g === this.generation) this.fail(e.message);
       });
     });
-    this.ws.on("unexpected-response", (_, res) => {
-      res.resume();
-      this.fail(this.say(refused(res.statusCode)));
+    this.ws.on("unexpected-response", async (_, res) => {
+      const status = res.statusCode;
+      if (status !== 403) {
+        res.resume();
+        return this.fail(this.say(refused(status)));
+      }
+      // It can mean the key, the model or the country somebody is in.
+      const body = Readable.toWeb(res);
+      const { code } = await refusal({ body }, AbortSignal.timeout(3000));
+      this.fail(this.say(openaiLocationError(code) ?? refused(status)));
     });
     this.ws.on("error", (e) => this.fail(this.say(connectionFailure(e))));
     this.ws.on("close", () => this.fail("Disconnected. Try again."));

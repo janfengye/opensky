@@ -1919,7 +1919,10 @@ test("only Small with its plain list is asked how likely silence was", async (t)
 test("a second reading that takes too long is dropped, and the server stops working on it", async (t) => {
   const { wave } = require("../app/speech");
   const { server } = fixture({ platform: "darwin", arch: "arm64" });
+  // The time limit alone doesn't keep Node 22 running until it's reached.
+  const running = setInterval(() => {}, 1000);
   t.after(() => {
+    clearInterval(running);
     server.close();
     usePackagedWhisper(null);
     expectLanguages([]);

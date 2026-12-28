@@ -6,7 +6,7 @@ const {
   cutOffReply,
   refusal,
 } = require("./chat-stream");
-const { googleLocationError } = require("./trouble");
+const { googleLocationError, openaiLocationError } = require("./trouble");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -130,6 +130,14 @@ class OpenAI extends WhisperGateway {
     this.whole = true;
     const body = JSON.stringify({ ...JSON.parse(init.body), stream: false });
     return super.send(url, { ...init, body });
+  }
+  // A 403 can mean the model, or the country somebody is in.
+  async refused(res, signal, label) {
+    if (res.status === 403) {
+      const elsewhere = openaiLocationError((await refusal(res, signal)).code);
+      if (elsewhere) return Error(elsewhere);
+    }
+    return super.refused(res, signal, label);
   }
   read(...args) {
     return readResponse(...args);
