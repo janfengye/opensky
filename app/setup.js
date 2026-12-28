@@ -456,16 +456,20 @@ const screens = {
       if (!current()) return;
       sign.state("ok", tr("Signed in"));
       pick.state("go");
+      // Signing in again doesn't change the model somebody chose.
+      const chosen = prefs.models?.chatgpt;
       const best =
-        chatModels
-          .map((m) => models.find((x) => x.id === m.id))
+        [chosen, ...chatModels.map((m) => m.id)]
+          .map((id) => models.find((m) => m.id === id))
           .find(Boolean) || models[0];
       if (!best)
         throw Error("Your plan has no model that can see the screen yet.");
       pick.state("ok", modelName(best.id));
       view.querySelector("h1").textContent = tr("ChatGPT is ready");
       $("sub").textContent = tr(
-        "Opensky picked {model}. You can change it in Settings.",
+        best.id === chosen
+          ? "Opensky keeps {model}. You can change it in Settings."
+          : "Opensky picked {model}. You can change it in Settings.",
         { model: modelName(best.id) },
       );
       next.onclick = async () => {
@@ -681,21 +685,39 @@ const screens = {
       service = found;
       tag.replaceChildren(h("i.st.ok"), service.name);
       privacy();
-      choice = service.models[0];
+      const models = [...service.models];
+      choice = models[0];
+      // A new key for the same service doesn't change the model somebody chose.
+      if (
+        prefs.onboarded &&
+        prefs.model &&
+        models.some((m) => m.connection === prefs.provider)
+      ) {
+        choice = models.find(
+          (m) => m.connection === prefs.provider && m.id === prefs.model,
+        );
+        if (!choice)
+          models.push(
+            (choice = {
+              connection: prefs.provider,
+              id: prefs.model,
+              name: modelName(prefs.model),
+              detail: "The one you chose",
+            }),
+          );
+      }
       below.replaceChildren(
         choices(
           tr("Model"),
-          service.models.map((m, i) => ({
+          models.map((m, i) => ({
             value: m.connection + " " + m.id,
             title: m.name,
             detail: tr(m.detail),
-            badge: !i && service.models.length > 1 && tr("Suggested"),
+            badge: !i && models.length > 1 && tr("Suggested"),
           })),
           choice.connection + " " + choice.id,
           (value) => {
-            choice = service.models.find(
-              (m) => m.connection + " " + m.id === value,
-            );
+            choice = models.find((m) => m.connection + " " + m.id === value);
           },
         ),
       );
@@ -881,7 +903,9 @@ const screens = {
         if (!current()) return;
         named.hidden = false;
         named.value = "";
-        const visible = models.slice(0, 40);
+        // The same server again doesn't change the model somebody chose.
+        const had = root === prefs.customBaseUrl && prefs.models?.custom;
+        const visible = models.filter((m, i) => i < 40 || m.id === had);
         function showModels() {
           const first = visible.find((m) => m.sees !== false);
           if (!first)
@@ -890,7 +914,9 @@ const screens = {
             );
           tag.replaceChildren(h("i.st.ok"), tr("Connected"));
           key.hidden = true;
-          chosen = first.id;
+          chosen = (
+            visible.find((m) => m.id === had && m.sees !== false) || first
+          ).id;
           below.replaceChildren(
             choices(
               tr("Model"),

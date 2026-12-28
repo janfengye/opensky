@@ -1100,6 +1100,222 @@ test("an old Codex explains a model that ChatGPT refuses or it doesn't know", as
     assert.match(events.at(-1), shown);
   }
 });
+// Codex tries up to ten times and asks for the whole answer again. That can take
+// half a minute.
+test("a broken connection to ChatGPT shows, and no words show twice", async () => {
+  const shown = [];
+  const { bot, events } = client(Mock, { status: (text) => shown.push(text) });
+  await bot.ask("hello");
+  shown.length = 0;
+  const receive = (method, params) =>
+    bot.receive({
+      method,
+      params: { threadId: "test", turnId: "turn", ...params },
+    });
+  const lost = (attempt) =>
+    receive("error", {
+      willRetry: true,
+      error: {
+        message: `Reconnecting... ${attempt}/5`,
+        codexErrorInfo: {
+          responseStreamDisconnected: { httpStatusCode: null },
+        },
+      },
+    });
+  await receive("item/agentMessage/delta", { delta: "The answer " });
+  await lost(1);
+  await lost(2);
+  await receive("item/started", { item: { type: "reasoning" } });
+  await receive("item/started", { item: { type: "agentMessage" } });
+  await receive("item/agentMessage/delta", { delta: "The answer " });
+  await receive("item/agentMessage/delta", { delta: "is 42." });
+  assert.deepEqual(shown, [
+    "The answer ",
+    "Connecting to ChatGPT…",
+    "Connecting to ChatGPT…",
+    "Thinking…",
+    "The answer ",
+    "The answer is 42.",
+  ]);
+  // The last one also comes with the end of the turn, which says why.
+  await receive("error", { willRetry: false, error: { message: "Private" } });
+  await receive("turn/completed", {
+    turn: { id: "turn", status: "completed" },
+  });
+  assert.equal(shown.length, 6);
+  assert.equal(events.at(-1), "The answer is 42.");
+});
+// The reasons are what Codex 0.178.0 really sends. They can hold addresses and
+// request numbers, which nobody needs to read.
+test("a request that ChatGPT refuses explains itself in normal words", async () => {
+  const { trouble } = require("../app/trouble");
+  const http = (name, httpStatusCode) => ({ [name]: { httpStatusCode } });
+  const plan = /when your plan resets/;
+  const credits = /^Upgrade your plan or add credits/;
+  const silent = /isn’t answering/;
+  const refused = /^ChatGPT refused the request/;
+  for (const [codexErrorInfo, message, id, text] of [
+    [
+      "usageLimitExceeded",
+      "You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at 12:33 PM.",
+      "limit",
+      plan,
+    ],
+    [
+      "rateLimitExceeded",
+      "rate limit exceeded: Rate limit reached. Try again in 0.1s.",
+      "limit",
+      plan,
+    ],
+    [
+      http("responseTooManyFailedAttempts", 429),
+      "exceeded retry limit, last status: 429 Too Many Requests, request id: sample",
+      "limit",
+      plan,
+    ],
+    [
+      "usageLimitExceeded",
+      "Your workspace is out of credits. Ask your workspace owner to refill in order to continue.",
+      "limit",
+      credits,
+    ],
+    [
+      "usageLimitExceeded",
+      "You hit your spend cap set in your workspace. Increase your spend cap to continue.",
+      "limit",
+      credits,
+    ],
+    [
+      "usageLimitExceeded",
+      "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.",
+      "limit",
+      credits,
+    ],
+    [
+      "serverOverloaded",
+      "Selected model is at capacity. Please try a different model.",
+      "failed",
+      silent,
+    ],
+    [
+      "internalServerError",
+      "We’re currently experiencing high demand, which may cause temporary errors.",
+      "failed",
+      silent,
+    ],
+    [
+      http("responseTooManyFailedAttempts", 503),
+      "exceeded retry limit, last status: 503 Service Unavailable, request id: sample",
+      "failed",
+      silent,
+    ],
+    [
+      http("httpConnectionFailed", 403),
+      "unexpected status 403 Forbidden: <html><body>Sorry, you have been blocked</body></html>, url: https://chatgpt.com/backend-api/codex/responses, cf-ray: sample",
+      "refused",
+      refused,
+    ],
+    [
+      http("httpConnectionFailed", 404),
+      "unexpected status 404 Not Found: private, url: https://chatgpt.com/backend-api/codex/responses, request id: sample",
+      "other",
+      /^ChatGPT returned 404\. Check model availability\.$/,
+    ],
+    [
+      http("responseStreamConnectionFailed", null),
+      "Error while reading the server response: error decoding response body, request id: sample",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      http("httpConnectionFailed", null),
+      "Connection failed: error sending request for url (https://chatgpt.com/backend-api/codex/responses)",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      "other",
+      "stream disconnected before completion: error sending request",
+      "offline",
+      /internet connection/,
+    ],
+    // Before a turn, Codex answers a question of Opensky's with these.
+    [
+      undefined,
+      "workspace routing discovery failed",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed",
+      "offline",
+      /internet connection/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed (HTTP 503)",
+      "failed",
+      silent,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: cloud config: request failed (HTTP 403)",
+      "refused",
+      refused,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: invalid configuration at /home/sample/.codex/config.toml:4:23",
+      "refused",
+      /^Codex can’t read its own settings\. Correct config\.toml/,
+    ],
+    [
+      undefined,
+      "failed to load workspace requirements: invalid data",
+      "refused",
+      /^Codex can’t read its own settings/,
+    ],
+    // These say themselves what to do.
+    [
+      "badRequest",
+      "Invalid 'input': Ask for less.",
+      "other",
+      /^Invalid 'input': Ask for less\.$/,
+    ],
+    [
+      undefined,
+      "Something an older Codex says.",
+      "other",
+      /^Something an older Codex says\.$/,
+    ],
+  ]) {
+    const { bot } = client();
+    await bot.ask("hello");
+    const failed = {
+      method: "turn/completed",
+      params: {
+        threadId: "test",
+        turn: {
+          id: "turn",
+          status: "failed",
+          error: { message, codexErrorInfo },
+        },
+      },
+    };
+    await assert.rejects(bot.receive(failed), (error) => {
+      const page = trouble(error.message, {
+        connection: "chatgpt",
+        tr: (text) => text,
+      });
+      assert.equal(page.id, id, message);
+      assert.match(page.text, text, message);
+      assert.doesNotMatch(page.text, /https?:|request id|cf-ray|<html/);
+      return true;
+    });
+    bot.close();
+  }
+});
 test("a script that calls desktop passes the whole result on to ChatGPT", async () => {
   const { bot } = client();
   await bot.ask("play");

@@ -1,6 +1,7 @@
 const ChatCompletions = require("./chat-completions");
 const { WhisperGateway } = require("./vercel");
 const { routerModels } = require("./providers");
+const { serviceError, refusal } = require("./chat-stream");
 
 async function catalog(request = fetch) {
   const response = await request("https://openrouter.ai/api/v1/models", {
@@ -18,7 +19,16 @@ const quick = (model) =>
     ? { reasoning: { effort: "low" } }
     : {};
 
+// A used-up budget gets the same status as a request that it blocked.
+async function refused(res, signal, label) {
+  if (res.status !== 403) return serviceError(label, res.status);
+  const { reason, limited } = await refusal(res, signal);
+  const usedUp = limited || /^(?:Key|Budget) limit exceeded\b/.test(reason);
+  return serviceError(label, usedUp ? 402 : 403);
+}
+
 class OpenRouter extends ChatCompletions {
+  refused = refused;
   static stream = true;
   static label = "OpenRouter";
   static endpoint = "https://openrouter.ai/api/v1/chat/completions";
@@ -35,6 +45,7 @@ class OpenRouter extends ChatCompletions {
 // The same service, with speech turned into text on this computer. It works
 // with every model that can see the screen, not only those that hear audio.
 class OpenRouterText extends WhisperGateway {
+  refused = refused;
   static stream = true;
   static label = OpenRouter.label;
   static endpoint = OpenRouter.endpoint;

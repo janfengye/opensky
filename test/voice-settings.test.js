@@ -8,6 +8,7 @@ const { translate } = require("../app/i18n");
 // The real Settings pages. A row is what its builder was asked to draw.
 function settingsPages(prefs) {
   const sent = [];
+  const asked = [];
   const row = (kind) => (title, detail, _, props) => ({
     kind,
     title,
@@ -18,18 +19,23 @@ function settingsPages(prefs) {
     window: { addEventListener() {} },
     panel: { addEventListener() {} },
     fail: assert.fail,
-    $: () => ({}),
+    choices: () => ({}),
+    $: () => ({ querySelector() {} }),
     h: () => ({}),
     tr: (text, values) => translate("en", text, values),
     tip: (text) => ({ kind: "tip", title: text, detail: "" }),
     row: row("row"),
     opens: row("opens"),
-    toggles: (title, detail, on, _, props) => ({
+    toggles: (title, detail, on, change, props) => ({
       ...row("toggles")(title, detail, on, props),
       on,
+      change,
     }),
     sky: {
-      invoke: () => new Promise(() => {}),
+      invoke: (...args) => {
+        asked.push(JSON.parse(JSON.stringify(args)));
+        return new Promise(() => {});
+      },
       send: (...args) => sent.push(args),
     },
     saved: {
@@ -57,7 +63,7 @@ function settingsPages(prefs) {
   vm.runInContext("var prefs = saved", page);
   const open = (name) =>
     vm.runInContext(`pages.${name}()`, page).filter((r) => r?.title);
-  return { open, sent };
+  return { open, sent, asked };
 }
 const speech = (rows) =>
   rows.find((r) => r.title === "Turn speech into text on this computer");
@@ -111,5 +117,38 @@ test("the Voice page asks ChatGPT only while the answer matters and isn't known"
     const { open, sent } = settingsPages(prefs);
     open("voice");
     assert.deepEqual(sent, [], JSON.stringify(prefs));
+  }
+});
+
+test("turning a live conversation on or off keeps both models somebody chose", () => {
+  const models = {
+    openai: "gpt-6.2-sol",
+    api: "gpt-realtime-2.1",
+    google: "gemini-4-neon",
+    gemini: "gemini-3.8-live",
+    openrouter: "x/some-model",
+    routerlive: "google/gemini-3.8-live",
+  };
+  for (const [provider, on, next] of [
+    ["openai", true, "api"],
+    ["api", false, "openai"],
+    ["google", true, "gemini"],
+    ["gemini", false, "google"],
+    ["openrouter", true, "routerlive"],
+    ["routerlive", false, "openrouter"],
+  ]) {
+    const { open, asked } = settingsPages({
+      provider,
+      model: models[provider],
+      models,
+      credentials: {},
+    });
+    const row = open("ai").find((r) => r.title === "Live conversation");
+    assert.equal(row.on, !on);
+    row.change(on);
+    assert.deepEqual(asked.at(-1), [
+      "connect",
+      { connection: next, model: models[next] },
+    ]);
   }
 });

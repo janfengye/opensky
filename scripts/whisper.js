@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
-const { model, modelDigest } = require("../app/whisper");
+const { modelFor } = require("../app/whisper");
 const {
   compile,
   folder,
@@ -19,12 +19,10 @@ const source = {
   // v1.9.6
   commit: "96ec4d9823e9d0211944172da35f9f29134af990",
 };
-const weights = {
-  url:
-    "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/" +
-    model,
-  sha256: modelDigest,
-};
+const weights = modelFor(platform, process.arch);
+const url =
+  "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/" +
+  weights.upstream;
 async function requestModel() {
   // Shared build runners can hit the model host's rate limit, and the host can
   // be busy or drop the connection. Never shorten a requested wait to fit the
@@ -34,7 +32,7 @@ async function requestModel() {
   for (let attempt = 0; ; attempt++) {
     let after, problem;
     try {
-      const res = await fetch(weights.url);
+      const res = await fetch(url);
       if (res.ok) return Buffer.from(await res.arrayBuffer());
       await res.body?.cancel().catch(() => {});
       problem = Error("Model download returned " + res.status + ".");
@@ -56,10 +54,10 @@ async function requestModel() {
 }
 
 async function download(output) {
-  const file = join(output, model);
+  const file = join(output, weights.file);
   if (fs.existsSync(file) && digest(fs.readFileSync(file)) === weights.sha256)
     return;
-  console.log("Downloading " + model);
+  console.log("Downloading " + weights.upstream);
   const data = await requestModel();
   if (digest(data) !== weights.sha256)
     throw Error("The downloaded model does not match its checksum.");

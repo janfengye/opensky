@@ -39,6 +39,60 @@ test("a killed compiler stops the build before any binary or stamp is kept", (t)
   assert.deepEqual(fs.readdirSync(output), []);
 });
 
+test("only Whisper applies its patch and a changed patch invalidates its build", (t) => {
+  const output = fs.mkdtempSync(join(tmpdir(), "opensky-patch-"));
+  t.after(() => fs.rmSync(output, { recursive: true, force: true }));
+  const patch = join(
+    __dirname,
+    "../packaging/servers/whisper-first-window.patch",
+  );
+  const calls = [];
+  let reject = false;
+  t.mock.method(childProcess, "spawnSync", (program, args, { cwd }) => {
+    if (program === "git" && args[0] === "checkout")
+      fs.writeFileSync(join(cwd, "LICENSE"), "test");
+    if (program === "git" && args[0] === "apply") {
+      assert.deepEqual(args, ["apply", "--index", patch]);
+      calls.push("apply");
+      if (reject) return { status: 1 };
+    }
+    if (args[0] === "--build") {
+      const bin = join(args[1], "bin");
+      const target = args[args.indexOf("--target") + 1];
+      calls.push(target);
+      fs.mkdirSync(bin, { recursive: true });
+      fs.writeFileSync(
+        join(bin, target + (process.platform === "win32" ? ".exe" : "")),
+        "test",
+      );
+    }
+    return { status: 0 };
+  });
+  const { compile } = require("../scripts/native-build");
+  const build = (target) =>
+    compile({
+      name: "Test",
+      source: { url: "unused", commit: "unused" },
+      target,
+      flags: [],
+      builds: { server: [] },
+      output,
+    });
+  build("llama-server");
+  build("whisper-server");
+  build("whisper-server");
+  assert.deepEqual(calls, ["llama-server", "apply", "whisper-server"]);
+  const read = fs.readFileSync;
+  t.mock.method(fs, "readFileSync", (file, ...args) =>
+    file === patch ? "changed patch" : read(file, ...args),
+  );
+  reject = true;
+  assert.throws(() => build("whisper-server"), /git exited with 1/);
+  reject = false;
+  build("whisper-server");
+  assert.deepEqual(calls.slice(3), ["apply", "apply", "whisper-server"]);
+});
+
 test("Windows ARM builds use the portable Clang toolset and no x86 instructions", () => {
   const { windowsOptions, serverBuilds } = require("../scripts/native-build");
   const { programs } = require("../app/whisper");

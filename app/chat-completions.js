@@ -4,6 +4,7 @@ const { Speech, noTranscript } = require("./speech");
 const {
   readMessage,
   readArguments,
+  serviceError,
   wrongCall,
   IncompleteResponseError,
 } = require("./chat-stream");
@@ -219,7 +220,7 @@ class ChatCompletions {
           turn.signal,
           AbortSignal.timeout(90000),
         ]);
-        const res = await this.request(endpoint, {
+        const res = await this.send(endpoint, {
           method: "POST",
           redirect: "error",
           signal: requestSignal,
@@ -232,19 +233,7 @@ class ChatCompletions {
         }).catch((e) => {
           throw Error(this.failure(e));
         });
-        if (!res.ok)
-          throw Error(
-            {
-              401: "Check your " + label + " API key.",
-              402: label + " needs more credits.",
-              429: label + " rate limit reached. Try again shortly.",
-            }[res.status] ||
-              label +
-                " returned " +
-                res.status +
-                // From 500 on it's the server that failed, not the request.
-                (res.status < 500 ? ". Check model availability." : "."),
-          );
+        if (!res.ok) throw await this.refused(res, requestSignal, label);
         let message, calls, answer, next;
         try {
           message = await this.read(
@@ -348,6 +337,12 @@ class ChatCompletions {
           : e.message,
       );
     }
+  }
+  async refused(res, signal, label) {
+    return serviceError(label, res.status);
+  }
+  send(url, init) {
+    return this.request(url, init);
   }
   // Services with another request format replace these two.
   payload(messages, dialogue) {

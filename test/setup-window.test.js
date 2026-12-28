@@ -318,6 +318,156 @@ test("a rejected ChatGPT choice stays in setup and does not advance", async () =
   ]);
 });
 
+test("signing in to ChatGPT again keeps the model somebody chose", async () => {
+  const offered = ["gpt-6.9-nova", "gpt-6.1-terra", "gpt-6.3-astra"];
+  for (const [had, connects] of [
+    ["gpt-6.3-astra", "gpt-6.3-astra"],
+    // Not on the short list, but still on their plan.
+    ["gpt-6.9-nova", "gpt-6.9-nova"],
+    // Their plan no longer has it, or they never chose one.
+    ["gpt-5.5", "gpt-6.1-terra"],
+    ["", "gpt-6.1-terra"],
+  ]) {
+    let choice;
+    const page = renderSetup(
+      {
+        platform: "linux",
+        onboarded: true,
+        provider: "chatgpt",
+        models: { chatgpt: had },
+      },
+      async (name, value) => {
+        if (name === "connector") return;
+        if (name === "account") return offered.map((id) => ({ id }));
+        if (name === "connect") choice = value;
+        return new Promise(() => {});
+      },
+    );
+    const said = [];
+    Object.assign(page, require("../app/ai"), {
+      tr: (text, values) => {
+        if (/in Settings\.$/.test(text)) said.push([text, values.model]);
+        return text;
+      },
+    });
+    page.emit("go", "chatgpt");
+    await new Promise(setImmediate);
+    page.button.onclick();
+    assert.equal(choice.model, connects);
+    const text = had === connects ? "Opensky keeps" : "Opensky picked";
+    assert.deepEqual(said, [
+      [
+        text + " {model}. You can change it in Settings.",
+        require("../app/ai").modelName(connects),
+      ],
+    ]);
+  }
+});
+
+test("a new key for the same service keeps the model somebody chose", async () => {
+  // One of them keeps the voice on this computer. The suggested one doesn't.
+  for (const [provider, model, key, connects] of [
+    ["google", "gemini-4-neon", "AIzaSynthetic", ["google", "gemini-4-neon"]],
+    ["openrouter", "x/some-model", "sk-or-v1-synthetic", null],
+    ["chatgpt", "gpt-6.3-astra", "AIzaSynthetic", ["gemini", "gemini-4-live"]],
+  ]) {
+    let choice, list, field;
+    const page = renderSetup(
+      { platform: "linux", onboarded: true, provider, model, models: {} },
+      async (name, value) => {
+        if (name === "connect") choice = value;
+        return new Promise(() => {});
+      },
+    );
+    const element = page.h;
+    Object.assign(page, require("../app/ai"), {
+      safe() {},
+      choices: (_, options, current) => (list = { options, current }),
+      h: (tag, ...rest) => {
+        const node = Object.assign(element(tag, ...rest), {
+          value: "",
+          replaceChildren() {},
+        });
+        if (tag === "input.field") field = node;
+        return node;
+      },
+    });
+    page.emit("go", "key");
+    field.value = key;
+    field.oninput();
+    page.button.onclick();
+    const [connection, id] = connects ?? [provider, model];
+    assert.deepEqual([choice.connection, choice.model], [connection, id]);
+    assert.equal(list.current, connection + " " + id);
+    const chosen = list.options.filter((o) => o.value === list.current);
+    assert.equal(chosen.length, 1);
+    if (!connects) assert.equal(chosen[0].detail, "The one you chose");
+    // What Opensky suggests stays visible.
+    assert.equal(list.options.filter((o) => o.badge).length, 1);
+    assert.equal(list.options[0].badge, "Suggested");
+  }
+});
+
+test("a new key for the same server keeps the model somebody chose", async () => {
+  const root = "https://gateway.example.com/v1";
+  const many = Array.from({ length: 60 }, (_, i) => ({
+    id: "model-" + i,
+    sees: i ? null : true,
+  }));
+  for (const [had, connects, address = root, sees = null] of [
+    ["model-7", "model-7"],
+    // Further down than the list goes.
+    ["model-55", "model-55"],
+    // It's gone, it can't see, or this is another server.
+    ["model-99", "model-0"],
+    ["model-7", "model-0", root, false],
+    ["model-7", "model-0", "https://other.example.com/v1"],
+  ]) {
+    const models = many.map((m) => (m.id === had ? { ...m, sees } : { ...m }));
+    let choice, list;
+    const fields = {};
+    const page = renderSetup(
+      {
+        platform: "linux",
+        onboarded: true,
+        provider: "custom",
+        model: had,
+        models: { custom: had },
+        customBaseUrl: root,
+      },
+      async (name, value) => {
+        if (name === "inspectServer") return { root: value, models };
+        if (name === "connect") choice = value;
+        return new Promise(() => {});
+      },
+    );
+    const element = page.h;
+    Object.assign(page, {
+      safe() {},
+      choices: (_, options, current) => (list = { options, current }),
+      h: (tag, ...rest) => {
+        const node = Object.assign(element(tag, ...rest), {
+          value: "",
+          replaceChildren() {},
+        });
+        if (tag.startsWith("input")) fields[rest[0]["aria-label"]] = node;
+        return node;
+      },
+    });
+    page.emit("go", "server");
+    assert.equal(fields["Server address"].value, root);
+    fields["Server address"].value = address;
+    page.button.onclick();
+    await new Promise(setImmediate);
+    assert.equal(list.current, connects);
+    assert.equal(list.options.filter((o) => o.value === connects).length, 1);
+    assert.equal(list.options.find((o) => o.badge).value, "model-0");
+    page.button.onclick();
+    assert.equal(choice.model, connects);
+    assert.equal(choice.address, address);
+  }
+});
+
 // Every step that Back leads to, starting from the given one. The step itself
 // decides whether there is a Back at all.
 function backFrom(platform, onboarded, first, { fail } = {}) {

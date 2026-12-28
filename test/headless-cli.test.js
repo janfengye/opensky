@@ -1197,6 +1197,8 @@ function answering(d, answers = []) {
   const shown = [];
   return {
     shown,
+    // The window comes back by itself. A busy computer can need longer for it.
+    patience: 5000,
     async approve(steps) {
       shown.push(steps);
       if (answers[shown.length - 1] === false) throw Error("Action cancelled");
@@ -1900,6 +1902,7 @@ function harness({
   createRunner,
   screen,
   remote,
+  patience = 60,
 }) {
   const out = sink(),
     err = sink(),
@@ -1933,7 +1936,7 @@ function harness({
     signals,
     providers: table,
     interval: 5,
-    patience: 60,
+    patience,
     driver,
     remote,
     approve:

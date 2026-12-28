@@ -818,6 +818,8 @@ test("every problem names a way forward", () => {
     ],
     ["usage limit reached", "chatgpt", "limit", "setup:ai"],
     ["Check your OpenAI API key.", "openai", "key", "setup:key"],
+    // The page for keys only knows the services. This one goes with an address.
+    ["Check your Custom gateway API key.", "custom", "key", "setup:server"],
     ["fetch failed", "openai", "offline", "retry"],
     // The service answered, or took the request and then didn't. Neither the
     // internet nor the key has to do with it.

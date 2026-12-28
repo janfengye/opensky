@@ -129,13 +129,15 @@ class Speech {
     this.partialRequest = null;
   }
   // Turn what was said so far into text, and note how long that took.
-  async read(signal) {
+  async read(clip) {
     // Whisper can make up words for a clip that is only the room.
     if (!this.sound) return "";
     const started = performance.now();
     const audio = wave(Buffer.concat(this.parts), this.rate);
-    const text = await this.recognize(audio, signal);
-    this.took = performance.now() - started;
+    const text = await this.recognize(audio, clip.controller.signal, clip);
+    // A second reading of words that wait for the longer pause anyway says
+    // nothing about the time for a preview.
+    this.took = performance.now() - started - (clip.extraMs ?? 0);
     return text?.trim();
   }
   // Whether there's time to transcribe words while they're still being said.
@@ -152,13 +154,14 @@ class Speech {
     )
       return;
     const controller = new AbortController();
-    const request = { controller };
+    // Nobody waits for these words, so they're read once.
+    const request = { controller, preview: true };
     const { blocks } = this;
     this.partialRequest = request;
-    this.read(controller.signal)
+    this.read(request)
       .then((text) => {
         if (this.partialRequest !== request) return;
-        this.heard(text, blocks);
+        this.heard(text || request.uncertain, blocks);
         if (text) this.onPartial(text);
       })
       .catch(() => {})
@@ -186,9 +189,15 @@ class Speech {
       signal.throwIfAborted();
       const { error, last } = pending;
       // A timed-out clip already used the full Whisper budget. Other failures
-      // get one more try.
-      if (error && (last || error.cause?.name === "TimeoutError")) throw error;
-      if (text || last) return text;
+      // get one more try, unless the words were in doubt: another attempt
+      // could hear a different instruction.
+      if (
+        error &&
+        (last || pending.uncertain || error.cause?.name === "TimeoutError")
+      )
+        throw error;
+      if (text) pending.rememberLanguage?.();
+      if (text || last || pending.uncertain) return text;
     }
     return this.recognize(audio, signal);
   }
@@ -198,7 +207,7 @@ class Speech {
     const pending = { controller, last };
     const { blocks } = this;
     this.pending = pending;
-    pending.result = this.read(controller.signal)
+    pending.result = this.read(pending)
       .then(
         (text) => (pending.text = text),
         (error) => (pending.error = error),
@@ -206,7 +215,8 @@ class Speech {
       .then(() => {
         pending.settled = true;
         if (this.pending === pending) {
-          if (!pending.error) this.heard(pending.text, blocks);
+          if (!pending.error)
+            this.heard(pending.text || pending.uncertain, blocks);
           this.decide();
         }
         const clip = this.late.find((late) => late.pending === pending);
@@ -230,9 +240,10 @@ class Speech {
     );
   }
   // `blocks` is how much of the clip was read.
-  heard(text, blocks) {
+  heard(speech, blocks) {
     if (!this.held) return;
-    if (!text) {
+    // A command withheld because its language was unclear is still speech.
+    if (!speech) {
       if (this.undecided) this.noises++;
       this.checked = Math.max(this.checked, blocks);
       return;
@@ -253,7 +264,8 @@ class Speech {
   // knows what was said. It could have been “stop”.
   arrive(clip) {
     this.late = this.late.filter((late) => late !== clip);
-    if (!clip.pending.text && !clip.pending.error) return;
+    if (!clip.pending.text && !clip.pending.error && !clip.pending.uncertain)
+      return;
     this.interject();
     this.submit(clip.audio, clip.pending);
   }
@@ -269,7 +281,7 @@ class Speech {
     if (text) {
       if (this.complete(text)) this.end();
     } else if (last || error?.cause?.name === "TimeoutError") this.end();
-    else this.hear(true);
+    else if (!pending.uncertain) this.hear(true);
   }
   end() {
     if (this.pending?.stale) this.discardTranscript();
@@ -320,7 +332,11 @@ class Speech {
   // Then keep only what stands out from it, and a moment before that. Twice the
   // level of the room is enough here, so that a soft first word stays.
   settle() {
+    const previous = this.limit;
     this.limit = this.room.limit;
+    // If the room was too quiet to start the clip, keep its opening words.
+    // A soft “do not” can be below twice the newly measured noise level.
+    if (this.room.floor <= previous) return;
     const clear = this.parts.map((data) => power(data) > this.room.floor * 4);
     const first = clear.findIndex((loud, i) => loud && clear[i + 1]);
     this.parts = this.parts.slice(first < 0 ? -14 : Math.max(0, first - 14));

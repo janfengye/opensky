@@ -144,7 +144,7 @@ Each list gets a new random prefix. The system’s window and control identifier
 Opensky decides on this computer, using:
 
 - the name of the button or link, in 16 languages
-- the app in front. Return runs a command in a terminal and sends a message in a chat app. If Opensky can’t tell which app it is, as with a Mac program that has no app ID, it asks before Return
+- the app in front. Return runs a command in a terminal, or in an editor that has one, and sends a message in a chat app. If Opensky can’t tell which app it is, as with a Mac program that has no app ID, it asks before Return
 - the key, such as Delete in File Explorer or Command + Delete
 
 A model must also say what each step causes. If any step omits that information or names an unknown effect, Opensky rejects the whole group before acting. The AI can then send a corrected group, never twice in a row, which goes through every check again. A declared effect can only add a question. Opensky still checks the app and the control independently.

@@ -1,5 +1,12 @@
 const { WhisperGateway } = require("./vercel");
-const { events, cutOffReply } = require("./chat-stream");
+const {
+  events,
+  serviceError,
+  checkFailure,
+  cutOffReply,
+  refusal,
+} = require("./chat-stream");
+const { googleLocationError } = require("./trouble");
 const { desktopTool } = require("./zoom");
 
 // OpenAI's current models only call tools through the Responses API. The rest
@@ -31,9 +38,20 @@ function input(messages) {
   });
 }
 
-async function readResponse(response, signal, onText) {
+// A reply in one piece is what the last event of a stream would hold.
+async function* wholeResponse(response, signal) {
+  // Its text can be private, so only say later that it's invalid.
+  const result = await response.json().catch(() => signal?.throwIfAborted());
+  yield { type: "response." + result?.status, response: result };
+}
+
+async function readResponse(response, signal, onText, label = "the model") {
   let text = "";
-  for await (const event of events(response.body, signal)) {
+  const type = response.headers.get("content-type") ?? "";
+  const parts = /^application\/json\b/i.test(type)
+    ? wholeResponse(response, signal)
+    : events(response.body, signal);
+  for await (const event of parts) {
     if (event?.type === "response.output_text.delta") {
       if (typeof event.delta !== "string") break;
       text += event.delta;
@@ -46,8 +64,10 @@ async function readResponse(response, signal, onText) {
       throw cutOffReply();
     if (
       ["response.failed", "response.incomplete", "error"].includes(event?.type)
-    )
+    ) {
+      checkFailure(label, event.response?.error ?? event.error ?? event);
       throw Error("The model stream failed.");
+    }
     if (event?.type !== "response.completed") continue;
     const output = event.response?.output;
     if (event.response?.status !== "completed" || !Array.isArray(output)) break;
@@ -87,7 +107,7 @@ class OpenAI extends WhisperGateway {
     const { name, description, parameters } = desktopTool(this);
     return {
       model: this.model,
-      stream: true,
+      stream: !this.whole,
       // Ask OpenAI not to keep the screenshots and replies.
       store: false,
       reasoning: { effort: "low" },
@@ -99,8 +119,20 @@ class OpenAI extends WhisperGateway {
         : [{ type: "function", name, description, parameters, strict: false }],
     };
   }
-  read(response, signal, onText) {
-    return readResponse(response, signal, onText);
+  // OpenAI streams some models only to accounts it has verified, and says so
+  // before it answers. The same request works in one piece.
+  async send(url, init) {
+    const res = await super.send(url, init);
+    if (res.status !== 400 || this.whole) return res;
+    const { param } = await refusal(res, init.signal);
+    if (param !== "stream") return res;
+    init.signal.throwIfAborted();
+    this.whole = true;
+    const body = JSON.stringify({ ...JSON.parse(init.body), stream: false });
+    return super.send(url, { ...init, body });
+  }
+  read(...args) {
+    return readResponse(...args);
   }
 }
 
@@ -112,6 +144,15 @@ class Google extends WhisperGateway {
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
   options() {
     return { reasoning_effort: "low" };
+  }
+  // A wrong or expired key can get a 400, and a leaked one gets a 403.
+  async refused(res, signal, label) {
+    if (res.status === 403) return serviceError(label, 401);
+    if (res.status !== 400) return super.refused(res, signal, label);
+    const { reason } = await refusal(res, signal);
+    const elsewhere = googleLocationError(reason);
+    if (elsewhere) return Error(elsewhere);
+    return serviceError(label, /\bAPI key\b/i.test(reason) ? 401 : 400);
   }
 }
 module.exports = { OpenAI, Google, input, readResponse };

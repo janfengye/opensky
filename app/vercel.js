@@ -1,5 +1,6 @@
 const ChatCompletions = require("./chat-completions");
 const { complete } = require("./complete");
+const { refusal } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { normalizeBaseUrl, chatCompletionsPath } = require("./gateway-url");
 const { validModel, hasCapability } = require("./providers");
@@ -34,8 +35,8 @@ class WhisperGateway extends ChatCompletions {
   constructor(...args) {
     super(...args);
     this.speech.useLocalTranscription(
-      (audio, signal) =>
-        transcribe(audio, this.request, signal, this.language, this.tr),
+      (audio, signal, clip) =>
+        transcribe(audio, this.request, signal, this.language, this.tr, clip),
       this.partial && ((text) => this.partial(text)),
       (text) => complete(text, this.shortcuts, this.language),
     );
@@ -48,6 +49,17 @@ class Vercel extends WhisperGateway {
   static stream = true;
   static label = "Vercel AI Gateway";
   static endpoint = base + "/chat/completions";
+  // The key of a new account works, but nothing answers without a card.
+  async refused(res, signal, label) {
+    if (res.status === 403) {
+      const { type } = await refusal(res, signal);
+      if (type === "customer_verification_required")
+        return Error(
+          "Vercel needs a payment card on your account before it answers. Add one there, then try again.",
+        );
+    }
+    return super.refused(res, signal, label);
+  }
 }
 
 class CustomGateway extends WhisperGateway {

@@ -221,3 +221,32 @@ test("a click stays a click when the mouse buttons are swapped", () => {
   assert.deepEqual(flags("left", 2), [...right, ...right]);
   assert.deepEqual(flags("right", 1), left);
 });
+
+test("both halves of Opensky's own double click count as one press", (t) => {
+  // Windows says once that a button went down since the last look.
+  let presses = [];
+  t.after(() => (calls.GetAsyncKeyState = () => 0));
+  calls.GetAsyncKeyState = (key) => {
+    const at = presses.indexOf(key);
+    if (at >= 0) presses.splice(at, 1);
+    return +(at >= 0);
+  };
+  let expected = driver.clicks();
+  for (const [swap, key] of [
+    [0, 1],
+    [1, 2],
+  ]) {
+    swapped = swap;
+    presses = [key, key];
+    driver.click({ x: 1, y: 1 }, "left", 2);
+    assert.equal(driver.clicks(), ++expected);
+    // The next one is the person's.
+    presses = [key];
+    assert.equal(driver.clicks(), ++expected);
+  }
+  // After a single click, every other press is.
+  presses = [2, 2];
+  driver.click({ x: 1, y: 1 }, "left", 1);
+  assert.equal(driver.clicks(), ++expected);
+  assert.equal(driver.clicks(), ++expected);
+});

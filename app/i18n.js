@@ -100,6 +100,8 @@ const korean = {
   "{done} of {total} GB": "{done} / {total}GB",
   Added: "추가됨",
   "ChatGPT is ready": "ChatGPT가 준비되었습니다",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky가 {model}을(를) 계속 사용합니다. 설정에서 바꿀 수 있습니다.",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky가 {model}을(를) 선택했습니다. 설정에서 바꿀 수 있습니다.",
   "Enough memory": "메모리 충분",
@@ -346,6 +348,10 @@ const korean = {
   "You’ve reached your {service} limit": "{service} 한도에 도달했습니다",
   "It comes back when your plan resets. Quick commands still work.":
     "요금제가 초기화되면 다시 사용할 수 있습니다. 빠른 명령은 계속 작동합니다.",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "ChatGPT에서 요금제를 업그레이드하거나 크레딧을 추가하세요. 다른 AI를 사용할 수도 있습니다. 빠른 명령은 계속 작동합니다.",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT가 요청을 거부했습니다. 현재 지역이나 계정에서 사용할 수 없는 상태일 수 있습니다.",
   "Your server reached its limit": "서버가 한도에 도달했습니다",
   "Check your credit there, or try again soon. Quick commands still work.":
     "서버의 크레딧을 확인하거나 잠시 후 다시 시도하세요. 빠른 명령은 계속 작동합니다.",
@@ -952,6 +958,8 @@ const korean = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "현재 지역에서는 Gemini를 사용할 수 없습니다. 다른 AI를 선택하세요.",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel은 계정에 결제 카드가 등록되어 있어야 답변합니다. Vercel에서 카드를 추가한 다음 다시 시도하세요.",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "Gemini Live 연결이 거부되었습니다. 네트워크 또는 프록시 설정을 확인하세요.",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -980,6 +988,10 @@ const korean = {
     "OpenAI Realtime 서버 주소를 찾을 수 없습니다. 네트워크와 DNS를 확인하세요.",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "OpenAI Realtime에 연결할 수 없습니다. 네트워크 또는 프록시 설정을 확인하세요.",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "ChatGPT에 연결할 수 없습니다. 네트워크 또는 프록시 설정을 확인하세요.",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex가 자체 설정을 읽을 수 없습니다. .codex 폴더의 config.toml을 수정하거나 다른 AI를 사용하세요.",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "OpenAI Realtime 서버 인증서를 확인할 수 없습니다. 기기의 날짜와 시간을 확인하거나 네트워크 관리자에게 문의하세요.",
   "OpenAI Realtime connection failed. Try again.":
@@ -1172,6 +1184,8 @@ const simplifiedChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已添加",
   "ChatGPT is ready": "ChatGPT 已就绪",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 继续使用 {model}。你可以在设置中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 选择了 {model}。你可以在设置中更改。",
   "Enough memory": "内存充足",
@@ -1399,6 +1413,10 @@ const simplifiedChinese = {
   "You’ve reached your {service} limit": "你已达到 {service} 的使用上限",
   "It comes back when your plan resets. Quick commands still work.":
     "套餐重置后即可恢复。快捷指令仍然可用。",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "请在 ChatGPT 升级套餐或添加额度，也可以使用其他 AI。快捷指令仍然可用。",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT 拒绝了请求。你所在的地区或你的账户可能无法使用它。",
   "Your server reached its limit": "你的服务器已达到使用上限",
   "Check your credit there, or try again soon. Quick commands still work.":
     "请检查你在该服务器上的余额，或稍后重试。快捷指令仍然可用。",
@@ -1937,6 +1955,8 @@ const simplifiedChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地区无法使用 Gemini。请选择其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求账户先绑定支付卡，才会回答。请在 Vercel 添加，然后重试。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "连接 Gemini Live 的请求被拒绝。请检查网络或代理设置。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -1964,6 +1984,10 @@ const simplifiedChinese = {
     "无法解析 OpenAI Realtime 的服务器地址。请检查网络和 DNS。",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "无法连接到 OpenAI Realtime。请检查网络或代理设置。",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "无法连接到 ChatGPT。请检查网络或代理设置。",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex 无法读取自己的设置。请修正 .codex 文件夹中的 config.toml，或使用其他 AI。",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "无法验证 OpenAI Realtime 服务器证书。请检查设备的日期和时间，或联系网络管理员。",
   "OpenAI Realtime connection failed. Try again.":
@@ -2220,6 +2244,8 @@ const traditionalChinese = {
   "{done} of {total} GB": "{done} / {total} GB",
   Added: "已加入",
   "ChatGPT is ready": "ChatGPT 已就緒",
+  "Opensky keeps {model}. You can change it in Settings.":
+    "Opensky 繼續使用 {model}。你可以在設定中更改。",
   "Opensky picked {model}. You can change it in Settings.":
     "Opensky 選擇了 {model}。你可以在設定中更改。",
   "Enough memory": "記憶體充足",
@@ -2447,6 +2473,10 @@ const traditionalChinese = {
   "You’ve reached your {service} limit": "你已達到 {service} 的使用上限",
   "It comes back when your plan resets. Quick commands still work.":
     "方案用量重置後即可恢復。快速指令仍然可用。",
+  "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work.":
+    "請在 ChatGPT 升級方案或新增額度，也可以使用其他 AI。快速指令仍然可用。",
+  "ChatGPT refused the request. It may not be available in your location or on your account.":
+    "ChatGPT 拒絕了要求。你所在的地區或你的帳號可能無法使用它。",
   "Your server reached its limit": "你的伺服器已達到使用上限",
   "Check your credit there, or try again soon. Quick commands still work.":
     "請檢查你在該伺服器上的餘額，或稍後重試。快速指令仍然可用。",
@@ -2986,6 +3016,8 @@ const traditionalChinese = {
 
   "Gemini isn’t available in your location. Choose another AI.":
     "你所在的地區無法使用 Gemini。請選擇其他 AI。",
+  "Vercel needs a payment card on your account before it answers. Add one there, then try again.":
+    "Vercel 要求帳號先綁定付款卡，才會回答。請在 Vercel 新增，然後再試一次。",
   "The Gemini Live connection was refused. Check your network or proxy settings.":
     "連線至 Gemini Live 的要求遭拒。請檢查網路或 Proxy 設定。",
   "Could not reach Gemini Live. Check your network or proxy settings.":
@@ -3013,6 +3045,10 @@ const traditionalChinese = {
     "無法解析 OpenAI Realtime 的伺服器位址。請檢查網路和 DNS。",
   "Could not reach OpenAI Realtime. Check your network or proxy settings.":
     "無法連線至 OpenAI Realtime。請檢查網路或 Proxy 設定。",
+  "Could not reach ChatGPT. Check your network or proxy settings.":
+    "無法連線至 ChatGPT。請檢查網路或 Proxy 設定。",
+  "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.":
+    "Codex 無法讀取自己的設定。請修正 .codex 資料夾中的 config.toml，或使用其他 AI。",
   "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
     "無法驗證 OpenAI Realtime 伺服器憑證。請檢查裝置的日期和時間，或聯絡網路管理員。",
   "OpenAI Realtime connection failed. Try again.":

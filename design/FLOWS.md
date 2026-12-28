@@ -265,7 +265,7 @@ Each of these says what happened, what still works and the next step. None of th
 | --- | --- | --- |
 | The microphone was turned off later, or none is connected | **Turn on** opens the page. Typing works. Opening the bar says it once | `off-mic-later` |
 | No internet | Quick commands work. **Try again** | `off-offline` |
-| The service refused the key | **Paste a new key** | `off-key` |
+| The service or their server refused the key | **Paste a new key**. For their server, it opens the page with its address | `off-key` |
 | The plan’s limit was reached | **Use another AI** | `off-limit` |
 | ChatGPT signed them out | **Sign in** | `off-signed-out` |
 | Their own Codex is too old for ChatGPT’s models | **Add it** gets Opensky’s own copy and keeps theirs | `off-old-connector` |

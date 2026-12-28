@@ -12,9 +12,42 @@ function invalid() {
   throw Error("The model sent an invalid response.");
 }
 
+const serviceError = (label, status) =>
+  Error(
+    {
+      401: "Check your " + label + " API key.",
+      402: label + " needs more credits.",
+      429: label + " rate limit reached. Try again shortly.",
+    }[status] ||
+      label +
+        " returned " +
+        status +
+        // From 500 on it's the server that failed, not the request.
+        (status < 500 ? ". Check model availability." : "."),
+  );
+
+// A service can still run into a limit or fail after it accepted the request.
+// Only its code says which. Its own words can be private.
+const limitCode =
+  /^(?:rate_limit_exceeded|slow_down|insufficient_quota|credit_balance_exhausted|[a-z]+_(?:spend|usage)_limit_exceeded)$/;
+function checkFailure(label, error) {
+  const code = error?.code;
+  const status = limitCode.test(code)
+    ? 429
+    : code === "server_error"
+      ? 500
+      : Number(code);
+  if (status === 402 || status === 429 || (status >= 500 && status < 600))
+    throw serviceError(label, status);
+}
+
 // The service ran out of room or time in the middle of a reply.
 const cutOff = (reason) =>
   ["length", "insufficient_system_resource"].includes(reason);
+// It said all it wanted to. Google says “stop” after a streamed call too. Without
+// a call, “tool_calls” means that something is missing.
+const finished = (reason, called) =>
+  reason === "stop" || (called && reason === "tool_calls");
 const cutOffReply = () =>
   new InvalidPlan(
     "The model sent an invalid response.",
@@ -59,6 +92,7 @@ async function* events(body, signal) {
   let size = 0,
     partial = "",
     data = "",
+    failed = false,
     lastCR = false;
   try {
     while (true) {
@@ -90,7 +124,11 @@ async function* events(body, signal) {
         if (line.startsWith("data:") || line === "data") {
           data += "\n" + line.slice(line[5] === " " ? 6 : 5);
         } else if (/^event:\s*error\s*$/i.test(line)) {
-          throw Error("The model stream failed.");
+          failed = true;
+        } else if (!line && failed) {
+          signal?.throwIfAborted();
+          yield { ...(data ? parse(data) : {}), type: "error" };
+          return;
         } else if (!line && data) {
           signal?.throwIfAborted();
           if (data.trim() === "[DONE]") return;
@@ -101,6 +139,7 @@ async function* events(body, signal) {
       partial += text.slice(start);
       if (partial.length + data.length > maxEvent) throw Error(tooLarge);
     }
+    if (failed) yield { type: "error" };
   } finally {
     signal?.removeEventListener("abort", cancel);
     // Do not wait for accounting frames, [DONE], or a remote disconnect.
@@ -110,8 +149,11 @@ async function* events(body, signal) {
 }
 
 // A reply can hold several calls. Each piece names the call it belongs to.
+// Google leaves the number out. Another ID then starts the next call.
 function appendTool(calls, part) {
-  const index = part?.index ?? 0;
+  const open = calls.at(-1);
+  const next = !open || (open.id && part?.id && part.id !== open.id);
+  const index = part?.index ?? calls.length - (next ? 0 : 1);
   if (
     !object(part) ||
     !Number.isInteger(index) ||
@@ -144,8 +186,9 @@ function appendTool(calls, part) {
 }
 
 // The message in a reply that arrived in one piece, if the model finished it.
-function wholeMessage(result) {
+function wholeMessage(result, label = "the model") {
   if (result == null) return;
+  checkFailure(label, result.error ?? result.choices?.[0]?.error);
   if (!object(result) || result.error != null || result.type === "error")
     invalid();
   const { choices } = result;
@@ -158,13 +201,13 @@ function wholeMessage(result) {
   if (message != null && !object(message)) invalid();
   // Some gateways omit finish_reason. When present, it must match the
   // reply before we save an answer in history or dispatch a tool.
-  const expected = message?.tool_calls?.length ? "tool_calls" : "stop";
+  const called = !!message?.tool_calls?.length;
   const cut = cutOff(choice.finish_reason);
   if (
     choice.error != null ||
     (choice.index !== undefined && choice.index !== 0) ||
     (choice.finish_reason !== undefined &&
-      choice.finish_reason !== expected &&
+      !finished(choice.finish_reason, called) &&
       !cut)
   )
     invalid();
@@ -193,7 +236,7 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
-    return wholeMessage(result);
+    return wholeMessage(result, label);
   }
 
   const message = { role: "assistant", content: null };
@@ -201,8 +244,10 @@ async function readMessage(response, signal, onText, label = "the model") {
   let generation;
   for await (const chunk of events(response.body, signal)) {
     signal?.throwIfAborted();
-    if (chunk?.error != null || chunk?.type === "error")
+    if (chunk?.error != null || chunk?.type === "error") {
+      checkFailure(label, chunk.error ?? chunk);
       throw Error("The model stream failed.");
+    }
     if (!Array.isArray(chunk?.choices)) invalid();
     if (!chunk.choices.length) continue; // usage only
     if (chunk.id != null) {
@@ -251,9 +296,9 @@ async function readMessage(response, signal, onText, label = "the model") {
     // arguments. Only an explicit, matching finish reason commits the choice.
     if (choice.finish_reason == null) continue;
     if (cutOff(choice.finish_reason)) throw cutOffReply();
+    const done = finished(choice.finish_reason, !!calls.length);
     if (calls.length) {
-      if (choice.finish_reason !== "tool_calls")
-        throw Error("Unsupported tool request.");
+      if (!done) throw Error("Unsupported tool request.");
       if (
         calls.some(
           (call) =>
@@ -264,18 +309,61 @@ async function readMessage(response, signal, onText, label = "the model") {
       )
         throw wrongCall();
       message.tool_calls = calls;
-    } else if (choice.finish_reason !== "stop") invalid();
+    } else if (!done) invalid();
     return message;
   }
   throw new IncompleteResponseError("The model response ended early.");
 }
 
+// Why a service refused a request, if the status alone doesn't say. It's for a
+// decision. Never show its words. Read only a small error, within the request's
+// own deadline.
+async function refusal({ body }, signal) {
+  if (!body?.getReader) return {};
+  const reader = body.getReader();
+  const cancel = () => reader.cancel().catch(() => {});
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const bytes = Buffer.alloc(4096);
+    let size = 0;
+    while (!signal.aborted) {
+      const { done, value } = await reader.read();
+      if (signal.aborted) break;
+      if (done) {
+        const result = JSON.parse(bytes.toString("utf8", 0, size));
+        // Google can put the error in a list.
+        const { message, metadata, param, type } =
+          [result].flat()[0]?.error ?? {};
+        return {
+          reason: typeof message === "string" ? message : "",
+          limited: !!metadata?.limit_source,
+          param,
+          type,
+        };
+      }
+      if (size + value.byteLength > bytes.length) break;
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {
+    // A malformed or interrupted reply is still a refusal.
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    cancel();
+    reader.releaseLock();
+  }
+  return {};
+}
+
 module.exports = {
   events,
+  serviceError,
+  checkFailure,
   cutOffReply,
   wrongCall,
   readArguments,
   readMessage,
   wholeMessage,
+  refusal,
   IncompleteResponseError,
 };

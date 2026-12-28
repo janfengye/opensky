@@ -5,17 +5,20 @@ const fs = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
-const { files, model } = require("../app/whisper");
+const { files, WhisperServer } = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
 
 const digest = createHash("sha256").update("model").digest("hex");
+const base = "ggml-base-q5_1.bin";
 for (const [platform, key, arch] of [
   ["darwin", "mac", "arm64"],
+  ["darwin", "mac", "x64"],
   ["win32", "win", "x64"],
   ["win32", "win", "arm64"],
 ]) {
+  const model = key === "mac" ? "ggml-model.bin" : base;
   const folders = {
     whisper: files(platform, arch),
     llama: [program(platform), "LICENSE"],
@@ -34,6 +37,16 @@ for (const [platform, key, arch] of [
         );
     }
     check();
+    const server = new WhisperServer(join(root, "whisper"), { platform, arch });
+    assert(server.available());
+    const args = server.args(1234, "/fixture");
+    assert.equal(args[args.indexOf("--model") + 1], model);
+    if (key === "mac") {
+      const stale = join(root, "whisper", base);
+      fs.writeFileSync(stale, "old model");
+      assert.throws(check, /Unexpected file in whisper/);
+      fs.unlinkSync(stale);
+    }
     if (key === "win" && arch === "arm64") {
       const extra = join(root, "whisper", "whisper-server-compat.exe");
       fs.writeFileSync(extra, "x64");
@@ -79,7 +92,7 @@ test("the Windows package can carry programs for Windows on ARM", (t) => {
     fs.mkdirSync(join(root, folder), { recursive: true });
     fs.writeFileSync(
       join(root, folder, file),
-      file === model ? "model" : "fixture",
+      file === base ? "model" : "fixture",
     );
   };
   for (const file of files("win32", "x64")) put("whisper", file);

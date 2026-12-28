@@ -34,10 +34,22 @@ class Answer {
     this.speech = new Speech(
       () => {},
       async (audio) => {
-        const text = await transcribe(audio, signal).catch(() => "");
+        // Automatic sometimes reads the same answer in two languages.
+        // Either reading can refuse. Both must agree to allow.
+        let first;
+        const clip = {
+          useFirstReading(text) {
+            first = spokenAnswer(text, words);
+            return first === false;
+          },
+        };
+        const text = await transcribe(audio, signal, clip).catch(() => "");
         if (signal.aborted) return;
         const result = spokenAnswer(text, words);
-        if (result !== null) answer(result);
+        if (result === null) return;
+        if (first === undefined || first === result) clip.rememberLanguage?.();
+        else if (result) return;
+        answer(result);
       },
       undefined,
       rate,

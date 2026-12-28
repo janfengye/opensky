@@ -41,16 +41,22 @@ const requests = [
   "Pause the video",
 ];
 
-let seed = 7;
-const random = () =>
-  ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+function generator(seed) {
+  return () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+}
+const random = generator(7);
 // `level` is the RMS of the room. The voice stays at a normal speaking level.
 const rooms = {
-  quiet: () => random() * 60,
-  fan: () => random() * 500 * Math.sqrt(3),
-  "loud fan": () => random() * 900 * Math.sqrt(3),
+  quiet: (_, next) => next() * 60,
+  fan: (_, next) => next() * 500 * Math.sqrt(3),
+  "loud fan": (_, next) => next() * 900 * Math.sqrt(3),
   hum: (i) => Math.sin((i * 2 * Math.PI * 120) / rate) * 700 * Math.SQRT2,
 };
+// A concurrent request can finish early without changing another clip.
+function roomFor(name, index) {
+  const next = generator(7 + index);
+  return (i) => rooms[name](i, next);
+}
 // Sounds that aren't a request, while Opensky works on an earlier one.
 const burst = (seconds, level, tone) => (i) => {
   const t = i / rate;
@@ -99,7 +105,7 @@ const words = (text) =>
     .replace(/[^\p{L}\p{N} ]/gu, " ")
     .split(/\s+/)
     .filter(Boolean);
-function mistakes(expected, heard) {
+function wordErrors(expected, heard) {
   const a = words(expected);
   const b = words(heard);
   let row = b.map((_, i) => i + 1);
@@ -112,13 +118,18 @@ function mistakes(expected, heard) {
       );
     row = next;
   }
-  return row.at(-1) / a.length;
+  return { edits: row.at(-1), count: a.length };
+}
+function mistakes(expected, heard) {
+  const { edits, count } = wordErrors(expected, heard);
+  return edits / count;
 }
 
 // Play one piece of audio to a pipeline that has already heard the room.
 async function play({ sound, room, before = 0, after = 1.8, working }) {
   const shortcuts = new LocalCommands();
   const result = { started: 0, requests: [] };
+  const hash = createHash("sha256");
   let at;
   let busy = working;
   const speech = new Speech(
@@ -141,7 +152,8 @@ async function play({ sound, room, before = 0, after = 1.8, working }) {
     () => busy,
   );
   speech.useLocalTranscription(
-    (audio, signal) => transcribe(audio, fetch, signal, language),
+    (audio, signal, clip) =>
+      transcribe(audio, fetch, signal, language, undefined, clip),
     () => {},
     (text) => complete(text, shortcuts, language),
   );
@@ -158,11 +170,15 @@ async function play({ sound, room, before = 0, after = 1.8, working }) {
         j * 2,
       );
     }
+    hash.update(data);
     speech.push(data);
-    await wait(begin + ((i + block) / rate) * 1000 - performance.now());
+    await wait(
+      Math.max(0, begin + ((i + block) / rate) * 1000 - performance.now()),
+    );
   }
   await wait(250);
   speech.reset();
+  result.hash = hash.digest("hex");
   return result;
 }
 // A few at a time keeps this short without crowding the speech server.
@@ -171,7 +187,7 @@ async function each(list, run) {
   const queue = list.entries();
   await Promise.all(
     Array.from({ length: 4 }, async () => {
-      for (const [i, item] of queue) results[i] = await run(item);
+      for (const [i, item] of queue) results[i] = await run(item, i);
     }),
   );
   return results;
@@ -186,24 +202,30 @@ async function main() {
   );
   if (!server.available())
     throw Error("Run npm run whisper first, or give the folder it's in.");
-  usePackagedWhisper(server);
-  await server.start();
   const spoken = voices.flatMap((voice) =>
     requests.map((text) => ({ text, sound: normal(clip(text, voice)) })),
   );
-  for (const [name, room] of Object.entries(rooms)) {
+  usePackagedWhisper(server);
+  await server.start();
+  for (const name of Object.keys(rooms)) {
     if (only && only !== name) continue;
     // Three seconds of the room first, as when the bar has been open a while.
-    const results = await each(spoken, async ({ text, sound }) => {
-      const { requests: heard, error } = await play({
+    const results = await each(spoken, async ({ text, sound }, i) => {
+      const {
+        requests: heard,
+        error,
+        hash,
+      } = await play({
         sound,
-        room,
+        room: roomFor(name, i),
         before: 3.5,
       });
       const all = heard.map((request) => request.text).join(" ");
       if (process.env.OPENSKY_SHOW && mistakes(text, all))
         console.error(name, "|", text, "|", heard, error ?? "");
       return {
+        hash,
+        error,
         whole: heard.filter((request) => request.text).length === 1,
         wrong: mistakes(text, all),
         ms: heard.at(-1)?.ms,
@@ -212,7 +234,11 @@ async function main() {
     console.log(
       JSON.stringify({
         room: name,
+        audioHash: createHash("sha256")
+          .update(results.map((r) => r.hash).join(""))
+          .digest("hex"),
         requests: results.length,
+        errors: results.filter((r) => r.error).length,
         oneRequest: results.filter((r) => r.whole).length,
         exact: results.filter((r) => r.whole && !r.wrong).length,
         wordErrors: +(
@@ -230,9 +256,8 @@ async function main() {
       sound: Float64Array.from({ length: rate }, (_, i) => gain * make(i)),
     })),
   );
-  const { quiet: room } = rooms;
-  const kept = await each(noise, ({ sound }) =>
-    play({ sound, room, before: 0.5, working: true }),
+  const kept = await each(noise, ({ sound }, i) =>
+    play({ sound, room: roomFor("quiet", i), before: 0.5, working: true }),
   );
   console.log(
     JSON.stringify({
@@ -241,8 +266,8 @@ async function main() {
       names: noise.filter((_, i) => kept[i].started).map(({ name }) => name),
     }),
   );
-  const corrections = await each(spoken, ({ sound }) =>
-    play({ sound, room, before: 0.5, working: true }),
+  const corrections = await each(spoken, ({ sound }, i) =>
+    play({ sound, room: roomFor("quiet", i), before: 0.5, working: true }),
   );
   console.log(
     JSON.stringify({
@@ -261,4 +286,12 @@ if (require.main === module)
       process.exit(1);
     },
   );
-module.exports = { mistakes, requests };
+module.exports = {
+  mistakes,
+  requests,
+  words,
+  wordErrors,
+  clip,
+  normal,
+  roomFor,
+};

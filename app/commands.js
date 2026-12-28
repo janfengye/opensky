@@ -177,8 +177,12 @@ function local(input, language, platform = process.platform) {
   const open =
     /^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$/.exec(text);
   if (open) {
-    const name = appName(open[1]);
     const kind = open[2];
+    // Whisper sometimes drops the final s in “my Downloads folder”.
+    const name =
+      kind === "folder" && open[1] === "download"
+        ? "downloads"
+        : appName(open[1]);
     if (
       (kind !== "app" && folders.includes(name)) ||
       (kind !== "folder" &&
@@ -205,17 +209,23 @@ function local(input, language, platform = process.platform) {
     let press = normalizeShortcut(
       chord[1].replace(/([a-z])-(?=[a-z0-9])/gi, "$1 "),
     );
-    if (!press.includes("+") && press.includes(" ")) {
-      const words = press.split(" ");
-      const modifiers = [];
-      while (modifiers.length < 4 && words.length > 1) {
-        const key = normalizeShortcut(words[0]);
-        if (!/^(primary|ctrl|alt|shift|meta)$/.test(key)) break;
-        modifiers.push(key);
-        words.shift();
-      }
-      press = [...modifiers, normalizeShortcut(words.join(" "))].join("+");
-    }
+    // Whisper can write just one plus in “Command Shift + P”. Preserve
+    // every explicit separator, including the empty keys in “Ctrl ++ P”.
+    if (press.includes(" "))
+      press = press
+        .split("+")
+        .map((part) => {
+          const words = part.split(" ");
+          const modifiers = [];
+          while (modifiers.length < 4 && words.length > 1) {
+            const key = normalizeShortcut(words[0]);
+            if (!/^(primary|ctrl|alt|shift|meta)$/.test(key)) break;
+            modifiers.push(key);
+            words.shift();
+          }
+          return [...modifiers, normalizeShortcut(words.join(" "))].join("+");
+        })
+        .join("+");
     if (chordOnly.test(press)) return { action: "press", text: press };
   }
   if (text === "click") return { action: "click" };
@@ -251,7 +261,7 @@ class LocalCommands {
     return step;
   }
   // The same answer, without using up the follow-up.
-  peek(input, language = "auto") {
+  peek(input, language = "auto", platform = process.platform) {
     const { previous } = this;
     if (
       previous &&
@@ -268,7 +278,7 @@ class LocalCommands {
     // A person who says "Press Next" means a button. These names for Page Down
     // and Page Up are only for a model's shortcuts and saved workflow steps.
     if (/^press (?:next|prior)$/.test(spoken(input))) return;
-    return local(input, language);
+    return local(input, language, platform);
   }
   completed(step) {
     if (step.action === "scroll" && step.dy)

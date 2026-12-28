@@ -369,6 +369,104 @@ test("Return runs commands in a terminal and sends in a chat", () => {
   );
 });
 
+test("Return runs commands in every JetBrains editor on Windows", () => {
+  const platform = "win32";
+  for (const id of [
+    "idea64.exe",
+    "pycharm64.exe",
+    "webstorm64.exe",
+    "rider64.exe",
+    "goland64.exe",
+    "clion64.exe",
+    "phpstorm64.exe",
+    "rubymine64.exe",
+    "rustrover64.exe",
+    "rustrover.exe",
+    "datagrip64.exe",
+  ]) {
+    const app = { id, name: id };
+    for (const effect of ["none", "send", "agree"])
+      for (const step of [
+        press("enter", effect),
+        press("ctrl+v", effect),
+        { action: "type", text: "ls\n", effect },
+      ]) {
+        const kind = cost(step, { app, platform });
+        assert.equal(kind, "run", [id, step.text, effect].join(" "));
+        assert.equal(needsHand(step, kind), true);
+      }
+  }
+  // Another program with such a word in its name isn't an editor.
+  for (const id of ["goland-helper.exe", "strider64.exe"])
+    assert.equal(
+      cost(press("enter", "none"), { app: { id, name: id }, platform }),
+      null,
+      id,
+    );
+});
+
+test("Return runs commands in other terminals and in editors that have one", () => {
+  for (const [platform, ids] of [
+    [
+      "win32",
+      [
+        "powershell_ise.exe",
+        "ConEmu64.exe",
+        "MobaXterm.exe",
+        "MobaXterm_Personal_26.7.exe",
+        "Termius.exe",
+        "SecureCRT.exe",
+        "Xshell.exe",
+        "ttermpro.exe",
+        "Wave.exe",
+        "studio64.exe",
+        "dataspell64.exe",
+        "Kiro.exe",
+        "Antigravity.exe",
+        "Antigravity IDE.exe",
+        "Trae.exe",
+      ],
+    ],
+    [
+      "darwin",
+      [
+        "com.termius-dmg.mac",
+        "com.termius.mac",
+        "com.vandyke.SecureCRT",
+        "dev.commandline.waveterm",
+        "com.cmuxterm.app",
+        "com.google.android.studio",
+        "com.google.android.studio-EAP",
+        "dev.kiro.desktop",
+        "com.google.antigravity",
+        "com.google.antigravity-ide",
+        "com.trae.app",
+        "cn.trae.app",
+      ],
+    ],
+  ])
+    for (const id of ids)
+      for (const step of [
+        press("enter", "none"),
+        press("primary+v", "none"),
+        { action: "type", text: "ls\n", effect: "none" },
+      ]) {
+        const kind = cost(step, { app: { id, name: id }, platform });
+        assert.equal(kind, "run", id + " " + step.text);
+        assert.equal(needsHand(step, kind), true);
+      }
+  // Words that only look alike.
+  for (const id of [
+    "LM Studio.exe",
+    "Shockwave.exe",
+    "Microwave.exe",
+    "Portrae.exe",
+    "com.example.studio",
+    "com.apple.Notes",
+  ])
+    assert.equal(cost(press("enter", "none"), { app: { id, name: id } }), null);
+});
+
 test("keys that delete files ask on each system", () => {
   const explorer = { id: "explorer.exe", name: "explorer" };
   assert.equal(cost(press("primary+backspace"), { app: browser }), "delete");
@@ -913,4 +1011,63 @@ test("words typed in two steps are never quoted as the whole message", async () 
       await guard.before(step, async () => {}, { requireReview: true });
       assert.equal(asked[1].words, "Hello");
     }
+});
+
+test("a second reading of a spoken answer cannot reverse a refusal or approve an unclear reply", async (t) => {
+  const {
+    usePackagedWhisper,
+    expectLanguages,
+    transcribe,
+  } = require("../app/local-services");
+  const server = { start: async () => "http://127.0.0.1", spoken: "en" };
+  usePackagedWhisper(server);
+  expectLanguages(["es-ES", "en-US"]);
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  for (const [first, second, expected] of [
+    ["No", "Allow", [false]],
+    ["Stop", "Allow", [false]],
+    ["Cancel", "unavailable", [false]],
+    ["Not sure", "No sé", []],
+    ["Don't allow", "Allow", []],
+    ["", "Allow", []],
+    ["Allow", "No", [false]],
+    ["Allow", "?", []],
+    ["Allow", "Permitir", [true]],
+  ]) {
+    const answers = [],
+      languages = [];
+    server.spoken = "en";
+    const request = async (_, { body }) => {
+      const language = body.get("language");
+      languages.push(language);
+      if (language === "es" && second === "unavailable")
+        throw Error("Speech server unavailable");
+      return {
+        ok: true,
+        json: async () => ({
+          text: language === "en" ? first : second,
+          language_probabilities: { en: 0.76, es: 0.24 },
+        }),
+      };
+    };
+    const heard = new Answer({
+      rate: 16000,
+      words: { yes: "Permitir", no: "Cancelar" },
+      answer: (yes) => answers.push(yes),
+      transcribe: (audio, signal, clip) =>
+        transcribe(audio, request, signal, "auto", undefined, clip),
+    });
+    for (let i = 0; i < 8; i++) heard.audio(block(0));
+    for (let i = 0; i < 5; i++) heard.audio(block(6000));
+    for (let i = 0; i < 18; i++) heard.audio(block(0));
+    await new Promise(setImmediate);
+    heard.close();
+    assert.deepEqual(answers, expected, first + " / " + second);
+    const refused = ["No", "Stop", "Cancel"].includes(first);
+    assert.deepEqual(languages, refused ? ["en"] : ["en", "es"]);
+    if (!expected.length) assert.equal(server.spoken, "en");
+  }
 });

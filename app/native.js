@@ -472,6 +472,8 @@ function windows() {
       }
       const size = events.length / 40;
       if (send(size, events, 40) !== size) throw Error(blocked);
+      // Windows reports the button itself, whichever way they are swapped.
+      if (count > 1) held.twice(flag === 8 ? 2 : 1);
     },
     scroll(dy) {
       mayUse(active(), windowAt(this.cursorPixels()));

@@ -97,6 +97,29 @@ function remap(win, driver) {
   return attempt;
 }
 
+// macOS can keep a window in its pictures long after it hid, until something is
+// drawn again. An empty window over the screen is enough, even for a moment.
+class Redraw {
+  constructor(win, cover) {
+    Object.assign(this, { win, cover });
+  }
+  soon(ms) {
+    setTimeout(() => {
+      // Whatever it shows was drawn after that window hid, or is on its way.
+      if (this.win.isDestroyed() || this.win.isVisible()) return;
+      this.cover();
+      this.win.showInactive();
+      this.timer = setTimeout(() => {
+        if (!this.win.isDestroyed()) this.win.hide();
+      }, 20);
+    }, ms);
+  }
+  // Something else needs the window now.
+  leave() {
+    clearTimeout(this.timer);
+  }
+}
+
 // Only restore a window we parked ourselves. User-initiated hides take priority.
 class Visibility {
   // `leaving` hears about it right before the bar hides, and whether the bar
@@ -105,11 +128,13 @@ class Visibility {
     this.win = win;
     if (driver?.hypr) this.hypr = driver;
     this.leaving = leaving;
-    this.shown = -Infinity;
+    this.shown = this.left = -Infinity;
   }
   hide() {
-    if (this.win.isVisible())
-      this.leaving(performance.now() - this.shown > 150);
+    if (this.win.isVisible()) {
+      this.left = performance.now();
+      this.leaving(this.left - this.shown > 150);
+    }
     this.win.hide();
   }
   show() {
@@ -267,6 +292,7 @@ function mail(page) {
     waiting ? void waiting.push(message) : page.send(...message);
 }
 module.exports = {
+  Redraw,
   Visibility,
   coverage,
   everywhere,

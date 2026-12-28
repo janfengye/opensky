@@ -51,6 +51,8 @@ function kind(message, connection) {
     if (message.startsWith("This ChatGPT model can’t hear you."))
       return "voiceModel";
     if (message.startsWith("This model needs a newer Codex")) return "outdated";
+    if (/^(?:ChatGPT refused the request|Codex can’t read)/.test(message))
+      return "refused";
     if (/Sign in with ChatGPT|Codex CLI|launch Codex/.test(message))
       return "signedOut";
     if (/usage limit|rate limit|quota|limit reached/i.test(message))
@@ -160,7 +162,9 @@ function trouble(message, { connection, platform, tr, original = message }) {
         : "You’ve reached your {service} limit",
       text:
         connection === "chatgpt"
-          ? "It comes back when your plan resets. Quick commands still work."
+          ? /more credits/.test(original)
+            ? "Upgrade your plan or add credits with ChatGPT, or use another AI. Quick commands still work."
+            : "It comes back when your plan resets. Quick commands still work."
           : own
             ? "Check your credit there, or try again soon. Quick commands still work."
             : "Check your credit with {service}, or try again soon. Quick commands still work.",
@@ -171,7 +175,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
       title: "{service} didn’t accept your key",
       text: "It may have been deleted or replaced. Paste a new one to carry on.",
       left: dismiss("Not now"),
-      right: { label: "Paste a new key", act: "setup:key" },
+      // Their own server's key goes with its address. The other page only knows
+      // the services, and could send it to one of them.
+      right: {
+        label: "Paste a new key",
+        act: own ? "setup:server" : "setup:key",
+      },
     },
     offline: {
       title: "Can’t reach {service}",
@@ -202,6 +211,12 @@ function trouble(message, { connection, platform, tr, original = message }) {
     failed: {
       title: "That didn’t work",
       text: "{service} isn’t answering. Try again soon.",
+      left: another,
+      right: retry,
+    },
+    refused: {
+      title: "That didn’t work",
+      text: original,
       left: another,
       right: retry,
     },
@@ -246,7 +261,8 @@ function trouble(message, { connection, platform, tr, original = message }) {
       text: message,
       left: dismiss("OK"),
       right:
-        connection === "gemini" && original === unavailableHere
+        ["gemini", "google"].includes(connection) &&
+        original === unavailableHere
           ? another
           : retry,
     },

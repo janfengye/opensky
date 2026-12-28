@@ -113,6 +113,193 @@ test("setup can tell a working, an old and a broken Codex apart", async (t) => {
   }
 });
 
+// The reasons are what Codex 0.178.0 really sends. It still lists the account
+// afterwards, so only a new sign-in helps.
+test("a sign-in that ChatGPT no longer takes can be replaced", async (t) => {
+  const { trouble } = require("../app/trouble");
+  const { server, child } = withFakeCodex(t);
+  const { Subscription } = require("../app/codex");
+  const listed = async (...signingIn) => {
+    const account = server.account(...signingIn);
+    for (let i = 0; i < 2; i++) {
+      child.stdout.write(
+        JSON.stringify({
+          id: server.seq,
+          result: { account: { type: "chatgpt" } },
+        }) + "\n",
+      );
+      await tick();
+    }
+    return account;
+  };
+  let bot;
+  const end = async (turn) => {
+    const errors = [];
+    bot = new Subscription(
+      null,
+      {
+        arm() {},
+        cancel() {},
+        status() {},
+        done() {},
+        error: (message) => errors.push(message),
+        frame: async () => "data:image/jpeg;base64,YWJj",
+      },
+      class {
+        account = () => true;
+        close() {}
+        async request(method) {
+          return {
+            "config/read": { config: {} },
+            "model/list": {
+              data: [{ model: "mock", inputModalities: ["image"] }],
+            },
+            "thread/start": { thread: { id: "t1" } },
+            "turn/start": { turn: { id: "turn1" } },
+          }[method];
+        }
+      },
+    );
+    await bot.ask("hello");
+    bot.server.onEvent({
+      method: "turn/completed",
+      params: { threadId: "t1", turn: { id: "turn1", ...turn } },
+    });
+    await tick();
+    bot.close();
+    return errors;
+  };
+  const lost = [
+    {
+      message:
+        "Your access token could not be refreshed because your refresh token was revoked. Please log out and sign in again.",
+      codexErrorInfo: "unauthorized",
+    },
+    {
+      message:
+        "unexpected status 401 Unauthorized: Your session has ended., url: https://chatgpt.com/backend-api/codex/responses, request id: sample",
+      codexErrorInfo: { httpConnectionFailed: { httpStatusCode: 401 } },
+    },
+  ];
+  const signedIn = {
+    method: "account/login/completed",
+    params: { loginId: "1", success: true },
+  };
+  for (const error of lost) {
+    assert.equal(await listed(true), true);
+    const [message, ...more] = await end({ status: "failed", error });
+    assert.deepEqual(more, []);
+    const page = trouble(message, {
+      connection: "chatgpt",
+      tr: (text) => text,
+    });
+    assert.equal(page.id, "signedOut");
+    assert.equal(page.right.act, "setup:chatgpt");
+    // Setup asks for a new sign-in. A request may try the old one again: the
+    // person can have signed in with their own Codex in the meantime.
+    assert.equal(await listed(true), false);
+    assert.equal(await listed(), true);
+    child.stdout.write(
+      JSON.stringify({ ...signedIn, params: { success: false } }) + "\n",
+    );
+    await tick();
+    assert.equal(await listed(true), false);
+    child.stdout.write(JSON.stringify(signedIn) + "\n");
+    await tick();
+    assert.equal(await listed(true), true);
+  }
+  await end({ status: "failed", error: lost[0] });
+  assert.deepEqual(await end({ status: "completed" }), []);
+  assert.equal(await listed(true), true);
+  // Another failure says nothing about the sign-in.
+  await end({
+    status: "failed",
+    error: {
+      message: "exceeded retry limit, last status: 503 Service Unavailable",
+      codexErrorInfo: {
+        responseTooManyFailedAttempts: { httpStatusCode: 503 },
+      },
+    },
+  });
+  assert.equal(await listed(true), true);
+  server.close();
+});
+
+// Codex 0.178.0 can already fail at its first question then. For company and
+// school accounts it always does, because it loads their rules first.
+test("a sign-in that is lost before the first request can be replaced too", async (t) => {
+  const { trouble } = require("../app/trouble");
+  const answer = async (child, id, reply) => {
+    child.stdout.write(JSON.stringify({ id, ...reply }) + "\n");
+    await tick();
+  };
+  for (const error of [
+    {
+      code: -32603,
+      message:
+        "failed to load workspace requirements: cloud config: authentication failed (HTTP 401)",
+    },
+    {
+      code: -32603,
+      message:
+        "Your access token could not be refreshed because your refresh token was revoked. Please log out and sign in again.",
+    },
+    {
+      code: -32603,
+      message: "workspace routing discovery unauthorized (401)",
+    },
+    // They no longer belong to the company they signed in with.
+    {
+      code: -32603,
+      message: "selected workspace missing from routing discovery",
+    },
+    {
+      code: -32600,
+      message: "failed to load configuration: private",
+      data: { reason: "cloudConfigBundle", action: "relogin" },
+    },
+    {
+      code: -32600,
+      message: "failed to load configuration: private",
+      data: { reason: "cloudConfigBundle", statusCode: 401 },
+    },
+  ]) {
+    const { server, child } = withFakeCodex(t);
+    const refused = assert.rejects(server.account(), ({ message }) => {
+      const page = trouble(message, {
+        connection: "chatgpt",
+        tr: (text) => text,
+      });
+      assert.equal(page.id, "signedOut", error.message);
+      return true;
+    });
+    await answer(child, 1, { result: {} });
+    await answer(child, 2, { error });
+    await refused;
+    // Codex can start a new sign-in although it can't say who is signed in.
+    const signingIn = server.account(true);
+    await answer(child, 3, { result: {} });
+    await answer(child, 4, { error });
+    assert.equal(await signingIn, false);
+    server.close();
+  }
+  // Without an answer from ChatGPT, nobody knows whether the sign-in is lost.
+  for (const message of [
+    "workspace routing discovery failed",
+    "failed to load workspace requirements: cloud config: request failed (HTTP 500)",
+  ]) {
+    const { server, child } = withFakeCodex(t);
+    const unknown = assert.rejects(server.account(true), (error) => {
+      assert.doesNotMatch(error.message, /sign in/i);
+      return true;
+    });
+    await answer(child, 1, { result: {} });
+    await answer(child, 2, { error: { code: -32603, message } });
+    await unknown;
+    server.close();
+  }
+});
+
 test("a ChatGPT connector that stops doesn’t ask anyone to sign in again", async (t) => {
   const { trouble } = require("../app/trouble");
   const shown = (message) =>

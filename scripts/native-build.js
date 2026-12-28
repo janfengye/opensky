@@ -1,6 +1,6 @@
 // Builds a small server from pinned source for the installer. Git verifies
 // the commit, and nothing is tuned for the machine that builds it.
-const { spawnSync } = require("node:child_process");
+const childProcess = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const { availableParallelism, tmpdir } = require("node:os");
@@ -19,7 +19,7 @@ const arch = ported ? "arm64" : process.arch;
 const os = { darwin: "mac", win32: "win" }[platform];
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 function run(program, args, cwd) {
-  const { status, signal, error } = spawnSync(program, args, {
+  const { status, signal, error } = childProcess.spawnSync(program, args, {
     cwd,
     stdio: "inherit",
   });
@@ -93,12 +93,19 @@ function compile({ name, source, target, flags, builds, output }) {
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
   ];
+  // Reuse the first encoder window for Automatic's language probabilities,
+  // and take the probability of silence from the clip itself, not from the
+  // request before. Keep the patch tied to the pinned Whisper build,
+  // including its cache key.
+  const patch =
+    target === "whisper-server" && join(recipe, "whisper-first-window.patch");
   const stamp = join(output, ported ? ".build-arm64" : ".build");
   const id = digest(
     JSON.stringify([source, options.slice(0, -1 - flags.length), flags]) +
       JSON.stringify(builds) +
       fs.readFileSync(join(recipe, "parent.cpp")) +
-      fs.readFileSync(join(recipe, "parent.cmake")),
+      fs.readFileSync(join(recipe, "parent.cmake")) +
+      (patch ? fs.readFileSync(patch, "utf8") : ""),
   );
   if (
     [...Object.keys(builds), "LICENSE"].every((file) =>
@@ -119,6 +126,7 @@ function compile({ name, source, target, flags, builds, output }) {
       checkout,
     );
     run("git", ["checkout", "-q", "FETCH_HEAD"], checkout);
+    if (patch) run("git", ["apply", "--index", patch], checkout);
     for (const [file, extra] of Object.entries(builds)) {
       const dir = join(work, file);
       run("cmake", ["-S", checkout, "-B", dir, ...options, ...extra]);

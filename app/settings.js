@@ -330,8 +330,9 @@ const pages = {
             : tr("Follows along as you talk. Costs more."),
           live,
           attempt((on) => {
-            const next = on ? pair.live : pair.quiet;
-            return connect(next.connection, next.id);
+            // Each way keeps the model somebody chose for it.
+            const { connection, id } = on ? pair.live : pair.quiet;
+            return connect(connection, prefs.models[connection] || id);
           }),
         ),
     ];

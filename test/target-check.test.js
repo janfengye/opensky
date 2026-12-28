@@ -68,6 +68,7 @@ const places = {
   search: box(900, 400, 300, 32),
   words: box(210, 66, 120, 20),
   browser: box(0, 30, 1200, 860),
+  bar: box(600, 40, 240, 42),
   // In another window, right beside the browser.
   terminal: box(1220, 300, 200, 200),
 };
@@ -148,6 +149,7 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     windowAt: async () => desk.window ?? null,
     untouched: async (since) => desk.quiet?.(since) ?? false,
     pressed: async (since) => desk.pressed?.(since) ?? false,
+    barWas: () => desk.barWas ?? null,
   });
   // The app does this with each picture for a request.
   const look = async () => {
@@ -642,6 +644,52 @@ test("the bar may still be fading in the first picture after Allow", async () =>
   desk.draw("video", 20);
   desk.onWait = () => (desk.shades = {});
   await assert.rejects(desk.guard.before(type, fine), changed);
+});
+
+test("Opensky's own bar can still be in the first pictures after it hid", async () => {
+  const barWas = [600 / 1440, 40 / 900, 240 / 1440, 42 / 900];
+  const under = { action: "click", x: 500, y: 100 };
+  const desk = (fields) =>
+    Object.assign(desktop({ time: { review: false } }), { barWas, ...fields });
+  for (const step of [type, enter, under])
+    for (const [gone, stops] of [
+      [1, false],
+      [3, false],
+      [Infinity, true],
+    ]) {
+      const one = desk();
+      await one.look();
+      one.draw("bar", 20);
+      one.waits = 0;
+      one.onWait = (n) => n >= gone && (one.shades = {});
+      const doing = one.guard.before(step, fine);
+      if (stops) await assert.rejects(doing, changed);
+      else await doing;
+      assert(one.waits < 12);
+    }
+  // Something else changed, where the bar wasn't, or it hid long ago.
+  for (const [step, fields, place] of [
+    [click, {}, "video"],
+    [type, { barWas: null }, "bar"],
+    [under, { barWas: null }, "bar"],
+  ]) {
+    const one = desk(fields);
+    await one.look();
+    one.draw(place, 20);
+    one.onRead = () => one.waits && (one.shades = {});
+    one.guard.movement = undefined;
+    await assert.rejects(one.guard.before(step, fine), changed);
+    assert.equal(one.waits, 0);
+  }
+  // Everything else is still checked each time.
+  const one = desk();
+  await one.look();
+  one.draw("bar", 20);
+  one.onWait = () => {
+    one.shades = {};
+    one.focus = { ...one.focus, window: "chat" };
+  };
+  await assert.rejects(one.guard.before(type, fine), changed);
 });
 
 test("clicks before Opensky's latest picture don't count", async () => {

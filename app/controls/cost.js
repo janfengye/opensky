@@ -309,9 +309,22 @@ function named(written) {
   return null;
 }
 
-// Matched against a Mac bundle ID or a Windows program name.
-const terminals =
-  /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b|^(?:cmd|powershell|pwsh|conhost|wsl|bash|putty|mintty|openconsole)(?:\.exe)?$|vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|todesktop|windsurf|vscodium|zed|jetbrains|idea64|pycharm|webstorm/i;
+// Matched against a Mac bundle ID or a Windows program name. An editor with a
+// terminal counts too, because nothing says which of its parts has the keys.
+const terminals = new RegExp(
+  [
+    /terminal|iterm|warp|ghostty|kitty|alacritty|wezterm|hyper|tabby|rio\b/,
+    /termius|securecrt|waveterm|^wave\.exe$|cmuxterm|conemu|mobaxterm|xshell/,
+    /^(?:cmd|powershell|powershell_ise|pwsh|conhost|wsl|bash|putty|mintty|openconsole|ttermpro)(?:\.exe)?$/,
+    /vscode|^code(?: - insiders)?(?:\.exe)?$|cursor|todesktop|windsurf|vscodium/,
+    /zed|\bkiro\b|antigravity|\btrae\b|jetbrains|idea64|pycharm|webstorm/,
+    /^(?:rider|goland|clion|phpstorm|rubymine|rustrover|datagrip|dataspell|studio)(?:64)?\.exe$/,
+    /^com\.google\.android\.studio/,
+  ]
+    .map((part) => part.source)
+    .join("|"),
+  "i",
+);
 const messengers =
   /mobilesms|whatsapp|telegram|signal|slack|discord|teams|messenger|wechat|xinwechat|line\b|kakao|viber|skype|zoom|lark|feishu|dingtalk/i;
 const mail = /apple\.mail|outlook|thunderbird|spark|airmail|olk(?:\.exe)?$/i;

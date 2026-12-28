@@ -20,7 +20,14 @@ for server in whisper/whisper-server llama/llama-server; do
   codesign --verify --strict "$app/Contents/Resources/$server"
   grep -F '(runtime)' <<< "$(codesign --display --verbose=4 "$app/Contents/Resources/$server" 2>&1)"
 done
-test -s "$app/Contents/Resources/whisper/ggml-base-q5_1.bin"
+speech="$app/Contents/Resources/whisper"
+# Manual signature checks can also target an older release. A release built
+# from this checkout must pass the exact file list and digest in test-release.
+if [[ "${2:-}" != --test-release && ! -e "$speech/ggml-model.bin" ]]; then
+  test -s "$speech/ggml-base-q5_1.bin"
+else
+  test -s "$speech/ggml-model.bin"
+fi
 signature=$(codesign --display --verbose=4 "$app" 2>&1)
 grep -F 'Authority=Developer ID Application:' <<< "$signature"
 grep -F '(runtime)' <<< "$signature"

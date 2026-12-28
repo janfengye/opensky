@@ -1,14 +1,14 @@
 const { createHash } = require("node:crypto");
 const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { files, model, modelDigest, forArm } = require("../app/whisper");
+const { files, modelFor, forArm } = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { helperFile } = require("../app/controls/windows");
 
 // The programs beside the app are signed with it. Compare each whole folder, so
 // nothing left over from an earlier build can ship. Returns the ones for Windows
 // on ARM, which a package for testing can leave out.
-function verifyPrograms(root, platform, arch, digest = modelDigest) {
+function verifyPrograms(root, platform, arch, digest) {
   const ported = [];
   const folders = {
     whisper: files(platform, arch),
@@ -32,8 +32,11 @@ function verifyPrograms(root, platform, arch, digest = modelDigest) {
     const extra = found.find((file) => !expected.includes(file));
     if (extra) throw Error(`Unexpected file in ${name}: ${extra}`);
   }
-  const data = readFileSync(join(root, "whisper", model));
-  if (createHash("sha256").update(data).digest("hex") !== digest)
+  const model = modelFor(platform, arch);
+  const data = readFileSync(join(root, "whisper", model.file));
+  if (
+    createHash("sha256").update(data).digest("hex") !== (digest ?? model.sha256)
+  )
     throw Error("The packaged speech model does not match its checksum.");
   return ported;
 }

@@ -402,6 +402,74 @@ test("mouse presses are counted once each, however they're noticed", () => {
   assert.equal(held.clicks(), 3);
 });
 
+test("Opensky's own double click counts as one press, and the next click doesn't", () => {
+  // When each half goes down and comes up again, in ms after it was sent.
+  for (const [name, halves, most] of [
+    [
+      "both before the first look",
+      [
+        [-0.2, -0.1],
+        [-0.1, -0.05],
+      ],
+      4,
+    ],
+    [
+      "a look in between",
+      [
+        [-0.1, 0.05],
+        [0.3, 0.4],
+      ],
+      1,
+    ],
+    [
+      "seen while they are down",
+      [
+        [0.1, 0.5],
+        [1, 1.5],
+      ],
+      2,
+    ],
+    [
+      "Windows was busy",
+      [
+        [18, 18.1],
+        [18.3, 18.4],
+      ],
+      19,
+    ],
+    // Then the next look decides. It can only be too careful.
+    [
+      "Windows took too long",
+      [
+        [40, 40.1],
+        [40.1, 40.2],
+      ],
+      26,
+    ],
+  ]) {
+    let time = 0,
+      looked = -1;
+    const read = (key) => {
+      if (key !== 1) return 0;
+      // Windows forgets "pressed since the last look" once it has said so.
+      const pressed = presses.some(([at]) => at > looked && at <= time);
+      const down = presses.some(([at, up]) => at <= time && time < up);
+      looked = time;
+      return (down ? -32768 : 0) | +pressed;
+    };
+    const presses = [...halves];
+    const held = countPresses(read, () => (time += 0.01));
+    held.twice(1);
+    assert(time <= most, `${name}: it waited ${time} ms`);
+    time = 41;
+    assert.equal(held.clicks(), 1, name);
+    // The person can click right after it.
+    presses.push([41.5, 41.6]);
+    time = 42;
+    assert.equal(held.clicks(), 2, name);
+  }
+});
+
 test("key presses are counted, but not which ones or the modifiers", () => {
   const down = new Set();
   const strokes = countStrokes((key) => (down.has(key) ? -32768 : 0));

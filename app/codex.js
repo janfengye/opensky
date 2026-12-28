@@ -26,6 +26,7 @@ const {
 } = require("./commands");
 const { View, desktopTool } = require("./zoom");
 const { complete } = require("./complete");
+const { serviceError } = require("./chat-stream");
 const { ready, transcribe } = require("./local-services");
 const { quickInstructions: instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -120,7 +121,68 @@ const needsNewer =
 const refusedModel =
   /model_not_found|not supported when using Codex|newer version of Codex/i;
 
+const signInNeeded = "Sign in with ChatGPT in Opensky Settings.";
+// Why ChatGPT couldn't answer. When a turn fails, Codex names a code or the
+// status of ChatGPT's answer. Before that they're in its data or in its text.
+function reasonFor({ message, codexErrorInfo, data }) {
+  const info = codexErrorInfo ?? {};
+  const [[code, detail] = []] =
+    typeof info === "string" ? [[info]] : Object.entries(info);
+  const [, status] = /\(HTTP (\d{3})\)/.exec(message) ?? [];
+  return {
+    code,
+    status:
+      detail?.httpStatusCode ?? data?.statusCode ?? (status && Number(status)),
+  };
+}
+// Codex's own words can hold addresses, folders and request numbers. People get
+// Opensky's instead, unless Codex says something it has no code for.
+function failure(error, otherwise) {
+  const { message = "" } = error ?? {};
+  const { code, status } = reasonFor(error ?? {});
+  // ChatGPT no longer takes the sign-in, or Codex couldn't renew it.
+  if (
+    code === "unauthorized" ||
+    status === 401 ||
+    error?.data?.action === "relogin" ||
+    /sign in again|unauthorized \(401\)|^selected workspace missing/i.test(
+      message,
+    )
+  ) {
+    Server.signInLost = true;
+    return Error(signInNeeded);
+  }
+  if (code === "rateLimitExceeded" || status === 429)
+    return serviceError("ChatGPT", 429);
+  // The plan's own limit comes back. Credits and a spending limit don't.
+  if (/(?:Limit|Budget)Exceeded$/.test(code))
+    return serviceError("ChatGPT", /usage limit/i.test(message) ? 429 : 402);
+  if (/^(?:internalServerError|.+Overloaded|.+Unavailable)$/.test(code))
+    return serviceError("ChatGPT", 503);
+  if (status === 403)
+    return Error(
+      "ChatGPT refused the request. It may not be available in your location or on your account.",
+    );
+  if (status) return serviceError("ChatGPT", status);
+  if (
+    /^(?:http|responseStream)/.test(code) ||
+    /^workspace routing discovery (?:failed|timed out)|cloud config\b/i.test(
+      message,
+    )
+  )
+    return Error(
+      "Could not reach ChatGPT. Check your network or proxy settings.",
+    );
+  if (/: invalid (?:configuration at |data$)/.test(message))
+    return Error(
+      "Codex can’t read its own settings. Correct config.toml in your .codex folder, or use another AI.",
+    );
+  return Error(message || otherwise);
+}
+
 class Server {
+  // Codex goes on listing a sign-in that ChatGPT no longer takes.
+  static signInLost = false;
   constructor() {
     const [program, args] = command();
     const env = { ...process.env };
@@ -167,6 +229,8 @@ class Server {
           });
           return;
         }
+        if (msg.method === "account/login/completed" && msg.params?.success)
+          Server.signInLost = false;
         // readline can deliver several lines before an await resumes. Let
         // the preceding turn/start response bind its ID before dispatching
         // the next line. receive still checks the live turn and thread.
@@ -193,8 +257,7 @@ class Server {
       this.pending.set(id, (msg) => {
         clearTimeout(timer);
         this.pending.delete(id);
-        if (msg.error)
-          reject(Error(msg.error.message || "Codex request failed."));
+        if (msg.error) reject(failure(msg.error, "Codex request failed."));
         else resolve(msg.result);
       });
       this.send({ id, method, params });
@@ -213,12 +276,18 @@ class Server {
     this.outdated = tooOld(about?.userAgent);
     this.send({ method: "initialized", params: {} });
   }
-  async account() {
+  // Someone who is signing in needs a new sign-in if the old one was lost. A
+  // request may still try it: they can have signed in with their own Codex.
+  async account(signingIn) {
     await this.open();
     const res = await this.request("account/read", {
       refreshToken: false,
+    }).catch((error) => {
+      if (!signingIn || error.message !== signInNeeded) throw error;
     });
-    return res?.account?.type === "chatgpt";
+    return (
+      res?.account?.type === "chatgpt" && !(signingIn && Server.signInLost)
+    );
   }
   close(message) {
     if (this.closed) return;
@@ -309,8 +378,8 @@ class Subscription {
       this.shortcuts ??= new LocalCommands();
       this.request ??= fetch;
       this.speech.useLocalTranscription(
-        (audio, signal) =>
-          transcribe(audio, this.request, signal, this.language, this.tr),
+        (audio, signal, clip) =>
+          transcribe(audio, this.request, signal, this.language, this.tr, clip),
         this.partial && ((text) => this.partial(text)),
         (text) => {
           // A screenshot may still have a qualifier. Only navigation and
@@ -327,8 +396,7 @@ class Subscription {
     this.ready.catch((e) => this.fail(e.message));
   }
   async start() {
-    if (!(await this.server.account()))
-      throw Error("Sign in with ChatGPT in Opensky Settings.");
+    if (!(await this.server.account())) throw Error(signInNeeded);
     const cwd = tmpdir();
     const [{ data }, mcp_servers] = await Promise.all([
       this.server.request("model/list"),
@@ -604,6 +672,17 @@ class Subscription {
       active.lastFrame = hash;
       this.status("Checking…");
     }
+    // The connection broke. Codex tries again for a while and asks for the whole
+    // answer, so the words that arrived would show twice.
+    if (method === "error" && p.willRetry) {
+      active.reply = "";
+      active.lost = true;
+      this.status("Connecting to ChatGPT…");
+    }
+    if (method === "item/started" && active.lost) {
+      active.lost = false;
+      this.status("Thinking…");
+    }
     if (method === "item/agentMessage/delta" && typeof p.delta === "string")
       this.status((active.reply += p.delta));
     if (
@@ -617,13 +696,12 @@ class Subscription {
         throw Error("ChatGPT ended the turn during an action.");
       this.current = null;
       if (p.turn?.status !== "completed") {
-        const reason = p.turn?.error?.message || "ChatGPT request interrupted.";
-        throw Error(
-          this.server.outdated && refusedModel.test(reason)
-            ? needsNewer
-            : reason,
-        );
+        const { error } = p.turn ?? {};
+        throw this.server.outdated && refusedModel.test(error?.message)
+          ? Error(needsNewer)
+          : failure(error, "ChatGPT request interrupted.");
       }
+      Server.signInLost = false;
       if (active.replanned?.round === active.rounds && !active.reply.trim())
         throw active.replanned.error;
       this.done(active.reply || "Done");

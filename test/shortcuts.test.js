@@ -16,6 +16,7 @@ test("allow only named folders and apps, including polite spoken requests", () =
     ["Hey Opensky, can you open Chrome?", "chrome"],
     ["Hey, Open Sky, can you open Chrome?", "chrome"],
     ["Opensky, please open my Downloads folder.", "downloads"],
+    ["Open my download folder.", "downloads"],
     ["Open the desktop", "desktop"],
     ["Open my documents", "documents"],
     ["Could you open pictures, please?", "pictures"],
@@ -43,6 +44,11 @@ test("allow only named folders and apps, including polite spoken requests", () =
     "don't open Chrome",
     "open constructor",
     "open the downloads app",
+    "open my download",
+    "open download app",
+    "open my download folder and delete the contents",
+    "don't open my download folder",
+    "open my work download folder",
     "open the safari folder",
     "open app",
     "open up",
@@ -269,6 +275,9 @@ test("spoken modifiers keep an exact shortcut local without widening the model c
     ["press control a", "ctrl+a"],
     ["Press Shift Tab.", "shift+tab"],
     ["Please press Command Shift P", "primary+shift+p"],
+    ["Press Command Shift + P", "primary+shift+p"],
+    ["Press Ctrl + Shift Page Down.", "ctrl+shift+pagedown"],
+    ["press command-shift+p", "primary+shift+p"],
     ["press option arrow right", "alt+right"],
     ["press Ctrl page down", "ctrl+pagedown"],
     ["press command .", "primary+."],
@@ -291,6 +300,11 @@ test("spoken modifiers keep an exact shortcut local without widening the model c
     "press control a and click",
     "don't press command a",
     "press ctrl ++ a",
+    "press command shift + + P",
+    "press command shift +",
+    "press ctrl + shift p and click",
+    "press ctrl tab + p",
+    "don't press command shift + p",
     "press a-b",
     "press ctrl-",
     "press ctrl--c",
@@ -298,7 +312,7 @@ test("spoken modifiers keep an exact shortcut local without widening the model c
     "don't press ctrl-c",
   ])
     assert.equal(local(input), undefined, input);
-  for (const text of ["command a", "ctrl-c"])
+  for (const text of ["command a", "ctrl-c", "command shift + p"])
     assert.throws(
       () => validate([{ action: "press", text }]),
       /Unsupported shortcut/,

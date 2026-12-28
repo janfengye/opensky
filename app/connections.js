@@ -1,7 +1,7 @@
 const { serviceName } = require("./ai");
 const { untrusted } = require("./certificates");
 const { googleLocationError } = require("./trouble");
-const { wholeMessage } = require("./chat-stream");
+const { wholeMessage, refusal } = require("./chat-stream");
 const {
   normalizeBaseUrl,
   chatCompletionsPath,
@@ -41,34 +41,6 @@ function unanswered(error, provider, text, values) {
       )
     : new Refused(text, values);
 }
-// A Google 400 can mean the service is unavailable in this location.
-// Read only a small error envelope, within the existing key-check deadline.
-async function googleRejection(body, signal) {
-  if (!body?.getReader) return;
-  const reader = body.getReader();
-  const cancel = () => reader.cancel().catch(() => {});
-  signal.addEventListener("abort", cancel, { once: true });
-  try {
-    const bytes = Buffer.alloc(4096);
-    let size = 0;
-    while (!signal.aborted) {
-      const { done, value } = await reader.read();
-      if (signal.aborted) return;
-      if (done) {
-        const result = JSON.parse(bytes.toString("utf8", 0, size));
-        return googleLocationError(result?.error?.message);
-      }
-      if (size + value.byteLength > bytes.length) return;
-      bytes.set(value, size);
-      size += value.byteLength;
-    }
-  } catch {
-    // A malformed or interrupted reply is still a refusal.
-  } finally {
-    signal.removeEventListener("abort", cancel);
-    reader.releaseLock();
-  }
-}
 async function checkKey(id, model, key, request = fetch) {
   const service = serviceName(id);
   const values = { service };
@@ -104,10 +76,11 @@ async function checkKey(id, model, key, request = fetch) {
     );
   });
   const { status } = response;
+  // A Google 400 can also mean that it's unavailable in this location.
   const location =
     header === "x-goog-api-key" &&
     status === 400 &&
-    (await googleRejection(response.body, signal));
+    googleLocationError((await refusal(response, signal)).reason);
   response.body?.cancel().catch(() => {});
   if (location) throw new Refused(location);
   if (status === 401 || status === 403 || (header && status === 400))
