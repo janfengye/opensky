@@ -291,10 +291,83 @@ const harmless = RegExp(
 // “Allow all cookies” gives a website nothing that another click can't take back.
 const cookies =
   /\ballow\b.*\bcookies\b|(?:允许|允許).*cookie|쿠키.*허용|(?:クッキー|cookie).*許可|(?:אפשר|אשר).*(?:cookie|עוגיות|קוקיז)/i;
-function named(written) {
-  // An app can send “ö” as two characters, a space that doesn’t break the line,
-  // or marks that nobody sees.
-  const name = written
+// “Accept” and “Agree” on their own, or with what comes next, as in “Agree and
+// continue”. The Spanish “Aceptar” and the Arabic “موافق” are on every OK button
+// too, so those alone say nothing.
+const accepts = RegExp(
+  "^(?:" +
+    [
+      "(?:i |we )?(?:accept|agree)",
+      "(?:ich )?akzeptieren?|annehmen|zustimmen|ich stimme zu|(?:ich bin )?einverstanden",
+      "accepter|j[’']accepte|je suis d[’']accord",
+      "acepto|aceptar(?= y )|estoy de acuerdo",
+      "aceitar|aceito|concordar|concordo",
+      "accett(?:a|o|are)|sono d[’']accordo",
+      "accepte(?:er|ren)|(?:ik ga )?akkoord",
+      "принять|принимаю|(?:я )?соглас(?:ен|на)|согласиться",
+      "przyjmij|(?:za)?akceptuj[ęe]?|zgadzam się",
+      "הסכמה",
+      "قبول|أقبل|أوافق|موافقة",
+      "स्वीकार करें|(?:मैं )?सहमत(?: हूँ)?|सहमति दें",
+      "我?(?:同意|接受)",
+      "同意(?:する|します)?|承諾(?:する)?|受け入れる",
+      "동의(?:함|합니다|하기)?|수락(?:하기)?",
+    ].join("|") +
+    ")(?:(?:,? (?:&|and|und|et|y|e|en|и|i|और) |,? ?(?:&|및|并|並|して) ?| [ו\u0648])\\S.*)?$",
+  "iu",
+);
+// The same with the terms by name, as in “Accept the license agreement”.
+const terms = RegExp(
+  [
+    "(?<!not |n[’']t )\\b(?:accept|agree)\\b.*\\b(?:terms|conditions|agreements?|licen[cs]e|eula|polic(?:y|ies))\\b",
+    "(?:bedingungen|bestimmungen|\\bagb\\b|lizenz|vertrag|richtlinie).*(?:akzeptieren|annehmen|zustimmen)",
+    "\\b(?:akzeptiere|stimme)\\b.*(?:bedingungen|bestimmungen|\\bagb\\b|lizenz|vertrag|richtlinie)",
+    "\\baccepter?\\b.*(?:conditions|termes|contrat|licence)",
+    "\\b(?:acept(?:ar|o|a)|de acuerdo)\\b.*(?:t[ée]rminos|condiciones|contrato|licencia)",
+    "\\b(?:aceit(?:ar|o|e)|concord(?:ar|o))\\b.*(?:termos|condições|contrato|licença)",
+    "\\baccett(?:a|o|are)\\b.*(?:termini|condizioni|contratto|licenza)",
+    "\\b(?:accepteer|akkoord)\\b.*(?:voorwaarden|overeenkomst|licentie)",
+    "(?:voorwaarden|overeenkomst|licentie).*\\baccepteren",
+    "(?:прин(?:ять|имаю|имать)|соглас(?:ен|на|иться)).*(?:услови|соглашени|лицензи|договор)",
+    "(?:akceptuj|zgadzam się).*(?:warunk|regulamin|umow|licencj)",
+    "(?:קבלת|אישור|הסכמה ל).*(?:תנאי|הסכם|רישיון)",
+    "(?:قبول|موافق|أوافق).*(?:شروط|اتفاقية|ترخيص)",
+    "(?:शर्त|लाइसेंस|अनुबंध).*(?<!अ)(?:स्वीकार|सहमत)",
+    "(?<!不)(?:同意|接受).*(?:条款|條款|协议|協議|条件|條件|许可|許可)",
+    "(?:規約|契約|条件|ライセンス).*(?:同意|承諾|受け入れ)(?!しない|しません|ない)",
+    "(?:약관|계약|조건|라이선스).*(?:동의|수락)(?!하지)",
+  ].join("|"),
+  "iu",
+);
+// A cookie notice often says just “Accept” as well. Something near the button
+// then mentions cookies, or refuses them all.
+const aboutCookies =
+  /cookie|クッキー|쿠키|куки|ciastecz|עוגיות|קוקיז|كوكيز|ملفات تعريف الارتباط|कुकी/i;
+const refusesAll = RegExp(
+  [
+    "\\b(?:reject|refuse|decline|deny) all\\b|\\b(?:necessary|essential) only\\b",
+    "\\bonly (?:necessary|essential)\\b|\\bdo not consent\\b",
+    "\\bmanage (?:preferences|options|choices|consent)\\b",
+    "\\balles? ablehnen\\b|\\bnur (?:notwendige|erforderliche|essenzielle)",
+    "\\btout refuser\\b|\\bcontinuer sans accepter\\b",
+    "\\brechazar tod[oa]s?\\b|\\b(?:rejeitar|recusar) tud[oa]\\b",
+    "\\brifiuta tutt[oi]\\b|\\balles weigeren\\b",
+    "отклонить все|odrzuć wszystk|(?:拒绝|拒絕)(?:所有|全部)",
+    "(?:全部|所有)(?:拒绝|拒絕)|(?:すべて|全て)を?拒否|모두 (?:거부|거절)",
+  ].join("|"),
+  "iu",
+);
+const accepting = (name, around) =>
+  !aboutCookies.test(name) &&
+  (terms.test(name) ||
+    (accepts.test(name) &&
+      !around.some((other) =>
+        [aboutCookies, refusesAll].some((words) => words.test(other)),
+      )));
+// An app can send “ö” as two characters, a space that doesn’t break the line, or
+// marks that nobody sees.
+const plain = (written) =>
+  written
     ?.normalize("NFC")
     .replace(
       /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g,
@@ -302,11 +375,13 @@ function named(written) {
     )
     .replace(/\s+/g, " ")
     .trim();
+function named(written, around = []) {
+  const name = plain(written);
   if (!name || harmless.test(name)) return null;
   for (const [kind, pattern] of patterns)
     if (pattern.test(name) || unspaced[kind]?.test(name))
       return kind === "agree" && cookies.test(name) ? null : kind;
-  return null;
+  return accepting(name, around) ? "agree" : null;
 }
 
 // Matched against a Mac bundle ID or a Windows program name. An editor with a
@@ -403,15 +478,19 @@ function content({ role, name }) {
   return /^wissen$/i.test(name);
 }
 
-// Returns why this step could cost something, or null if it couldn't.
-function cost(step, { item: target, app, platform = process.platform } = {}) {
+// Returns why this step could cost something, or null if it couldn't. `around` has
+// the names of what's near the button.
+function cost(
+  step,
+  { item: target, around, app, platform = process.platform } = {},
+) {
   const found = [];
   const item = command(target);
   const { action } = step;
   if (action === "record") found.push("record");
   if (declared.includes(step.effect)) found.push(step.effect);
   if (action === "click" || action === "double_click") {
-    const kind = named(item?.name);
+    const kind = named(item?.name, around);
     if (kind && (step.effect !== "none" || !content(item))) found.push(kind);
     // Nothing on this computer or in the request says what this click does.
     else if (!item && step.effect !== "none") found.push("unknown");

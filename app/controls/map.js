@@ -61,6 +61,15 @@ function controlMap(snapshot, bounds, named = false) {
     return items;
   // Keep the other controls for the overlap check, even on a name search.
   const controls = named ? snapshot.controls : snapshot.controls.slice(0, 128);
+  // Every row of a list can have the same button. Count all of them, also those
+  // that are left out below.
+  const kindOf = ({ role, name }) => role + " " + cleanName(name).toLowerCase();
+  const counts = new Map();
+  for (const control of snapshot.controls) {
+    if (!control) continue;
+    const kind = kindOf(control);
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
   for (const control of controls) {
     if (
       !roles.has(control?.role) ||
@@ -94,6 +103,7 @@ function controlMap(snapshot, bounds, named = false) {
       h,
       x: Math.round(left + w / 2),
       y: Math.round(top + h / 2),
+      unique: !snapshot.truncated && counts.get(kindOf(control)) === 1,
       target: { window: snapshot.window, control },
     });
   }

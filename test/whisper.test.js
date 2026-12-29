@@ -685,6 +685,9 @@ test("a speech program that's stuck is replaced for the next request", async (t)
     "no answer at all": async () => {
       throw new DOMException("too long", "TimeoutError");
     },
+    "nobody at its address": async () => {
+      throw new TypeError("fetch failed");
+    },
   };
   for (const [name, fail] of Object.entries(failures)) {
     const { server, launched } = fixture();
@@ -719,11 +722,15 @@ test("a speech program that's stuck is replaced for the next request", async (t)
         wav,
         async () => {
           stop.abort();
-          throw stop.signal.reason;
+          // The connection can break in the same moment.
+          throw name.startsWith("nobody")
+            ? new TypeError("fetch failed")
+            : stop.signal.reason;
         },
         stop.signal,
         "en",
       ),
+      { name: "AbortError" },
     );
     assert.equal(launched[1].killed, undefined, name);
   }

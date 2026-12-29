@@ -601,32 +601,38 @@ class Subscription {
         active.replanned = null;
       } catch (error) {
         const fix = !active.replanned && correction(steps, error, active);
-        if (!fix) throw error;
-        active.replanned = { round: active.rounds, error };
-        active.reply = "";
-        this.server.send({
-          id,
-          result: {
-            success: false,
-            contentItems: [
-              {
-                type: "inputText",
-                text:
-                  "Nothing ran in this call. Do not repeat earlier actions. " +
-                  fix,
-              },
-            ],
-          },
-        });
-        active.pending = false;
-        return;
+        if (fix) {
+          active.replanned = { round: active.rounds, error };
+          active.reply = "";
+          this.server.send({
+            id,
+            result: {
+              success: false,
+              contentItems: [
+                {
+                  type: "inputText",
+                  text:
+                    "Nothing ran in this call. Do not repeat earlier actions. " +
+                    fix,
+                },
+              ],
+            },
+          });
+          active.pending = false;
+          return;
+        }
+        if (!active.replanned || !active.view.leave(error)) throw error;
+        active.replanned = null;
+        next = {};
       }
       let result, box;
       try {
         box = next.box;
-        result = box
-          ? "Read only. No input sent."
-          : await active.view.act(next.steps);
+        result = next.steps
+          ? await active.view.act(next.steps)
+          : box
+            ? "Read only. No input sent."
+            : "Nothing ran.";
       } catch (e) {
         if (this.current !== active) return;
         throw e;

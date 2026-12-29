@@ -473,6 +473,10 @@ class LocalVision {
           if (box) continue;
           checked = next.steps;
         } catch (e) {
+          if (rejected && view.leave(e)) {
+            rejected = false;
+            continue;
+          }
           // Small local models often misname an app or a key. Nothing ran yet,
           // so say why and let the model correct the batch, but not twice in a row.
           const closeup = e instanceof InvalidCloseup;

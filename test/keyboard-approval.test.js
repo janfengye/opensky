@@ -132,6 +132,7 @@ function desktop(platform, client, extra = {}, wait = async () => {}, app) {
       guard.delay = async () => {};
       return { act, cancel, guard, config, arm, disarm,
         place: () => followScreen(),
+        point: () => cursor(),
         shared: () => shared().id,
         // The person clicks the bar while voice is on.
         clickBar(working) {
@@ -796,6 +797,43 @@ function preferences(platform, role = "checkbox", state = false) {
   };
   return desk;
 }
+
+test("the shared pointer goes back for the look after Allow, and only on Linux", async () => {
+  for (const platform of ["linux", "darwin"]) {
+    const desk = preferences(platform, "link");
+    const { move } = desk.driver;
+    desk.driver.move = (p) => (move(p), (desk.x = p.x));
+    // The pointer that ticked a box beside the link is in the picture.
+    desk.x = 450;
+    const picture = () => (desk.x === 450 ? "beside" : "away") + desk.frame;
+    desk.guard.read = async () => picture();
+    const see = async () => {
+      await desk.point();
+      const frame = picture();
+      desk.guard.saw(frame, desk.guard.hands());
+      await desk.guard.observe(frame);
+    };
+    await see();
+    desk.guard.approve = async () => ((desk.x = 700), { clicks: 1 });
+    const pay = { ...click, effect: "pay" };
+    if (platform === "darwin") {
+      await assert.rejects(desk.act([pay]), /target changed/);
+      assert.deepEqual([desk.moves, desk.clicks], [[], []]);
+      continue;
+    }
+    await desk.act([pay]);
+    const back = [450, 500];
+    assert.deepEqual(desk.moves, [back, [500, 500]]);
+    assert.deepEqual(desk.clicks, [[500, 500]]);
+    // Something else changed too, so nothing is clicked.
+    desk.x = 450;
+    await see();
+    desk.guard.approve = async () => ((desk.x = 700), desk.frame++, true);
+    await assert.rejects(desk.act([pay]), /target changed/);
+    assert.deepEqual(desk.moves.slice(2), [back]);
+    assert.equal(desk.clicks.length, 1);
+  }
+});
 
 test("a focus ring on an unchanged checkbox cannot authorize the next keystroke", async () => {
   for (const platform of ["darwin", "win32", "linux"]) {

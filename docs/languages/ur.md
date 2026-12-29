@@ -22,13 +22,13 @@
 
 ## ڈاؤن لوڈ
 
-[Opensky 0.9.19](https://github.com/saadkamal/opensky/releases/tag/v0.9.19) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.19/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | نظام | ڈاؤن لوڈ | انسٹالیشن |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.19 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-mac-arm64.zip) | DMG کھولیں اور Opensky کو **Applications** میں گھسیٹیں۔ |
-| Windows · x64 · 0.9.19 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-win-x64.zip) | `Setup.exe` چلائیں۔ ZIP کے لیے پورا فولڈر نکالیں اور `Opensky.exe` کھولیں۔ |
-| Linux · x64 · 0.9.19 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-linux-x64.tar.gz) | [ڈیسک ٹاپ اوزار](../linux.md) لگائیں، آرکائیو کھولیں اور `./opensky` چلائیں۔ AppImage چلانے کے لیے (`chmod +x Opensky-0.9.19-linux-x64.AppImage && ./Opensky-0.9.19-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG کھولیں اور Opensky کو **Applications** میں گھسیٹیں۔ |
+| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | `Setup.exe` چلائیں۔ ZIP کے لیے پورا فولڈر نکالیں اور `Opensky.exe` کھولیں۔ |
+| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | [ڈیسک ٹاپ اوزار](../linux.md) لگائیں، آرکائیو کھولیں اور `./opensky` چلائیں۔ AppImage چلانے کے لیے (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
 
 Mac اور Windows کے پیکیج دستخط شدہ ہیں۔ Apple نے Mac ایپ اور ڈسک امیج کی تصدیق کی ہے۔ X11 میں `xdotool` استعمال ہوتا ہے۔ Omarchy میں بار کو تیرتا رکھنے اور شارٹ کٹ کے لیے Hyprland گائیڈ دیکھیں۔ Hyprland میں صرف ایک ڈسپلے فعال رکھیں۔
 

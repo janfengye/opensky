@@ -289,6 +289,54 @@ test("a model can add a question but never remove one", () => {
   assert.equal(cost(click("made up"), { item: item("Continue") }), null);
 });
 
+test("accepting terms asks in every language, also with one word", () => {
+  const ask = (name, around, effect = "none") =>
+    cost(click(effect), { item: item(name), around });
+  const alone = `Accept · Agree · I Accept · I agree · We accept · Agree & Continue
+    Accept and Install · Agree & Join · Akzeptieren · Annehmen · Ich akzeptiere
+    Zustimmen · Zustimmen & Fortfahren · Ich stimme zu · Einverstanden · Accepter
+    J’accepte · J'accepte · Accepter et continuer · Acepto · Aceptar y continuar
+    Estoy de acuerdo · Aceitar · Aceito · Concordo · Aceitar e Continuar · Accetta
+    Accetto · Accetta e continua · Accepteer · Accepteren · Akkoord
+    Akkoord en ga door · Ik ga akkoord · Принять · Принимаю · Согласен
+    Я согласна · Принять и продолжить · Przyjmij · Akceptuj · Akceptuję
+    Zaakceptuj i kontynuuj · Zgadzam się · מסכים/ה · הסכמה והמשך · قبول · أوافق
+    موافقة · موافقة ومتابعة · स्वीकार करें · सहमत · मैं सहमत हूँ
+    सहमति दें और जारी रखें · 同意 · 接受 · 我同意 · 同意并继续 · 同意並繼續
+    同意する · 同意します · 同意して続行 · 承諾 · 受け入れる · 동의 · 동의함
+    동의 및 계속 · 수락`;
+  const named = `Accept terms · Accept the terms of service · Agree to Terms
+    Accept License Agreement · I accept the terms in the License Agreement
+    Nutzungsbedingungen akzeptieren · Accepter les conditions d’utilisation
+    Aceptar los términos · Aceitar os termos · Accetta i termini di iCloud
+    Accepteer iCloud-voorwaarden · Voorwaarden accepteren
+    Принять условия · Zaakceptuj Warunki iCloud · קבלת תנאי השימוש
+    قبول شروط iCloud · iCloud शर्तें स्वीकार करें · 接受iCloud条款 · 同意服務條款
+    iCloudの利用規約を承諾 · iCloud 이용 약관 동의`;
+  const list = (names) => names.split(/ · |\n\s*/);
+  for (const name of [...list(alone), ...list(named)])
+    assert.equal(ask(name, ["Decline", "Privacy Policy"]), "agree", name);
+  // A cookie notice can say just “Accept” too. Then something beside it tells.
+  const beside = `Cookie settings · Reject All · Manage options · Alle ablehnen
+    Nur notwendige · Tout refuser · Continuer sans accepter · Rechazar todas
+    Rifiuta tutto · Alles weigeren · Отклонить все · Odrzuć wszystkie · 全部拒绝
+    すべて拒否 · 모두 거부 · 쿠키 설정 · מדיניות עוגיות`;
+  for (const other of list(beside)) {
+    assert.equal(ask("Accept", ["Home", other]), null, other);
+    assert.equal(ask("Accept terms", [other]), "agree", other);
+    assert.equal(ask("Accept", [other], "agree"), "agree", other);
+  }
+  // The Spanish and the Arabic word are on every OK button. Others say no, say
+  // that it was done, or only mention it.
+  for (const name of list(`Aceptar · موافق · OK · Accept All · Accept cookies
+    Accept cookie policy · Cookies akzeptieren · Cookie-Richtlinie akzeptieren
+    Tout accepter · Alle akzeptieren · Aceptar todo · Accepted · Agreement
+    Terms and Conditions · Don’t accept the terms · 不同意 · 同意しない
+    利用規約に同意しない · 동의하지 않음 · 약관에 동의하지 않음 · 不接受条款 · असहमत
+    Acceptance speech · Agree to disagree`))
+    assert.equal(ask(name), null, name);
+});
+
 test("answering a cookie notice isn’t accepting terms", () => {
   for (const name of [
     "Accept All",

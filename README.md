@@ -27,13 +27,13 @@
 
 ## Download
 
-[Opensky 0.9.19](https://github.com/saadkamal/opensky/releases/tag/v0.9.19) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.9.19/SHA256SUMS) · [Build from source](#build-from-source)
+[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256 checksums](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Build from source](#build-from-source)
 
 | Desktop               | Download                                                                                                                                                                                                                       | First launch                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
-| Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
-| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.19/Opensky-0.9.19-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
+| macOS · Apple Silicon | [**Mac installer (.dmg)**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip)       | Open the DMG and drag Opensky to Applications.                                                                           |
+| Windows · x64         | [**Windows installer (.exe)**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Run Setup. For the ZIP, extract the whole folder and open `Opensky.exe`.                                                 |
+| Linux · x64           | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz)        | Install the [desktop tools](docs/linux.md) and make the AppImage executable. For tar.gz, extract it and run `./opensky`. |
 
 **The Mac and Windows downloads are signed.** Apple also notarized the Mac app and disk image.
 
@@ -344,10 +344,10 @@ If the bar shows `{"steps": ...}` or `</tool_call>`, the model may have written 
 
 ### My antivirus program blocks Opensky. What should I do?
 
-Opensky reads the buttons on your screen, moves the mouse and types for you. Harmful programs can do that too, so an antivirus program can take it for one, most often right after a new version. Leave your protection on and the files where it put them.
+Opensky reads the buttons on your screen, moves the mouse and types for you. Harmful programs can do that too, so an antivirus program can take it for one, most often right after a new version. Leave your protection on and the files where it put them. It can also stop only the clicks. Then **Windows blocked this step** comes up in every app, not just in one.
 
 1. **Check your download.** On Windows, right-click the installer and choose **Properties → Digital Signatures**. It should say **Monstar Lab Pte Ltd**. You can also compare the [SHA-256 checksum](#download).
-2. **Report a false alarm** in your antivirus program. In Avast, for example, that’s **Quarantine → Send for analysis → False positive**. Only its maker can correct it.
+2. **Report a false alarm** in your antivirus program. In Avast, for example, that’s **Quarantine → Send for analysis → False positive**. Only its maker can correct it. If it stops only the clicks and your download is genuine, you can add Opensky to the programs it trusts.
 3. **[Tell us](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)** the name of the alert and of the file, and what you were doing.
 
 If the signature or the checksum is different, delete the file and download Opensky again from [the official page](https://github.com/saadkamal/opensky/releases/latest).

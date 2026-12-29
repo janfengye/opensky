@@ -175,6 +175,18 @@ test("model shortcuts are checked before any step in the batch runs", () => {
     chord(text);
   }
 });
+test("a press can name its keys “key”, with the same checks", () => {
+  const press = (more) => validate([{ action: "press", ...more }])[0];
+  assert.deepEqual(press({ key: "Cmd + L" }), {
+    action: "press",
+    text: "primary+l",
+  });
+  // What it's called in the tool comes first.
+  assert.equal(press({ text: "enter", key: "delete" }).text, "enter");
+  for (const key of ["f5", "", 5, null, ["enter"]])
+    assert.throws(() => press({ key }), /Unsupported shortcut|Invalid text/);
+  assert.throws(() => validate([{ action: "type", key: "a" }]), /Invalid text/);
+});
 test("normalizeShortcut maps common aliases onto keys every driver supports", () => {
   for (const [value, expected] of [
     ["control+return", "ctrl+enter"],

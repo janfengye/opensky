@@ -147,7 +147,7 @@ function trouble(message, { connection, platform, tr, original = message }) {
     protected: {
       // SendInput reports how many events went through, not why it stopped.
       title: "Windows blocked this step",
-      text: "This can happen in apps running as administrator. Check the result and finish this step before you carry on.",
+      text: "An app running as administrator or a security program can cause this. Check the result and finish this step before you carry on.",
       left: dismiss("Stop"),
       right: { label: "Carry on", act: "carry" },
     },

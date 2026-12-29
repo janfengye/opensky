@@ -265,6 +265,7 @@ test("DeepSeek must submit a fresh list when steps are missing or text", async (
     assert.deepEqual(answers, ["I need a clearer target."]);
     assert.equal(requests.length, 2);
     assert.match(requests[1], /steps array/);
+    assert.equal(/not as text/.test(requests[1]), steps === embedded);
     assert.doesNotMatch(requests[1], /"id":"bad"|\\"action\\"/);
   }
 });

@@ -147,6 +147,39 @@ test("a click that opened something still counts if the mouse can't go back", as
   );
 });
 
+test("losing the pointer after a click preserves the result of the click", async () => {
+  for (const blocked of [false, true]) {
+    const d = desk();
+    d.pointer.driver.unpin = () => {
+      d.log.push(["unpin"]);
+      d.pointer.cursor = () => {
+        throw Error("The target changed");
+      };
+    };
+    const result = d.pointer.borrow(target, fine, () => {
+      d.log.push(["click"]);
+      if (blocked) throw Error("Windows blocked input");
+    });
+    if (blocked) await assert.rejects(result, /Windows blocked input/);
+    else await result;
+    assert.deepEqual(d.log, [["move", 500, 300], ["click"], ["unpin"]]);
+  }
+});
+
+test("losing the pointer before a click still prevents input", async () => {
+  const d = desk();
+  d.pointer.driver.pin = () => {
+    d.pointer.cursor = () => {
+      throw Error("The target changed");
+    };
+  };
+  await assert.rejects(
+    d.pointer.borrow(target, fine, () => d.log.push(["click"])),
+    /target changed/,
+  );
+  assert.deepEqual(d.log, [["move", 500, 300]]);
+});
+
 test("Windows holds it on the target and always lets go", async () => {
   for (const fails of [false, true]) {
     const d = desk();

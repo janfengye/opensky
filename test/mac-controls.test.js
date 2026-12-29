@@ -613,6 +613,39 @@ test("a missing or timed-out Mac element cannot make another result unique", (t)
   }
 });
 
+test("with two screens, a long page in Safari is on the screen of its window", async (t) => {
+  const ax = fixture(t);
+  const web = ax.add({ AXRole: "AXWebArea" });
+  ax.app.AXFocusedUIElement = web;
+  const guard = new Guard({
+    access: { focus: async () => ax.focus(), close() {} },
+    bounds: () => ({ x: -800, y: 0, width: 800, height: 600 }),
+  });
+  const [window, sheet] = [ax.win, web].map((el) => (x, y, width, height) => {
+    el.AXPosition.pair = [x, y];
+    el.AXSize.pair = [width, height];
+  });
+  for (const [name, frame, box, away] of [
+    // Safari counts the whole page, however long.
+    ["a long page", [-700, 25, 600, 500], [-700, 80, 594, 6800], false],
+    ["scrolled down", [-700, 25, 600, 500], [-700, -3000, 594, 6800], false],
+    // The box with the keys was scrolled out of view.
+    ["out of view", [-700, 25, 600, 500], [-690, -1433, 67, 10], false],
+    // The window hangs over the bottom edge, where there's no other screen.
+    ["over the edge", [-700, 200, 600, 500], [-700, 250, 594, 6800], false],
+    ["mostly below", [-700, 400, 600, 500], [-700, 450, 594, 6800], null],
+    // The keys go to a box on the other screen, or half of one.
+    ["on the other", [-500, 25, 900, 500], [100, 100, 100, 20], null],
+    ["on both", [-500, 25, 900, 500], [-50, 100, 100, 20], null],
+    ["on this one", [-500, 25, 900, 500], [-300, 100, 100, 20], false],
+    ["all of it away", [10, 25, 600, 500], [10, 80, 594, 6800], true],
+  ]) {
+    window(...frame);
+    sheet(...box);
+    assert.equal(await guard.otherScreen(), away, name);
+  }
+});
+
 test("macOS says which control gets the keys, without its name or text", (t) => {
   const ax = fixture(t);
   const field = ax.add({

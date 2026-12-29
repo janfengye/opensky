@@ -490,7 +490,12 @@ function modelTool(client, zoomInstructions = "") {
 }
 function validate(steps) {
   if (!Array.isArray(steps) || !steps.length || steps.length > maxSteps)
-    throw new InvalidStepCount(`Expected 1–${maxSteps} actions`);
+    throw new InvalidStepCount(
+      `Expected 1–${maxSteps} actions`,
+      typeof steps === "string"
+        ? "Give steps as a JSON array of objects, not as text."
+        : undefined,
+    );
   for (const s of steps) {
     if (usesReference(s)) throw Error("Unsupported action");
     if (!s || !actions.includes(s.action))
@@ -499,6 +504,11 @@ function validate(steps) {
         "Use only the actions that the tool lists.",
       );
     const { action: a, x, y, w, h } = s;
+    // Some models name it after what it is.
+    if (a === "press" && s.text == null && typeof s.key === "string") {
+      s.text = s.key;
+      delete s.key;
+    }
     if (
       ["open", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)

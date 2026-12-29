@@ -160,6 +160,18 @@ const contains = (box, { x, y }) =>
   x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h;
 const within = (box) =>
   box.x >= 0 && box.y >= 0 && box.x + box.w <= 1000 && box.y + box.h <= 1000;
+const mostly = (area, whole) =>
+  !!area && 2 * area.w * area.h > whole.w * whole.h;
+// Where the keys go in a window, or null if only the window tells. A page is
+// longer than its window, and a text box can be scrolled out of view.
+function keysAt(box, window) {
+  const x = Math.max(box.x, window.x),
+    y = Math.max(box.y, window.y);
+  const w = Math.min(box.x + box.w, window.x + window.w) - x,
+    h = Math.min(box.y + box.h, window.y + window.h) - y;
+  const seen = w > 0 && h > 0 ? { x, y, w, h } : null;
+  return mostly(seen, window) ? null : seen;
+}
 // Whether keys clearly go to another window or control than before.
 const left = (from, to) =>
   !!from &&
@@ -214,6 +226,8 @@ class Guard {
     lag = 0,
     // Which part of the screen Opensky's own bar covered until a moment ago.
     barWas = () => null,
+    // Where the pointer was when Opensky last looked, if the person shares it.
+    mouse = () => null,
   }) {
     Object.assign(this, {
       access,
@@ -243,6 +257,7 @@ class Guard {
       pressed,
       lag,
       barWas,
+      mouse,
     });
     this.reset();
   }
@@ -340,14 +355,15 @@ class Guard {
     this.sights.clear();
     this.typed = this.looked = null;
   }
-  // How often the person has clicked and pressed a key, and when that was
-  // counted. Null if nobody counts.
+  // How often the person has clicked and pressed a key, when that was counted
+  // and where a shared pointer was. Null if nobody counts.
   hands() {
     const at = performance.now();
     return {
       at,
       clicks: this.clicks() ?? null,
       strokes: this.strokes() ?? null,
+      mouse: this.mouse(),
     };
   }
   // A local name search must be able to rule out a second match. Only the
@@ -413,9 +429,10 @@ class Guard {
     if (!window) return null;
     const shown = overlap(window, everything);
     if (!shown && !overlap(field, everything)) return true;
-    if (field && !within(field)) return null;
+    const box = field && keysAt(field, window);
+    if (box && !within(box)) return null;
     // As on a single screen, a little of a window can be out of view.
-    return shown && 2 * shown.w * shown.h > window.w * window.h ? false : null;
+    return mostly(shown, window) ? false : null;
   }
   // When the person types in another window, the only safe click is a native
   // press on a visible button outside that window. Never retarget a known
@@ -719,7 +736,7 @@ class Guard {
   async before(
     step,
     check,
-    { requireReview = false, background = false } = {},
+    { requireReview = false, background = false, putBack } = {},
   ) {
     const { signal, observation, capture } = this;
     this.cached = null;
@@ -741,10 +758,11 @@ class Guard {
     // knows who has the keyboard and the screen changed.
     if (this.unplaced && keys(step) && needsReview(step)) redrawn(step);
     const click = step.action.includes("click");
-    let item =
+    const items =
       click && step.x != null && observation
-        ? hit(await (observation.map ??= this.map()), step.x, step.y)
-        : null;
+        ? await (observation.map ??= this.map())
+        : [];
+    let item = hit(items, step.x, step.y);
     signal.throwIfAborted();
     const goal = capture?.goal;
     if (
@@ -825,7 +843,9 @@ class Guard {
     // A saved sequence can outlive the connection for which someone
     // reduced model prompts. Always review its sensitive steps.
     const app = review && !background ? this.front() : null;
-    const kind = review ? cost(step, { item, app }) : null;
+    const near = (other) => item && Math.abs(other.y - item.y) < 300;
+    const around = items.filter(near).map(({ name }) => name);
+    const kind = review ? cost(step, { item, around, app }) : null;
     // Clicking Allow, or pressing its shortcut, is the person's doing too, but
     // it changes nothing else. A long text takes a few presses.
     let allowed;
@@ -860,6 +880,7 @@ class Guard {
     const before = { frame, target: item?.target };
     // Someone chose or allowed exactly this one, so no other one will do.
     before.exact = !!(goal || allowed || background || observation?.exact);
+    before.unique = item?.unique;
     before.place = {
       check,
       box: item && { x: item.left, y: item.top, w: item.w, h: item.h },
@@ -874,7 +895,8 @@ class Guard {
     // so look again for a moment. A change that stays still stops the step.
     let quiet,
       late = 0,
-      waited = false;
+      waited = false,
+      home = click && !this.hoverFrame(step) && observation?.hands?.mouse;
     for (let looks = allowed ? 4 : 1; ;) {
       const now = await this.read();
       signal.throwIfAborted();
@@ -928,6 +950,10 @@ class Guard {
         (await this.lively(before, step, now, area));
       if (same) break;
       if (same === null) looks = 1;
+      // A shared pointer can be in that picture, right beside the button, with
+      // something lit up under it. Then the person took it to Allow.
+      if (home && (await putBack?.(home))) looks = 4;
+      home = null;
       if (looks === 1 && !waited && this.underBar(step, area)) {
         waited = true;
         looks = 4;
@@ -1011,10 +1037,7 @@ class Guard {
         ok = await press(item.target);
         if (ok === "changed" && !paused) {
           const again = await this.sameControl(before, step);
-          const now = again && (await this.read());
-          signal.throwIfAborted();
-          if (again && this.patchMatches(frame, now, step))
-            ok = await press(again);
+          if (again) ok = await press(again);
         }
       } finally {
         finished = true;
@@ -1051,18 +1074,27 @@ class Guard {
   }
   // A page can put the same button there anew, such as after a reload or when a
   // list is brought up to date. The old one is gone then, and nothing was sent.
-  // It has to be in the same window and place with the same name and state. The
-  // caller checks that it looks the same too.
+  // It has to be in the same window and place with the same name and state, and
+  // look the same. In a list with the same button in every row, a new row can
+  // have moved another one there. What tells the rows apart can be far from it,
+  // so the whole row has to look the same too. And nothing else may have had
+  // that name, before or after.
   async sameControl(before, step) {
-    if (before.exact) return null;
+    if (before.exact || !before.unique) return null;
     const again = hit(await this.map(), step.x, step.y);
     this.signal.throwIfAborted();
     const { window, control } = again?.target ?? {};
-    const { target } = before;
+    const { target, frame } = before;
     if (
+      !again?.unique ||
       window !== target.window ||
       !isDeepStrictEqual({ ...control, id: 0 }, { ...target.control, id: 0 })
     )
+      return null;
+    const now = await this.read();
+    this.signal.throwIfAborted();
+    const row = { x: 0, y: again.top, w: 1000, h: again.h };
+    if (![null, row].every((area) => this.patchMatches(frame, now, step, area)))
       return null;
     this.attempt = signature(step, again);
     return (before.target = again.target);

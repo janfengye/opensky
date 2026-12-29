@@ -569,15 +569,13 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       redirect: "error",
       signal: requestSignal,
     }).catch((error) => {
-      if (error.message === "fetch failed")
-        throw Error(
-          !server
-            ? "Local Whisper disconnected. Restart whisper-server and try again."
-            : server.crowded
-              ? memoryFull
-              : "Voice stopped unexpectedly. Try again.",
-        );
-      throw timeout(error);
+      if (error.message !== "fetch failed") throw timeout(error);
+      if (requestSignal.aborted) throw timeout(requestSignal.reason);
+      if (server?.crowded) throw Error(memoryFull);
+      // Our own program can still be running when nobody answers there.
+      throw failed(
+        "Local Whisper disconnected. Restart whisper-server and try again.",
+      );
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
     if (!res.ok)

@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.19 and reliability
+## Now · 0.9.20 and reliability
+
+[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) carries on when you answer a question with the mouse on Linux, and with Safari on a Mac with two screens. If a list moves just before a click, it looks again instead of pressing the same button in another row. It asks before a button that says just “Accept” or “Agree”. An AI that makes mistakes with close-ups goes on with the whole screen, and its answer stays if a scroll couldn’t be confirmed.
 
 [Opensky 0.9.19](https://github.com/saadkamal/opensky/releases/tag/v0.9.19) presses the right keys on French, German and other keyboards, and types what you asked for with Chinese, Japanese and Korean input methods. It knows what “Delete”, “Send” and “Install” are called in all 16 languages, and no longer asks because a page only mentions them. Macs with an Apple chip understand speech better with a larger speech model. A cough or a door no longer becomes a request, “Stop, please” stops Opensky, and voice comes back by itself if the speech program hangs. When an AI service refuses a request, Opensky names the real cause, such as a limit that was reached or a key that’s no longer valid.
 

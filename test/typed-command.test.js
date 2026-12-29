@@ -189,9 +189,12 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       }
       fakeBar.listening = () => (voice = true);
       fakeBar.busy = () => busy;
-      fakeBar.uncertain = () => {
+      fakeBar.doubt = (reason, lost = false) => {
         guard.unverified = true;
-        guard.reason = "scroll";
+        Object.assign(guard, { reason, lost });
+      };
+      fakeBar.uncertain = () => {
+        fakeBar.doubt("scroll");
         finish("done");
       };
     `,
@@ -1196,6 +1199,42 @@ test("Look again can inspect a model result but cannot execute more desktop acti
   assert.equal(blocked, true);
   assert.equal(inputs.length, 2);
   assert.match(inputs[1], /without taking any action/);
+});
+
+test("an answer stays when the scroll before it couldn’t be confirmed", async (t) => {
+  const answer =
+    "Two messages matter:\n1. The meeting moved to 3 pm.\n2. Ana needs the file today.";
+  const ask = async (said, ...doubt) => {
+    class Client {
+      constructor(_, callbacks) {
+        this.callbacks = callbacks;
+        this.interrupt = callbacks.cancel;
+      }
+      async ask() {
+        if (doubt.length) submit.bar.doubt(...doubt);
+        this.callbacks.done(said);
+      }
+      close() {}
+    }
+    const submit = loadCommand(t, Client);
+    t.after(submit.stop);
+    await submit({}, "Summarize the important messages");
+    return submit.last();
+  };
+  const { kind, text } = await ask(answer, "scroll");
+  assert.equal(kind, "reply");
+  assert.ok(text.startsWith(answer + "\n\nI couldn’t confirm the scroll."));
+  assert.equal((await ask(answer)).text, answer);
+  // Also a short one. But “Done” says nothing about what's on the screen.
+  const short = await ask("It costs $45.", "scroll");
+  assert.match(short.text, /^It costs \$45\.\n\nI couldn’t confirm/);
+  assert.equal((await ask("Done.", "scroll")).kind, "notice");
+  // Anything else can have done something, or nothing.
+  for (const doubt of [["click"], ["type"], ["press"], ["scroll", true]]) {
+    const last = await ask(answer, ...doubt);
+    assert.equal(last.kind, "notice");
+    assert.doesNotMatch(JSON.stringify(last), /meeting/);
+  }
 });
 
 test("words spoken after Look again are a new request, with its actions and local commands", async (t) => {

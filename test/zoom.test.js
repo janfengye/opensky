@@ -171,7 +171,7 @@ test("zoom is opt-in, bounded, read-only and always a separate request", async (
   for (const steps of [
     [click, zoom],
     [zoom, click],
-    [zoom, zoom],
+    [zoom, { ...zoom, action: "zoom_in" }],
     ...[
       { x: -1 },
       { x: 1.5 },
@@ -192,31 +192,42 @@ test("zoom is opt-in, bounded, read-only and always a separate request", async (
       chat(steps, ++requests),
     );
     await client.ask("Find the icon");
-    assert.equal(requests, 2);
+    // Told once with close-ups and once without.
+    assert.equal(requests, 4);
     assert.deepEqual(log.errors.splice(0), ["Invalid region"]);
   }
   assert.deepEqual([log.zooms, log.actions], [[], []]);
 });
 
-test("the AI can correct a close-up that isn’t possible once", async () => {
-  const wide = { ...zoom, w: 700 };
-  const ask = async (...plans) => {
-    const { callbacks, log } = setup();
-    const requests = [];
-    const client = new CustomGateway("", callbacks, async (_, init) => {
-      requests.push(JSON.parse(init.body));
-      return chat(plans[requests.length - 1], requests.length);
-    });
-    await client.ask("Click the small icon");
-    client.close();
-    const told = requests.map(({ messages }) =>
-      messages
-        .at(-1)
-        .content.map(({ text }) => text)
+// Replies in this order, and what the AI was told before each one.
+async function answers(...plans) {
+  const { callbacks, log } = setup();
+  const requests = [];
+  const client = new CustomGateway("", callbacks, async (_, init) => {
+    requests.push(JSON.parse(init.body));
+    return chat(plans[requests.length - 1], requests.length);
+  });
+  await client.ask("Click the small icon");
+  client.close();
+  const last = ({ messages }) => messages.at(-1).content;
+  return {
+    log,
+    told: requests.map((r) =>
+      last(r)
+        .map(({ text }) => text)
         .join(" "),
-    );
-    return { log, told };
+    ),
+    shown: requests.map(
+      (r) => last(r).find(({ image_url }) => image_url).image_url.url,
+    ),
+    offered: requests.map(({ tools }) => /zoom/.test(JSON.stringify(tools))),
   };
+}
+const back = [{ action: "wait", effect: "none" }];
+
+test("the AI can correct a close-up that isn’t possible", async () => {
+  const wide = { ...zoom, w: 700 };
+  const ask = answers;
   // Nothing ran, and the same picture goes with the explanation.
   const wrong = await ask([wide], [zoom], [click]);
   assert.match(wrong.told[1], /Nothing ran.*w and h between 10 and 500/s);
@@ -231,7 +242,6 @@ test("the AI can correct a close-up that isn’t possible once", async () => {
   assert.deepEqual(nested.log.actions, [{ frame: updated, steps: [mapped] }]);
 
   // One too many.
-  const back = [{ action: "wait", effect: "none" }];
   const fourth = await ask(
     ...[1, 2, 3].flatMap(() => [[zoom], back]),
     [zoom],
@@ -241,11 +251,58 @@ test("the AI can correct a close-up that isn’t possible once", async () => {
   assert.equal(fourth.log.zooms.length, 3);
   assert.deepEqual(fourth.log.actions.at(-1), { frame: full, steps: [click] });
   assert.deepEqual(fourth.log.errors, []);
+});
 
-  // Only once.
-  const twice = await ask([wide], [wide], [click]);
-  assert.deepEqual(twice.log.errors, ["Invalid region"]);
-  assert.deepEqual(twice.log.actions, []);
+test("after two mistakes with a close-up, the request goes on without any", async () => {
+  // As a Qwen model sent them (#1031).
+  const small = { action: "zoom", effect: "none" };
+  const nested = { ...small, x: 265, y: 600, w: 380, h: 170 };
+  const wide = { ...small, x: 30, y: 460, w: 970, h: 350 };
+  const type = { action: "type", text: "hello", effect: "none" };
+  for (const [name, plans] of Object.entries({
+    "too wide": [[wide], [wide]],
+    "a close-up of a close-up": [[zoom], [nested], [nested]],
+    "two steps in a close-up": [[zoom], [click, ...back], [click, ...back]],
+    "text in a close-up": [[zoom], [type], [type]],
+    "no effect in a close-up": [[zoom], [{ ...click, effect: null }], [zoom]],
+  })) {
+    const { log, told, shown, offered } = await answers(...plans, [click]);
+    const n = plans.length;
+    // It's said once, or the AI takes the next picture for the same one.
+    assert.match(told[n + 1], /^Updated screen after your actions/, name);
+    assert.match(told[n - 1], /Nothing ran/, name);
+    assert.match(told[n], /no close-ups left.*full screen/is, name);
+    assert.equal(shown[n], full, name);
+    assert.deepEqual(
+      offered,
+      told.map((_, i) => i < n),
+      name,
+    );
+    assert.deepEqual(log.actions, [{ frame: full, steps: [click] }], name);
+    assert.deepEqual([log.errors, log.done], [[], ["Finished"]], name);
+  }
+  // A later mistake can still be corrected once.
+  const later = await answers([wide], [wide], [zoom], [click]);
+  assert.match(later.told[3], /Nothing ran.*no close-ups left/s);
+  assert.deepEqual(later.log.actions, [{ frame: full, steps: [click] }]);
+  // Nothing goes on forever.
+  const never = await answers([wide], [wide], [wide], [wide], [click]);
+  assert.deepEqual(never.log.errors, ["Invalid region"]);
+  assert.deepEqual(never.log.actions, []);
+  // Without a close-up, two in a row still end the request.
+  const other = { ...click, x: 1200 };
+  const wrong = await answers([other], [other], [click]);
+  assert.deepEqual(wrong.log.errors, ["Invalid position"]);
+  assert.deepEqual(wrong.log.actions, []);
+});
+
+test("the first of several close-ups in one call is taken", async () => {
+  const other = { ...zoom, x: 100 };
+  const { log, told } = await answers([zoom, other], [click]);
+  assert.deepEqual(log.zooms, [{ box: region, source: full }]);
+  assert.match(told[1], /^Only the first close-up was taken/);
+  assert.deepEqual(log.actions, [{ frame: updated, steps: [mapped] }]);
+  assert.deepEqual(log.errors, []);
 });
 
 test("a model on this computer can correct a close-up too", async () => {
@@ -295,6 +352,38 @@ test("a model on this computer can correct a close-up too", async () => {
     );
     client.close();
   }
+});
+
+test("a model on this computer goes on without close-ups too", async () => {
+  const wide = { answer: "", steps: [{ ...zoom, w: 700 }] };
+  const act = { answer: "", steps: [click] };
+  const ask = async (...replies) => {
+    const { callbacks, log } = setup();
+    const told = [];
+    const client = new LocalVision(
+      null,
+      { ...callbacks, provider: "ollama", model: "qwen3-vl:2b-instruct" },
+      async (url, init) => {
+        if (url.endsWith("/api/show"))
+          return Response.json({ capabilities: ["vision"] });
+        told.push(JSON.parse(init.body).messages.at(-1).content);
+        const content = JSON.stringify(replies.shift());
+        return Response.json({ message: { content } });
+      },
+    );
+    await client.ask("Click the small icon");
+    client.close();
+    return { log, told };
+  };
+  const end = { answer: "Finished", steps: [] };
+  const { log, told } = await ask(wide, wide, act, end);
+  assert.match(told[1], /rejected those steps.*w and h between/s);
+  assert.match(told[2], /no close-ups left/);
+  assert.deepEqual(log.actions, [{ frame: full, steps: [click] }]);
+  assert.deepEqual([log.errors, log.done], [[], ["Finished"]]);
+  const never = await ask(wide, wide, wide, wide, act, end);
+  assert.deepEqual(never.log.errors, ["Invalid region"]);
+  assert.deepEqual(never.log.actions, []);
 });
 
 test("only one point on the close-up can be acted upon and bindings are single use", async () => {
