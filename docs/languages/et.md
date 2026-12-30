@@ -22,13 +22,13 @@
 
 ## Allalaadimine
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Süsteem | Allalaadimine | Paigaldamine |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Macis ava DMG-fail ja lohista Opensky kausta **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage` · **tar.gz** · Linuxis paigalda vajalikud tööriistad, paki arhiiv lahti ja käivita `./opensky`. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Macis ava DMG-fail ja lohista Opensky kausta **Applications**. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Windowsis käivita `Setup.exe`. ZIP-faili puhul paki kogu kaust lahti ja ava `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage` · **tar.gz** · Linuxis paigalda vajalikud tööriistad, paki arhiiv lahti ja käivita `./opensky`. |
 
 Maci ja Windowsi failid on digiallkirjastatud. Apple on Maci rakenduse ja kettatõmmise kontrollinud ja kinnitanud. X11 vajab tööriista `xdotool`. Hyprlandis kasuta korraga ainult üht aktiivset ekraani. [Omarchy / Hyprland](../linux.md)
 
@@ -54,11 +54,11 @@ Demos leiab Opensky JB Hi-Fi poest roosa Instax Mini 13 kaamera, avab arvustuse 
 
 1. Ava Opensky ja järgi seadistust. See proovib mikrofoni, aitab valida tehisaru ja küsib vajalikku ligipääsu.
 2. Kontot pole? Vali **Decide later** ja vii seadistus lõpuni. Seejärel kirjuta ribale `label Tere` ja vajuta <kbd>Enter</kbd>. Korraks ilmub silt. [`open downloads`](../commands.md) avab allalaadimiste kausta.
-3. Opensky küsib enne, kui midagi saadab, ostab, kustutab, teisaldab või salvestab. Vajuta või ütle **Allow**. Maksmiseks või kustutamiseks tuleb klõpsata või vajutada klahve.
+3. Opensky küsib enne, kui midagi saadab, ostab, kustutab, teisaldab või salvestab. Vajuta või ütle **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Hääl on Macis ja Windowsis kaasas. Seal muudetakse kõne vaikimisi tekstiks sinu arvutis. Otsevestluses läheb sinu hääl sellele tehisarule. Ka ChatGPT kuuleb sind otse, kui **Turn speech into text on this computer** on väljas, nagu see Linuxis alguses on. Enne rääkimist vaata **Settings → Voice**. Kui mikrofon on väljas, ava **Settings → Access**.
+Hääl on Macis, Windowsis ja Linuxis kaasas. Seal muudetakse kõne vaikimisi tekstiks sinu arvutis. Otsevestluses läheb sinu hääl sellele tehisarule. Ka ChatGPT kuuleb sind otse, kui **Turn speech into text on this computer** on väljas. Enne rääkimist vaata **Settings → Voice**. Kui mikrofon on väljas, ava **Settings → Access**.
 
 > [!IMPORTANT]
 > Nupp **Stop** lõpetab seansi. Kui süsteemiülesed kiirklahvid toimivad, peidab kaks vajutust klahvile <kbd>Esc</kbd> ühe sekundi jooksul ka käsuriba.
@@ -144,7 +144,7 @@ Saad proovida ka neid ingliskeelseid käske. [`open downloads` · `next tab` · 
 ## Kasutamine võrguühenduseta
 
 - **Keep it on this Mac** / **this PC** — Privaatne ja tasuta pärast üht 1.9 GB allalaadimist.
-- **Connect your own server** — Linuxis või oma mudeli jaoks käivita server ja sisesta selle aadress. Hääl vajab Linuxis Whisperit.
+- **Connect your own server** — Linuxis või oma mudeli jaoks käivita server ja sisesta selle aadress.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

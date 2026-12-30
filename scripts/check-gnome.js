@@ -92,7 +92,7 @@ app.whenReady().then(async () => {
   );
   const unavailable = translate(
     locale,
-    "No supported controls found in the active window.",
+    "This desktop can’t show numbers yet. Say what to click instead.",
   );
   await until(() => run('typeof prefs === "object" && !!prefs'), "settings");
   await command("show numbers");

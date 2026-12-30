@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.9.20](../README.md#download) turns speech into text on your Mac or Windows PC, with nothing to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
+[Opensky 0.9.21](../README.md#download) turns speech into text on your computer, with nothing else to install. If you have an older version, choose **Check for updates** in the menu bar or tray.
 
 <p align="center">
   <img src="screenshots/setup-ai.png" width="60%" alt="Choose your AI: ChatGPT, this computer, an API key or your own server">
@@ -41,7 +41,7 @@ In my [seven-control test](latency.md#pointing-at-controls), Qwen3-VL 2B in Olla
 
 ### Start Whisper
 
-You only need this on Linux, for the [scroll test](#run-the-test), or to try a larger speech model.
+You only need this for the [scroll test](#run-the-test), or to try a larger speech model.
 
 Use Node.js 24, CMake, a C++ toolchain, curl and tar. The [Studio helper](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md) runs independently of the Studio app. I tested this on Apple silicon. The Windows and Linux helper builds still need testing on those platforms.
 

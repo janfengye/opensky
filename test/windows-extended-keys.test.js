@@ -143,7 +143,17 @@ test("without a window to go back to, it's the one people see on top", (t) => {
     return at(window).name.length;
   });
   assert.equal(driver.latest(), 10n);
-  // Only the desktop is left.
+  // The taskbar and its hidden icons can be in front without the topmost flag.
+  for (const name of [
+    "Shell_TrayWnd",
+    "Shell_SecondaryTrayWnd",
+    "NotifyIconOverflowWindow",
+    "TopLevelWindowForOverflowXamlIsland",
+  ]) {
+    windows[0] = { name };
+    assert.equal(driver.latest(), 10n, name);
+  }
+  // No app is left to give the keyboard to.
   windows.splice(9, 2);
   assert.equal(driver.latest(), null);
 });

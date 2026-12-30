@@ -183,7 +183,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | Voice didn’t work until you installed Whisper yourself | Speech is included on Mac and Windows. Setup proves it works before asking for anything else |
 | Setup asked people to choose between AI connections they’d never heard of | One recommendation and three alternatives |
 | Nearly every click needed approval, so people would stop reading | Asks only when a mistake would cost something |
-| While waiting for approval, Opensky stopped listening | Say “Allow” or the other button |
+| While waiting for approval, Opensky stopped listening | Say “Allow” with the number shown, or the other button |
 | “No” at a system prompt left people stuck | Every refusal has its own way back |
 | A 360 by 62 bar covered what people were working on | 240 by 42, wider when you type. Pointing at the microphone keeps it in place |
 | On Windows, only in the tray. On a Mac, always in two places | People choose |
@@ -205,7 +205,7 @@ Checked in December 2026 against the earlier app and the first version of this p
 | On-device AI starts with Qwen3-VL 2B | Small enough for most computers. Larger ones are in Settings |
 | Your own server is a main choice, not an advanced one | People who run one look for it first |
 | Opensky asks before moving, sending, buying, deleting, sharing or recording, and not for normal clicks and typing | People stop reading questions they see all day. “Every click and keystroke” is in Settings |
-| Paying and deleting need a click or a key | A video playing on the computer could say “Allow” |
+| Every question can be answered by voice, with a number that’s new each time: “Allow 47” | Some people have no keyboard or mouse. A video playing on the computer could say “Allow”, but it can’t know the number. Speech recognition also hears “Allow 47” far better than “Allow” |
 | The button says “Allow” | “Allow once” suggests there’s a hidden “always” |
 | Opensky waits 24 seconds, then cancels | Nobody should come back to find something was sent |
 | Practice happens on the real desktop | Dark mode and tidying screenshots are useful, and easy to undo |

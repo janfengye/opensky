@@ -22,13 +22,13 @@
 
 ## Prenos in namestitev
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Gradnja iz izvorne kode](#build-from-source)
 
 | Platforma | Prenesite | Vgradnja |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Na Macu povleci Opensky iz datoteke DMG v mapo **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | V sistemu Windows zaženi `Setup.exe`. Za prenosni ZIP, izvleči celoten map in zagnati `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — V Linuxu namesti orodja, razširi arhiv in zaženi `./opensky`. [Vodnik za Linux](../linux.md) |
 
 Posodobitve poiščite v sistemski vrstici ali v **Settings → More → Updates**. Opensky enkrat na dan prenese nove različice z GitHuba in jih namesti, ko ga zaprete. Arhiv `tar.gz` posodobite sami.
 
@@ -52,11 +52,11 @@ V predstavitvi Opensky v trgovini JB Hi-Fi najde rožnati Instax Mini 13, odpre 
 
 1. Odprite Opensky in sledite nastavitvi. Preizkusi mikrofon, pomaga izbrati UI in zaprosi za potreben dostop.
 2. Nimate računa? Izberite **Decide later** in dokončajte nastavitev. Nato v vrstico vnesite `label Živjo` in pritisnite <kbd>Enter</kbd>. Za kratek čas se prikaže oznaka. [`open downloads`](../commands.md) odpre mapo s prenosi.
-3. Opensky vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**. Za plačilo ali brisanje morate klikniti ali pritisniti tipki.
+3. Opensky vpraša, preden kaj pošlje, kupi, izbriše, premakne ali posname. Pritisnite ali recite **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Glas je vključen na Macu in v Windows. Tam se govor privzeto pretvori v besedilo v vašem računalniku. Pri pogovoru v živo gre vaš glas k tej UI. Tudi ChatGPT vas sliši neposredno, če je **Turn speech into text on this computer** izklopljeno, kot je na začetku v Linuxu. Preden spregovorite, poglejte **Settings → Voice**. Če je mikrofon izklopljen, odprite **Settings → Access**.
+Glas je vključen na Macu, v Windows in v Linuxu. Tam se govor privzeto pretvori v besedilo v vašem računalniku. Pri pogovoru v živo gre vaš glas k tej UI. Tudi ChatGPT vas sliši neposredno, če je **Turn speech into text on this computer** izklopljeno. Preden spregovorite, poglejte **Settings → Voice**. Če je mikrofon izklopljen, odprite **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Končaj sejo v vrstici ali meniju sistemske vrstice. Gemini Live in MiniCPM Live delita zvok mikrofona in sliko glavnega zaslona tudi med tišino. MiniCPM obdeluje tok lokalno. **Start listening when Opensky opens** — Ko je ta možnost vklopljena, se deljenje začne takoj, ko odpreš Opensky. Zapri zasebna okna in spremljaj dejanja. [Zasebnost in tokovi podatkov](../../SECURITY.md)
@@ -141,7 +141,7 @@ Daljše zahteve so odvisne od modela. Za govor offline uporabite večjezični š
 ## Lokalni modeli
 
 - **Keep it on this Mac** / **this PC** — Zasebno in brezplačno po enem prenosu 1.9 GB.
-- **Connect your own server** — V Linuxu ali za lasten model zaženite strežnik in vnesite njegov naslov. Glas v Linuxu potrebuje Whisper.
+- **Connect your own server** — V Linuxu ali za lasten model zaženite strežnik in vnesite njegov naslov.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

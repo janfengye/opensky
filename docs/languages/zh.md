@@ -22,17 +22,17 @@
 
 ## 下载
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.9.20 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
+0.9.21 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
 
 在系统托盘或 **设置 → 更多 → 更新**（Settings → More → Updates）检查更新。首次检查前，Opensky 会提示你可以关闭自动更新。支持自动更新的版本默认每天检查一次 GitHub，发现新版本后会在后台下载，退出时安装。`tar.gz` 版请自行更新。
 
 | OS | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
 
 Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映像完成公证。X11 使用 `xdotool`。使用 Omarchy / Hyprland 时，请只启用一台显示器。
 
@@ -56,11 +56,11 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 1. 打开 Opensky，按照设置步骤操作。它会试用麦克风、帮你选择 AI，并请求所需的权限。
 2. 没有账号？选择 **稍后决定（Decide later）**，按提示完成设置。然后在指令栏输入 `label 你好`，按 <kbd>Enter</kbd>，屏幕上会短暂显示“你好”。再输入 [`open downloads`](../commands.md) 即可打开下载文件夹。
-3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。点击 **允许**（Allow）即可。提示可以语音确认时，也可以单独说“允许”。付款和删除必须用鼠标点击或按键确认。
+3. 发送、购买、删除、移动或录像之前，Opensky 会先询问你。点击 **允许**（Allow）即可。也可以说“允许”和提示中的数字。
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。Linux 默认关闭本地转写。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。
+Mac、Windows 和 Linux 已内置语音。在这些系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。
 
 在 Mac、Windows 或 X11 上使用多台显示器时，Opensky 默认共享当前窗口所在的屏幕。实时对话中，即使你没有说话，切换窗口也可能让 Opensky 改为共享另一块屏幕。若只想共享一块屏幕，请在 **设置 → 更多 → 退出前要共享的屏幕**（Settings → More → Screen to share until you quit）中选择要共享的屏幕。更改此设置会结束当前会话，退出 Opensky 后选择失效。
 
@@ -138,7 +138,7 @@ Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的�
 ## 在本机运行
 
 - **Keep it on this Mac** / **this PC** — 只需下载一次 1.9 GB，之后免费使用，数据留在本机。
-- **Connect your own server** — 在 Linux 上，或想使用自己的模型时，请启动服务器并输入它的地址。Linux 上的语音需要 Whisper。
+- **Connect your own server** — 在 Linux 上，或想使用自己的模型时，请启动服务器并输入它的地址。
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -211,7 +211,7 @@ DeepSeek 的估算采用非高峰费率。周一至周五（中国法定节假�
 
 **Windows 上响应慢？** 打开一个能向下滚动的长网页，把鼠标指针放在正文上，在指令栏输入 `scroll down`，按 <kbd>Enter</kbd>。这一步无需语音识别或模型。如果这一步也慢，反馈时请注明。若只有使用模型时慢，请附上连接方式、模型、输入方式（文字或语音）以及等到第一个动作的大致时间。
 
-Mac 和 Windows 已内置语音。在这两个系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。Linux 默认关闭本地转写。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac、Windows 和 Linux 已内置语音。在这些系统上，语音默认在你的电脑上转成文字。使用实时对话时，声音会发送给该 AI。在 **设置 → 语音**（Settings → Voice）查看谁能听到你的声音。关闭本地转写时，支持语音的 ChatGPT 模型会收到语音片段。如果麦克风已关闭，请打开 **设置 → 权限**（Settings → Access）。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

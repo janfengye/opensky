@@ -151,8 +151,21 @@ function loadBar(options = {}) {
     get("bar").addEventListener = () => {};
     const file = path.join(__dirname, "../app/settings.js");
     vm.runInContext(fs.readFileSync(file, "utf8"), sandbox);
-    // Drawing a page needs everything in it. Opening one is enough here.
-    vm.runInContext("go = (next) => (page = next)", sandbox);
+    if (options.choices) {
+      const models = path.join(__dirname, "../app/ai.js");
+      vm.runInContext(fs.readFileSync(models, "utf8"), sandbox);
+      sandbox.choices = options.choices;
+      sandbox.tip = sandbox.opens = () => h("span");
+      sandbox.round = (_, label, icon, onclick) =>
+        h("button", { onclick }, label);
+      get("bar").classList.remove = (name) =>
+        get("bar").classList.toggle(name, false);
+      get("settings").querySelector = (selector) =>
+        selector.startsWith("input.find") ? element("heading") : null;
+    } else {
+      // Opening Settings without drawing its rows is enough for the bar.
+      vm.runInContext("go = (next) => (page = next)", sandbox);
+    }
   }
   if (options.platform) {
     sandbox.platform = options.platform;
@@ -1216,6 +1229,47 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.equal(stopped, 1);
 });
 
+for (const next of ["close", "instructions", "stay"])
+  test(
+    "a model check respects where you went in Settings: " + next,
+    async () => {
+      const check = Promise.withResolvers();
+      const prefs = { provider: "custom", model: "one", preferences: "" };
+      const { get, ui } = loadBar({
+        prefs,
+        settings: true,
+        choices: (label, rows, current, change) => ({ current, change }),
+        invoke: (name) => {
+          if (name === "models") return Promise.resolve([{ id: "two" }]);
+          if (name === "connect") return check.promise;
+          return new Promise(() => {});
+        },
+      });
+      await ui("open", "models");
+      const settings = get("settings");
+      const [header, , list] = settings.children;
+      const saving = list.firstChild.change("two");
+      if (next === "close") header.children.at(-1).onclick();
+      if (next === "instructions") {
+        await ui("open", "instructions");
+        settings.children[1].value = "Use metric units";
+      }
+      check.resolve({ ...prefs, model: "two" });
+      await saving;
+      if (next === "close") {
+        assert.equal(settings.hidden, true);
+        assert.equal(get("bar").classList.contains("paged"), false);
+      } else if (next === "instructions") {
+        assert.equal(settings.children[1].value, "Use metric units");
+      } else {
+        assert.equal(
+          settings.children.find((row) => row.change)?.current,
+          "custom two",
+        );
+      }
+    },
+  );
+
 test("opening Settings ends the microphone and screen sharing", async (t) => {
   const track = { stop: t.mock.fn() };
   const screen = { stop: t.mock.fn() };
@@ -1305,6 +1359,55 @@ test("Carry on with no transcript resumes the same live microphone", async (t) =
   processors[0].port.onmessage({ data });
   assert.deepEqual(sent, [["audio", data], ["stop"]]);
   assert.equal(track.stop.mock.callCount(), 1);
+});
+
+test("a message stays open while listening goes on, and a named button is pressed", async (t) => {
+  const asked = [];
+  const { ui, get, sent, text, type, key } = loadBar({
+    invoke: async (name, ...args) => {
+      if (name === "voice") asked.push(args[0]);
+      return { rate: 24000, capture: false };
+    },
+  });
+  t.after(() => ui("reset"));
+  const paused = {
+    title: "Paused",
+    text: "The target changed. Ask again.",
+    left: { label: "Stop", act: "dismiss" },
+    right: { label: "Carry on", act: "carry" },
+  };
+  await ui("end", { kind: "notice", notice: paused });
+  await ui("again");
+  await new Promise(setImmediate);
+  assert.deepEqual(asked, ["again"]);
+  assert.equal(get("sheet").hidden, false);
+  assert.match(text("sheet"), /The target changed/);
+  assert.equal(get("wave").hidden, false);
+  assert.equal(get("stop").hidden, false);
+  // A screen reader hears the message, not that listening goes on.
+  assert.equal(
+    get("live").textContent,
+    "Paused. The target changed. Ask again.",
+  );
+  await ui("partial", "carry on");
+  assert.equal(get("sheet").hidden, false);
+  await ui("press", 1);
+  assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+  assert.equal(get("sheet").hidden, true);
+  // A message that comes while the microphone is on doesn't hide that.
+  await ui("end", { kind: "notice", notice: paused });
+  assert.equal(get("wave").hidden, false);
+  key({ key: "Enter", target: get("prompt"), preventDefault() {} });
+  assert.deepEqual(sent.splice(0), [["next", "carry"]]);
+  // Without a message, there is nothing to press.
+  await ui("press", 0);
+  assert.deepEqual(sent, []);
+  // Somebody who types needs no microphone.
+  await ui("reset");
+  await ui("end", { kind: "notice", notice: paused });
+  type("Try the other one");
+  await ui("again");
+  assert.deepEqual(asked, ["again"]);
 });
 
 test("the bar takes a new request after someone took over", async () => {
@@ -1535,4 +1638,92 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   get("prompt").value = "scroll down";
   get("prompt").oninput();
   assert.equal(bar.style.width, "320px");
+});
+
+// A microphone that tells whether it's still open.
+function microphones() {
+  const opened = [];
+  const getUserMedia = async () => {
+    const track = { stopped: 0, stop: () => track.stopped++ };
+    opened.push(track);
+    return { getAudioTracks: () => [track], getTracks: () => [track] };
+  };
+  return { opened, getUserMedia };
+}
+const soon = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+test("the microphone waits for “Hey Opensky” only while the bar does nothing", async () => {
+  const { opened, getUserMedia } = microphones();
+  const prefs = { waits: true };
+  const { ui, sent, processors } = loadBar({ prefs, getUserMedia });
+  await soon();
+  assert.equal(opened.length, 0);
+  ui("busy", false);
+  ui("busy", false);
+  await soon();
+  assert.equal(opened.length, 1, "one microphone, however often it's drawn");
+  const sound = new ArrayBuffer(640);
+  processors[0].port.onmessage({ data: sound });
+  assert.deepEqual(sent, [["wake", sound]]);
+  ui("busy", true);
+  assert.equal(opened[0].stopped, 1);
+  processors[0].port.onmessage({ data: sound });
+  assert.equal(sent.length, 1);
+  ui("busy", false);
+  await soon();
+  assert.equal(opened.length, 2);
+  // Turned off, or the computer was locked.
+  prefs.waits = false;
+  ui("busy", false);
+  assert.equal(opened[1].stopped, 1);
+  await soon();
+  assert.equal(opened.length, 2);
+});
+
+test("listening takes over the waiting microphone without a gap", async () => {
+  const { opened, getUserMedia } = microphones();
+  const { ui, sent, processors } = loadBar({
+    prefs: { waits: true },
+    getUserMedia,
+  });
+  ui("busy", false);
+  await soon();
+  ui("listen");
+  await soon();
+  assert.equal(opened.length, 1, "it never opens another one");
+  assert.equal(processors.length, 2);
+  const old = new ArrayBuffer(640);
+  const sound = new ArrayBuffer(960);
+  // Until the first sound comes the new way, the old way goes on.
+  processors[0].port.onmessage({ data: old });
+  processors[1].port.onmessage({ data: sound });
+  processors[0].port.onmessage({ data: old });
+  processors[1].port.onmessage({ data: sound });
+  assert.deepEqual(
+    sent.map(([name]) => name),
+    ["wake", "audio", "audio"],
+  );
+  assert.equal(opened[0].stopped, 0);
+  // Afterwards it waits again, with a new one.
+  ui("reset");
+  assert.equal(opened[0].stopped, 1);
+  await soon();
+  assert.equal(opened.length, 2);
+});
+
+test("without a microphone it doesn't keep asking for one", async () => {
+  let asked = 0;
+  const { ui, text } = loadBar({
+    prefs: { waits: true },
+    getUserMedia: async () => {
+      asked++;
+      throw Error("NotFoundError");
+    },
+  });
+  for (let i = 0; i < 5; i++) {
+    ui("busy", false);
+    await soon();
+  }
+  assert.equal(asked, 1);
+  assert.equal(text("sheet"), "", "nobody asked, so it says nothing");
 });

@@ -16,7 +16,7 @@ const {
   usesReference,
 } = require("../commands");
 const { unsupported } = require("../window-only");
-const { cost, needsHand } = require("./cost");
+const { cost, needsNumber } = require("./cost");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -410,6 +410,16 @@ class Guard {
       if (at) for (const item of items) item.target.at = at;
       return items;
     });
+  }
+  // Where the window in use is, if `frame` doesn't say it yet. A Mac names it.
+  async inUse(frame) {
+    const area = this.area();
+    const known = (frame) => (area && frame ? place(frame, area) : null);
+    return (
+      known(frame) ??
+      (await this.focused())?.frame ??
+      known(await this.anyFrame?.())
+    );
   }
   // Whether the window with the keyboard is on another screen. True only if none
   // of it is on the shared one. Null if that isn't clear, and then nothing may
@@ -861,7 +871,7 @@ class Guard {
         kind,
         app,
         words,
-        hand: needsHand(step, kind),
+        strict: needsNumber(step, kind),
       };
       const answer = await this.approve(proposal);
       if (!answer) throw Error("Action cancelled");

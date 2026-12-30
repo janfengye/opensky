@@ -71,11 +71,11 @@ sky.on("mark", (s, pixel) => {
   if (s.action === "tap") return tapPointer();
   if (s.action === "numbers") {
     document.body.replaceChildren();
-    for (const [i, { x, y }] of s.points.entries()) {
+    for (const { x, y, number } of s.points) {
       const badge = add("number");
       badge.style.left = x + "px";
       badge.style.top = y + "px";
-      badge.textContent = String(i + 1);
+      badge.textContent = String(number);
     }
     return;
   }

@@ -35,15 +35,24 @@ async function plainKeys(exec) {
   return () => use(engine);
 }
 
-// Type with the input method off, and always bring it back.
+// Stop can let a new request start before the old one has restored the
+// input method. Don't let that restoration change how new text is typed.
+const typing = new WeakSet();
 async function typeLiterally(driver, delay, type) {
-  const restore = await driver.literal?.();
+  if (!driver.literal) return type();
+  if (typing.has(driver)) throw Error("Paused · Another action is pending.");
+  typing.add(driver);
   try {
-    await type();
-    // The app can still be busy with the last characters.
-    if (restore) await delay(100);
+    const restore = await driver.literal();
+    try {
+      await type();
+      // The app can still be busy with the last characters.
+      if (restore) await delay(100);
+    } finally {
+      await restore?.();
+    }
   } finally {
-    await restore?.();
+    typing.delete(driver);
   }
 }
 module.exports = { plainKeys, typeLiterally };

@@ -22,13 +22,13 @@
 
 ## Stiahnutie a inštalácia
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Zostavenie zo zdrojového kódu](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Zostavenie zo zdrojového kódu](#build-from-source)
 
 | Platforma | Stiahnite | Inštalácia |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Na Macu otvorte súbor DMG a presuňte Opensky do priečinka **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Vo Windowse spustite `Setup.exe`. Pre prenosný ZIP vytiahnite celý priečink a spusťte `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — V Linuxe nainštalujte potrebné nástroje, rozbaľte archív a spustite `./opensky`. [Sprievodca Linuxu](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Na Macu otvorte súbor DMG a presuňte Opensky do priečinka **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Vo Windowse spustite `Setup.exe`. Pre prenosný ZIP vytiahnite celý priečink a spusťte `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — V Linuxe nainštalujte potrebné nástroje, rozbaľte archív a spustite `./opensky`. [Sprievodca Linuxu](../linux.md) |
 
 Aktualizácie nájdete v oznamovacej oblasti alebo v **Settings → More → Updates**. Opensky raz denne stiahne z GitHubu nové verzie a nainštaluje ich, keď ho ukončíte. Archív `tar.gz` si aktualizujete sami.
 
@@ -52,11 +52,11 @@ V ukážke Opensky nájde ružový fotoaparát Instax Mini 13 v obchode JB Hi-Fi
 
 1. Otvorte Opensky a prejdite nastavením. Vyskúša mikrofón, pomôže vybrať AI a požiada o potrebný prístup.
 2. Nemáte účet? Zvoľte **Decide later** a dokončite nastavenie. Potom do lišty napíšte `label Ahoj` a stlačte <kbd>Enter</kbd>. Nakrátko sa zobrazí štítok. [`open downloads`](../commands.md) otvorí priečinok so stiahnutými súbormi.
-3. Opensky sa opýta, skôr než niečo odošle, kúpi, vymaže, presunie alebo nahrá. Stlačte alebo povedzte **Allow**. Platbu a mazanie treba potvrdiť kliknutím alebo klávesmi.
+3. Opensky sa opýta, skôr než niečo odošle, kúpi, vymaže, presunie alebo nahrá. Stlačte alebo povedzte **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Hlas je na Macu a vo Windows súčasťou aplikácie. Reč sa tam predvolene prevádza na text vo vašom počítači. Pri živom rozhovore ide váš hlas do danej AI. Aj ChatGPT vás počuje priamo, keď je **Turn speech into text on this computer** vypnuté, ako spočiatku v Linuxe. Skôr než prehovoríte, pozrite si **Settings → Voice**. Ak je mikrofón vypnutý, otvorte **Settings → Access**.
+Hlas je na Macu, vo Windows aj v Linuxe súčasťou aplikácie. Reč sa tam predvolene prevádza na text vo vašom počítači. Pri živom rozhovore ide váš hlas do danej AI. Aj ChatGPT vás počuje priamo, keď je **Turn speech into text on this computer** vypnuté. Skôr než prehovoríte, pozrite si **Settings → Voice**. Ak je mikrofón vypnutý, otvorte **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Ukončite reláciu z lišty alebo z ponuky v oblasti oznámení. Gemini Live a MiniCPM Live zdieľajú zvuk mikrofónu a hlavnú obrazovku aj počas ticha. MiniCPM spracúva prenos lokálne. **Start listening when Opensky opens** — Po zapnutí tejto voľby sa zdieľanie spustí pri otvorení Opensky. Zatvorte súkromné okná a sledujte vykonávané akcie. [Súkromnosť a toky údajov](../../SECURITY.md)
@@ -141,7 +141,7 @@ Dlhšie požiadavky závisia od modelu. Pre offline hovor použite viacjazyčný
 ## Lokálne modely
 
 - **Keep it on this Mac** / **this PC** — Súkromné a zadarmo po jednom stiahnutí 1.9 GB.
-- **Connect your own server** — V Linuxe alebo pre vlastný model spustite server a zadajte jeho adresu. Hlas v Linuxe potrebuje Whisper.
+- **Connect your own server** — V Linuxe alebo pre vlastný model spustite server a zadajte jeho adresu.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

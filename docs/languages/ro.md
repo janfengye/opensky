@@ -22,13 +22,13 @@
 
 ## Descărcare și instalare
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Compilare din codul sursă](#build-from-source)
 
 | Platforma | Descărcați | Instalarea |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Pe Mac, deschide fișierul DMG și trage Opensky în **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — Pe Linux, instalează instrumentele, dezarhivează fișierul și rulează `./opensky`. [Ghidul Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Pe Mac, deschide fișierul DMG și trage Opensky în **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Pe Windows, rulează `Setup.exe`. Pentru ZIP portabil, extrage întregul dosar și lansează `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — Pe Linux, instalează instrumentele, dezarhivează fișierul și rulează `./opensky`. [Ghidul Linux](../linux.md) |
 
 Caută actualizări în zona de notificare sau în **Settings → More → Updates**. Opensky descarcă versiunile noi de pe GitHub o dată pe zi și le instalează când îl închizi. Arhiva `tar.gz` o actualizezi singur.
 
@@ -52,11 +52,11 @@ Fișierele pentru macOS și Windows sunt semnate digital. Apple a verificat apli
 
 1. Deschide Opensky și urmează configurarea. Îți încearcă microfonul, te ajută să alegi un AI și cere accesul necesar.
 2. Nu ai cont? Alege **Decide later** și termină configurarea. Apoi scrie `label Salut` în bară și apasă <kbd>Enter</kbd>. O etichetă apare pentru scurt timp. [`open downloads`](../commands.md) îți deschide dosarul cu descărcări.
-3. Opensky întreabă înainte să trimită, să cumpere, să șteargă, să mute sau să înregistreze ceva. Apasă sau spune **Allow**. Pentru plată sau ștergere trebuie să dai clic sau să apeși tastele.
+3. Opensky întreabă înainte să trimită, să cumpere, să șteargă, să mute sau să înregistreze ceva. Apasă sau spune **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Vocea este inclusă pe Mac și Windows. Acolo, în mod implicit, ce spui se transformă în text pe computerul tău. Într-o conversație live, vocea ta ajunge la acel AI. Și ChatGPT te aude direct dacă **Turn speech into text on this computer** este dezactivat, cum este la început pe Linux. Verifică **Settings → Voice** înainte să vorbești. Dacă microfonul este oprit, deschide **Settings → Access**.
+Vocea este inclusă pe Mac, Windows și Linux. Acolo, în mod implicit, ce spui se transformă în text pe computerul tău. Într-o conversație live, vocea ta ajunge la acel AI. Și ChatGPT te aude direct dacă **Turn speech into text on this computer** este dezactivat. Verifică **Settings → Voice** înainte să vorbești. Dacă microfonul este oprit, deschide **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Încheie sesiunea din bară sau din meniul zonei de notificare. Gemini Live și MiniCPM Live transmit sunetul microfonului și imaginea ecranului principal chiar și atunci când taci. MiniCPM prelucrează fluxul local. **Start listening when Opensky opens** — Cu această setare activată, transmiterea începe când deschizi Opensky. Închide ferestrele private și urmărește acțiunile. [Confidențialitatea și fluxurile de date](../../SECURITY.md)
@@ -141,7 +141,7 @@ Cererile mai lungi depind de model. Pentru vorbirea offline folosiți Whisper mu
 ## Modele locale
 
 - **Keep it on this Mac** / **this PC** — Privat și gratuit după o singură descărcare de 1.9 GB.
-- **Connect your own server** — Pe Linux, sau pentru propriul model, pornește un server și introdu adresa lui. Vocea pe Linux are nevoie de Whisper.
+- **Connect your own server** — Pe Linux, sau pentru propriul model, pornește un server și introdu adresa lui.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

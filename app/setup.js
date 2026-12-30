@@ -210,7 +210,7 @@ const screens = {
         copy(
           tr("Voice needs one more step"),
           tr(
-            "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.",
+            "This copy of Opensky came without speech. You can add it with a short guide, or type for now.",
           ),
         ),
         foot(
@@ -638,10 +638,8 @@ const screens = {
     await change("check");
   },
   key() {
-    let service,
-      choice,
-      attempt = 0,
-      mine = token;
+    let service, choice, pending;
+    const mine = token;
     const field = h("input.field", {
       type: "text",
       "aria-label": tr("API key"),
@@ -655,7 +653,8 @@ const screens = {
     const next = primary(
       tr("Continue"),
       async () => {
-        const request = ++attempt;
+        if (mine !== token || next.disabled) return;
+        const request = (pending = {});
         next.disabled = true;
         next.textContent = tr("Checking…");
         try {
@@ -664,23 +663,33 @@ const screens = {
             model: choice.id,
             key: field.value.trim(),
           });
-          if (mine !== token || request !== attempt) return;
+          if (mine !== token || request !== pending) return;
           if (!saved) return read();
           prefs = saved;
           field.value = "";
           after();
         } catch (error) {
-          if (mine !== token || request !== attempt) return;
+          if (mine !== token || request !== pending) return;
           tag.replaceChildren(h("i.st.no"), tr("Not accepted"));
           note.replaceChildren(
             h("p.tip.warn", { role: "alert" }, tr(reason(error))),
           );
           next.textContent = tr("Try again");
           next.disabled = false;
+        } finally {
+          if (pending === request) pending = null;
         }
       },
       { disabled: true },
     );
+    function edit() {
+      if (!pending || mine !== token) return;
+      pending = null;
+      // The main process saves the choice when the check finishes.
+      sky.invoke("setup", "cancelKey");
+      next.textContent = tr("Continue");
+      next.disabled = false;
+    }
     function pick(found) {
       service = found;
       tag.replaceChildren(h("i.st.ok"), service.name);
@@ -717,7 +726,11 @@ const screens = {
           })),
           choice.connection + " " + choice.id,
           (value) => {
-            choice = models.find((m) => m.connection + " " + m.id === value);
+            const selected = models.find(
+              (m) => m.connection + " " + m.id === value,
+            );
+            if (selected !== choice) edit();
+            choice = selected;
           },
         ),
       );
@@ -797,7 +810,10 @@ const screens = {
         ),
       );
     }
-    field.oninput = read;
+    field.oninput = () => {
+      edit();
+      read();
+    };
     field.onkeydown = (event) => {
       if (event.key === "Enter" && !next.disabled) next.click();
     };
@@ -941,9 +957,11 @@ const screens = {
               })),
               chosen,
               (id) => {
-                if (id === chosen) return;
+                if (id === chosen && !named.value) return;
                 attempt++;
                 chosen = id;
+                named.value = "";
+                step();
                 tag.replaceChildren(h("i.st.ok"), tr("Connected"));
                 next.disabled = false;
               },

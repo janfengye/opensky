@@ -324,6 +324,40 @@ async function verify() {
     await wait(400);
     await speak();
   });
+  // The bar listens as soon as it opens, and keeps the keyboard until somebody
+  // speaks. What they type instead must not go to the window behind it.
+  const press = (key) => (linux ? xdotool("key", key) : driver.press(key));
+  const openBar = async () => {
+    await quiet();
+    await person.click(editor);
+    await wait(400);
+    bar.hide();
+    await wait(200);
+    app.emit("second-instance", {}, ["opensky"], profile, {
+      waylandOnly: false,
+    });
+    await until(
+      () => run('voice && audioReady && mode === "listening"'),
+      "the microphone",
+    );
+    await until(() => bar.isFocused(), "the keyboard");
+    await wait(300);
+  };
+  await run('sky.invoke("set", "autoListen", true)');
+  await scenario("speaking to a bar that just opened", {}, async () => {
+    await openBar();
+    await speak();
+  });
+  await scenario("typing into a bar that just opened", {}, async () => {
+    await openBar();
+    for (const key of ["g", "o"]) {
+      press(key);
+      await wait(60);
+    }
+    await until(() => run('input.value === "go" && !voice'), "both letters");
+    press(linux ? "Return" : "enter");
+  });
+  await run('sky.invoke("set", "autoListen", false)');
   words = "5";
   await scenario("clicking the bar while speaking", {}, async () => {
     await listen();

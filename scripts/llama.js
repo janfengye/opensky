@@ -1,6 +1,6 @@
 // Build the server for the private model that runs on this computer. People
 // download the model itself when they choose it, so it isn't in the installer.
-const { compile, folder, os, serverBuilds } = require("./native-build");
+const { compile, folder, platform, serverBuilds } = require("./native-build");
 
 const source = {
   url: "https://github.com/ggml-org/llama.cpp",
@@ -19,7 +19,8 @@ const off = [
   "LLAMA_OPENSSL",
   "LLAMA_SUBPROCESS",
 ];
-if (!os) console.log("The local model runs on macOS and Windows only.");
+if (platform === "linux")
+  console.log("The local model runs on macOS and Windows only.");
 else
   try {
     compile({

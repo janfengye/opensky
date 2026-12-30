@@ -5,11 +5,13 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
+const { linux } = require("../app/linux");
 const {
   createOpen,
   linuxFolder,
   windowsFolder,
 } = require("../app/headless/open");
+const { bindTarget } = require("../app/headless/target");
 const { folders } = require("../app/commands");
 const { windowsApps } = require("../app/windows-apps");
 
@@ -418,6 +420,28 @@ test("aborting while Windows rereads the pointer sends no click", async () => {
   assert.deepEqual(input(d.log), []);
 });
 
+test("CLI cancellation stops a Hyprland double-click between clicks", async () => {
+  for (const stopAfter of [0, 1, 2, null]) {
+    const d = desk();
+    const controller = new AbortController();
+    d.driver.click = linux(
+      { HYPRLAND_INSTANCE_SIGNATURE: "test" },
+      async (file, args) => {
+        d.log.push([file, ...args]);
+        if (d.log.length === stopAfter) controller.abort();
+      },
+    ).click;
+    if (stopAfter === 0) controller.abort();
+    const pending = runner(d).act([{ action: "double_click" }], {
+      signal: controller.signal,
+    });
+    if (stopAfter === null) await pending;
+    else await assert.rejects(pending, /aborted|Cancelled/);
+    const click = ["wlrctl", "pointer", "click", "left"];
+    assert.deepEqual(d.log, Array(stopAfter ?? 2).fill(click));
+  }
+});
+
 test("CLI cancellation reaches the running shortcut and stops the next step", async () => {
   const d = desk();
   const controller = new AbortController();
@@ -487,6 +511,54 @@ test("Windows rechecks keyboard focus after the final asynchronous verification"
   }
 });
 
+test("Linux sends no key if focus moves during the last pointer read", async () => {
+  for (const builtin of [true, false]) {
+    for (const step of [
+      { action: "press", text: "enter" },
+      { action: "type", text: "a" },
+    ]) {
+      const d = desk();
+      let window = "editor";
+      let checks = 0;
+      d.driver.keyboardTarget = d.screen.focus = async () => {
+        checks++;
+        return window;
+      };
+      // The first look binds the window. The second verifies the step.
+      d.state.drift = (point) => {
+        if (checks === 2) window = "other";
+        return point;
+      };
+      const steps = [step];
+      const options = builtin ? {} : await bindTarget(steps, d.screen);
+      await assert.rejects(runner(d).act(steps, options), /target changed/);
+      assert.deepEqual(d.log, []);
+    }
+  }
+});
+
+test("Stop during the Linux focus recheck prevents the key", async () => {
+  for (const builtin of [true, false]) {
+    const d = desk();
+    const control = new AbortController();
+    const { signal } = control;
+    let checks = 0;
+    d.driver.keyboardTarget = d.screen.focus = async () => {
+      if (++checks === 3) control.abort();
+      return "editor";
+    };
+    const steps = [{ action: "press", text: "enter" }];
+    const options = builtin
+      ? {}
+      : await bindTarget(steps, d.screen, { signal });
+    await assert.rejects(
+      runner(d).act(steps, { ...options, signal }),
+      /Cancelled/,
+    );
+    assert.deepEqual(d.log, []);
+  }
+});
+
 test("Linux keys stop as soon as another window has the keyboard", async () => {
   const text = "private note";
   for (const [keys, step] of [
@@ -517,10 +589,11 @@ test("Linux keys stop as soon as another window has the keyboard", async () => {
   }
   // The driver looks once more itself, after it had to wait for a new key.
   const d = desk();
-  const windows = ["one", "one"];
-  d.driver.keyboardTarget = async () => windows.shift() ?? "two";
+  let window = "one";
+  d.driver.keyboardTarget = async () => window;
   d.driver.type = async (value, signal, expected, check) => {
     assert.equal(expected, "one");
+    window = "two";
     await check();
     assert.fail("typed after the check");
   };

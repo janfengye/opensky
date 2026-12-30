@@ -42,7 +42,7 @@ npm run bench:desktop:window -- dist/mac-arm64/Opensky.app/Contents/Resources/wh
 
 The [voice runner](../scripts/spoken-workflow.js) plays synthetic speech in 20 ms blocks through the local voice client. It must recognize “Run workflow daily report” and dispatch the saved workflow once without contacting an AI. The [speech server check](../scripts/check-whisper.js) also tests whether “Stop listening” is recognized as a stop command after a restart. Both fixtures use eSpeak NG 1.52.0, English at 165 words per minute, resampled to 16 kHz mono PCM16. No microphone or speech synthesizer is needed to run them.
 
-CI tests the packaged Mac and Windows speech servers. On Linux, `npm run whisper -- --test-linux` builds the pinned server and downloads its checksum-verified model to `vendor/whisper/linux-<architecture>` for testing only. On an x64 Linux runner, run `xvfb-run -a npm run bench:desktop:window -- vendor/whisper/linux-x64`. Without a folder the workflow starts with a text command on all three platforms.
+CI tests the packaged speech servers. On Linux, `npm run whisper` builds the pinned server and downloads its checksum-verified model to `vendor/whisper/linux-<architecture>`. Without a screen, run `xvfb-run -a npm run bench:desktop:window -- vendor/whisper/linux-x64`. Without a folder the workflow starts with a text command on all three platforms.
 
 ## Two documents and a calculation
 

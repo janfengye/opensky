@@ -22,13 +22,13 @@
 
 ## Khoasolla
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistimi | Khoasolla | Ho kenya |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Bula DMG ’me u hulele Opensky ho **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Qala `Setup.exe`. Ha u sebelisa ZIP, ntša foldara kaofela ’me u bule `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Kenya [lisebelisoa tsa desktophong](../linux.md), ntša lifaele ’me u qale `./opensky`. Ho qala AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Liphutheloana tsa Mac le Windows li tekennoe. Apple e netefalitse lenaneo la Mac le setšoantšo sa diski. X11 e sebelisa `xdotool`. Ho Omarchy latela tataiso ea Hyprland bakeng sa bara e phaphametseng le likhaoletso. Hyprland e hloka skrine se le seng se sebetsang.
 
@@ -42,11 +42,11 @@ Batla dintlafatso ho tray kapa ho **Settings → More → Updates**. Opensky e n
 
 1. Bula Opensky o latele tlhophiso. E leka maekrofouno ya hao, e o thusa ho kgetha AI, mme e kopa tumello eo e e hlokang.
 2. Ha o na akhaonto? Kgetha **Decide later** mme o qete tlhophiso. Ebe o ngola `label Lumela` bareng mme o tobetse <kbd>Enter</kbd>. Leibole e hlaha nakwana. [`open downloads`](../commands.md) e bula foldara ya Downloads.
-3. Opensky e a botsa pele e romela, e reka, e hlakola, e tsamaisa kapa e rekota ntho. Tobetsa kapa o re **Allow**. Ho lefa kapa ho hlakola, o tlameha ho tlelika kapa ho tobetsa dikonopo.
+3. Opensky e a botsa pele e romela, e reka, e hlakola, e tsamaisa kapa e rekota ntho. Tobetsa kapa o re **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**.
+Lentswe le kenyelleditswe ho Mac, Windows le Linux. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**.
 
 ### Sebelisa puo ea hao
 
@@ -142,7 +142,7 @@ Pontšong Opensky e fumane Instax Mini 13 e pinki ho JB Hi-Fi, ea bula maikutlo 
 ## Mehlala e sebetsang k’homphieutheng
 
 - **Keep it on this Mac** / **this PC** — Ke ya lekunutu ebile ke ya mahala kamora ho jarolla 1.9 GB hanngwe.
-- **Connect your own server** — Ho Linux, kapa bakeng sa mmotlolo wa hao, qala seva o kenye aterese ya yona. Lentswe ho Linux le hloka Whisper.
+- **Connect your own server** — Ho Linux, kapa bakeng sa mmotlolo wa hao, qala seva o kenye aterese ya yona.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ke mahala. Litaelo le mehlala ea lehae ha li lefelle API. ChatGPT e sebe
 
 ## Ho rarolla mathata
 
-Lentswe le kenyelleditswe ho Mac le Windows. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe, jwalo ka qalong ho Linux. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Lentswe le kenyelleditswe ho Mac, Windows le Linux. Moo, puo ya hao ka tlwaelo e fetolwa mongolo khomphuteng ya hao. Puisanong ya kotloloho, lentswe la hao le ya ho AI eo. ChatGPT le yona e o utlwa ka kotloloho ha **Turn speech into text on this computer** e timilwe. Sheba **Settings → Voice** pele o bua. Ha maekrofouno e timilwe, bula **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

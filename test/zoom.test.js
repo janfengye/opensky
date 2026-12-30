@@ -145,6 +145,7 @@ test("a Responses turn can answer after a zoom without dispatching any actions",
   assert.deepEqual(log.done, ["Save"]);
   assert.deepEqual(log.actions, []);
   assert.match(JSON.stringify(requests[0].tools), /"zoom"/);
+  assert.doesNotMatch(JSON.stringify(requests[1].tools), /zoom/);
   assert.equal(requests[1].store, false);
   assert.deepEqual(requests[1].input.at(-1).content.at(-1), {
     type: "input_image",
@@ -237,6 +238,7 @@ test("the AI can correct a close-up that isn’t possible", async () => {
 
   // A close-up of a close-up. The correction is still about the first one.
   const nested = await ask([zoom], [zoom], [click]);
+  assert.deepEqual(nested.offered, [true, false, false, true]);
   assert.match(nested.told[2], /already is a close-up/);
   assert.equal(nested.log.zooms.length, 1);
   assert.deepEqual(nested.log.actions, [{ frame: updated, steps: [mapped] }]);
@@ -248,6 +250,8 @@ test("the AI can correct a close-up that isn’t possible", async () => {
     [click],
   );
   assert.match(fourth.told[7], /no close-ups left/);
+  // Back on the full screen after the third close-up, including the correction.
+  assert.deepEqual(fourth.offered.slice(6), [false, false, false]);
   assert.equal(fourth.log.zooms.length, 3);
   assert.deepEqual(fourth.log.actions.at(-1), { frame: full, steps: [click] });
   assert.deepEqual(fourth.log.errors, []);
@@ -275,7 +279,7 @@ test("after two mistakes with a close-up, the request goes on without any", asyn
     assert.equal(shown[n], full, name);
     assert.deepEqual(
       offered,
-      told.map((_, i) => i < n),
+      shown.map((image, i) => i < n && image === full),
       name,
     );
     assert.deepEqual(log.actions, [{ frame: full, steps: [click] }], name);

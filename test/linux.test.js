@@ -162,17 +162,14 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
     return Buffer.from(answer);
   });
   const { signal } = new AbortController();
-  await driver.release(signal, { pid: 1, address: "0xabc123" });
-  await driver.release(signal);
-  const [one, last] = calls.splice(0);
-  for (const [command, script, token] of [one, last]) {
-    assert.equal(command, "eval");
-    assert.equal(token, signal);
-    // Changing the focus moves the mouse, so it goes back afterwards.
-    assert.match(script, /get_cursor_pos[^]+dsp\.focus[^]+cursor\.move/);
-  }
-  assert.match(one[1], /focus\(\{ window = "address:0xabc123" \}\)/);
-  assert.match(last[1], /focus\(\{ last = true \}\)/);
+  const back = { pid: 1, address: "0xabc123" };
+  await driver.release(signal, back);
+  const [[command, script, token]] = calls.splice(0);
+  assert.equal(command, "eval");
+  assert.equal(token, signal);
+  // Changing the focus moves the mouse, so it goes back afterwards.
+  assert.match(script, /get_cursor_pos[^]+dsp\.focus[^]+cursor\.move/);
+  assert.match(script, /focus\(\{ window = "address:0xabc123" \}\)/);
 
   await driver.steady();
   await driver.quiet(signal);
@@ -197,7 +194,10 @@ test("Hyprland returns the keyboard to one window and leaves the mouse where it 
 
   answer = "error: private window title";
   for (const act of ["release", "steady", "quiet"])
-    await assert.rejects(driver[act](signal), /^Error: Hyprland rejected/);
+    await assert.rejects(
+      act === "release" ? driver.release(signal, back) : driver[act](signal),
+      /^Error: Hyprland rejected/,
+    );
   for (const other of [{ DISPLAY: ":0" }, { WAYLAND_DISPLAY: "wayland-0" }]) {
     const driver = linux(other, assert.fail);
     assert.equal(driver.quiet, undefined);
@@ -391,6 +391,62 @@ test("meta maps to logo for wtype on Hyprland and stays super for xdotool on X11
   assert.deepEqual(x11Calls, [
     ["xdotool", ["key", "--clearmodifiers", "super+d"], undefined, undefined],
   ]);
+});
+
+test("Hyprland gives the keyboard back only to a window the person sees", async () => {
+  const at = (id, address, more) => ({
+    pid: process.pid + 1,
+    address,
+    mapped: true,
+    workspace: { id },
+    focusHistoryID: 1,
+    ...more,
+  });
+  const release = async (clients, { screens, window, signal } = {}) => {
+    const sent = [];
+    const result = await linux(hypr, async (_, args) => {
+      if (args[1] === "clients") return JSON.stringify(clients);
+      if (args[1] === "monitors")
+        return JSON.stringify(
+          screens ?? [
+            { activeWorkspace: { id: 2 }, specialWorkspace: { id: 0 } },
+          ],
+        );
+      sent.push(...args[1].matchAll(/address:(\w+)/g).map(([, a]) => a));
+      return "ok";
+    }).release(signal, window);
+    return result === false ? "nobody" : sent.join();
+  };
+  const own = at(2, "0x1", { pid: process.pid, focusHistoryID: 0 });
+  assert.equal(await release([own]), "nobody");
+  // Going to a window on another workspace would take the person there.
+  assert.equal(await release([own, at(1, "0x2")]), "nobody");
+  assert.equal(await release([own, at(1, "0x2"), at(2, "0x3")]), "0x3");
+  assert.equal(await release([own, at(1, "0x2", { pinned: true })]), "0x2");
+  // The one they used last, not a tab behind it.
+  const older = at(2, "0x4", { focusHistoryID: 3 });
+  assert.equal(await release([older, own, at(2, "0x5")]), "0x5");
+  const tab = at(2, "0x6", { hidden: true });
+  assert.equal(await release([older, tab, own]), "0x4");
+  // A scratchpad that's open over the workspace.
+  const screens = [
+    { activeWorkspace: { id: 2 }, specialWorkspace: { id: -98 } },
+  ];
+  assert.equal(await release([own, at(-98, "0x7")], { screens }), "0x7");
+  assert.equal(await release([own, at(-98, "0x7")]), "nobody");
+  assert.equal(await release([own], { window: { address: "0x8" } }), "0x8");
+  // Hyprland gives a window that never had the keyboard no place in the order.
+  const never = at(2, "0x9", { focusHistoryID: -1 });
+  assert.equal(await release([never, older, own]), "0x4");
+  // Nothing goes on if Hyprland doesn't tell, or answers something else.
+  assert.equal(await release([own, at(2, '0x9" })--')]), "nobody");
+  for (const clients of [{}, [null]])
+    await assert.rejects(release(clients), /Cannot read the Wayland session/);
+  await assert.rejects(release({}, { signal: AbortSignal.abort() }), /abort/i);
+  await assert.rejects(
+    linux(hypr, async () => "too old").release(undefined, { address: "0x8" }),
+    /rejected the action/,
+  );
 });
 
 test("Hyprland rechecks the native target after a slow final guard", async () => {

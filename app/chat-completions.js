@@ -229,7 +229,7 @@ class ChatCompletions {
             "Content-Type": "application/json",
             ...this.constructor.headers,
           },
-          body: JSON.stringify(this.payload(messages, dialogue, !view.left)),
+          body: JSON.stringify(this.payload(messages, dialogue, view.canZoom)),
         }).catch((e) => {
           throw Error(this.failure(e));
         });

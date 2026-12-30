@@ -222,6 +222,48 @@ test("a click stays a click when the mouse buttons are swapped", () => {
   assert.deepEqual(flags("right", 1), left);
 });
 
+test("a partial Windows click sends only the missing button release", (t) => {
+  const send = t.mock.method(calls, "SendInput");
+  // Each click starts with a move, followed by one or two down/up pairs.
+  for (const [button, count, swap, accepted, release] of [
+    ["left", 1, 0, 0],
+    ["left", 1, 0, 1],
+    ["left", 1, 0, 2, 4],
+    ["right", 1, 0, 2, 16],
+    ["right", 1, 1, 2, 4],
+    ["left", 2, 1, 2, 16],
+    ["left", 2, 0, 3],
+    ["left", 2, 0, 4, 4],
+  ]) {
+    swapped = swap;
+    send.mock.resetCalls();
+    send.mock.mockImplementationOnce(() => accepted);
+    assert.throws(() => driver.click(spot, button, count), blocked);
+    assert.equal(send.mock.callCount(), release ? 2 : 1);
+    if (release) {
+      const up = Buffer.alloc(40);
+      up.writeUInt32LE(release, 20);
+      assert.deepEqual(send.mock.calls[1].arguments, [1, up, 40]);
+    }
+  }
+});
+
+test("a failed mouse release preserves the blocked warning without retrying", (t) => {
+  const send = t.mock.method(calls, "SendInput");
+  for (const fail of [
+    () => 0,
+    () => {
+      throw Error("release failed");
+    },
+  ]) {
+    send.mock.resetCalls();
+    send.mock.mockImplementation(fail);
+    send.mock.mockImplementationOnce(() => 2);
+    assert.throws(click, blocked);
+    assert.equal(send.mock.callCount(), 2);
+  }
+});
+
 test("both halves of Opensky's own double click count as one press", (t) => {
   // Windows says once that a button went down since the last look.
   let presses = [];

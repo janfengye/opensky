@@ -495,6 +495,47 @@ test("a declined request or a stopped share fails clearly and can be retried", a
   driver.close();
 });
 
+test("a broken pipe ends GNOME setup without waiting for the helper to exit", async (t) => {
+  const fake = helper({ start() {} });
+  const driver = gnome({ spawn: fake.spawn });
+  t.after(() => driver.close());
+  const opening = assert.rejects(driver.open(), /sharing ended/);
+  await new Promise(setImmediate);
+  const { child } = fake.started[0];
+  child.stdin.emit("error", Error("broken pipe"));
+  assert.equal(child.ended, true);
+  await opening;
+  assert.equal(driver.ready(), false);
+  await assert.rejects(driver.cursor(), /sharing ended/);
+  assert.equal(fake.started.length, 1);
+});
+
+test("a GNOME helper stream error ends only its own session", async (t) => {
+  for (const stream of ["stdin", "stdout", "stderr"]) {
+    const fake = helper({ pointer() {} });
+    const driver = gnome({ spawn: fake.spawn });
+    t.after(() => driver.close());
+    const ended = [];
+    driver.portal.ended = (why) => ended.push(why);
+    await driver.open();
+    const pending = assert.rejects(driver.cursor(), /sharing ended/);
+    await new Promise(setImmediate);
+    const { child } = fake.started[0];
+    child[stream].emit("error", Error("pipe details"));
+    assert.equal(driver.ready(), false);
+    await pending;
+    assert.deepEqual(ended, ["GNOME screen sharing ended."]);
+    await driver.open();
+    child.stdout.emit("error", Error("late"));
+    assert.equal(driver.ready(), true);
+    assert.equal(ended.length, 1);
+    assert.deepEqual(
+      fake.sent.map(({ op }) => op),
+      ["start", "pointer", "start"],
+    );
+  }
+});
+
 test("missing system packages name what to install", async () => {
   const fake = helper({
     boot: (child) =>

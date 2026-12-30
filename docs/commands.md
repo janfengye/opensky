@@ -13,15 +13,15 @@ reset zoom
 open downloads
 ```
 
-[Opensky 0.9.20](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
+[Opensky 0.9.21](../README.md#download) includes [numbered navigation](#choose-a-control-by-number) and [saved workflows](#save-and-replay-a-workflow). Both work with typed commands or local Whisper on supported connections.
 
 ## What runs locally?
 
 - **Typed commands.** Opensky checks the whole phrase before asking a model. Matching commands run directly. For a strict offline test, choose **Decide later** when setup asks for an AI. With a provider connected, a phrase that doesn't match can go to the model. Use **Stop** to end any live sharing session first.
-- **Voice.** When speech becomes text on your computer, Opensky checks for a built-in command before asking your AI or taking a screenshot. Try “go to the next tab” or “zoom in”. Other requests send the text and a screenshot to the AI you chose. This is how Mac and Windows start. If **Settings → Voice** says an AI hears you directly, your voice goes there first. On Linux, [start Whisper](local.md#add-voice-with-whisper), and with ChatGPT also turn on **Turn speech into text on this computer**.
+- **Voice.** When speech becomes text on your computer, Opensky checks for a built-in command before asking your AI or taking a screenshot. Try “go to the next tab” or “zoom in”. Other requests send the text and a screenshot to the AI you chose. This is how Opensky starts. If **Settings → Voice** says an AI hears you directly, your voice goes there first.
 - **Live conversation.** Google or OpenAI hears you directly and can see your screen until you stop. [Privacy details](../SECURITY.md)
 
-Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It won't turn the microphone on. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
+Spoken English can include “Hey Opensky”, “Can you”, “Could you” and “please”. For example, try “Hey Opensky, can you open Chrome?” The greeting is optional. It turns the microphone on only if you chose that under **Settings → Voice → Start with “Hey Opensky”**. For other languages, see the [exact local phrases](../app/phrases.json) or choose a [translated README](languages/README.md).
 
 ## Keep other windows private
 
@@ -31,7 +31,11 @@ This needs a window the system can identify on Mac, Windows or X11 at 100% scale
 
 ## Check my computer
 
-Type `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+Type or say `check my computer` to open **Settings → Access**. Choose **Check my computer** to run the local checks, then **Check again** after fixing a problem. The results show display size and scale, capture, focus, pointer and voice readiness separately. On X11 they also show whether Opensky can read button names. No clicks, typing or audio recordings are involved. The test picture is discarded. Screen capture is skipped in One window only.
+
+## Change Opensky’s settings
+
+Type or say `open your settings` or `opensky settings`. After you say it, Opensky keeps listening, so say the name of what you see: “Voice”, “Language”, “Turn on Slower mouse”, “Back” or “Close”. `open settings` opens your computer’s settings instead. Voice works here when speech is turned into text on your computer.
 
 ## Use a separate browser window
 
@@ -116,7 +120,7 @@ Check the steps below the bar. You can edit the whole command before you save it
 
 | Type | What happens |
 | --- | --- |
-| `scroll down` · `scroll up 400` | Scroll under the pointer. The default amount is 600. Accepts integers up to 3000. Actual distance depends on the system. |
+| `scroll down` · `scroll up 400` | Scroll under the pointer. If only the bar, the desktop or the taskbar is there, the window in use scrolls instead (not on Wayland). The default amount is 600. Accepts integers up to 3000. Actual distance depends on the system. |
 | `scroll down a bit` · `scroll up a little` | A smaller scroll of 200. |
 | `a little more` · `a bit more` | Scroll another 200 in the same direction within 15 seconds of a successful local scroll. An intervening command or **Stop** clears the direction. |
 | `再滚动一点` · `再滾動一點` · `再捲動一點` | The same follow-up works with **Language** set to Automatic or Chinese. Try `向下滚动`, then `再滚动一点`. |
@@ -163,7 +167,7 @@ On Mac and Windows, Opensky has its own blue pointer. It shows where Opensky is 
 
 To let it work on one screen while you type on the other, or to keep your notes private, place the video editor in the middle of the display you want Opensky to work on. In **Settings → More → Screen to share until you quit**, choose that display. Leave the editor visible, click into your notes on the other screen and ask “Click the Play button”. Opensky checks the button and its window again before pressing it. If it needs focus, click the editor and choose **Carry on**. The setting also controls screenshots, live sharing and recordings. Changing it stops the current session. Choose **The screen I’m using** or quit and reopen Opensky to follow your windows again.
 
-To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
+To stop, press or say **Stop**, or press <kbd>Esc</kbd>. After a spoken “Stop” during work, Opensky keeps listening. “Stop listening” ends that too.
 
 **In a Windows remote desktop that fills the screen,** Opensky can click, type and scroll, but your own keys all go to the other computer. That includes <kbd>Esc</kbd> and Opensky’s shortcut. Click Opensky’s bar to pause it. To use the keys as usual, open **Remote Desktop Connection** before you connect, choose **Show Options → Local Resources** and set **Apply Windows key combinations** to **On this computer**.
 
@@ -194,8 +198,10 @@ If input goes to the wrong window, use **Stop**, refocus the app and try a singl
 Try this in a window with several buttons on your shared display. Type the commands or say them. Stop a live conversation first. Typed commands work without a model.
 
 1. Enter `show numbers`. Opensky numbers up to 48 named controls in the active window for 20 seconds. It skips ambiguous targets and badges that would overlap.
-2. Enter `click 2` or say “click number two”. Check the number, name and picture in the question. Press or say **Allow**, or use the keys shown there. **Cancel** dismisses it.
+2. Enter `click 2` or say “click number two”. Check the number, name and picture in the question. Press **Allow**, use the keys shown there or say it with the number in the question. That isn’t the number of the button. **Cancel** dismisses it.
 3. Use `hide numbers` to dismiss the badges without selecting anything. A selection uses up the list. If the window changes or a number expires, use `show numbers` again.
+
+A button that’s still there keeps its number the next time, even if the page moved. New buttons take the lowest free numbers. If most buttons are new, such as on another page, the count starts over.
 
 With **Language** set to Automatic or Chinese, try `显示编号`, then `点击编号 2` or `隐藏编号`. In Traditional Chinese, use `顯示編號`, then `點擊編號二` or `隱藏編號`. Include `编号` or `編號` when selecting a control. Both scripts accept digits or Chinese numerals from 1 to 48.
 
@@ -211,7 +217,7 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 
 - **Mac** uses Accessibility. Make sure Opensky is enabled in **Privacy & Security → Accessibility**.
 - **Windows** uses UI Automation through a small program that comes with Opensky. Elevated windows, slow applications and security software can prevent a match. Windows doesn’t let Opensky click or type in an app that runs as administrator. Do that step yourself, or close the app and open it normally.
-- **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
+- **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `at-spi2-core`, `python3-dbus` and `python3-xlib`. If one is missing, **Check my computer** and “show numbers” say so. Hyprland keeps the existing screenshot and pointer path.
 
 When the model targets the center of a supported button, Opensky can press it directly without moving your pointer. Your usual approval rules apply. A covered button, a different window or a changed label can cancel the action. An app may open another window when its button is pressed.
 
@@ -221,7 +227,7 @@ Check the field before typing again. If a list did not move, check whether you r
 
 ### Reviewing an action
 
-When Opensky asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, say it or use the keys shown. Paying, deleting, running a command and a shortcut Opensky doesn’t know need a click or the keys, not your voice. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Opensky stops rather than click twice.
+When Opensky asks, check the app and exactly what it will click, type or send. **Allow** covers that one action. You can press it, use the keys shown or say it with the number in the question, such as “Allow 47”. Without the number, “Allow” is enough for anything but paying, deleting, running a command and a shortcut Opensky doesn’t know. The other button, **Stop** or 24 seconds without an answer cancels. Where global shortcuts work, **Esc** cancels too. After a button press it isn’t sure about, Opensky stops rather than click twice.
 
 **Settings → Ask before** has three choices. **Only when it matters** is the default for new setups. It asks before a step that could pay, send, share, delete, move or record something, or when Opensky can’t tell. **Every click and keystroke** asks before nearly everything. **Never** doesn’t ask. If you had **Every click and keystroke** before 0.9.1, the update moves you to **Only when it matters** once and tells you. Choose it again and it stays. [What it can miss](../SECURITY.md#when-opensky-asks-first)
 

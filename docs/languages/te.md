@@ -22,15 +22,15 @@
 
 ## డౌన్‌లోడ్
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ట్రే నుండి లేదా **Settings → More → Updates** లో అప్‌డేట్‌ల కోసం చూడండి. Opensky రోజుకు ఒకసారి GitHub నుండి కొత్త వెర్షన్‌లను తెచ్చి, మీరు దాన్ని మూసినప్పుడు ఇన్‌స్టాల్ చేస్తుంది. `tar.gz` ను మీరే అప్‌డేట్ చేయాలి.
 
 | OS | డౌన్‌లోడ్ | ఇన్‌స్టాల్ చేయండి |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG తెరిచి Openskyని **Applications** ఫోల్డర్‌లోకి లాగండి. |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | ఇన్‌స్టాలర్ నడపండి. ZIP అయితే ఫోల్డర్ మొత్తాన్ని బయటకు తీసి `Opensky.exe` తెరవండి. |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage కోసం `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · [డెస్క్‌టాప్ సాధనాలు](../linux.md) ఇన్‌స్టాల్ చేసి, ఆర్కైవ్‌ను విడదీసి `./opensky` నడపండి. |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG తెరిచి Openskyని **Applications** ఫోల్డర్‌లోకి లాగండి. |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | ఇన్‌స్టాలర్ నడపండి. ZIP అయితే ఫోల్డర్ మొత్తాన్ని బయటకు తీసి `Opensky.exe` తెరవండి. |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage కోసం `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [డెస్క్‌టాప్ సాధనాలు](../linux.md) ఇన్‌స్టాల్ చేసి, ఆర్కైవ్‌ను విడదీసి `./opensky` నడపండి. |
 
 Mac, Windows డౌన్‌లోడ్‌లకు డిజిటల్ సంతకం ఉంది. Mac యాప్, డిస్క్ ఇమేజ్‌ను Apple నోటరైజ్ చేసింది. Omarchy / Hyprland వాడేటప్పుడు ఒక్క డిస్‌ప్లేను మాత్రమే ఆన్‌లో ఉంచండి. X11 కోసం `xdotool` వాడుతుంది.
 
@@ -52,11 +52,11 @@ JB Hi-Fiలో గులాబీ Instax Mini 13 కెమెరా వెతి
 
 1. Opensky తెరిచి సెటప్ అనుసరించండి. అది మైక్రోఫోన్‌ను పరీక్షిస్తుంది, AI ఎంచుకోవడంలో సహాయపడుతుంది, అవసరమైన అనుమతి అడుగుతుంది.
 2. ఖాతా లేదా? **Decide later** ఎంచుకొని సెటప్ పూర్తి చేయండి. తర్వాత బార్‌లో `label నమస్కారం` అని టైప్ చేసి <kbd>Enter</kbd> నొక్కండి. ఒక లేబుల్ కొద్దిసేపు కనిపిస్తుంది. [`open downloads`](../commands.md) మీ డౌన్‌లోడ్ల ఫోల్డర్‌ను తెరుస్తుంది.
-3. ఏదైనా పంపే, కొనే, తొలగించే, తరలించే లేదా రికార్డ్ చేసే ముందు Opensky అడుగుతుంది. **Allow** నొక్కండి లేదా చెప్పండి. చెల్లించడానికి లేదా తొలగించడానికి క్లిక్ చేయాలి లేదా కీలు నొక్కాలి.
+3. ఏదైనా పంపే, కొనే, తొలగించే, తరలించే లేదా రికార్డ్ చేసే ముందు Opensky అడుగుతుంది. **Allow** నొక్కండి లేదా చెప్పండి.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac, Windows లో వాయిస్ ముందే ఉంటుంది. అక్కడ మీ మాటలు డిఫాల్ట్‌గా మీ కంప్యూటర్‌లోనే టెక్స్ట్‌గా మారతాయి. లైవ్ సంభాషణలో మీ స్వరం ఆ AI కి వెళ్తుంది. **Turn speech into text on this computer** ఆఫ్‌లో ఉంటే ChatGPT కూడా మిమ్మల్ని నేరుగా వింటుంది. Linux లో మొదట అది ఆఫ్‌లో ఉంటుంది. మాట్లాడే ముందు **Settings → Voice** చూడండి. మైక్రోఫోన్ ఆఫ్‌లో ఉంటే **Settings → Access** తెరవండి.
+Mac, Windows, Linux లో వాయిస్ ముందే ఉంటుంది. అక్కడ మీ మాటలు డిఫాల్ట్‌గా మీ కంప్యూటర్‌లోనే టెక్స్ట్‌గా మారతాయి. లైవ్ సంభాషణలో మీ స్వరం ఆ AI కి వెళ్తుంది. **Turn speech into text on this computer** ఆఫ్‌లో ఉంటే ChatGPT కూడా మిమ్మల్ని నేరుగా వింటుంది. మాట్లాడే ముందు **Settings → Voice** చూడండి. మైక్రోఫోన్ ఆఫ్‌లో ఉంటే **Settings → Access** తెరవండి.
 
 > [!IMPORTANT]
 > బార్ లేదా ట్రేలో **Stop** సెషన్ ముగిస్తుంది. గ్లోబల్ షార్ట్‌కట్ ఉన్నప్పుడు <kbd>Esc</kbd> పని ఆపుతుంది, ఒక సెకనులో మళ్లీ నొక్కితే బార్ దాగుతుంది. Hyprlandలో <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>కు `opensky --stop` కేటాయించవచ్చు. **Gemini Live, MiniCPM Live మీరు మౌనంగా ఉన్నా మైక్, ప్రధాన తెరను పంచుతాయి.** MiniCPM ఇదే కంప్యూటర్‌లో ప్రాసెస్ చేస్తుంది. **Start listening when Opensky opens** ఆన్‌లో ఉంటే యాప్ తెరవగానే షేరింగ్ మొదలవుతుంది. ప్రైవేట్ విండోలు మూసి పనిని గమనించండి. **Stop** ఇప్పటికే జరిగిన చర్యను వెనక్కి తీసుకోదు.
@@ -126,7 +126,7 @@ Mac, Windows లో వాయిస్ ముందే ఉంటుంది. �
 ## మీ కంప్యూటర్‌లోనే నడపండి
 
 - **Keep it on this Mac** / **this PC** — ఒకసారి 1.9 GB డౌన్‌లోడ్ తర్వాత ప్రైవేట్, ఉచితం.
-- **Connect your own server** — Linux లో లేదా మీ సొంత మోడల్ కోసం సర్వర్ ప్రారంభించి దాని చిరునామా ఇవ్వండి. Linux లో వాయిస్‌కు Whisper కావాలి.
+- **Connect your own server** — Linux లో లేదా మీ సొంత మోడల్ కోసం సర్వర్ ప్రారంభించి దాని చిరునామా ఇవ్వండి.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky ఉచితం. అంతర్నిర్మిత ఆదేశాల
 
 ## సమస్యల పరిష్కారం
 
-Mac, Windows లో వాయిస్ ముందే ఉంటుంది. అక్కడ మీ మాటలు డిఫాల్ట్‌గా మీ కంప్యూటర్‌లోనే టెక్స్ట్‌గా మారతాయి. లైవ్ సంభాషణలో మీ స్వరం ఆ AI కి వెళ్తుంది. **Turn speech into text on this computer** ఆఫ్‌లో ఉంటే ChatGPT కూడా మిమ్మల్ని నేరుగా వింటుంది. Linux లో మొదట అది ఆఫ్‌లో ఉంటుంది. మాట్లాడే ముందు **Settings → Voice** చూడండి. మైక్రోఫోన్ ఆఫ్‌లో ఉంటే **Settings → Access** తెరవండి. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows, Linux లో వాయిస్ ముందే ఉంటుంది. అక్కడ మీ మాటలు డిఫాల్ట్‌గా మీ కంప్యూటర్‌లోనే టెక్స్ట్‌గా మారతాయి. లైవ్ సంభాషణలో మీ స్వరం ఆ AI కి వెళ్తుంది. **Turn speech into text on this computer** ఆఫ్‌లో ఉంటే ChatGPT కూడా మిమ్మల్ని నేరుగా వింటుంది. మాట్లాడే ముందు **Settings → Voice** చూడండి. మైక్రోఫోన్ ఆఫ్‌లో ఉంటే **Settings → Access** తెరవండి. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

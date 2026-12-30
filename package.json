@@ -1,7 +1,7 @@
 {
   "name": "opensky",
   "productName": "Opensky",
-  "version": "0.9.20",
+  "version": "0.9.21",
   "private": true,
   "description": "Control your desktop by voice or text",
   "author": "Saad Kamal and Opensky contributors",
@@ -27,7 +27,7 @@
     "design": "node scripts/design.js",
     "design:screens": "node scripts/start.js scripts/design-screens.js",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "npm run whisper && electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
@@ -171,7 +171,17 @@
       ],
       "extraResources": [
         "packaging/omarchy/opensky.lua",
-        "assets/icon.png"
+        "assets/icon.png",
+        {
+          "from": "vendor/whisper/linux-${arch}",
+          "to": "whisper",
+          "filter": [
+            "whisper-server",
+            "whisper-server-compat",
+            "ggml-base-q5_1.bin",
+            "LICENSE"
+          ]
+        }
       ]
     },
     "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
@@ -218,8 +228,8 @@
   },
   "overrides": {
     "@electron/asar": "$@electron/asar",
-    "tar": "8.1.8",
-    "minimatch@>=7": "11.0.13",
+    "tar": "8.2.2",
+    "minimatch@>=7": "11.0.25",
     "semver@7": "7.8.6",
     "plist": "5.0.1"
   }

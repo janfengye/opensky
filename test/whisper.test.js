@@ -280,6 +280,72 @@ test("a processor without AVX moves to the compatible build and stays there", as
   assert.equal(launched.at(-1).program, "whisper-server-compat.exe");
 });
 
+test("Linux moves to the compatible build when the processor can’t run the faster one", async () => {
+  const { server, launched } = fixture({
+    platform: "linux",
+    launched: (child) => {
+      if (child.program === "whisper-server")
+        setImmediate(() => child.emit("exit", null, "SIGILL"));
+    },
+    request: async (url, options) => {
+      if (launched.at(-1).program === "whisper-server")
+        return new Promise((_, reject) =>
+          options.signal.addEventListener("abort", () =>
+            reject(options.signal.reason),
+          ),
+        );
+      return healthy(url);
+    },
+  });
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    ["whisper-server", "whisper-server-compat"],
+  );
+  // Closed by somebody, not refused by the processor.
+  launched.at(-1).emit("exit", null, "SIGTERM");
+  await server.start();
+  assert.equal(launched.at(-1).program, "whisper-server-compat");
+});
+
+test("a person’s own speech server goes on after Linux got one, while it runs", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const { server, launched } = fixture({ platform: "linux" });
+  const { signal } = new AbortController();
+  let earlier = false;
+  usePackagedWhisper(server, () => earlier);
+  let running = true;
+  const asked = [];
+  const request = async (url, options) => {
+    if (!url.startsWith("http://127.0.0.1:8178")) return healthy(url);
+    asked.push(url);
+    if (!running) throw new TypeError("fetch failed");
+    // Settings of the packaged build mean nothing to another one.
+    if (options.body) assert.equal(options.body.get("no_speech_thold"), null);
+    return healthy(url);
+  };
+  // Somebody who set up Opensky with speech in it never meets another server.
+  await transcribe(wav, request, signal, "en");
+  assert.deepEqual(asked, []);
+  assert.equal(launched.length, 1);
+  earlier = true;
+  assert.equal(await ready("whisper", request, signal), undefined);
+  assert.equal(await transcribe(wav, request, signal, "en"), "Scroll down");
+  assert.deepEqual(
+    asked.map((url) => new URL(url).pathname),
+    ["/health", "/health", "/inference"],
+  );
+  running = false;
+  assert.equal(await transcribe(wav, request, signal, "en"), "Scroll down");
+  assert.equal(asked.length, 4);
+  // A cancelled request asks nobody.
+  await assert.rejects(
+    ready("whisper", request, AbortSignal.abort()),
+    /abort/i,
+  );
+  server.close();
+});
+
 test("Windows on ARM uses its own program and falls back to the x64 ones", async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-arm-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -830,6 +896,45 @@ test("a program that's slow because memory is full isn't thrown away", async (t)
   await mac.server.start();
   mac.server.inferenceMs = 200;
   await assert.rejects(say(late), stopped);
+});
+
+test("two disconnects under memory pressure replace only the stuck speech program", async (t) => {
+  const { server, launched } = fixture({ free: () => 0.1 });
+  usePackagedWhisper(server);
+  t.after(() => {
+    usePackagedWhisper(null);
+    server.close();
+  });
+  const say = (request, signal = new AbortController().signal) =>
+    transcribe(wav, request, signal, "en");
+  const full = /Your computer’s memory is full/;
+  const stopped = /Voice stopped unexpectedly/;
+  const requests = [];
+  const lost = async (url) => {
+    requests.push(url);
+    throw TypeError("fetch failed");
+  };
+  await assert.rejects(say(lost), full);
+  assert.equal(await say(healthy), "Scroll down");
+  await assert.rejects(say(lost), full);
+  const stop = new AbortController();
+  await assert.rejects(
+    say(async () => {
+      stop.abort();
+      throw TypeError("fetch failed");
+    }, stop.signal),
+    { name: "AbortError" },
+  );
+  assert.equal(launched[0].killed, undefined);
+  await assert.rejects(say(lost), stopped);
+  assert.equal(launched[0].killed, true);
+  assert.equal(launched.length, 1);
+  assert.equal(requests.length, 3);
+  // The next clip starts a fresh program with its own chance to recover.
+  await assert.rejects(say(lost), full);
+  assert.notEqual(requests[3], requests[2]);
+  assert.equal(launched[1].killed, undefined);
+  assert.equal(await say(healthy), "Scroll down");
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how
@@ -1662,6 +1767,46 @@ test("words that Small only hears after its plain list are not a request", async
   const failed = await hear("click", 0.3, "", { fail: "server" });
   await assert.rejects(failed.result, /Voice stopped unexpectedly/);
   assert.deepEqual(failed.asked, checked);
+});
+
+test("the answer to a question is read once, with its own hint and in its language", async (t) => {
+  const { wave } = require("../app/speech");
+  const { server } = fixture({ platform: "darwin", arch: "arm64" });
+  t.after(() => {
+    server.close();
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  usePackagedWhisper(server);
+  expectLanguages(["en"]);
+  await server.start();
+  const hear = async (heard, hint, language) => {
+    const asked = [];
+    const text = await transcribe(
+      wave(Buffer.alloc(640 * 100, 1), 16000),
+      async (_, { body }) => {
+        asked.push([body.get("language"), body.get("prompt")]);
+        return { ok: true, json: async () => ({ text: heard }) };
+      },
+      new AbortController().signal,
+      language,
+      undefined,
+      { hint },
+    );
+    return { text, asked };
+  };
+  const english = "Allow 21. Allow 35.";
+  assert.deepEqual(await hear("Allow 47.", english, "en"), {
+    text: "Allow 47",
+    asked: [["en", english]],
+  });
+  const chinese = "允许21。允许35。";
+  assert.deepEqual(await hear("允许47", chinese, "zh-Hans"), {
+    text: "允许47",
+    asked: [["zh", chinese]],
+  });
+  // The hint coming back as a whole is no answer.
+  assert.equal((await hear(english, english, "en")).text, "");
 });
 
 test("a sound that English has no words for is not a request in another language", async (t) => {

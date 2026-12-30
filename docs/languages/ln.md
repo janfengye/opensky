@@ -22,13 +22,13 @@
 
 ## Kozwa Opensky
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistɛmɛ | Kozwa Opensky | Kokɔtisa |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Fungolá DMG, bendá Opensky na **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Bandisá `Setup.exe`. Mpo na ZIP, bimisé dosye mobimba, fungolá `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Tyá [bisaleli ya biro](../linux.md), bimisé bafichye mpe bandisá `./opensky`. Mpo na kobandisa AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Fungolá DMG, bendá Opensky na **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Bandisá `Setup.exe`. Mpo na ZIP, bimisé dosye mobimba, fungolá `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Tyá [bisaleli ya biro](../linux.md), bimisé bafichye mpe bandisá `./opensky`. Mpo na kobandisa AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Bapakɛ ya Mac mpe Windows ezali na sinyatire. Apple endimi aplikasyo ya Mac na elilingi ya disiki. X11 esalelaka `xdotool`. Na Omarchy landá buku ya Hyprland mpo barre etikalaka likoló mpe mpo na banzela ya mokuse. Hyprland esɛngi ekran moko oyo ezali kosala.
 
@@ -42,11 +42,11 @@ Luka mbongwana na tray to na **Settings → More → Updates**. Opensky ezwaka b
 
 1. Fungola Opensky mpe landa bobongisi. Emekaka mikro na yo, esalisaka yo opona AI, mpe esengaka ndingisa oyo ezali na ntina.
 2. Ozali na kɔnti te? Pona **Decide later** mpe silisa bobongisi. Na nsima koma `label Mbote` na bar mpe fina <kbd>Enter</kbd>. Etiketi ekomonana mwa moke. [`open downloads`](../commands.md) efungolaka dosie ya Downloads.
-3. Opensky etunaka liboso ya kotinda, kosomba, kolongola, kolongola esika to kokanga eloko. Fina to loba **Allow**. Mpo na kofuta to kolongola, osengeli kofina na souris to na bafungola.
+3. Opensky etunaka liboso ya kotinda, kosomba, kolongola, kolongola esika to kokanga eloko. Fina to loba **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mongongo ezali na kati na Mac mpe Windows. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami, ndenge ezalaka na ebandeli na Linux. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**.
+Mongongo ezali na kati na Mac, Windows mpe Linux. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**.
 
 ### Salelá monɔkɔ na yo
 
@@ -142,7 +142,7 @@ Na video Opensky ezwaki Instax Mini 13 ya langi ya roze na JB Hi-Fi, efungolaki 
 ## Bamodelɛ ya ordinatɛrɛ
 
 - **Keep it on this Mac** / **this PC** — Ya sekele mpe ofele nsima ya kozwa 1.9 GB mbala moko.
-- **Connect your own server** — Na Linux, to mpo na modèle na yo moko, bandisa serveur mpe koma adresse na yango. Mongongo na Linux esengaka Whisper.
+- **Connect your own server** — Na Linux, to mpo na modèle na yo moko, bandisa serveur mpe koma adresse na yango.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ezali ofele. Mitindo mpe bamodelɛ na ordinatɛrɛ efutaka API te. ChatG
 
 ## Kosilisa mikakatano
 
-Mongongo ezali na kati na Mac mpe Windows. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami, ndenge ezalaka na ebandeli na Linux. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mongongo ezali na kati na Mac, Windows mpe Linux. Kuna, maloba na yo ekomaka makomi na ordinatere na yo moko soki obongoli eloko te. Na lisolo ya mbala moko, mongongo na yo ekendaka epai ya AI wana. ChatGPT mpe eyokaka yo mbala moko soki **Turn speech into text on this computer** ekangami. Tala **Settings → Voice** liboso ya koloba. Soki mikro ekangami, fungola **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

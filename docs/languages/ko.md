@@ -22,15 +22,15 @@
 
 ## 다운로드
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 업데이트는 트레이나 **Settings → More → Updates**에서 확인하세요. Opensky는 하루에 한 번 GitHub에서 새 버전을 받고, 종료할 때 설치합니다. `tar.gz`는 직접 업데이트하세요.
 
 | OS | 다운로드 | 설치 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG를 열어 Opensky를 **Applications** 폴더로 끌어다 놓습니다. |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | 설치 파일을 실행합니다. ZIP은 폴더 전체를 압축 해제한 뒤 `Opensky.exe`를 실행합니다. |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage를 사용한다면 `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · [데스크톱 도구](../linux.md)를 설치하고 압축을 푼 디렉터리에서 `./opensky`를 실행합니다. |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG를 열어 Opensky를 **Applications** 폴더로 끌어다 놓습니다. |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | 설치 파일을 실행합니다. ZIP은 폴더 전체를 압축 해제한 뒤 `Opensky.exe`를 실행합니다. |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage를 사용한다면 `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [데스크톱 도구](../linux.md)를 설치하고 압축을 푼 디렉터리에서 `./opensky`를 실행합니다. |
 
 Mac과 Windows 다운로드 파일은 서명되었습니다. Apple은 Mac 앱과 디스크 이미지도 공증했습니다. Hyprland에서는 디스플레이를 하나만 활성화하세요. X11에는 `xdotool`이 필요합니다.
 
@@ -52,11 +52,11 @@ Mac과 Windows 다운로드 파일은 서명되었습니다. Apple은 Mac 앱과
 
 1. Opensky를 열고 설정을 따라 하세요. 마이크를 시험하고, AI 선택을 돕고, 필요한 권한을 요청합니다.
 2. 계정이 없나요? **Decide later**를 선택하고 설정을 마치세요. 그런 다음 바에 `label 안녕하세요`를 입력하고 <kbd>Enter</kbd>를 누르면 레이블이 잠깐 나타납니다. [`open downloads`](../commands.md)는 다운로드 폴더를 엽니다.
-3. Opensky는 무언가를 보내거나, 사거나, 지우거나, 옮기거나, 녹화하기 전에 물어봅니다. **Allow**를 누르거나 말하세요. 결제와 삭제는 클릭하거나 키를 눌러야 합니다.
+3. Opensky는 무언가를 보내거나, 사거나, 지우거나, 옮기거나, 녹화하기 전에 물어봅니다. **Allow**를 누르거나 말하세요.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac과 Windows에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. Linux에서는 처음에 꺼져 있습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요.
+Mac, Windows, Linux에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요.
 
 > [!IMPORTANT]
 > 명령 막대나 트레이의 **Stop**으로 세션을 종료합니다. 전역 단축키가 작동하면 <kbd>Esc</kbd>를 눌러 작업을 멈추고 1초 안에 다시 눌러 막대를 숨깁니다. Hyprland에서는 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>에 `opensky --stop`을 연결할 수 있습니다. **Gemini Live와 MiniCPM Live는 말하지 않아도 마이크와 주 화면을 공유합니다.** MiniCPM은 로컬에서 처리합니다. **Start listening when Opensky opens**를 켜면 실행 즉시 공유가 시작됩니다. 개인 정보가 보이는 창을 닫고 작업을 지켜보세요. 이미 실행한 클릭이나 입력은 **Stop**으로 되돌릴 수 없습니다.
@@ -126,7 +126,7 @@ Mac과 Windows에는 음성 기능이 포함되어 있습니다. 여기서는 �
 ## 로컬에서 실행하기
 
 - **Keep it on this Mac** / **this PC** — 1.9 GB를 한 번 내려받으면 무료이며 데이터가 밖으로 나가지 않습니다.
-- **Connect your own server** — Linux에서 또는 직접 고른 모델을 쓰려면 서버를 실행하고 주소를 입력하세요. Linux에서 음성을 쓰려면 Whisper가 필요합니다.
+- **Connect your own server** — Linux에서 또는 직접 고른 모델을 쓰려면 서버를 실행하고 주소를 입력하세요.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky는 무료입니다. 내장 명령과 로컬 모델에는 API 비용이 �
 
 ## 문제 해결
 
-Mac과 Windows에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. Linux에서는 처음에 꺼져 있습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows, Linux에는 음성 기능이 포함되어 있습니다. 여기서는 기본적으로 말한 내용이 사용자의 컴퓨터에서 텍스트로 바뀝니다. 실시간 대화에서는 목소리가 해당 AI로 전송됩니다. **Turn speech into text on this computer**이 꺼져 있으면 ChatGPT도 목소리를 직접 듣습니다. 말하기 전에 **Settings → Voice**를 확인하세요. 마이크가 꺼져 있으면 **Settings → Access**를 여세요. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

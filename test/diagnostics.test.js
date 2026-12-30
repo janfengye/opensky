@@ -21,6 +21,21 @@ test("computer checks return only fixed labels and display measurements", async 
   assert.equal(rows[1].detail, "800 × 500 · 150%");
   assert.doesNotMatch(JSON.stringify(rows), /private|-100|75/);
 });
+test("the check says which packages are missing where buttons could be numbered", async () => {
+  for (const [names, ok, detail] of [
+    [async () => true, true, "Opensky can number buttons."],
+    [
+      async () => false,
+      false,
+      "Install at-spi2-core, python3-dbus and python3-xlib.",
+    ],
+  ]) {
+    const rows = await computerCheck({ ...sample, names });
+    const row = rows.find((r) => r.name === "Button names");
+    assert.deepEqual(row, { name: "Button names", ok, detail });
+    assert.equal(rows.at(-1).name, "Voice");
+  }
+});
 test("a failed probe cannot mask another result or leak a raw error", async () => {
   const fail = () => {
     throw Error("private");

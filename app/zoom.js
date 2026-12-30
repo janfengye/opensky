@@ -196,12 +196,15 @@ class View {
     return { image, prompt, hint: box ? "" : hint };
   }
 
+  get canZoom() {
+    return !this.region && !this.left && this.count < 3;
+  }
+
   resolve(batch) {
     if (Array.isArray(batch) && batch.some((s) => s?.action === "zoom")) {
       const step = batch[0];
       if (this.region) throw new InvalidCloseup(wrongCloseup.nested);
-      if (this.left || this.count >= 3)
-        throw new InvalidCloseup(wrongCloseup.used);
+      if (!this.canZoom) throw new InvalidCloseup(wrongCloseup.used);
       // It only reads the screen, so the first of several can go ahead.
       this.#several = batch.length > 1;
       if (

@@ -102,11 +102,11 @@ function session(initial = {}, env = {}, file) {
         model: config.models?.[provider()],
         ...chatHearing(),
       });
-      return () => settings();`,
+      return { settings: () => settings(), setup, remember };`,
     ["require", "process", "initial", "file"],
     { filename },
   );
-  const settings = boot(
+  const { settings, setup, remember } = boot(
     (name) => mocks[name] ?? load(name),
     { platform: "win32", env: { ...env }, argv: [] },
     initial,
@@ -130,6 +130,8 @@ function session(initial = {}, env = {}, file) {
     installs,
     clients,
     settings,
+    setup,
+    remember,
     warm,
   };
 }
@@ -410,6 +412,26 @@ test("an entered key is checked and used although Windows has one too", async ()
   invoke("forgetKey");
   assert.equal(writes[1].deepseekSecret, undefined);
   assert.equal(writes[1].enteredKeys, undefined);
+});
+
+test("editing or leaving a pending key check keeps the previous connection", async () => {
+  for (const leave of ["edit", "back", "close"]) {
+    const { setup, remember, connect, checks, writes, invoke } = session();
+    let closed = false;
+    setup.window = { isDestroyed: () => closed };
+    remember("key");
+    const pending = connect("first");
+    if (leave === "back") {
+      remember("ai");
+      remember("key");
+    } else if (leave === "edit") await invoke("setup", "cancelKey");
+    else closed = true;
+    const before = writes.length;
+    checks[0].resolve();
+    assert.equal(await pending, null);
+    assert.equal(writes.length, before);
+    assert.equal(writes.at(-1).provider, "chatgpt");
+  }
 });
 
 test("an earlier check cannot undo a newer model, key or setup progress", async () => {

@@ -8,6 +8,7 @@ function locate(action, name, origin, scope, choice) {
   const optionName = choice && normalize(choice);
   // A search field and its submit button often share the same label.
   // Require uniqueness among controls for the requested action.
+  const buttonTypes = ["button", "submit", "reset"];
   const buttons =
     "[type=button], [type=submit], [type=reset], [type=checkbox], [type=radio]";
   const selector = {
@@ -28,7 +29,7 @@ function locate(action, name, origin, scope, choice) {
     ) {
       const type = el.type;
       if (action === "click") {
-        if (["button", "submit", "reset"].includes(type)) return "button";
+        if (buttonTypes.includes(type)) return "button";
         if (["checkbox", "radio"].includes(type)) return type;
         return;
       }
@@ -102,6 +103,10 @@ function locate(action, name, origin, scope, choice) {
         : "";
     }
     if (el.labels?.length) return Array.from(el.labels, labelText).join(" ");
+    // These inputs display their value as a caption. Never use a field's
+    // contents or the value submitted by a checkbox or radio as its name.
+    if (el instanceof HTMLInputElement && buttonTypes.includes(el.type))
+      return el.getAttribute("value") ?? "";
     if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
       return el.placeholder;
     return labelText(el);

@@ -29,7 +29,9 @@ let prefs,
   display,
   opening,
   displayVersion = 0,
-  version = 0;
+  version = 0,
+  // Whether a page of Settings is open. It takes the bar's place.
+  paged = false;
 const video = document.createElement("video");
 video.muted = true;
 
@@ -83,6 +85,11 @@ screen.addEventListener?.("change", fit);
 function announce(text) {
   if ($("live").textContent !== text) $("live").textContent = text;
 }
+// Stop and the wave stay in sight while the microphone is on.
+function setPaged(open) {
+  paged = open;
+  panel.classList.toggle("paged", paged && !voice);
+}
 function refresh() {
   const typed = !!input.value.trim();
   const idle = mode === "idle";
@@ -116,8 +123,10 @@ function refresh() {
   $("words").textContent = said;
   $("rec").hidden = !recording;
   $("wave").hidden = mode !== "listening";
-  $("gear").hidden = !idle || !!prefs?.wayland;
   const open = !$("settings").hidden;
+  // While somebody speaks, a hint can take its place next to Stop.
+  $("gear").hidden = !idle || !!prefs?.wayland || (open && voice);
+  setPaged(paged);
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
   $("gear").title = tr(open ? "Close" : "Settings");
   $("gear").setAttribute("aria-label", $("gear").title);
@@ -139,6 +148,7 @@ function refresh() {
   $("go").setAttribute("aria-label", $("go").title);
   if (mode === "listening") wave.start();
   else wave.stop();
+  wait();
   // The button that had the keyboard may just have gone.
   const at = document.activeElement;
   if (
@@ -155,12 +165,18 @@ function show(next, text = "") {
   said = text;
   hint = "";
   if (!["idle", "listening"].includes(next)) closeSheet();
-  announce(next === "listening" ? tr("Listening") : text);
+  // A message that is still open has just been read out.
+  if (next !== "listening") announce(text);
+  else if ($("sheet").dataset.kind !== "notice") announce(tr("Listening"));
   refresh();
 }
 let updateRequest,
   // The button of a pause that Enter in the empty bar presses.
-  carryOn;
+  carryOn,
+  // The buttons of the open message, in order.
+  buttons = [],
+  // Whether somebody just said the name of one.
+  named = false;
 function answerUpdate(action = "dismiss") {
   if (updateRequest === undefined) return;
   sky.send("next", action, updateRequest);
@@ -169,6 +185,7 @@ function answerUpdate(action = "dismiss") {
 function closeSheet() {
   answerUpdate();
   carryOn = undefined;
+  buttons = [];
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
@@ -271,7 +288,8 @@ function notice({
   progress,
   updateRequest: request,
 }) {
-  mode = "idle";
+  // The microphone can still be on, for example to name one of the buttons.
+  mode = voice ? "listening" : "idle";
   said = "";
   const button = (kind, b) =>
     btn(kind, b.label, () => {
@@ -282,21 +300,22 @@ function notice({
       closeSheet();
       refresh();
       if (request !== undefined) return;
-      if (b.act === "settings") openSettings(b.page);
+      if (b.act === "settings") openSettings(b.page, named);
       else if (b.act === "mic") sky.invoke("permissions", "mic").catch(fail);
       else sky.send("next", b.act);
     });
-  const buttons = [left && button("sec", left), right && button("pri", right)];
+  const both = [left && button("sec", left), right && button("pri", right)];
   openSheet(
     "notice",
     h("b.sh", null, title),
     h("p.sp2", { dir: "auto" }, text),
     progress !== undefined &&
       h(".prog", null, h("i", { style: `width:${progress}%` })),
-    (left || right) && two(...buttons.filter(Boolean)),
+    (left || right) && two(...both.filter(Boolean)),
   );
   updateRequest = request;
-  if (right?.act === "carry") carryOn = buttons[1];
+  buttons = both.filter(Boolean);
+  if (right?.act === "carry") carryOn = both[1];
   announce(title + ". " + text);
 }
 // Something to say when the bar has nothing else to show. It never covers a
@@ -387,8 +406,11 @@ function reset() {
   clearTimeout(audioTimer);
   context?.close();
   context = null;
+  handover?.context.close();
+  handover = null;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
+  earless = false;
   voice = audioReady = busy = waiting = false;
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
@@ -400,22 +422,88 @@ function stopListening() {
   reset();
   sky.send("stop");
 }
+const microphone = () =>
+  navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: true,
+      noiseSuppression: true,
+    },
+  });
+// Reads a microphone in blocks of 20 ms, for as long as it's still wanted.
+async function readBlocks(context, source, { receive, failed, wanted }) {
+  await context.audioWorklet.addModule("audio.js");
+  if (!wanted()) return;
+  const processor = new AudioWorkletNode(context, "pcm");
+  processor.onprocessorerror = failed;
+  processor.port.onmessage = ({ data }) => receive(data);
+  context
+    .createMediaStreamSource(source)
+    .connect(processor)
+    .connect(context.destination);
+  await context.resume();
+}
+// The microphone that waits for “Hey Opensky”, if somebody turned that on. It's
+// open only while the bar neither listens nor works. Without a microphone it
+// tries again when one is connected.
+let ear = null,
+  handover = null,
+  earless = false;
+function wait() {
+  if (starting === version) return;
+  if (!prefs?.waits) earless = false;
+  if (prefs?.waits && !voice && !busy && !lesson && !earless) {
+    if (!ear) openEar();
+  } else closeEar();
+}
+function closeEar(mine = ear) {
+  if (ear === mine) ear = null;
+  mine?.context?.close();
+  mine?.stream?.getTracks().forEach((t) => t.stop());
+}
+async function openEar() {
+  const mine = (ear = {});
+  const wanted = () => ear === mine || handover === mine;
+  function failed() {
+    if (ear !== mine) return;
+    earless = true;
+    closeEar();
+  }
+  try {
+    mine.stream = await microphone();
+    if (!wanted()) return closeEar(mine);
+    mine.stream.getAudioTracks()[0].onended = failed;
+    mine.context = new AudioContext({ sampleRate: 16000 });
+    const receive = (data) => wanted() && sky.send("wake", data);
+    await readBlocks(mine.context, mine.stream, { receive, failed, wanted });
+  } catch {
+    failed();
+  }
+}
+// Listening takes the waiting microphone over as it is, or the first words
+// after “Hey Opensky” would be lost while another one opens. Until the first
+// sound arrives the new way, it goes on the old one.
+function takeOver() {
+  if (!ear?.context) return closeEar();
+  handover = ear;
+  ear = null;
+  return handover.stream;
+}
+navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+  // Another one can be the default now.
+  earless = false;
+  closeEar();
+  wait();
+});
 let silent = false;
 async function startVoice(automatic, trialId) {
   const v = version;
   const session = await sky.invoke("voice", automatic, trialId);
   if (v !== version || !session) return;
   voice = true;
+  const kept = takeOver();
   show("listening");
-  const mic = await navigator.mediaDevices
-    .getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-      },
-    })
-    .catch(() => null);
+  const mic = kept ?? (await microphone().catch(() => null));
   if (v !== version) {
     mic?.getTracks().forEach((t) => t.stop());
     return;
@@ -423,7 +511,7 @@ async function startVoice(automatic, trialId) {
   // No microphone is connected, or the system or another app keeps it. Opening
   // the bar says so once. Later only somebody who asks to speak hears about it.
   if (!mic) {
-    const known = automatic && silent;
+    const known = automatic && (silent || automatic === "again");
     silent = true;
     sky.send("stop", ...(known ? [] : ["microphone"]));
     return reset();
@@ -451,26 +539,24 @@ async function startVoice(automatic, trialId) {
   checkAudio();
   const rate = session.rate || 24000;
   context = new AudioContext({ sampleRate: rate });
-  await context.audioWorklet.addModule("audio.js");
-  if (v !== version) return;
-  const processor = new AudioWorkletNode(context, "pcm");
-  processor.onprocessorerror = audioFailed;
-  processor.port.onmessage = ({ data }) => {
+  function receive(data) {
     if (!voice || v !== version) return;
     if (data?.byteLength !== rate / 25) return audioFailed();
     lastBlock = performance.now();
+    handover?.context.close();
+    handover = null;
     if (!audioReady) {
       audioReady = true;
       refresh();
     }
     wave.set(loudness(data));
     sky.send("audio", data);
-  };
-  context
-    .createMediaStreamSource(stream)
-    .connect(processor)
-    .connect(context.destination);
-  await context.resume();
+  }
+  await readBlocks(context, stream, {
+    receive,
+    failed: audioFailed,
+    wanted: () => v === version,
+  });
   if (v === version && session.capture) {
     try {
       await capture();
@@ -517,7 +603,8 @@ async function beginVoice(automatic = false, trialId) {
     // A cancelled start must never shut down the next recording.
     if (requested !== version) return;
     sky.send("stop");
-    startErrorTimer = setTimeout(() => fail(e), 60);
+    // The message on the screen matters more.
+    if (automatic !== "again") startErrorTimer = setTimeout(() => fail(e), 60);
   } finally {
     if (starting === requested) starting = undefined;
   }
@@ -602,6 +689,7 @@ document.onkeydown = (e) => {
   if (e.key === "Enter" && e.target === input && mode !== "idle") {
     e.preventDefault();
     if (mode === "paused") $("carry").onclick();
+    else carryOn?.onclick();
     return;
   }
   // The practice buttons are in a separate window. Cross over only at
@@ -897,6 +985,26 @@ sky.on("ui", async (name, data) => {
       if (!voice) beginVoice(false, data);
       // Carry on can arrive before the first transcript, with the mic still on.
       else if (mode === "paused") show("listening");
+      break;
+    case "again":
+      // A problem ended listening. Somebody who types has no need for it.
+      if (!voice && !input.value && $("settings").hidden) beginVoice("again");
+      break;
+    case "press":
+      // Somebody said the name of a button.
+      if (mode === "paused") $("carry").onclick();
+      else {
+        named = true;
+        buttons[data]?.onclick();
+        named = false;
+      }
+      break;
+    case "pages":
+      closeSheet();
+      openSettings(data, true);
+      break;
+    case "say":
+      say(data);
       break;
     case "review":
       // The question has its own window, right on top of the bar.

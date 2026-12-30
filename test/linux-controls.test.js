@@ -78,6 +78,39 @@ test("Linux isolates the helper, passes labels through stdin and bounds the proc
   assert.deepEqual(call.input, { op: "press", window, control });
 });
 
+test("the reason for missing button names is the desktop, a package or neither", async () => {
+  const outcomes = {
+    ready: null,
+    package: Object.assign(Error("No module named 'Xlib'"), { code: 1 }),
+    python: Object.assign(Error("spawn ENOENT"), { code: "ENOENT" }),
+    slow: Object.assign(Error("timed out"), { killed: true }),
+  };
+  const reasons = {};
+  for (const [name, error] of Object.entries(outcomes)) {
+    const exec = (file, args, options, done) => {
+      // It must not read a window or press anything.
+      assert.doesNotMatch(args.at(-1), /atspi|DoAction|get_input_focus/);
+      return { stdin: { on() {}, end: () => done(error, "") } };
+    };
+    const env = { DISPLAY: ":1", DBUS_SESSION_BUS_ADDRESS: "unix:path=/bus" };
+    const driver = createAdapter({ platform: "linux", env, exec });
+    reasons[name] = await driver.blocked();
+  }
+  assert.deepEqual(reasons, {
+    ready: undefined,
+    package: "packages",
+    python: "packages",
+    slow: undefined,
+  });
+  for (const env of [
+    { DISPLAY: ":0", DBUS_SESSION_BUS_ADDRESS: "x", WAYLAND_DISPLAY: "w" },
+    {},
+  ]) {
+    const driver = createAdapter({ platform: "linux", env, exec: assert.fail });
+    assert.equal(await driver.blocked(), "desktop");
+  }
+});
+
 // Run the actual helper against in-memory modules. No real X11 or D-Bus
 // imports, connection details, or input events are involved.
 const desktop = String.raw`

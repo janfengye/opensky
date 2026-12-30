@@ -84,6 +84,7 @@ test("arguments become options and one request", () => {
   assert.equal(parse(["--", "--json"]).request, "--json");
   assert.equal(parse(["-h"]).help, true);
   assert.throws(() => parse(["--dry-run"]), { exit: 2 });
+  assert.throws(() => parse(["--provider"]), { exit: 2 });
   assert.throws(() => parse(["--model"]), { exit: 2 });
 });
 
@@ -145,19 +146,30 @@ test("without a key the error lists every variable and exits 2", async () => {
     assert.match(run.stderr(), new RegExp(name.replace("|", "\\|")));
 });
 
-for (const [provider, env, reason] of [
-  ["unknown", {}, /Unknown provider unknown/],
-  ["openrouter", {}, /Set OPENROUTER_API_KEY/],
+for (const [options, env, reason] of [
+  [["--provider", "unknown"], {}, /Unknown provider unknown/],
+  [["--provider", "openrouter"], {}, /Set OPENROUTER_API_KEY/],
   [
-    "custom",
+    ["--provider", "custom"],
+    { OPENSKY_CUSTOM_BASE_URL: "http://localhost:1/v1" },
+    /Pass --model/,
+  ],
+  [["--provider="], { OPENROUTER_API_KEY: "sample" }, /Pass --provider/],
+  [["--provider", "  "], {}, /Pass --provider/],
+  [["--model", "chosen"], {}, /No provider configured/],
+  [["--model="], { OPENROUTER_API_KEY: "sample" }, /Pass --model/],
+  [
+    ["--model", "  "],
     { OPENSKY_CUSTOM_BASE_URL: "http://localhost:1/v1" },
     /Pass --model/,
   ],
 ]) {
-  test("provider errors honor CLI JSON mode for " + provider, async () => {
+  const title =
+    "provider errors honor CLI JSON mode for " + JSON.stringify(options);
+  test(title, async () => {
     const run = (...flags) =>
       harness({
-        argv: [...flags, "--provider", provider, "label Hello"],
+        argv: [...flags, ...options, "label Hello"],
         env: { ...env },
         table: providers,
       });
@@ -265,6 +277,12 @@ test("a detected gateway without a model leaves local CLI commands available", a
     ["action", "done", "error", "action", "done"],
   );
   assert.match(events[2].message, /Pass --model/);
+});
+
+test("an explicit model can use an automatically detected gateway", async () => {
+  const run = detectedGateway({ argv: ["--model", "vision", "scroll down"] });
+  assert.equal(await run.code, 0);
+  assert.deepEqual(run.acts, [[{ action: "scroll", dy: 600 }]]);
 });
 
 test("explicit custom gateway options still fail before any CLI action", async () => {

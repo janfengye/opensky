@@ -107,7 +107,7 @@ function review(decode, tall = 0) {
       details: "<b>sample</b>",
     },
   );
-  return { sent, elements, ready, page: () => handlers.page() };
+  return { sent, elements, ready, page: (pages) => handlers.page({}, pages) };
 }
 
 test("a broken preview cancels the action without enabling approval", async () => {
@@ -139,7 +139,10 @@ test("long text has to be read to its end before Allow works", async () => {
   assert.notEqual(elements.allow.disabled, false);
   assert(!sent.some(([name]) => name === "opensky:read"));
   elements.details.clientHeight = 160;
-  page();
+  page(1);
+  page(1);
+  assert.equal(elements.details.scrollTop, 272);
+  page(-1);
   assert.equal(elements.details.scrollTop, 136);
   elements.details.onscroll();
   assert(!sent.some(([name]) => name === "opensky:read"));

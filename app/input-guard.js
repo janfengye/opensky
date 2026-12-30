@@ -218,17 +218,24 @@ async function foreground(
 // The caller must supply the window selected before any approval wait.
 async function typeWindowsText(text, driver, check, delay, target) {
   const characters = [...text.replace(/\r\n?/g, "\n")];
+  async function checkTarget() {
+    await check();
+    const { active, passing } = driver;
+    const now =
+      target &&
+      (await foreground(active, check, delay, { expected: target, passing }));
+    if (!target || now !== target)
+      throw Error("Paused · The target changed. Ask again.");
+  }
   let restore;
   try {
-    for (const [i, character] of characters.entries()) {
-      await check();
-      const { active, passing } = driver;
-      const now =
-        target &&
-        (await foreground(active, check, delay, { expected: target, passing }));
-      if (!target || now !== target)
-        throw Error("Paused · The target changed. Ask again.");
-      if (!i) restore = driver.literal?.();
+    if (characters.length && driver.literal) {
+      await checkTarget();
+      restore = driver.literal();
+    }
+    // Focus can move while Windows checks the input method.
+    for (const character of characters) {
+      await checkTarget();
       await driver.type(character);
       await delay(15);
     }

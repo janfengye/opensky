@@ -1,6 +1,6 @@
 const { Readable } = require("node:stream");
 const { ProxiedSocket } = require("./proxy");
-const { refusal } = require("./chat-stream");
+const { refusal, failureStatus } = require("./chat-stream");
 const { openaiLocationError } = require("./trouble");
 const { untrusted } = require("./certificates");
 const {
@@ -60,6 +60,19 @@ function refused(status) {
       429: "OpenAI rate limit or quota reached. Check your usage and try again.",
     }[status] || "OpenAI Realtime refused the connection."
   );
+}
+
+// After the connection opens, the service can report the same failures in
+// an error event or in the final response. Keep its own wording private.
+function requestFailure(error) {
+  const location = openaiLocationError(error?.code);
+  if (location) return location;
+  const status = failureStatus(error);
+  if (status === 401 || status === 403) return refused(status);
+  if (status === 402 || status === 429) return refused(429);
+  if (error?.type === "server_error" || (status >= 500 && status < 600))
+    return refused(500);
+  return "Response interrupted.";
 }
 
 class Live {
@@ -281,7 +294,7 @@ class Live {
     switch (e.type) {
       case "error":
         if (e.error?.code !== "response_cancel_not_active")
-          this.fail(e.error?.message || "OpenAI Realtime request failed.");
+          this.fail(this.say(requestFailure(e.error)));
         break;
       case "input_audio_buffer.speech_started":
         this.interrupt();
@@ -360,8 +373,7 @@ class Live {
         this.pending = false;
         if (e.response.status !== "completed")
           throw Error(
-            e.response.status_details?.error?.message ||
-              "Response interrupted.",
+            this.say(requestFailure(e.response.status_details?.error)),
           );
         if (
           !Array.isArray(e.response.output) ||

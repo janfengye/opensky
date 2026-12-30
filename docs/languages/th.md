@@ -22,15 +22,15 @@
 
 ## ดาวน์โหลด
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ดูการอัปเดตได้จากถาดระบบหรือที่ **Settings → More → Updates** Opensky จะดึงเวอร์ชันใหม่จาก GitHub วันละครั้ง และติดตั้งเมื่อคุณปิดโปรแกรม ส่วนไฟล์ `tar.gz` ต้องอัปเดตเอง
 
 | OS | ดาวน์โหลด | ติดตั้ง |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | เปิดไฟล์ DMG แล้วลาก Opensky ไปที่ **Applications** |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | สำหรับ AppImage ให้รัน `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · ติดตั้ง[เครื่องมือเดสก์ท็อป](../linux.md) แตกไฟล์ แล้วเรียกใช้ `./opensky` |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | เปิดไฟล์ DMG แล้วลาก Opensky ไปที่ **Applications** |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | เรียกใช้ตัวติดตั้ง ถ้าใช้ ZIP ให้แตกไฟล์ทั้งโฟลเดอร์แล้วเปิด `Opensky.exe` |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | สำหรับ AppImage ให้รัน `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · ติดตั้ง[เครื่องมือเดสก์ท็อป](../linux.md) แตกไฟล์ แล้วเรียกใช้ `./opensky` |
 
 ไฟล์ดาวน์โหลด Mac และ Windows มีลายเซ็นดิจิทัล และ Apple รับรองแอปกับอิมเมจดิสก์ Mac แล้ว เมื่อใช้ Omarchy / Hyprland ให้เปิดใช้งานเพียงจอเดียว ส่วน X11 ใช้ `xdotool`
 
@@ -52,11 +52,11 @@
 
 1. เปิด Opensky แล้วทำตามขั้นตอนตั้งค่า ระบบจะลองไมโครโฟน ช่วยเลือก AI และขอสิทธิ์ที่จำเป็น
 2. ไม่มีบัญชีใช่ไหม เลือก **Decide later** แล้วตั้งค่าให้เสร็จ จากนั้นพิมพ์ `label สวัสดี` ในแถบแล้วกด <kbd>Enter</kbd> ป้ายข้อความจะปรากฏครู่หนึ่ง ส่วน [`open downloads`](../commands.md) จะเปิดโฟลเดอร์ดาวน์โหลด
-3. Opensky จะถามก่อนส่ง ซื้อ ลบ ย้าย หรือบันทึกสิ่งใด กดหรือพูดว่า **Allow** การจ่ายเงินหรือลบต้องคลิกหรือกดปุ่มเท่านั้น
+3. Opensky จะถามก่อนส่ง ซื้อ ลบ ย้าย หรือบันทึกสิ่งใด กดหรือพูดว่า **Allow**
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac และ Windows มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ซึ่งบน Linux จะปิดอยู่ตอนเริ่มต้น ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access**
+Mac, Windows และ Linux มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access**
 
 > [!IMPORTANT]
 > กด **Stop** ในแถบหรือถาดระบบเพื่อจบเซสชัน ถ้าแป้นลัดส่วนกลางทำงาน กด <kbd>Esc</kbd> เพื่อหยุด และกดซ้ำภายในหนึ่งวินาทีเพื่อซ่อนแถบ สำหรับ Hyprland ตั้ง `opensky --stop` ไว้กับ <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> ได้ **Gemini Live และ MiniCPM Live แชร์ไมค์และจอหลักต่อแม้ไม่มีเสียงพูด** MiniCPM ประมวลผลบนเครื่อง หากเปิด **Start listening when Opensky opens** จะเริ่มแชร์ตั้งแต่เปิดแอป ปิดหน้าต่างส่วนตัวและเฝ้าดูแต่ละการกระทำ ปุ่มหยุดย้อนการคลิกหรือกดแป้นที่เกิดไปแล้วไม่ได้
@@ -126,7 +126,7 @@ Mac และ Windows มีระบบเสียงมาให้แล้�
 ## รันบนเครื่องของคุณ
 
 - **Keep it on this Mac** / **this PC** — เป็นส่วนตัวและฟรีหลังดาวน์โหลด 1.9 GB ครั้งเดียว
-- **Connect your own server** — บน Linux หรือเมื่อใช้โมเดลของคุณเอง ให้เปิดเซิร์ฟเวอร์แล้วใส่ที่อยู่ เสียงบน Linux ต้องใช้ Whisper
+- **Connect your own server** — บน Linux หรือเมื่อใช้โมเดลของคุณเอง ให้เปิดเซิร์ฟเวอร์แล้วใส่ที่อยู่
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky ใช้ฟรี คำสั่งในตัวและโมเ�
 
 ## การแก้ปัญหา
 
-Mac และ Windows มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ซึ่งบน Linux จะปิดอยู่ตอนเริ่มต้น ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access** [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows และ Linux มีระบบเสียงมาให้แล้ว โดยปกติเสียงพูดจะถูกแปลงเป็นข้อความบนคอมพิวเตอร์ของคุณ ในการสนทนาสด เสียงของคุณจะถูกส่งไปยัง AI นั้น ChatGPT ก็ได้ยินคุณโดยตรงเช่นกันเมื่อปิด **Turn speech into text on this computer** ดูที่ **Settings → Voice** ก่อนพูด หากไมโครโฟนปิดอยู่ ให้เปิด **Settings → Access** [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

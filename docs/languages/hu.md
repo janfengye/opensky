@@ -22,13 +22,13 @@
 
 ## Letöltés és telepítés
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Fordítás forráskódból](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Fordítás forráskódból](#build-from-source)
 
 | Platform | Letöltés | Beépítés |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Macen húzd az Openskyt a DMG-fájlból az **Applications** mappába. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Windowson futtasd a `Setup.exe` fájlt. A hordozható ZIP-re, húzza ki az egész mappát és indítsa `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — Linuxon telepítsd az eszközöket, majd kicsomagolás után futtasd a `./opensky` parancsot. [Linux útmutató](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Macen húzd az Openskyt a DMG-fájlból az **Applications** mappába. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Windowson futtasd a `Setup.exe` fájlt. A hordozható ZIP-re, húzza ki az egész mappát és indítsa `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — Linuxon telepítsd az eszközöket, majd kicsomagolás után futtasd a `./opensky` parancsot. [Linux útmutató](../linux.md) |
 
 Frissítést a tálcán vagy itt kereshet: **Settings → More → Updates**. Az Opensky naponta egyszer letölti az új verziókat a GitHubról, és kilépéskor telepíti őket. A `tar.gz` archívumot kézzel kell frissíteni.
 
@@ -52,11 +52,11 @@ A bemutatóban az Opensky talál egy rózsaszín Instax Mini 13 fényképezőgé
 
 1. Nyissa meg az Openskyt, és kövesse a beállítást. Kipróbálja a mikrofont, segít MI-t választani, és kéri a szükséges hozzáférést.
 2. Nincs fiókja? Válassza ezt: **Decide later**, és fejezze be a beállítást. Ezután írja be a sávba: `label Szia`, majd nyomja meg az <kbd>Enter</kbd>t. Rövid időre megjelenik egy címke. Az [`open downloads`](../commands.md) megnyitja a Letöltések mappát.
-3. Az Opensky kérdez, mielőtt bármit elküld, megvesz, töröl, áthelyez vagy rögzít. Nyomja meg vagy mondja ki: **Allow**. Fizetéshez és törléshez kattintani kell, vagy a billentyűket használni.
+3. Az Opensky kérdez, mielőtt bármit elküld, megvesz, töröl, áthelyez vagy rögzít. Nyomja meg vagy mondja ki: **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-A hang a Macen és a Windowson az alkalmazás része. Ott a beszéd alapértelmezés szerint az Ön gépén alakul szöveggé. Élő beszélgetésnél a hangja az adott MI-hez kerül. A ChatGPT is közvetlenül hallja Önt, ha a **Turn speech into text on this computer** ki van kapcsolva, ahogy Linuxon kezdetben van. Beszéd előtt nézze meg itt: **Settings → Voice**. Ha a mikrofon ki van kapcsolva, nyissa meg ezt: **Settings → Access**.
+A hang a Macen, a Windowson és a Linuxon az alkalmazás része. Ott a beszéd alapértelmezés szerint az Ön gépén alakul szöveggé. Élő beszélgetésnél a hangja az adott MI-hez kerül. A ChatGPT is közvetlenül hallja Önt, ha a **Turn speech into text on this computer** ki van kapcsolva. Beszéd előtt nézze meg itt: **Settings → Voice**. Ha a mikrofon ki van kapcsolva, nyissa meg ezt: **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — A sávból vagy az értesítési terület menüjéből leállíthatod a munkamenetet. A Gemini Live és a MiniCPM Live csendben is továbbítja a mikrofonhangot és az elsődleges képernyő képét. A MiniCPM helyben dolgozza fel ezeket. **Start listening when Opensky opens** — Bekapcsolva az Opensky megnyitásakor rögtön elindul a megosztás. Zárd be a bizalmas tartalmú ablakokat, és figyeld a műveleteket. [A magánélet és az adatáramlás](../../SECURITY.md)
@@ -141,7 +141,7 @@ A hosszabb igények a modelltől függnek. Offline beszédhez használd a többn
 ## Helyi modellek
 
 - **Keep it on this Mac** / **this PC** — Privát és ingyenes egyetlen 1.9 GB-os letöltés után.
-- **Connect your own server** — Linuxon vagy saját modellhez indítson el egy kiszolgálót, és adja meg a címét. Linuxon a hanghoz Whisper kell.
+- **Connect your own server** — Linuxon vagy saját modellhez indítson el egy kiszolgálót, és adja meg a címét.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

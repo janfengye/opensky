@@ -22,15 +22,15 @@
 
 ## डाउनलोड
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ट्रेमधून किंवा **Settings → More → Updates** मध्ये अपडेट शोधा. Opensky दिवसातून एकदा GitHub वरून नवीन आवृत्त्या आणते आणि तुम्ही ते बंद केल्यावर इंस्टॉल करते. `tar.gz` तुम्ही स्वतः अपडेट करा.
 
 | OS | डाउनलोड | इंस्टॉल करा |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG उघडून Opensky **Applications** फोल्डरमध्ये ओढा. |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | इंस्टॉलर चालवा. ZIP असल्यास संपूर्ण फोल्डर उघडून `Opensky.exe` चालवा. |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage साठी `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · [डेस्कटॉप साधने](../linux.md) इंस्टॉल करा, संग्रहातील फाइल काढा आणि `./opensky` चालवा. |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG उघडून Opensky **Applications** फोल्डरमध्ये ओढा. |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | इंस्टॉलर चालवा. ZIP असल्यास संपूर्ण फोल्डर उघडून `Opensky.exe` चालवा. |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage साठी `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [डेस्कटॉप साधने](../linux.md) इंस्टॉल करा, संग्रहातील फाइल काढा आणि `./opensky` चालवा. |
 
 Mac आणि Windows डाउनलोडवर डिजिटल स्वाक्षरी आहे. Apple ने Mac अ‍ॅप आणि डिस्क इमेजचे नोटरीकरण केले आहे. Omarchy / Hyprland मध्ये एकच डिस्प्ले सक्रिय ठेवा. X11 साठी `xdotool` वापरले जाते.
 
@@ -52,11 +52,11 @@ Mac आणि Windows डाउनलोडवर डिजिटल स्व�
 
 1. Opensky उघडा आणि सेटअप पूर्ण करा. ते मायक्रोफोन तपासते, AI निवडायला मदत करते आणि आवश्यक परवानगी मागते.
 2. खाते नाही? **Decide later** निवडा आणि सेटअप पूर्ण करा. मग बारमध्ये `label नमस्कार` टाइप करा आणि <kbd>Enter</kbd> दाबा. थोडा वेळ एक लेबल दिसेल. [`open downloads`](../commands.md) तुमचे डाउनलोड फोल्डर उघडते.
-3. काही पाठवण्या, विकत घेण्या, हटवण्या, हलवण्या किंवा रेकॉर्ड करण्याआधी Opensky विचारते. **Allow** दाबा किंवा म्हणा. पैसे देण्यासाठी किंवा हटवण्यासाठी क्लिक करावे किंवा की दाबाव्या लागतात.
+3. काही पाठवण्या, विकत घेण्या, हटवण्या, हलवण्या किंवा रेकॉर्ड करण्याआधी Opensky विचारते. **Allow** दाबा किंवा म्हणा.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac आणि Windows वर आवाज समाविष्ट आहे. तिथे तुमचे बोलणे मुळात तुमच्या संगणकावरच मजकुरात बदलते. थेट संभाषणात तुमचा आवाज त्या AI कडे जातो. **Turn speech into text on this computer** बंद असल्यास ChatGPT देखील तुम्हाला थेट ऐकते. Linux वर सुरुवातीला ते बंद असते. बोलण्याआधी **Settings → Voice** पाहा. मायक्रोफोन बंद असल्यास **Settings → Access** उघडा.
+Mac, Windows आणि Linux वर आवाज समाविष्ट आहे. तिथे तुमचे बोलणे मुळात तुमच्या संगणकावरच मजकुरात बदलते. थेट संभाषणात तुमचा आवाज त्या AI कडे जातो. **Turn speech into text on this computer** बंद असल्यास ChatGPT देखील तुम्हाला थेट ऐकते. बोलण्याआधी **Settings → Voice** पाहा. मायक्रोफोन बंद असल्यास **Settings → Access** उघडा.
 
 > [!IMPORTANT]
 > बार किंवा ट्रेमधील **Stop** सत्र थांबवते. ग्लोबल शॉर्टकट चालत असल्यास <kbd>Esc</kbd> काम थांबवते, एका सेकंदात पुन्हा दाबल्यास बार लपतो. Hyprland मध्ये `opensky --stop` साठी <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> जोडता येतो. **Gemini Live आणि MiniCPM Live शांततेतही माइक आणि मुख्य स्क्रीन शेअर करतात.** MiniCPM याच संगणकावर प्रक्रिया करते. **Start listening when Opensky opens** चालू असल्यास उघडताच शेअरिंग सुरू होते. खासगी विंडो बंद करा व कृती पाहत राहा. झालेली कृती **Stop** ने मागे जात नाही.
@@ -126,7 +126,7 @@ Mac आणि Windows वर आवाज समाविष्ट आहे. �
 ## आपल्या संगणकावर चालवा
 
 - **Keep it on this Mac** / **this PC** — एकदा 1.9 GB डाउनलोड केल्यावर खाजगी आणि मोफत.
-- **Connect your own server** — Linux वर किंवा स्वतःच्या मॉडेलसाठी सर्व्हर सुरू करा आणि त्याचा पत्ता टाका. Linux वर आवाजासाठी Whisper लागते.
+- **Connect your own server** — Linux वर किंवा स्वतःच्या मॉडेलसाठी सर्व्हर सुरू करा आणि त्याचा पत्ता टाका.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky मोफत आहे. अंगभूत आज्ञा आणि स
 
 ## अडचणी सोडवा
 
-Mac आणि Windows वर आवाज समाविष्ट आहे. तिथे तुमचे बोलणे मुळात तुमच्या संगणकावरच मजकुरात बदलते. थेट संभाषणात तुमचा आवाज त्या AI कडे जातो. **Turn speech into text on this computer** बंद असल्यास ChatGPT देखील तुम्हाला थेट ऐकते. Linux वर सुरुवातीला ते बंद असते. बोलण्याआधी **Settings → Voice** पाहा. मायक्रोफोन बंद असल्यास **Settings → Access** उघडा. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows आणि Linux वर आवाज समाविष्ट आहे. तिथे तुमचे बोलणे मुळात तुमच्या संगणकावरच मजकुरात बदलते. थेट संभाषणात तुमचा आवाज त्या AI कडे जातो. **Turn speech into text on this computer** बंद असल्यास ChatGPT देखील तुम्हाला थेट ऐकते. बोलण्याआधी **Settings → Voice** पाहा. मायक्रोफोन बंद असल्यास **Settings → Access** उघडा. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

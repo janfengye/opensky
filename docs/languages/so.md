@@ -22,13 +22,13 @@
 
 ## Soo dejiso
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Nidaamka | Soo dejiso | Rakibidda |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Fur DMG, kadib Opensky u jiid galka **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Socodsii `Setup.exe`. Haddii aad ZIP adeegsato, soo saar galka oo dhan kadib fur `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Rakib [qalabka shaashadda](../linux.md), fur xidhmada, kadib socodsii `./opensky`. Si aad u socodsiiso AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Xidhmooyinka Mac iyo Windows waa la saxeexay. Apple waxay ansixisay barnaamijka Mac iyo sawirka diskiisa. X11 wuxuu adeegsadaa `xdotool`. Omarchy, ka eeg hagaha Hyprland sida loo sabbeeyo baarka loona dejiyo furayaasha gaagaaban. Hyprland wuxuu u baahan yahay hal shaashad oo shaqaynaysa.
 
@@ -42,11 +42,11 @@ Ka raadi cusboonaysiinta tray-ga ama **Settings → More → Updates**. Opensky 
 
 1. Fur Opensky oo raac habaynta. Waxay tijaabisaa makarafoonka, kaa caawisaa inaad doorato AI, oo weydiisataa oggolaanshaha ay u baahan tahay.
 2. Akoon ma lihid? Dooro **Decide later** oo dhammaystir habaynta. Kadib qor `label Salaan` baarka oo riix <kbd>Enter</kbd>. Calaamad ayaa muddo kooban soo muuqata. [`open downloads`](../commands.md) wuxuu furaa galka Downloads.
-3. Opensky wuu ku weydiiyaa ka hor inta uusan wax dirin, iibsan, tirtirin, dhaqaajin ama duubin. Riix ama dheh **Allow**. Si aad wax u bixiso ama u tirtirto waa inaad gujiso ama riixdo furayaasha.
+3. Opensky wuu ku weydiiyaa ka hor inta uusan wax dirin, iibsan, tirtirin, dhaqaajin ama duubin. Riix ama dheh **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Codku wuu ku jiraa Mac iyo Windows. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay, sida uu bilowga ku yahay Linux. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**.
+Codku wuu ku jiraa Mac, Windows iyo Linux. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**.
 
 ### Afkaaga isticmaal
 
@@ -142,7 +142,7 @@ Bandhiggu wuxuu tusayaa Opensky oo JB Hi-Fi ka helaya Instax Mini 13 casaan khaf
 ## Moodeellada gudaha
 
 - **Keep it on this Mac** / **this PC** — Gaar iyo bilaash kadib hal soo dejin oo 1.9 GB ah.
-- **Connect your own server** — Linux, ama moodalkaaga gaarka ah, bilow server oo geli cinwaankiisa. Codka Linux wuxuu u baahan yahay Whisper.
+- **Connect your own server** — Linux, ama moodalkaaga gaarka ah, bilow server oo geli cinwaankiisa.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky waa bilaash. Amarrada iyo moodeellada gudaha ma laha kharash API. ChatGP
 
 ## Xallinta ciladaha
 
-Codku wuu ku jiraa Mac iyo Windows. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay, sida uu bilowga ku yahay Linux. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Codku wuu ku jiraa Mac, Windows iyo Linux. Halkaas, hadalkaaga caadi ahaan waxaa loo beddelaa qoraal kombiyuutarkaaga gudihiisa. Wada hadalka tooska ah, codkaagu wuxuu tagaa AI-gaas. ChatGPT sidoo kale si toos ah ayuu kuu maqlaa haddii **Turn speech into text on this computer** damsan yahay. Eeg **Settings → Voice** ka hor intaadan hadlin. Haddii makarafoonku damsan yahay, fur **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

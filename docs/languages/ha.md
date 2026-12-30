@@ -22,13 +22,13 @@
 
 ## Sauke manhajar
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Tsari | Sauke manhajar | Shigarwa |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Buɗe DMG ka ja Opensky zuwa **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Gudanar da `Setup.exe`. Idan ZIP ne, cire dukan babban fayil ɗin ka buɗe `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Shigar da [kayan aikin tebur](../linux.md), cire fayilolin sannan ka gudanar da `./opensky`. Don gudanar da AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Buɗe DMG ka ja Opensky zuwa **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Gudanar da `Setup.exe`. Idan ZIP ne, cire dukan babban fayil ɗin ka buɗe `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Shigar da [kayan aikin tebur](../linux.md), cire fayilolin sannan ka gudanar da `./opensky`. Don gudanar da AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 An sa hannu na dijital a fakitin Mac da Windows. Apple ta tabbatar da manhajar Mac da hoton faifai. X11 yana amfani da `xdotool`. A Omarchy, jagorar Hyprland tana nuna maɓallan gajeriyar hanya da sandar da ke shawagi. A Hyprland, ka bar allo ɗaya kawai yana aiki.
 
@@ -42,11 +42,11 @@ Nemi sabuntawa a tray ko a **Settings → More → Updates**. Opensky na ɗauko 
 
 1. Buɗe Opensky ka bi matakan saitawa. Zai gwada makirufo, ya taimaka maka zaɓar AI, ya kuma nemi izinin da yake buƙata.
 2. Ba ka da asusu? Zaɓi **Decide later** ka kammala saitawa. Sannan rubuta `label Sannu` a sandar ka danna <kbd>Enter</kbd>. Wata alama za ta bayyana na ɗan lokaci. [`open downloads`](../commands.md) yana buɗe babban fayil ɗin Downloads.
-3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**. Don biya ko gogewa, sai ka danna da linzami ko ka danna maɓallai.
+3. Opensky yana tambaya kafin ya aika, saya, goge, matsar ko ya naɗi wani abu. Danna ko ka ce **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Murya tana ciki a Mac da Windows. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake, kamar yadda yake da farko a Linux. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**.
+Murya tana ciki a Mac, Windows da Linux. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**.
 
 ### Yi amfani da harshenka
 
@@ -142,7 +142,7 @@ A bidiyon Opensky ya samo kyamarar Instax Mini 13 mai ruwan hoda a JB Hi-Fi, ya 
 ## Samfuran cikin kwamfuta
 
 - **Keep it on this Mac** / **this PC** — Na sirri kuma kyauta bayan saukewa ɗaya ta 1.9 GB.
-- **Connect your own server** — A Linux, ko don samfurinka na kanka, fara sabar ka shigar da adireshinta. Murya a Linux tana buƙatar Whisper.
+- **Connect your own server** — A Linux, ko don samfurinka na kanka, fara sabar ka shigar da adireshinta.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky kyauta ne. Umarnin cikin kwamfuta da samfuran gida ba su da kuɗin API. 
 
 ## Magance matsala
 
-Murya tana ciki a Mac da Windows. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake, kamar yadda yake da farko a Linux. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Murya tana ciki a Mac, Windows da Linux. A can, yawanci ana mayar da maganarka rubutu a kwamfutarka. A hirar kai tsaye, muryarka tana zuwa wurin wannan AI. ChatGPT ma yana jin ka kai tsaye idan **Turn speech into text on this computer** a kashe yake. Duba **Settings → Voice** kafin ka yi magana. Idan makirufo a kashe yake, buɗe **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

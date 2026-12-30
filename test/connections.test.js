@@ -308,6 +308,44 @@ test("one listed model that refuses the key doesn't hide the others", async () =
   // that the key is wrong.
   await assert.rejects(inspect(listed), /needs a key, or didn’t accept/);
 });
+test("a limit inside the picture reply keeps the model available for another check", async () => {
+  const inspect = (reply, name, key = "synthetic") =>
+    inspectServer(
+      "https://gateway.example.com/v1",
+      key,
+      async (url) =>
+        Response.json(
+          url.endsWith("/models") ? { data: [{ id: "vision" }] } : reply,
+        ),
+      name,
+    );
+  const limited =
+    "gateway.example.com accepted the key, but the account is out of credit or over its limit.";
+  const down = "gateway.example.com isn’t answering. Try again soon.";
+  for (const [code, message] of [
+    [402, limited],
+    ["429", limited],
+    ["rate_limit_exceeded", limited],
+    ["insufficient_quota", limited],
+    [503, down],
+  ]) {
+    const error = { code, message: "private" };
+    for (const reply of [{ error }, { choices: [{ error }] }]) {
+      assert.deepEqual((await inspect(reply)).models, [
+        { id: "vision", sees: null, busy: true },
+      ]);
+      await assert.rejects(inspect(reply, "vision"), { message });
+      await assert.rejects(inspect(reply, "vision", ""), { message: down });
+    }
+  }
+  for (const code of [500, 501, 600, "unsupported", "server_error"]) {
+    const reply = { error: { code } };
+    assert.deepEqual((await inspect(reply)).models, [
+      { id: "vision", sees: false },
+    ]);
+    await assert.rejects(inspect(reply, "vision"), /usable answer/);
+  }
+});
 test("a busy server or an empty account says nothing about a model", async () => {
   const listed = ["a-vl", "b-vl", "c-text"];
   const inspect = (status, failing, name, key = "synthetic") =>
@@ -329,6 +367,7 @@ test("a busy server or an empty account says nothing about a model", async () =>
   const down = "gateway.example.com isn’t answering. Try again soon.";
   for (const [status, message] of [
     [402, limit],
+    [408, down],
     [429, limit],
     [502, down],
     [503, down],
@@ -354,6 +393,50 @@ test("a busy server or an empty account says nothing about a model", async () =>
   const { models } = await inspect(500, ["a-vl"]);
   assert.equal(models.find((m) => m.id === "a-vl").sees, false);
   await assert.rejects(inspect(500, listed, "a-vl"), /usable answer/);
+});
+test("a timed-out picture check leaves the model available for a new check", async (t) => {
+  const root = "https://gateway.example.com/v1";
+  const timeout = new DOMException("Deadline", "TimeoutError");
+  let deadline;
+  t.mock.method(AbortSignal, "timeout", () => {
+    deadline = new AbortController();
+    return deadline.signal;
+  });
+  const reply = { choices: [{ message: { content: "Red, blue" } }] };
+  const request = async (url, init) => {
+    if (url.endsWith("/models"))
+      return Response.json({
+        data: ["before", "during", "late", "malformed"].map((id) => ({ id })),
+      });
+    const { model } = JSON.parse(init.body);
+    if (model === "before") throw timeout;
+    if (model === "malformed") return new Response("{");
+    // A deadline during the body read can surface as an AbortError, or
+    // race a seemingly complete answer.
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        if (model === "body") throw timeout;
+        deadline.abort(timeout);
+        if (model === "during") throw new DOMException("Aborted", "AbortError");
+        return reply;
+      },
+    };
+  };
+  const { models } = await inspectServer(root, "", request);
+  assert.deepEqual(models, [
+    { id: "before", sees: null, busy: true },
+    { id: "during", sees: null, busy: true },
+    { id: "late", sees: null, busy: true },
+    { id: "malformed", sees: false },
+  ]);
+  for (const id of ["before", "body", "during", "late"])
+    await assert.rejects(inspectServer(root, "", request, id), /No answer/);
+  await assert.rejects(
+    inspectServer(root, "", request, "malformed"),
+    /usable answer/,
+  );
 });
 test("a public server’s likely models are checked with a test picture", async () => {
   const asked = [];

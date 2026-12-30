@@ -135,12 +135,18 @@ test("Windows never sends the rest of a string to another window", async () => {
 });
 
 test("an input method is off for the text on Windows and always comes back", async () => {
-  const run = async ({ stopAt, active = () => 1n, off = true } = {}) => {
+  const run = async ({
+    stopAt,
+    active = () => 1n,
+    off = true,
+    prepare,
+  } = {}) => {
     const events = [];
     const driver = {
       active,
       literal() {
         events.push("off");
+        prepare?.();
         if (off) return () => events.push("on");
       },
       type: (value) => events.push(value),
@@ -167,7 +173,20 @@ test("an input method is off for the text on Windows and always comes back", asy
     ["off", "は", 15, "い", 15],
     undefined,
   ]);
-  assert.deepEqual(await run({ stopAt: 2 }), [
+  // The window can change while Windows checks the input method, even if
+  // there's nothing to switch off.
+  for (const off of [true, false]) {
+    let window = 1n;
+    const [events, problem] = await run({
+      off,
+      active: () => window,
+      prepare: () => (window = 2n),
+    });
+    assert.match(problem, /target changed/);
+    assert.deepEqual(events, off ? ["off", "on"] : ["off"]);
+  }
+  assert.deepEqual(await run({ stopAt: 2 }), [["off", "on"], "Cancelled"]);
+  assert.deepEqual(await run({ stopAt: 3 }), [
     ["off", "は", 15, "on"],
     "Cancelled",
   ]);

@@ -391,6 +391,28 @@ test("a limit in a reply that arrives in one piece says what it is", async () =>
     );
 });
 
+test("a failure on a streamed choice keeps its reason and drops a pending call", async () => {
+  for (const [code, message] of [
+    [429, "OpenRouter rate limit reached. Try again shortly."],
+    ["insufficient_quota", "OpenRouter rate limit reached. Try again shortly."],
+    [402, "OpenRouter needs more credits."],
+    [502, "OpenRouter returned 502."],
+    ["unknown", "The model sent an invalid response."],
+  ]) {
+    const error = { code, message: "private" };
+    const payload = { choices: [{ index: 0, error, finish_reason: "error" }] };
+    const pending = delta(calls(tool(args)));
+    for (const reply of [
+      Response.json(payload),
+      response(pending + event(payload) + finish),
+    ])
+      await assert.rejects(
+        readMessage(reply, undefined, undefined, "OpenRouter"),
+        { message },
+      );
+  }
+});
+
 test("Stop cancels an idle reader and prevents a buffered finish from escaping", async () => {
   for (const waiting of [true, false]) {
     const controller = new AbortController();

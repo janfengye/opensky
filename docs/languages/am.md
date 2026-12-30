@@ -22,13 +22,13 @@
 
 ## ማውረድ
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | ስርዓት | ማውረድ | መጫን |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG ይክፈቱና Openskyን ወደ **Applications** ይጎትቱ። |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Opensky.exe` ይክፈቱ። |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG ይክፈቱና Openskyን ወደ **Applications** ይጎትቱ። |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | `Setup.exe` ያስኪዱ። ZIP ከመረጡ ሙሉ ማኅደሩን ፈትተው `Opensky.exe` ይክፈቱ። |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | [የዴስክቶፕ መሣሪያዎችን](../linux.md) ይጫኑ፣ ፋይሉን ይፍቱና `./opensky` ያስኪዱ። ለAppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 የMac እና Windows ጥቅሎች በዲጂታል ተፈርመዋል። Apple የMac ፕሮግራሙንና የዲስክ ምስሉን አረጋግጧል። X11 ላይ `xdotool` ያስፈልጋል። Omarchy ላይ ተንሳፋፊ አሞሌና አቋራጮችን ለማዘጋጀት የHyprland መመሪያውን ይከተሉ። Hyprland አንድ ንቁ ማሳያ ይጠይቃል።
 
@@ -42,11 +42,11 @@
 
 1. Openskyን ይክፈቱና ማዋቀሩን ይከተሉ። ማይክሮፎንዎን ይሞክራል፣ AI እንዲመርጡ ይረዳዎታል፣ የሚያስፈልገውንም ፈቃድ ይጠይቃል።
 2. መለያ የለዎትም? **Decide later**ን ይምረጡና ማዋቀሩን ይጨርሱ። ከዚያ በአሞሌው ውስጥ `label ሰላም` ብለው ይጻፉና <kbd>Enter</kbd>ን ይጫኑ። መለያ ጽሑፍ ለአጭር ጊዜ ይታያል። [`open downloads`](../commands.md) የውርዶች አቃፊዎን ይከፍታል።
-3. Opensky አንድ ነገር ከመላኩ፣ ከመግዛቱ፣ ከመሰረዙ፣ ከማዛወሩ ወይም ከመቅዳቱ በፊት ይጠይቃል። **Allow**ን ይጫኑ ወይም ይናገሩ። ለመክፈል ወይም ለመሰረዝ ጠቅ ማድረግ ወይም ቁልፎቹን መጫን አለብዎት።
+3. Opensky አንድ ነገር ከመላኩ፣ ከመግዛቱ፣ ከመሰረዙ፣ ከማዛወሩ ወይም ከመቅዳቱ በፊት ይጠይቃል። **Allow**ን ይጫኑ ወይም ይናገሩ።
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-ድምፅ በMac እና Windows ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ በLinux መጀመሪያ ላይ እንደሚሆነው፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ።
+ድምፅ በMac፣ Windows እና Linux ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ።
 
 ### የእርስዎን ቋንቋ ይጠቀሙ
 
@@ -142,7 +142,7 @@
 ## በኮምፒውተርዎ ላይ ሞዴል ማስኬድ
 
 - **Keep it on this Mac** / **this PC** — ከአንድ የ1.9 GB ማውረድ በኋላ የግል እና ነጻ ነው።
-- **Connect your own server** — በLinux ላይ ወይም ለራስዎ ሞዴል ሰርቨር ያስጀምሩና አድራሻውን ያስገቡ። በLinux ላይ ድምፅ Whisperን ይፈልጋል።
+- **Connect your own server** — በLinux ላይ ወይም ለራስዎ ሞዴል ሰርቨር ያስጀምሩና አድራሻውን ያስገቡ።
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ነፃ ነው። የአካባቢ ትዕዛዝና ሞዴል የAPI ክፍ
 
 ## ችግር መፍታት
 
-ድምፅ በMac እና Windows ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ በLinux መጀመሪያ ላይ እንደሚሆነው፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ። [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+ድምፅ በMac፣ Windows እና Linux ላይ ተካቷል። እዚያ ንግግርዎ በነባሪ በኮምፒውተርዎ ላይ ወደ ጽሑፍ ይቀየራል። በቀጥታ ውይይት ድምፅዎ ወደዚያ AI ይሄዳል። **Turn speech into text on this computer** ከጠፋ፣ ChatGPTም በቀጥታ ይሰማዎታል። ከመናገርዎ በፊት **Settings → Voice**ን ይመልከቱ። ማይክሮፎኑ ከጠፋ **Settings → Access**ን ይክፈቱ። [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

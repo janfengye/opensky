@@ -22,13 +22,13 @@
 
 ## Yebbil Opensky
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistem | Yebbil Opensky | Samp |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Ubbil DMG te diri Opensky ci **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Tambalil `Setup.exe`. Soo tànnee ZIP, génnel dosiye bi bépp te ubbi `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Sampal [jumtukaayi biro bi](../linux.md), génne dencukaay yi te tambali `./opensky`. Ngir tàmbali AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Ñu xaatim nañu pake Mac ak Windows yi. Apple nangu na porogaraamu Mac ak nataalu disk bi. X11 dafay jëfandikoo `xdotool`. Ci Omarchy toppal tegtalu Hyprland ngir barr bi toog ci kaw te nga tëral gàttal yi. Hyprland soxla na benn seetu buy dox.
 
@@ -42,11 +42,11 @@ Seetal yeesal yi ci tray bi walla ci **Settings → More → Updates**. Opensky 
 
 1. Ubbil Opensky te topp tëral gi. Dafay natt sa mikro, jàppale la nga tànn AI, te laaj ndigal yi mu soxla.
 2. Amuloo kont? Tànnal **Decide later** te nga mottali tëral gi. Ginnaaw ga bindal `label Salaam` ci bar bi te bësal <kbd>Enter</kbd>. Benn etiket dina feeñ ab diir bu gàtt. [`open downloads`](../commands.md) dafay ubbi dosiye Downloads.
-3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**. Ngir fay walla far, danga wara klike walla bës caabi yi.
+3. Opensky dafay laaj laataa muy yónnee, jënd, far, toxal walla enregistrer dara. Bësal walla nga wax **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**.
+Baat bi mingi ci Mac, Windows ak Linux. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**.
 
 ### Jëfandikool sa làkk
 
@@ -142,7 +142,7 @@ Ci wideo bi Opensky gis na Instax Mini 13 bu roos ci JB Hi-Fi, ubbi xalaati jëf
 ## Model yi dox ci ordinatër bi
 
 - **Keep it on this Mac** / **this PC** — Sutura la te amul fay, ginaaw yebb 1.9 GB benn yoon.
-- **Connect your own server** — Ci Linux, walla ngir sa modèle bopp, taalal serwër te bind adrees bi. Baat ci Linux dafa soxla Whisper.
+- **Connect your own server** — Ci Linux, walla ngir sa modèle bopp, taalal serwër te bind adrees bi.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky amul pey. Ndigeel ak model yi dox ci ordinatër bi amuñu peyu API. Chat
 
 ## Saafara jafe-jafe
 
-Baat bi mingi ci Mac ak Windows. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee, ni mu nekke ci njàlbéen ci Linux. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Baat bi mingi ci Mac, Windows ak Linux. Foofu, li ngay wax dafay nekk mbind ci sa ordinatëer, su fekkee soppiwoo ko. Ci waxtaan wu jub, sa baat dafay dem ci AI boobu. ChatGPT itam dina la dégg ci saasi su **Turn speech into text on this computer** fayee. Xoolal **Settings → Voice** bala ngay wax. Su mikro bi fayee, ubbil **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

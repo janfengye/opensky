@@ -168,6 +168,76 @@ test("a failed preview still closes the current voice turn", async () => {
   assert.equal(ws.readyState, 3);
 });
 
+test("Realtime gives the same advice for service errors after the connection opens", async () => {
+  const { translate } = require("../app/i18n");
+  for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
+    const tr = (text) => translate(locale, text);
+    for (const [details, status] of [
+      [{ code: 401 }, 401],
+      [{ code: "402" }, 429],
+      [{ code: "rate_limit_exceeded" }, 429],
+      [{ code: "insufficient_quota" }, 429],
+      [{ type: "server_error" }, 500],
+      [{ code: "server_error" }, 500],
+      [{ code: 503 }, 503],
+      [{ code: "unknown" }, null],
+      [{ code: { toString: "unknown" } }, null],
+    ]) {
+      let expected = tr("Response interrupted.");
+      if (status) {
+        const before = setup({ tr });
+        before.ws.emit(
+          "unexpected-response",
+          {},
+          { statusCode: status, resume() {} },
+        );
+        expected = before.errors[0];
+      }
+      const error = { ...details, message: "service details" };
+      for (const event of [
+        { type: "error", error },
+        {
+          type: "response.done",
+          response: {
+            metadata: { turn: "1" },
+            status: "failed",
+            status_details: { error },
+          },
+        },
+      ]) {
+        const { client, ws, errors, done, acted } = setup({ tr });
+        ws.open();
+        await client.ask("Hi");
+        ws.emit("message", JSON.stringify(event));
+        await tick();
+        assert.deepEqual(errors, [expected]);
+        assert.deepEqual([done, acted], [[], []]);
+      }
+    }
+  }
+});
+
+test("a stale failure or an already cancelled response leaves the current turn alone", async () => {
+  const { client, ws, errors } = setup();
+  ws.open();
+  await client.ask("Hi");
+  await client.receive({
+    type: "error",
+    error: { code: "response_cancel_not_active" },
+  });
+  await client.receive({
+    type: "response.done",
+    response: {
+      metadata: { turn: "0" },
+      status: "failed",
+      status_details: { error: { code: "server_error" } },
+    },
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(ws.readyState, 1);
+  client.close();
+});
+
 test("error event without nested error payload fails cleanly", async () => {
   const { client, ws, errors, done, acted } = setup();
   ws.open();

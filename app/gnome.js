@@ -252,7 +252,9 @@ class Portal {
     child.stderr.on("data", (text) => {
       problem = (problem + text).slice(-2000);
     });
-    child.stdin.on("error", () => {});
+    // A broken pipe can leave the helper running without a way to answer.
+    for (const stream of [child.stdin, child.stdout, child.stderr])
+      stream.on("error", () => ended(ENDED));
     child.on("error", () =>
       ended("Install python3 to control GNOME on Wayland."),
     );

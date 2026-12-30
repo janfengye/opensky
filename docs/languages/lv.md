@@ -22,13 +22,13 @@
 
 ## Lejupielāde
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Sistēma | Lejupielāde | Instalēšana |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Mac datorā atveriet DMG failu un ievelciet Opensky mapē **Applications**. |
-| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage` · **tar.gz** · Linux vidē instalējiet nepieciešamos rīkus, izpakojiet arhīvu un palaidiet `./opensky`. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Mac datorā atveriet DMG failu un ievelciet Opensky mapē **Applications**. |
+| Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Windows vidē palaidiet `Setup.exe`. Ja izmantojat ZIP, izpakojiet visu mapi un palaidiet `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage` · **tar.gz** · Linux vidē instalējiet nepieciešamos rīkus, izpakojiet arhīvu un palaidiet `./opensky`. |
 
 Mac un Windows lejupielādes ir digitāli parakstītas. Apple ir pārbaudījis un apstiprinājis Mac lietotni un diska attēlu. X11 vidē instalējiet `xdotool`. Lietojot Hyprland, atstāj aktīvu tikai vienu ekrānu. [Omarchy / Hyprland](../linux.md)
 
@@ -54,11 +54,11 @@ Demonstrācijā Opensky atrod rozā Instax Mini 13 veikalā JB Hi-Fi, atver atsa
 
 1. Atveriet Opensky un sekojiet iestatīšanai. Tā izmēģina mikrofonu, palīdz izvēlēties MI un lūdz vajadzīgo piekļuvi.
 2. Nav konta? Izvēlieties **Decide later** un pabeidziet iestatīšanu. Pēc tam joslā ierakstiet `label Sveiki` un nospiediet <kbd>Enter</kbd>. Uz brīdi parādās uzraksts. [`open downloads`](../commands.md) atver lejupielāžu mapi.
-3. Opensky pajautā, pirms kaut ko nosūta, nopērk, izdzēš, pārvieto vai ieraksta. Nospiediet vai sakiet **Allow**. Lai maksātu vai dzēstu, jānoklikšķina vai jānospiež taustiņi.
+3. Opensky pajautā, pirms kaut ko nosūta, nopērk, izdzēš, pārvieto vai ieraksta. Nospiediet vai sakiet **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Balss ir iekļauta Mac un Windows versijās. Tur runa pēc noklusējuma tiek pārvērsta tekstā jūsu datorā. Tiešajā sarunā jūsu balss nonāk pie attiecīgā MI. Arī ChatGPT dzird jūs tieši, ja **Turn speech into text on this computer** ir izslēgts, kā tas sākumā ir Linux. Pirms runājat, apskatiet **Settings → Voice**. Ja mikrofons ir izslēgts, atveriet **Settings → Access**.
+Balss ir iekļauta Mac, Windows un Linux versijās. Tur runa pēc noklusējuma tiek pārvērsta tekstā jūsu datorā. Tiešajā sarunā jūsu balss nonāk pie attiecīgā MI. Arī ChatGPT dzird jūs tieši, ja **Turn speech into text on this computer** ir izslēgts. Pirms runājat, apskatiet **Settings → Voice**. Ja mikrofons ir izslēgts, atveriet **Settings → Access**.
 
 > [!IMPORTANT]
 > Poga **Stop** beidz sesiju. Ja darbojas globālie īsinājumtaustiņi, divreiz nospiežot <kbd>Esc</kbd> vienas sekundes laikā, paslēpsiet arī joslu.
@@ -144,7 +144,7 @@ Izmēģiniet arī šīs komandas angļu valodā. [`open downloads` · `next tab`
 ## Darbs bezsaistē
 
 - **Keep it on this Mac** / **this PC** — Privāti un bez maksas pēc vienas 1.9 GB lejupielādes.
-- **Connect your own server** — Linux sistēmā vai savam modelim palaidiet serveri un ievadiet tā adresi. Balsij Linux sistēmā vajag Whisper.
+- **Connect your own server** — Linux sistēmā vai savam modelim palaidiet serveri un ievadiet tā adresi.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

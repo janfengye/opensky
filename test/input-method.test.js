@@ -116,6 +116,56 @@ test("the input method comes back after the text, Stop or an error", async () =>
   }
 });
 
+test("new typing pauses until the previous input method is back", async () => {
+  const state = { now: 2 };
+  const { exec, calls } = computer({ "fcitx5-remote": fcitx(state) });
+  const restoring = Promise.withResolvers();
+  const finish = Promise.withResolvers();
+  const driver = linux(
+    { HYPRLAND_INSTANCE_SIGNATURE: "test" },
+    async (file, args, input, signal) => {
+      if (args[0] === "-o") {
+        restoring.resolve();
+        await finish.promise;
+      }
+      return exec(file, args, input, signal);
+    },
+  );
+  const type = async () => assert.equal(state.now, 1);
+  const overlap = () =>
+    assert.rejects(
+      typeLiterally(driver, assert.fail, () => assert.fail("typed too soon")),
+      /Another action is pending/,
+    );
+  const first = typeLiterally(driver, overlap, type);
+  await restoring.promise;
+  await overlap();
+  assert.deepEqual(calls, ["fcitx5-remote", "fcitx5-remote -c"]);
+  finish.resolve();
+  await first;
+  assert.equal(state.now, 2);
+  await typeLiterally(driver, async () => {}, type);
+  assert.equal(state.now, 2);
+});
+
+test("a failed input method check or restore does not block later typing", async () => {
+  for (const stage of ["check", "restore"]) {
+    const driver = {
+      async literal() {
+        if (stage === "check") throw Error("check failed");
+        return async () => {
+          throw Error("restore failed");
+        };
+      },
+    };
+    const noop = async () => {};
+    const run = () => typeLiterally(driver, noop, noop);
+    await assert.rejects(run(), { message: stage + " failed" });
+    driver.literal = async () => {};
+    await run();
+  }
+});
+
 test("X11 and Hyprland switch an input method, since GNOME pastes instead", async () => {
   const env = { DISPLAY: ":1", XDG_SESSION_TYPE: "x11" };
   for (const session of [

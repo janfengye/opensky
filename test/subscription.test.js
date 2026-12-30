@@ -107,6 +107,8 @@ test("the person's own Codex servers and instructions stay out of Opensky", asyn
   });
   // null would bring back the ones in their settings.
   assert.equal(p.developerInstructions, "");
+  // Codex still sends the person's AGENTS.md, right before their request.
+  assert.match(p.baseInstructions, /“AGENTS\.md instructions”.*Ignore it\./);
   bot.close();
 });
 test("an older Codex starts without the setting it doesn't know", async () => {

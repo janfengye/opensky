@@ -176,6 +176,8 @@ function checkButton(label) {
     const visit = navigation;
     let shown = false;
     checkError = false;
+    // The test needs the microphone to itself. Listening goes on afterwards.
+    if (aloud) stopListening();
     checking = button.disabled = true;
     button.textContent = tr("Testing…");
     try {
@@ -348,7 +350,11 @@ const pages = {
         find.oninput = () => {
           const query = find.value.trim().toLowerCase();
           const shown = models
-            .filter((m) => m.id.toLowerCase().includes(query))
+            .filter(
+              (m) =>
+                m.id.toLowerCase().includes(query) ||
+                modelName(m.id).toLowerCase().includes(query),
+            )
             .slice(0, 60);
           list.replaceChildren(
             shown.length
@@ -361,7 +367,10 @@ const pages = {
                   })),
                   prefs.model,
                   attempt(async (id) => {
-                    if (await connect(prefs.provider, id)) go("ai");
+                    // You can leave this page while the server checks a model.
+                    const visit = navigation;
+                    const saved = await connect(prefs.provider, id);
+                    if (saved && visit === navigation) go("ai");
                   }),
                 )
               : tip(
@@ -445,6 +454,18 @@ const pages = {
                 )),
           prefs.autoListen,
           attempt((on) => set("autoListen", on)),
+        ),
+      prefs.voice &&
+        prefs.packagedVoice &&
+        toggles(
+          tr("Start with “Hey Opensky”"),
+          prefs.wake
+            ? tr("The microphone stays on. Only {computer} listens for it.", {
+                computer: here(),
+              })
+            : tr("Say it to begin without touching anything"),
+          prefs.wake,
+          attempt((on) => set("wake", on)),
         ),
       ...[hearing()].flat(),
     ];
@@ -678,6 +699,7 @@ const pages = {
           ["“Press Command A”", "Any keys"],
           ["“Type Hello”", "Where you’re typing"],
           ["“Show numbers”", "Then “Click 6”"],
+          ["“Open your settings”", "Then the name of a row"],
           ["“Point to the Search button”", ""],
           ["“Take a screenshot”", "To the clipboard"],
           ["“Record 10”", "Seconds of video"],
@@ -862,7 +884,7 @@ async function recordShortcut() {
 // Draw a page under its title. The main page keeps the bar on top instead.
 function draw1(title, back, ...nodes) {
   const main = !title;
-  panel.classList.toggle("paged", !main);
+  setPaged(!main);
   $("settings").replaceChildren(
     ...(main
       ? []
@@ -913,9 +935,12 @@ function go(next) {
   if (next !== "main")
     settings.querySelector("input.find, [role=heading]").focus();
 }
-function openSettings(next = "main") {
+// Whether somebody opened Settings by voice, so they say the names they see.
+let aloud = false;
+function openSettings(next = "main", spoken = false) {
   if (prefs?.wayland) return;
-  stopListening();
+  if (!spoken) stopListening();
+  if (aloud !== spoken) sky.send("naming", (aloud = spoken));
   closeSheet();
   positions.clear();
   page = "";
@@ -926,9 +951,11 @@ function closeSettings() {
   navigation++;
   checkResults = [];
   stopRecording();
+  if (aloud) sky.send("naming", false);
+  aloud = false;
   $("settings").hidden = true;
   $("settings").replaceChildren();
-  panel.classList.remove("paged");
+  setPaged(false);
   page = "";
   refresh();
   input.focus();
@@ -937,6 +964,145 @@ function settingsBack() {
   const back = titles[page]?.[1];
   if (back) go(back);
   else closeSettings();
+}
+const plain = (text) =>
+  text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
+    .trim();
+// How much two names look alike, from 0 to 1. Speech can come back as “Log in”
+// or “A.I.”, so spaces don't count.
+function likeness(a, b) {
+  [a, b] = [a, b].map((text) => [...text.replaceAll(" ", "")]);
+  let row = b.map((_, i) => i + 1);
+  for (const [i, x] of a.entries()) {
+    let before = i,
+      left = i + 1;
+    row = row.map((above, j) => {
+      left = Math.min(above + 1, left + 1, before + (x !== b[j]));
+      before = above;
+      return left;
+    });
+  }
+  const longest = Math.max(a.length, b.length);
+  return longest && b.length ? 1 - row.at(-1) / longest : 0;
+}
+// The row somebody named. A short name is often heard as a similar word, such as
+// “Slow mouse”, and only the names in sight count here. So the closest one is
+// meant if no other comes near. A language, an AI and what's hard to take back
+// need their exact name.
+function nearest(buttons, { said, name }) {
+  const exact = ["language", "models", "switch"].includes(page);
+  const careful = [tr("Never"), tr("Set up again")].map(plain);
+  const ranked = buttons
+    .map((node) => {
+      const names = namesOf(node);
+      const how = (wanted) =>
+        wanted ? Math.max(...names.map((n) => likeness(n, wanted))) : 0;
+      const itself = how(said);
+      return {
+        node,
+        itself: itself === 1,
+        like: Math.max(itself, how(name)),
+        exact: exact || names.some((n) => careful.includes(n)),
+      };
+    })
+    .sort((a, b) => b.itself - a.itself || b.like - a.like);
+  const [first, second] = ranked;
+  if (!first || (first.like < 1 && first.exact)) return;
+  if (first.like === 1) return first;
+  if (first.like >= 0.6 && first.like - (second?.like ?? 0) >= 0.1)
+    return first;
+}
+// “Open Voice” and “Turn off Slower mouse” name the same rows as their names.
+function meant(text) {
+  const said = plain(text);
+  const [, turn, name] =
+    /^(turn on|turn off|switch on|switch off|open|click|press|choose|select|go to|打开|打開|開啟|关闭|關閉|选择|選擇|点击|點擊) ?(?:the )?(.+)$/.exec(
+      said,
+    ) || [];
+  const [, before, after] =
+    /^(.+?) ?(켜|꺼|열어|눌러|선택)(?: ?줘)?$/.exec(said) || [];
+  const verb = turn || after || "";
+  return {
+    said,
+    name: name || before,
+    on: /on$|켜|打开|打開|開啟/.test(verb)
+      ? true
+      : /off$|꺼|关闭|關閉/.test(verb)
+        ? false
+        : undefined,
+  };
+}
+// The names on the page, as people see them. Languages have two.
+function namesOf(node) {
+  const title = node.querySelector(".ln > div, .md > span") || node;
+  return [
+    node.getAttribute("aria-label") || title.firstChild.textContent,
+    page === "language" && node.querySelector("small")?.textContent,
+  ]
+    .filter(Boolean)
+    .map(plain);
+}
+// Somebody said something while Settings was open. Only the whole sentence can
+// name a row. Nothing here goes to the AI.
+async function say({ text, dy }) {
+  const settings = $("settings");
+  const wanted = meant(text);
+  const hinted = (text) => finish({ kind: "missed", text });
+  if (dy) {
+    settings.scrollTop += Math.sign(dy) * settings.clientHeight * 0.8;
+    return;
+  }
+  const find = () =>
+    nearest(
+      [...settings.querySelectorAll("button")].filter((b) => !b.disabled),
+      wanted,
+    );
+  const field = settings.querySelector("input.find, textarea");
+  let found = find();
+  // What they looked for before can hide the row they want now.
+  if (!found && field?.oninput && field.value) {
+    field.value = "";
+    field.oninput();
+    found = find();
+  }
+  if (found) {
+    const { node, itself } = found;
+    const on = !itself ? wanted.on : undefined;
+    if (node.role === "switch") {
+      const checked = node.getAttribute("aria-checked") === "true";
+      // Pressing it again would do the opposite.
+      if (checked === on) return;
+      // Saying a name twice mustn't end listening for somebody without a hand.
+      if (page === "voice" && checked && on === undefined)
+        return hinted(tr("Say “Turn off” and the name."));
+    }
+    // The page says why a change didn't work.
+    await Promise.resolve(node.onclick()).catch(() => {});
+    // Some changes end listening. An AI that hears people itself is a choice.
+    if (!voice && prefs.voice && prefs.hears === "here") beginVoice("again");
+    return;
+  }
+  // The first page has neither, because the bar has both.
+  for (const [name, act] of [
+    ["Back", settingsBack],
+    ["Close", closeSettings],
+  ])
+    if (likeness(wanted.said, plain(tr(name))) === 1) return act();
+  // Fields take what was said. Leaving the page without Save changes nothing.
+  if (!field) return hinted(tr("Say a name you see, or “Close”."));
+  if (field.localName === "textarea")
+    field.value = [field.value.trim(), text.trim()]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, field.maxLength);
+  else {
+    field.value = text.trim().replace(/[\p{P}\s]+$/u, "");
+    field.oninput();
+  }
 }
 // Draw the open page again when something changed, but keep the place, what
 // is being typed and the focused control.
@@ -968,6 +1134,8 @@ function leaveSettings() {
   if (
     $("settings").hidden ||
     recording ||
+    // They aren't using the mouse, and the keyboard is with another app.
+    (aloud && voice) ||
     (checking && ["access", "checks"].includes(page))
   )
     return;

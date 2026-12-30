@@ -18,6 +18,7 @@ async function computerCheck({
   pointer,
   voice,
   speech,
+  names,
   signal,
 }) {
   const rows = [];
@@ -86,6 +87,14 @@ async function computerCheck({
     "Position checked without clicking.",
     "Move the pointer onto the selected display.",
   );
+  // Everything else works without them, so this explains what doesn't.
+  if (names)
+    add(
+      "Button names",
+      await probe(names),
+      "Opensky can number buttons.",
+      "Install at-spi2-core, python3-dbus and python3-xlib.",
+    );
   if (voice === "off") add("Voice", true, "Voice is off.");
   else if (!available(permissions.mic))
     add("Voice", false, null, "Check microphone access.");

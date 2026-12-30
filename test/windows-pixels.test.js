@@ -16,15 +16,25 @@ test("the encoded click lands on the requested pixel on either side of the prima
         const event = windowsClick(point, desktop, 2, 1);
         assert.equal(
           Math.floor((event.readInt32LE(8) * 4480) / 65536) - 2560,
-          left + Math.min(width - 1, Math.round((width * x) / 1000)),
+          left + Math.min(width - 1, Math.floor((width * x) / 1000)),
         );
         assert.equal(
           Math.floor((event.readInt32LE(12) * 2160) / 65536) - 720,
-          -720 + Math.min(1439, Math.round((1440 * y) / 1000)),
+          -720 + Math.min(1439, Math.floor((1440 * y) / 1000)),
         );
       }
     }
   }
+});
+
+test("a pixel's own place on the grid leads back to it at every size", () => {
+  for (const size of [800, 1366, 1512, 1920, 2560, 3440, 3840, 7680])
+    for (let at = 0; at < size; at++)
+      for (const inside of [0, 0.5, 0.999]) {
+        const place = ((at + inside) * 1000) / size;
+        const bounds = { x: 0, y: 0, width: size, height: size };
+        assert.equal(gridPoint(bounds, { x: place, y: place }).x, at);
+      }
 });
 
 test("a stale virtual desktop cannot redirect a Windows click", () => {

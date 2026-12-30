@@ -504,13 +504,13 @@ function cost(
   );
 }
 
-// A video playing on this computer could say “Allow”. Money, deletion and
-// terminal commands need a hand, and so do keys nobody knows. For a click that
-// nobody can name, the question shows a picture, and the voice is enough.
-function needsHand(step, kind) {
+// A video playing on this computer could say “Allow”. For money, deletion,
+// terminal commands and keys nobody knows, the voice has to say the question's
+// number too. A click that nobody can name comes with a picture instead.
+function needsNumber(step, kind) {
   return (
     ["pay", "delete", "run"].includes(kind) ||
     (kind === "unknown" && !step.action.includes("click"))
   );
 }
-module.exports = { cost, effects, named, needsHand, terminals };
+module.exports = { cost, effects, named, needsNumber, terminals };

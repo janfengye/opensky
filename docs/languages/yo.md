@@ -22,13 +22,13 @@
 
 ## Ìgbàsílẹ̀
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Ètò kọ̀ǹpútà | Ìgbàsílẹ̀ | Fífi sí ẹ̀rọ |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Ṣí DMG, fa Opensky sí **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Ṣí DMG, fa Opensky sí **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Ṣí `Setup.exe`. Fún ZIP, tú gbogbo àpò fáìlì náà, ṣí `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Fi [irinṣẹ́ ojú iṣẹ́](../linux.md) sí ẹ̀rọ, tú àpò fáìlì, ṣiṣẹ́ `./opensky`. Láti ṣiṣẹ́ AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 A fọwọ́ sí àpò Mac àti Windows. Apple fìdí ètò Mac àti àwòrán disiki rẹ̀ múlẹ̀. X11 ń lo `xdotool`. Fún Omarchy, tẹ̀lé ìtọ́sọ́nà Hyprland fún igi tó máa dúró lókè àti àwọn abuja. Hyprland nílò ìbojú kan tó ń ṣiṣẹ́.
 
@@ -42,11 +42,11 @@ Wá àwọn ìmúdójúìwọ̀n nínú tray tàbí ní **Settings → More → 
 
 1. Ṣí Opensky kí o sì tẹ̀lé ìṣètò. Ó máa dán gbohùngbohùn wò, ó máa ràn ọ́ lọ́wọ́ láti yan AI, ó sì máa béèrè àyè tí ó nílò.
 2. Kò sí àkáǹtì? Yan **Decide later** kí o sì parí ìṣètò. Lẹ́yìn náà tẹ `label Ẹ káàbọ̀` sínú ọ̀pá náà kí o sì tẹ <kbd>Enter</kbd>. Àmì kan máa hàn fún ìgbà díẹ̀. [`open downloads`](../commands.md) máa ń ṣí àpò Downloads rẹ.
-3. Opensky máa ń béèrè kí ó tó fi nǹkan ránṣẹ́, rà á, pa á rẹ́, gbé e, tàbí gba á sílẹ̀. Tẹ tàbí sọ **Allow**. Láti sanwó tàbí pa nǹkan rẹ́, o gbọ́dọ̀ tẹ asin tàbí àwọn bọ́tìnnì.
+3. Opensky máa ń béèrè kí ó tó fi nǹkan ránṣẹ́, rà á, pa á rẹ́, gbé e, tàbí gba á sílẹ̀. Tẹ tàbí sọ **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Ohùn wà nínú Mac àti Windows. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa, bí ó ṣe rí ní ìbẹ̀rẹ̀ lórí Linux. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**.
+Ohùn wà nínú Mac, Windows àti Linux. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**.
 
 ### Lo èdè rẹ
 
@@ -142,7 +142,7 @@ Nínú fídíò Opensky rí Instax Mini 13 aláwọ̀ pínkì ní JB Hi-Fi, ó �
 ## Àwòṣe inú kọ̀ǹpútà
 
 - **Keep it on this Mac** / **this PC** — Ìkọ̀kọ̀ ni, ọ̀fẹ́ sì ni lẹ́yìn gbígba 1.9 GB sílẹ̀ lẹ́ẹ̀kan.
-- **Connect your own server** — Lórí Linux, tàbí fún model tìrẹ, bẹ̀rẹ̀ server kí o sì tẹ àdírẹ́sì rẹ̀. Ohùn lórí Linux nílò Whisper.
+- **Connect your own server** — Lórí Linux, tàbí fún model tìrẹ, bẹ̀rẹ̀ server kí o sì tẹ àdírẹ́sì rẹ̀.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky jẹ́ ọ̀fẹ́. Àṣẹ àti àwòṣe inú kọ̀ǹpútà kò ná 
 
 ## Ṣíṣe àtúnṣe ìṣòro
 
-Ohùn wà nínú Mac àti Windows. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa, bí ó ṣe rí ní ìbẹ̀rẹ̀ lórí Linux. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Ohùn wà nínú Mac, Windows àti Linux. Níbẹ̀, ọ̀rọ̀ rẹ máa ń di ọ̀rọ̀ kíkọ lórí kọ̀ǹpútà rẹ bí o kò bá yí i padà. Nínú ìjíròrò tààrà, ohùn rẹ máa ń lọ sí AI náà. ChatGPT náà máa ń gbọ́ ọ tààrà bí **Turn speech into text on this computer** bá wà ní pípa. Wo **Settings → Voice** kí o tó sọ̀rọ̀. Bí gbohùngbohùn bá wà ní pípa, ṣí **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

@@ -22,15 +22,15 @@
 
 ## ダウンロード
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 更新はトレイまたは **Settings → More → Updates** から確認できます。Opensky は 1 日 1 回 GitHub から新しいバージョンを取得し、終了時にインストールします。`tar.gz` 版は手動で更新してください。
 
 | OS | ダウンロード | インストール |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
 
 Mac と Windows の配布物は署名済みです。Mac のアプリとディスクイメージは Apple の公証も済んでいます。X11 では `xdotool` が必要です。Omarchy / Hyprland では、ディスプレイを 1 台だけ有効にしてください。
 
@@ -52,11 +52,11 @@ JB Hi-Fi でピンクの Instax Mini 13 を探し、レビューを開いて、�
 
 1. Opensky を開き、セットアップに沿って進みます。マイクを試し、AI を選び、必要な許可を設定できます。
 2. アカウントがない場合は **Decide later** を選び、セットアップを最後まで進めます。次にバーに `label こんにちは` と入力して <kbd>Enter</kbd> を押すと、ラベルが少しのあいだ表示されます。[`open downloads`](../commands.md) でダウンロードフォルダーが開きます。
-3. 送信、購入、削除、移動、録画の前には Opensky が確認します。**Allow** を押すか、声で伝えます。支払いと削除にはクリックかキー操作が必要です。
+3. 送信、購入、削除、移動、録画の前には Opensky が確認します。**Allow** を押すか、声で伝えます。
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac と Windows では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。Linux では最初オフです。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。
+Mac、Windows、Linux では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。
 
 > [!IMPORTANT]
 > バーやトレイの **Stop** でセッションを終了できます。グローバルショートカットが有効なら <kbd>Esc</kbd> で作業を中断し、1 秒以内にもう一度押すとバーを隠せます。Hyprland では `opensky --stop` または <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> を設定します。**Gemini Live と MiniCPM Live は無音の間もマイクとメイン画面を共有します。** MiniCPM は端末内で処理します。**Start listening when Opensky opens** を有効にすると起動時から共有されます。機密情報のあるウィンドウは閉じ、操作を見守ってください。停止前に実行された操作は元に戻りません。
@@ -126,7 +126,7 @@ Mac と Windows では音声機能が含まれています。標準では、話�
 ## ローカルで動かす
 
 - **Keep it on this Mac** / **this PC** — 1.9 GB を一度ダウンロードすれば、無料で、データは外に出ません。
-- **Connect your own server** — Linux の場合や自分のモデルを使う場合は、サーバーを起動してアドレスを入力します。Linux で音声を使うには Whisper が必要です。
+- **Connect your own server** — Linux の場合や自分のモデルを使う場合は、サーバーを起動してアドレスを入力します。
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky は無料で、組み込み指示とローカルモデルに API 料金�
 
 ## うまく動かないとき
 
-Mac と Windows では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。Linux では最初オフです。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac、Windows、Linux では音声機能が含まれています。標準では、話した内容はお使いのパソコンで文字になります。ライブ会話では、声がその AI に送られます。**Turn speech into text on this computer** がオフのときは ChatGPT も声を直接聞きます。話す前に **Settings → Voice** を確認してください。マイクがオフの場合は **Settings → Access** を開きます。 [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

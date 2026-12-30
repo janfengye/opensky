@@ -23,10 +23,10 @@ function modelFor(platform, arch) {
   };
 }
 function programs(platform, arch = process.arch) {
-  if (platform !== "win32") return ["whisper-server"];
-  return arch === "arm64"
-    ? ["whisper-server.exe"]
-    : ["whisper-server.exe", "whisper-server-compat.exe"];
+  const end = platform === "win32" ? ".exe" : "";
+  return platform === "darwin" || arch === "arm64"
+    ? ["whisper-server" + end]
+    : ["whisper-server" + end, "whisper-server-compat" + end];
 }
 // What the x64 package calls the same program built for Windows on ARM.
 const forArm = (program) => program.replace(/\.exe$/, "-arm64.exe");
@@ -35,7 +35,8 @@ const files = (platform, arch) => [
   modelFor(platform, arch).file,
   "LICENSE",
 ];
-const illegalInstruction = 0xc000001d;
+// How Windows and Linux end a program that the processor can't run.
+const illegalInstruction = [0xc000001d, "SIGILL"];
 // The threads wait for each other many times a second. If another program has
 // one of their processors, they all wait, so one processor stays free. On a PC
 // with four, one busy program made “Scroll down” take 9 seconds, not 1.3.
@@ -104,8 +105,8 @@ class PackagedServer {
         failure = error;
         // It already had a full minute. Don't keep someone waiting for three.
         if (error.name === "TimeoutError") break;
-        // This PC can't run the faster build. Stay on the compatible one.
-        if (error.code === illegalInstruction && this.programs.length > 1)
+        // This computer can't run the faster build. Stay on the compatible one.
+        if (illegalInstruction.includes(error.code) && this.programs.length > 1)
           this.programs = this.programs.slice(1);
       }
     }
@@ -133,13 +134,14 @@ class PackagedServer {
         controller.abort();
       };
       child.once("error", end);
-      child.once("exit", (code) =>
+      child.once("exit", (status, ended) => {
+        const code = status ?? ended;
         end(
           Object.assign(Error(program + " exited with " + code + "."), {
             code,
           }),
-        ),
-      );
+        );
+      });
     });
     exited.catch(() => {});
     child.stdin?.on("error", () => {});

@@ -16,7 +16,7 @@ const { platform } = process;
 const ported = platform === "win32" && process.argv.includes("--arm64");
 const arch = ported ? "arm64" : process.arch;
 // These match electron-builder's ${os} and ${arch}.
-const os = { darwin: "mac", win32: "win" }[platform];
+const os = { darwin: "mac", win32: "win", linux: "linux" }[platform];
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 function run(program, args, cwd) {
   const { status, signal, error } = childProcess.spawnSync(program, args, {
@@ -25,7 +25,7 @@ function run(program, args, cwd) {
   });
   if (error?.code === "ENOENT")
     throw Error(
-      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
+      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools, Visual Studio Build Tools or g++).`,
     );
   if (error) throw error;
   if (signal) throw Error(`${program} stopped by ${signal}.`);
@@ -45,6 +45,8 @@ const mac = [
   "-DGGML_METAL=ON",
   "-DGGML_METAL_EMBED_LIBRARY=ON",
 ];
+// The C++ library of the build machine can be newer than anyone else's.
+const linux = ["-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc"];
 // A clean Windows install has no Visual C++ runtime, so link it in.
 function windowsOptions(cpu) {
   // With GGML_NATIVE off, ggml's ARM backend requires Clang. Do not enable
@@ -60,8 +62,10 @@ function windowsOptions(cpu) {
 }
 
 function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
-  if (system !== "win32") return { [target]: [] };
-  const file = beside ? forArm(target + ".exe") : target + ".exe";
+  if (system === "darwin" || (system === "linux" && cpu !== "x64"))
+    return { [target]: [] };
+  const end = system === "win32" ? ".exe" : "";
+  const file = beside ? forArm(target + end) : target + end;
   // Without these the private model needs about 60% longer. An older processor
   // that lacks them moves on to the x64 programs.
   if (cpu === "arm64")
@@ -69,7 +73,7 @@ function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
   const builds = { [file]: ["-DGGML_AVX2=ON"] };
   if (target === "whisper-server") {
     // Older x64 PCs can fall back after an unsupported instruction.
-    builds["whisper-server-compat.exe"] = [
+    builds["whisper-server-compat" + end] = [
       "-DGGML_AVX=OFF",
       "-DGGML_AVX2=OFF",
       "-DGGML_BMI2=OFF",
@@ -80,6 +84,20 @@ function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
   return builds;
 }
 
+// Every Linux desktop has the C library. Nothing else is certain.
+function checkLibraries(file, built) {
+  const { stdout, error } = childProcess.spawnSync("objdump", ["-p", built], {
+    encoding: "utf8",
+  });
+  if (error) throw error;
+  const needed = [...stdout.matchAll(/^\s*NEEDED\s+(\S+)/gm)].map((m) => m[1]);
+  const other = needed.find(
+    (name) => !/^(?:lib(?:c|m|pthread|dl|rt)|ld-linux[\w-]*)\.so\./.test(name),
+  );
+  if (!needed.length || other)
+    throw Error(file + " needs " + (other || "an unknown library") + ".");
+}
+
 // builds: what to call each program and the flags it needs.
 function compile({ name, source, target, flags, builds, output }) {
   const options = [
@@ -88,7 +106,7 @@ function compile({ name, source, target, flags, builds, output }) {
       ? windowsOptions(arch)
       : platform === "darwin"
         ? mac
-        : []),
+        : linux),
     "-DOPENSKY_TARGET=" + target,
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
@@ -151,7 +169,10 @@ function compile({ name, source, target, flags, builds, output }) {
           throw Error(
             file + " needs " + runtime[0] + ", missing on clean PCs.",
           );
-      } else run("strip", ["-x", built]);
+      } else {
+        run("strip", ["-x", built]);
+        if (platform === "linux") checkLibraries(file, built);
+      }
       fs.copyFileSync(built, join(output, file));
     }
     fs.copyFileSync(join(checkout, "LICENSE"), join(output, "LICENSE"));
@@ -163,7 +184,7 @@ function compile({ name, source, target, flags, builds, output }) {
 }
 function folder(name) {
   const cpu = ported ? "x64" : arch;
-  const output = join(project, "vendor", name, (os || platform) + "-" + cpu);
+  const output = join(project, "vendor", name, os + "-" + cpu);
   fs.mkdirSync(output, { recursive: true });
   return output;
 }
@@ -171,6 +192,7 @@ module.exports = {
   compile,
   folder,
   digest,
+  checkLibraries,
   os,
   platform,
   ported,

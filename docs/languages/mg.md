@@ -22,13 +22,13 @@
 
 ## Fampidinana
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Rafitra | Fampidinana | Fametrahana |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Sokafy ny DMG ary tariho mankany amin’ny **Applications** ny Opensky. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Alefaso `Setup.exe`. Raha ZIP no ampiasaina, vahao ny lahatahiry manontolo ary sokafy `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Apetraho ny [fitaovana ho an’ny birao](../linux.md), vahao ny tahiry ary alefaso `./opensky`. Raha hampandeha ny AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Sokafy ny DMG ary tariho mankany amin’ny **Applications** ny Opensky. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Alefaso `Setup.exe`. Raha ZIP no ampiasaina, vahao ny lahatahiry manontolo ary sokafy `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Apetraho ny [fitaovana ho an’ny birao](../linux.md), vahao ny tahiry ary alefaso `./opensky`. Raha hampandeha ny AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Voasonia ny fonosana Mac sy Windows. Nohamarinin’i Apple ny rindranasa Mac sy ny sarin’ny kapila. Ny X11 mampiasa `xdotool`. Ho an’ny Omarchy, araho ny torolalana Hyprland hampitsingevana ny bara sy hametrahana hitsin-dàlana. Mitaky efijery iray miasa ny Hyprland.
 
@@ -42,11 +42,11 @@ Tadiavo ao amin’ny tray na **Settings → More → Updates** ny fanavaozana. M
 
 1. Sokafy ny Opensky ary araho ny fandrindrana. Mizaha ny mikrô izy, manampy anao hisafidy AI ary mangataka ny alalana ilainy.
 2. Tsy manana kaonty? Safidio ny **Decide later** ary vitao ny fandrindrana. Avy eo soraty ao amin’ny bara ny `label Salama` dia tsindrio ny <kbd>Enter</kbd>. Hisy marika hiseho vetivety. Manokatra ny lahatahiry Downloads ny [`open downloads`](../commands.md).
-3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**. Mila manindry amin’ny totozy na amin’ny fanalahidy ianao raha handoa na hamafa.
+3. Manontany ny Opensky alohan’ny handefasana, hividianana, hamafana, hamindrana na handraisana zavatra. Tsindrio na lazao ny **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**.
 
 ### Ampiasao ny fiteninao
 
@@ -142,7 +142,7 @@ Tao amin’ny lahatsary, nahita Instax Mini 13 mavokely tao amin’ny JB Hi-Fi i
 ## Modely eo amin’ny solosaina
 
 - **Keep it on this Mac** / **this PC** — Tsiambaratelo sy maimaim-poana aorian’ny fisintonana 1.9 GB indray mandeha.
-- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny. Mila Whisper ny feo ao amin’ny Linux.
+- **Connect your own server** — Ao amin’ny Linux, na ho an’ny modely anao manokana, alefaso ny mpizara ary ampidiro ny adiresiny.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Maimaim-poana ny Opensky. Tsy misy sarany API ny baiko sy modely eo an-toerana. 
 
 ## Famahana olana
 
-Tafiditra ao amin’ny Mac sy Windows ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**, toy ny amin’ny voalohany ao amin’ny Linux. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Tafiditra ao amin’ny Mac, Windows sy Linux ny feo. Any, ny fitenenanao dia lasa soratra ao amin’ny solosainanao raha tsy ovainao. Amin’ny resaka mivantana, mandeha any amin’io AI io ny feonao. Mandre anao mivantana koa ny ChatGPT raha maty ny **Turn speech into text on this computer**. Jereo ny **Settings → Voice** alohan’ny hitenenanao. Raha maty ny mikrô, sokafy ny **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

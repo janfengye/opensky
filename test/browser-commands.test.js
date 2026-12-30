@@ -137,8 +137,8 @@ test("a scoped review names the site and group even for a risky button or menu c
         ...step,
         origin: "https://sample.invalid",
       });
-      const result = question(proposal, tr, { voice: true });
-      assert.equal(result.spoken, false);
+      const result = question(proposal, tr, { number: 47 });
+      assert.equal(result.spoken.strict, true);
       assert.ok(result.details.includes("https://sample.invalid"));
       assert.ok(result.details.includes("Flights"));
       assert.ok((result.title + result.details).includes(step.name));
@@ -168,7 +168,7 @@ test("review shows hidden characters in browser labels, groups and option names"
   assert.ok(result.details.includes("E[U+3164]F"));
 });
 
-test("browser questions identify the site, a replacement, and risky controls without voice consent", () => {
+test("browser questions identify the site, a replacement, and risky controls that need the number", () => {
   const origin = "https://shop.example:8443";
   const proposal = browserProposal({
     origin,
@@ -178,8 +178,8 @@ test("browser questions identify the site, a replacement, and risky controls wit
   });
   for (const locale of ["en", "ko", "zh-Hans", "zh-Hant"]) {
     const tr = (s, v) => translate(locale, s, v);
-    const words = question(proposal, tr, { voice: true });
-    assert.equal(words.spoken, false);
+    const words = question(proposal, tr, { number: 47 });
+    assert.equal(words.spoken.strict, true);
     assert.ok(words.title.includes("Search"));
     assert.ok(words.details.includes(origin));
     assert.match(words.details, /🍓↵\n\[U\+202E\]test/);
@@ -193,8 +193,8 @@ test("browser questions identify the site, a replacement, and risky controls wit
         x: 500,
         y: 500,
       });
-      const result = question(q, tr, { voice: true });
-      assert.equal(result.spoken, false);
+      const result = question(q, tr, { number: 47 });
+      assert.equal(result.spoken.strict, true);
       assert.ok(result.details.includes(origin));
       assert.ok((result.title + result.details).includes(name));
     }

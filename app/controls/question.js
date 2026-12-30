@@ -1,3 +1,5 @@
+const { randomInt } = require("node:crypto");
+
 // Words for an approval. They come from what this computer can see: the action,
 // the control's own name, the app in front and the exact text. The AI's own
 // account of its plan never appears here.
@@ -57,9 +59,9 @@ const verbs = {
   right_click: "Right-click “{name}”?",
 };
 function question(
-  { step, item, kind, app, words = "", hand, browser },
+  { step, item, kind, app, words = "", strict, browser },
   tr,
-  { voice = false, keys = "", platform = process.platform } = {},
+  { number, keys = "", platform = process.platform } = {},
 ) {
   const { action } = step;
   const click = action.includes("click");
@@ -159,14 +161,35 @@ function question(
   if (browser && (action === "type" || action === "select"))
     details += "\n“" + visible(step.text) + "”";
   no = tr(no);
-  const spoken = voice && !hand;
-  const how = hand
-    ? keys
-      ? tr("Click Allow or press {keys}. Voice can’t approve this.", { keys })
-      : tr("Click Allow to continue. Voice can’t approve this.")
-    : spoken
-      ? tr("Say “Allow” or “{no}”", { no })
-      : keys && tr("{keys} allows. Esc cancels.", { keys });
+  const say = (number) => tr("Allow {number}", { number });
+  // With a number, the question can be answered by voice.
+  const spoken = number && {
+    yes: tr("Allow"),
+    no,
+    number,
+    // What Whisper gets to know about the answer. It's never the number itself:
+    // after a hint like this, a noise can come back as one of its words.
+    hint: examples
+      .map((n) => say(n) + (/\p{Script=Han}/u.test(say(n)) ? "。" : ". "))
+      .join("")
+      .trim(),
+    strict: !!strict,
+  };
+  const how = spoken
+    ? tr("Say “{yes}” or “{no}”", { yes: say(number), no })
+    : keys && tr("{keys} allows. Esc cancels.", { keys });
   return { title, details, no, yes: tr("Allow"), how, spoken, click };
 }
-module.exports = { question, visible, keyNames };
+
+// A new number for each question. A video, a recording or an answer to an
+// earlier question can't know it. Some numbers sound alike, such as 14 and 40,
+// so there are none below 22 and no tens.
+const examples = [21, 35];
+let last;
+function newNumber() {
+  let number;
+  do number = randomInt(22, 100);
+  while (number % 10 === 0 || number === last || examples.includes(number));
+  return (last = number);
+}
+module.exports = { question, visible, keyNames, newNumber, examples };

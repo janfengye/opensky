@@ -585,9 +585,9 @@ test("Windows cannot proceed after cancellation during an async check", async ()
 });
 
 // The helper that says where keys go. It stays ready between questions.
-function keys(idle) {
+function keys(idle, startup) {
   const children = [];
-  const adapter = createKeys((file, args, options) => {
+  const start = (file, args, options) => {
     const child = new EventEmitter();
     Object.assign(child, { exitCode: null, file, args, options, asked: [] });
     child.stdin = new PassThrough();
@@ -602,8 +602,8 @@ function keys(idle) {
       child.stdout.write(JSON.stringify({ id, focus }) + "\r\n");
     children.push(child);
     return child;
-  }, idle);
-  return { adapter, children };
+  };
+  return { adapter: createKeys(start, idle, startup), children };
 }
 const turn = () => new Promise(setImmediate);
 const focus = {
@@ -958,7 +958,29 @@ test(
   },
 );
 
-test("Windows stops starting a helper that never answers", async () => {
+test("a Windows reader timeout leaves the startup failure count unchanged", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const startup = { failures: 2 };
+  const { adapter, children } = keys(undefined, startup);
+  t.after(() => adapter.dispose());
+  const first = adapter.warm();
+  t.mock.timers.tick(30_000);
+  assert.equal(await first, false);
+  assert.equal(children[0].killed, true);
+  assert.equal(startup.failures, 2);
+
+  const next = adapter.warm();
+  assert.equal(children.length, 2);
+  // The old process may only report its exit after the next one starts.
+  children[0].emit("error", Error("closed"));
+  children[0].emit("close", 1);
+  assert.equal(startup.failures, 2);
+  children[1].answer(null);
+  assert.equal(await next, true);
+  assert.equal(startup.failures, 0);
+});
+
+test("Windows stops starting a helper that repeatedly fails to launch", async () => {
   const { adapter, children } = keys();
   for (let i = 0; i < 20; i++) {
     assert.equal(await adapter.focus(), null);

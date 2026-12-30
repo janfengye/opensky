@@ -87,7 +87,7 @@ A sheet that asks one question.
 2. **Exactly what**, `label` in `text-2`. The real words, amount or place. Never a summary by the AI of its own plan.
 3. **A picture**, 104 high, when Opensky will click something whose name might mislead. It’s a crop of the real screen with the target ringed.
 4. **Two buttons**, equal width. The way out is on the left and says what it does: “Don’t send”. **Allow** is on the right.
-5. **What to say**, when voice is on: “Say ‘Allow’ or ‘Don’t send’”. Paying and deleting say “Click Allow to pay. Voice can’t approve this.”
+5. **What to say**, when voice is on: “Say ‘Allow 47’ or ‘Don’t send’”. The number is new for each question. While a long text isn’t read to its end, “Say ‘Scroll down’ to read on”.
 
 **Behavior.** Focus starts on the way out, so a stray Return can’t approve anything. The buttons ignore clicks for the first 400 ms. Escape and 24 seconds of silence mean no. If what’s on the screen changes while it’s open, the question closes and Opensky looks again.
 

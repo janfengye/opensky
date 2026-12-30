@@ -1783,6 +1783,44 @@ app
     await run('$("stop").click()');
     await check(idle);
     console.log("Automatic listening with synthetic audio and Stop passed");
+    // After a problem, listening goes on below the open message.
+    bar.webContents.send("ui", "end", {
+      kind: "notice",
+      notice: {
+        title: "Paused",
+        text: "The target changed. Ask again.",
+        left: { label: "Stop", act: "dismiss" },
+        right: { label: "Carry on", act: "dismiss" },
+      },
+    });
+    bar.webContents.send("ui", "again");
+    await check(
+      'voice && audioReady && mode === "listening" && !$("sheet").hidden && !$("wave").hidden',
+    );
+    await check('$("sheet").getBoundingClientRect().bottom <= innerHeight + 1');
+    bar.webContents.send("ui", "press", 1);
+    await check('voice && $("sheet").hidden');
+    await run('$("stop").click()');
+    await check(idle);
+    console.log("Listening below a message passed");
+    // Settings opened by voice keeps the wave and Stop on every page.
+    await run("beginVoice()");
+    await check('voice && audioReady && mode === "listening"');
+    bar.webContents.send("ui", "pages", "main");
+    await check('page === "main" && voice');
+    bar.webContents.send("ui", "say", { text: "Open More." });
+    await check(
+      'page === "more" && voice && !$("wave").hidden && $("command").offsetHeight > 0 && $("stop").getBoundingClientRect().right <= innerWidth && $("settings").getBoundingClientRect().bottom <= innerHeight + 1',
+    );
+    bar.webContents.send("ui", "say", { text: "What you can say" });
+    await check('page === "commands"');
+    bar.webContents.send("ui", "say", { text: "Book a table" });
+    await check('page === "commands" && input.placeholder === hint && hint');
+    bar.webContents.send("ui", "say", { text: "Close" });
+    await check('!page && voice && $("settings").hidden');
+    await run('$("stop").click()');
+    await check(idle);
+    console.log("Settings by voice passed");
     // Simulate a worklet rejecting after Stop and a successful restart.
     await run(`{
       const original = AudioWorklet.prototype.addModule;

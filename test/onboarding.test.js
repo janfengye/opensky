@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   listensOnOpen,
+  setUpBefore,
   saveConfig,
   readKey,
   modelSettings,
@@ -92,6 +93,18 @@ test("Opensky listens when it opens, unless sound would leave the computer", () 
   assert.equal(listensOnOpen(first, here), true);
   const off = saveConfig(first, { ...prefs, autoListen: false }, storage, {});
   assert.equal(listensOnOpen(off, here), false);
+});
+test("only a Linux setup from before speech was included stays as it was", () => {
+  assert.equal(setUpBefore({}, "linux"), false);
+  assert.equal(setUpBefore({ onboarded: true }, "linux"), true);
+  const now = { onboarded: true, speechIncluded: true };
+  assert.equal(setUpBefore(now, "linux"), false);
+  assert.equal(setUpBefore({ onboarded: true }, "darwin"), false);
+  assert.equal(setUpBefore({ onboarded: true }, "win32"), false);
+  // Changing the AI keeps the mark.
+  const prefs = { provider: "chatgpt", model: "mock", preferences: "" };
+  const next = saveConfig(now, prefs, storage, {});
+  assert.equal(setUpBefore(next, "linux"), false);
 });
 test("provider secrets, overrides and model selections stay independent", () => {
   const a = saveConfig({}, sample, storage, {});

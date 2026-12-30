@@ -7,6 +7,7 @@ const {
   languageCatalog,
   languageInstructions,
   languageCode,
+  settingsCommand,
   spokenStop,
   whisperLanguage,
 } = require("../app/languages");
@@ -347,4 +348,32 @@ test("translated READMEs keep installation, provider and support details current
       );
     }
   }
+});
+
+test("Opensky's own settings have a name, and the computer's keep theirs", () => {
+  for (const text of [
+    "Opensky settings",
+    "Open Sky settings.",
+    "Open Opensky’s settings",
+    "Hey Opensky, settings",
+    "Show Open Sky Settings!",
+    "Open-Spy settings",
+    "Open your settings.",
+    "Show me your settings",
+    "오픈스카이 설정 열어 줘",
+    "打开Opensky设置。",
+    "Opensky 設定",
+  ])
+    assert(settingsCommand(text), text);
+  for (const text of [
+    "Open settings",
+    "Open the sky settings page in Chrome",
+    "Open your settings in Chrome",
+    "Your settings",
+    "Opensky settings are confusing",
+    "What are the Opensky settings?",
+    "설정 열어 줘",
+    "",
+  ])
+    assert(!settingsCommand(text), text);
 });

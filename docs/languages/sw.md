@@ -22,13 +22,13 @@
 
 ## Pakua
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Mfumo | Pakua | Usakinishaji |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Fungua DMG na uburute Opensky hadi kwenye **Applications**. |
-| Windows · x64 · 0.9.20 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Endesha `Setup.exe`. Ukitumia ZIP, toa folda yote, kisha fungua `Opensky.exe`. |
-| Linux · x64 · 0.9.20 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | Sakinisha [zana za eneo-kazi](../linux.md), toa faili kutoka kwenye kumbukumbu, kisha endesha `./opensky`. Kuendesha AppImage (`chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`). |
+| macOS · Apple Silicon · 0.9.21 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Fungua DMG na uburute Opensky hadi kwenye **Applications**. |
+| Windows · x64 · 0.9.21 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Endesha `Setup.exe`. Ukitumia ZIP, toa folda yote, kisha fungua `Opensky.exe`. |
+| Linux · x64 · 0.9.21 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | Sakinisha [zana za eneo-kazi](../linux.md), toa faili kutoka kwenye kumbukumbu, kisha endesha `./opensky`. Kuendesha AppImage (`chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`). |
 
 Faili za Mac na Windows zimesainiwa. Apple imeidhinisha programu ya Mac na picha yake ya diski. X11 hutumia `xdotool`. Kwa Omarchy, fuata mwongozo wa Hyprland ili upau uelee na uweze kuweka njia za mkato. Ukitumia Hyprland, washa skrini moja tu.
 
@@ -42,11 +42,11 @@ Tafuta masasisho kwenye trei au katika **Settings → More → Updates**. Opensk
 
 1. Fungua Opensky na ufuate hatua za usanidi. Hujaribu maikrofoni, hukusaidia kuchagua AI, na huomba ruhusa inazohitaji.
 2. Huna akaunti? Chagua **Decide later** na ukamilishe usanidi. Kisha andika `label Habari` kwenye upau na ubonyeze <kbd>Enter</kbd>. Lebo itaonekana kwa muda mfupi. [`open downloads`](../commands.md) hufungua folda ya vipakuliwa.
-3. Opensky huuliza kabla ya kutuma, kununua, kufuta, kuhamisha au kurekodi kitu. Bonyeza au sema **Allow**. Kulipa au kufuta kunahitaji kubofya au kubonyeza vitufe.
+3. Opensky huuliza kabla ya kutuma, kununua, kufuta, kuhamisha au kurekodi kitu. Bonyeza au sema **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Sauti imejumuishwa kwenye Mac na Windows. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa, kama ilivyo mwanzoni kwenye Linux. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**.
+Sauti imejumuishwa kwenye Mac, Windows na Linux. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**.
 
 ### Tumia lugha yako
 
@@ -142,7 +142,7 @@ Katika onyesho, Opensky ilipata Instax Mini 13 ya waridi kwenye JB Hi-Fi, ikafun
 ## Endesha modeli ndani ya kompyuta
 
 - **Keep it on this Mac** / **this PC** — Ya faragha na bila malipo baada ya kupakua GB 1.9 mara moja.
-- **Connect your own server** — Kwenye Linux, au kwa modeli yako mwenyewe, anzisha seva na uweke anwani yake. Sauti kwenye Linux inahitaji Whisper.
+- **Connect your own server** — Kwenye Linux, au kwa modeli yako mwenyewe, anzisha seva na uweke anwani yake.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -196,7 +196,7 @@ Opensky ni bure. Amri na modeli za ndani hazina ada za API. ChatGPT hutumia mgao
 
 ## Utatuzi wa matatizo
 
-Sauti imejumuishwa kwenye Mac na Windows. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa, kama ilivyo mwanzoni kwenye Linux. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Sauti imejumuishwa kwenye Mac, Windows na Linux. Huko, kwa kawaida maneno yako hubadilishwa kuwa maandishi kwenye kompyuta yako. Katika mazungumzo ya moja kwa moja, sauti yako huenda kwa AI hiyo. ChatGPT pia hukusikia moja kwa moja ikiwa **Turn speech into text on this computer** imezimwa. Angalia **Settings → Voice** kabla ya kuzungumza. Ikiwa maikrofoni imezimwa, fungua **Settings → Access**. [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 <a id="build-from-source"></a>
 

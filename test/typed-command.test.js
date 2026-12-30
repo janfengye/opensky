@@ -8,6 +8,7 @@ const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 const { longPause } = require("../app/commands");
+const { Subscription } = require("../app/codex");
 
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const ipcMain = new EventEmitter();
@@ -63,6 +64,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
         ),
       dipToScreenRect: (_, rect) => rect,
       screenToDipPoint: (point) => point,
+      dipToScreenPoint: (point) => point,
     },
     systemPreferences: {
       isTrustedAccessibilityClient: () => true,
@@ -132,6 +134,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     mainFrame: {},
     send(_channel, name, data) {
       if (name === "open") webContents.opened = data;
+      if (name === "listen") options.listen?.();
       if (name === "release") options.release?.();
       if (name === "media" && options.media) {
         const frame = options.media(data);
@@ -159,6 +162,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     isDestroyed: () => false,
     isFocused: () => false,
     isVisible: () => true,
+    getBounds: () => ({ x: 380, y: 0, width: 240, height: 42 }),
     show() {},
     focus() {},
   };
@@ -236,7 +240,8 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.bar = fakeBar;
   submit.lesson = () => webContents.lesson;
   submit.retry = () => next({ sender: webContents }, "retry");
-  submit.listen = () => handles.get("voice")({ sender: webContents }, false);
+  submit.listen = (how = false) =>
+    handles.get("voice")({ sender: webContents }, how);
   submit.next = (act) =>
     new Promise((resolve) => {
       ends.once("end", resolve);
@@ -778,6 +783,100 @@ test("learning the find command keeps the original search out of review and stor
   assert.equal(typed.flat().join(""), "ferry tickets");
 });
 
+// Somebody without a free hand can't move the mouse to the page first.
+for (const [where, at, bare, places] of [
+  ["over nothing that scrolls", [5, 5], true, ["400,400", "5,5"]],
+  ["on the bar", [390, 10], false, ["400,400", "390,10"]],
+  ["over a window", [150, 150], false, []],
+])
+  for (const platform of ["darwin", "win32", "linux"])
+    test(`“scroll down” with the mouse ${where} (${platform})`, async (t) => {
+      const mouse = { x: at[0], y: at[1] };
+      const did = [];
+      const move = ({ x, y }) => {
+        Object.assign(mouse, { x, y });
+        did.push(x + "," + y);
+      };
+      const driver = {
+        active: () => "editor",
+        typing: () => false,
+        bare: () => bare,
+        move,
+        scroll: (dy) => did.push([dy, mouse.x, mouse.y].join(" ")),
+      };
+      const submit = loadCommand(t, null, driver, () => ({ ...mouse }), {
+        platform,
+        access: {
+          close() {},
+          focus: async () => ({
+            window: "editor",
+            frame: { x: 100, y: 100, width: 600, height: 600 },
+          }),
+        },
+      });
+      t.after(submit.stop);
+      await submit({}, "scroll down");
+      assert.equal(submit.last().kind, "done", submit.last().text);
+      const scrolled = ["600", ...(places.length ? [400, 400] : at)].join(" ");
+      assert(did.includes(scrolled), did.join(" | "));
+      // The mouse goes back where it was, unless it's the only one there is.
+      assert.deepEqual(
+        did.filter((entry) => entry !== scrolled),
+        platform === "linux" ? places.slice(0, 1) : places,
+      );
+    });
+
+test("“scroll down” goes to the window on top after another was minimized", async (t) => {
+  const frames = {
+    minimized: { x: -32000, y: -32000, width: 160, height: 28 },
+    page: { x: 100, y: 100, width: 600, height: 600 },
+  };
+  for (const [front, standing] of [
+    ["minimized", false],
+    ["taskbar", true],
+    ["page", true],
+  ]) {
+    const mouse = { x: 5, y: 5 };
+    const did = [];
+    const driver = {
+      active: () => front,
+      latest: () => "page",
+      standing: () => standing,
+      passing: (window) => window === "taskbar",
+      desktop: () => false,
+      frameOf: (window) => frames[window] ?? null,
+      typing: () => false,
+      bare: () => true,
+      move: (to) => Object.assign(mouse, to),
+      scroll: (dy) => did.push([dy, mouse.x, mouse.y]),
+    };
+    const submit = loadCommand(t, null, driver, () => ({ ...mouse }), {
+      platform: "win32",
+    });
+    t.after(submit.stop);
+    await submit({}, "scroll down");
+    assert.deepEqual(did, [[600, 400, 400]], front);
+    assert.deepEqual(mouse, { x: 5, y: 5 });
+  }
+});
+
+test("“scroll down” over nothing stays there if no window is known", async (t) => {
+  const did = [];
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    bare: () => true,
+    move: () => did.push("moved"),
+    scroll: (dy) => did.push(dy),
+  };
+  const submit = loadCommand(t, null, driver, () => ({ x: 5, y: 5 }), {
+    platform: "win32",
+  });
+  t.after(submit.stop);
+  await submit({}, "scroll down");
+  assert.deepEqual(did, [600]);
+});
+
 test("stop, inactivity, a failed action and late input erase the entire lesson", async (t) => {
   const gate = Promise.withResolvers();
   const entered = Promise.withResolvers();
@@ -913,6 +1012,60 @@ test("a different window or nested frame cannot submit a typed or browser comman
   assert.deepEqual(attempted, ["Describe the second screen"]);
 });
 
+test("retrying a paused scroll follow-up keeps its direction and stays local", async (t) => {
+  const asked = [];
+  const scrolls = [];
+  let pause = false;
+  class Client {
+    constructor(_, callbacks) {
+      this.done = callbacks.done;
+      this.interrupt = callbacks.cancel;
+    }
+    async ask(text) {
+      asked.push(text);
+      this.done("ok");
+    }
+    close() {}
+  }
+  const driver = {
+    active: () => "editor",
+    typing: () => false,
+    enterHeld: () => pause,
+    async waitForEnterRelease() {
+      throw Error("Paused · The target changed. Ask again.");
+    },
+    scroll: (dy) => scrolls.push(dy),
+  };
+  const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }));
+  t.after(submit.stop);
+  for (const [direction, sign, button] of [
+    ["up", -1, "carry"],
+    ["down", 1, "retry"],
+  ]) {
+    await submit({}, "scroll " + direction);
+    pause = true;
+    await submit({}, "a little more");
+    assert.equal(submit.last().notice?.right.act, "carry");
+    // Carrying on must still wait for the key to be released.
+    await submit.next(button);
+    assert.equal(submit.last().notice?.right.act, "carry");
+    assert.deepEqual(scrolls, [sign * 600]);
+    pause = false;
+    await submit.next(button);
+    assert.deepEqual(asked, []);
+    assert.deepEqual(scrolls, [sign * 600, sign * 200]);
+    scrolls.length = 0;
+  }
+  // The same words submitted afresh cannot reuse the interrupted scroll.
+  pause = true;
+  await submit({}, "a little more");
+  pause = false;
+  await submit({}, "a little more");
+  await submit.next("retry");
+  assert.deepEqual(asked, ["a little more", "a little more"]);
+  assert.deepEqual(scrolls, []);
+});
+
 test("retrying a numbered command stays local after its badges disappear", async (t) => {
   const asked = [],
     prompts = [],
@@ -1019,6 +1172,56 @@ test("retrying a numbered command stays local after its badges disappear", async
     "Describe this picture",
     "Carry on with this request. Part of it may already be done, so look at the screen first: Describe this picture",
   ]);
+});
+
+test("on Linux, “show numbers” says why it can't", async (t) => {
+  const { createAdapter } = require("../app/controls/linux");
+  const id = require.resolve("../app/controls/linux");
+  const original = require.cache[id];
+  t.after(() => (require.cache[id] = original));
+  for (const [env, expected] of [
+    [
+      { DISPLAY: ":1", DBUS_SESSION_BUS_ADDRESS: "x" },
+      /^Numbers need .*python3-xlib/,
+    ],
+    [{ WAYLAND_DISPLAY: "wayland-0" }, /^This desktop can’t show numbers yet/],
+  ]) {
+    const exec = (file, args, options, done) => ({
+      stdin: { on() {}, end: () => done(Error("No module named 'Xlib'")) },
+    });
+    const adapter = createAdapter({ platform: "linux", env, exec });
+    require.cache[id] = {
+      loaded: true,
+      exports: { ...original.exports, ...adapter },
+    };
+    const access = {
+      close() {},
+      run: async (method) => (method === "snapshot" ? null : true),
+    };
+    const submit = loadCommand(
+      t,
+      class {
+        constructor() {
+          assert.fail("no client");
+        }
+      },
+      {
+        x11: true,
+        active: () => "editor",
+        clicks: () => 0,
+        strokes: () => 0,
+        typing: () => false,
+        pressing: () => false,
+      },
+      () => ({ x: 0, y: 0 }),
+      { access, platform: "linux" },
+    );
+    await submit({}, "show numbers");
+    // It's longer than the bar, so it goes below.
+    assert.equal(submit.last().kind, "reply");
+    assert.match(submit.last().text, expected);
+    submit.stop();
+  }
 });
 
 test("computer commands stay local, and diagnostic IPC rejects an unrelated frame", async (t) => {
@@ -1347,6 +1550,130 @@ test("Carry on in a live conversation never repeats an older typed request", asy
   submit.next("carry");
   await tick();
   assert.deepEqual(asked, ["Buy the tickets"]);
+});
+
+async function localSpeech(t, recognize) {
+  let live;
+  const events = [];
+  class Transport {
+    async request(method, { input }) {
+      if (method === "turn/interrupt") return events.push("interrupt");
+      assert.equal(method, "turn/start");
+      events.push(input.at(-1).text);
+      return { turn: { id: "turn" } };
+    }
+    close() {}
+  }
+  class Client extends Subscription {
+    async start() {
+      this.threadId = "test";
+    }
+    constructor(key, callbacks) {
+      super(
+        key,
+        {
+          ...callbacks,
+          frame: async () => "sample",
+          bind: undefined,
+          zoom: undefined,
+          point: undefined,
+          request: async (url) =>
+            Response.json(
+              url.endsWith("/health")
+                ? { status: "ok" }
+                : { text: recognize() },
+            ),
+        },
+        Transport,
+      );
+      live = this;
+    }
+  }
+  const submit = loadCommand(
+    t,
+    Client,
+    { typing: () => false },
+    () => ({ x: 0, y: 0 }),
+    {
+      platform: "linux",
+      config: { localVoice: true },
+      listen: () => events.push("listen"),
+    },
+  );
+  t.after(submit.stop);
+  await submit.listen();
+  const clip = async () => {
+    for (let i = 0; i < 10; i++) live.audio(Buffer.alloc(640, 20));
+    for (let i = 0; i < 60; i++) live.audio(Buffer.alloc(640));
+    await tick();
+  };
+  await clip();
+  assert.deepEqual(events, ["Open a draft"]);
+  return { submit, live: () => live, events, clip };
+}
+
+for (const state of ["completed", "interrupted"]) {
+  test(`Try again after a failed transcript never repeats the ${state} request`, async (t) => {
+    let failed = false;
+    const { submit, live, events, clip } = await localSpeech(t, () => {
+      if (failed) throw TypeError("fetch failed");
+      return "Open a draft";
+    });
+    if (state === "completed")
+      await live().receive({
+        method: "turn/completed",
+        params: { threadId: "test", turn: { id: "turn", status: "completed" } },
+      });
+    failed = true;
+    await clip();
+    assert.equal(submit.last().notice.right.act, "retry");
+    await submit.retry();
+    assert.deepEqual(
+      events,
+      state === "completed"
+        ? ["Open a draft", "listen"]
+        : ["Open a draft", "interrupt", "listen"],
+    );
+  });
+}
+
+test("a paused request is still there when “Carry on” is what they say next", async (t) => {
+  const replies = ["Open a draft", "Carry on"];
+  const { submit, live, events, clip } = await localSpeech(t, () =>
+    replies.shift(),
+  );
+  live().fail("Paused · The target changed. Ask again.");
+  await submit.listen("again");
+  await clip();
+  assert.deepEqual(replies, []);
+  submit.next("carry");
+  await tick();
+  assert.equal(events.length, 2);
+  assert.match(events[1], /^Carry on with this request.*Open a draft$/);
+});
+
+test("a paused request stays if listening fails before anybody spoke", async (t) => {
+  const { submit, live, events } = await localSpeech(t, () => "Open a draft");
+  live().fail("Paused · The target changed. Ask again.");
+  await submit.listen("again");
+  live().fail("Voice stopped. Check your microphone and try again.");
+  submit.next("retry");
+  await tick();
+  assert.deepEqual(events, ["Open a draft", "Open a draft"]);
+});
+
+test("Try again keeps the recognized request after background noise", async (t) => {
+  const replies = ["Open a draft", ""];
+  const { submit, live, events, clip } = await localSpeech(t, () =>
+    replies.shift(),
+  );
+  await clip();
+  assert.deepEqual(replies, []);
+  assert.equal(live().current.id, "turn");
+  live().fail("ChatGPT request interrupted.");
+  assert.equal(submit.last().notice.right.act, "retry");
+  await submit.retry();
+  assert.deepEqual(events, ["Open a draft", "Open a draft"]);
 });
 
 for (const platform of ["darwin", "win32", "linux"]) {

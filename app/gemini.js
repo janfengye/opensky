@@ -603,12 +603,14 @@ class Gemini {
     }
     // Live providers can retry an action with a new call ID before the
     // updated screen arrives. Don't apply an identical input twice.
-    const comparison = batches.map(
+    // Parallel calls held for another picture can't make the first call new.
+    const eligible = single || this.bind ? batches.slice(0, 1) : batches;
+    const comparison = eligible.map(
       (steps) => turn.invoke?.forComparison?.(steps) ?? steps,
     );
     const repeat =
       !wrong &&
-      batches.flat().some((s) => s.action !== "wait") &&
+      eligible.flat().some((s) => s.action !== "wait") &&
       isDeepStrictEqual(turn.previous, comparison);
     if (repeat && turn.skipped) {
       this.turn = null;

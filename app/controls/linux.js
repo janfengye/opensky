@@ -314,6 +314,14 @@ def main(request):
 print(json.dumps(main(json.load(sys.stdin))))
 `;
 
+// Fails if something the helper needs isn't installed. It opens no window and
+// asks no app.
+const needs = `
+import dbus, Xlib.display
+bus = dbus.SessionBus()
+raise SystemExit('org.a11y.Bus' not in bus.list_activatable_names() + bus.list_names())
+`;
+
 const token = (value) =>
   typeof value === "string" && /^[0-9a-f]{32}$/.test(value);
 
@@ -337,31 +345,44 @@ function createAdapter({
     !env.HYPRLAND_INSTANCE_SIGNATURE &&
     (!env.XDG_SESSION_TYPE || env.XDG_SESSION_TYPE === "x11");
 
+  const python = (code, input, signal) =>
+    new Promise((resolve, reject) => {
+      const child = exec(
+        "/usr/bin/python3",
+        ["-I", "-B", "-c", code],
+        {
+          env: {
+            DISPLAY,
+            XAUTHORITY,
+            HOME,
+            DBUS_SESSION_BUS_ADDRESS,
+            XDG_RUNTIME_DIR,
+          },
+          timeout: 1000,
+          killSignal: "SIGKILL",
+          maxBuffer: 256 * 1024,
+          signal,
+        },
+        (error, out) => (error ? reject(error) : resolve(out)),
+      );
+      child.stdin.on("error", () => {});
+      child.stdin.end(input);
+    });
+  // Why no button here has a name: “desktop” if it can't work on this one,
+  // “packages” if something isn't installed. Too slow to answer is neither.
+  async function blocked(signal) {
+    if (!supported) return "desktop";
+    try {
+      await python(needs, "", signal);
+    } catch (error) {
+      if (!error.killed && !signal?.aborted) return "packages";
+    }
+  }
+
   async function run(request, signal) {
     if (!supported || signal?.aborted) return null;
     try {
-      const output = await new Promise((resolve, reject) => {
-        const child = exec(
-          "/usr/bin/python3",
-          ["-I", "-B", "-c", helper],
-          {
-            env: {
-              DISPLAY,
-              XAUTHORITY,
-              HOME,
-              DBUS_SESSION_BUS_ADDRESS,
-              XDG_RUNTIME_DIR,
-            },
-            timeout: 1000,
-            killSignal: "SIGKILL",
-            maxBuffer: 256 * 1024,
-            signal,
-          },
-          (error, out) => (error ? reject(error) : resolve(out)),
-        );
-        child.stdin.on("error", () => {});
-        child.stdin.end(JSON.stringify(request));
-      });
+      const output = await python(helper, JSON.stringify(request), signal);
       if (signal?.aborted) return null;
       const reply = JSON.parse(output);
       if (
@@ -412,6 +433,7 @@ function createAdapter({
   }
 
   return {
+    blocked,
     focus,
     snapshot: ({ signal, named } = {}) =>
       run({ op: "snapshot", named }, signal),

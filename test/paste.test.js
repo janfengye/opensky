@@ -148,6 +148,40 @@ test("Stop during a read, a write or the final check prevents further input", as
   }
 });
 
+test("Stop keeps both clipboards reserved until the paste restores them", async () => {
+  const originals = [{ "text/plain": "copied" }, { "text/plain": "selected" }];
+  const places = originals.map(place);
+  const controller = new AbortController();
+  const sending = Promise.withResolvers();
+  const done = Promise.withResolvers();
+  const first = paste("temporary", {
+    places,
+    ClipboardItem,
+    signal: controller.signal,
+    send() {
+      sending.resolve();
+      return done.promise;
+    },
+  });
+  await sending.promise;
+  controller.abort();
+
+  // If a second paste gets through, let the first finish while the second
+  // still holds the clipboards. Neither would restore the original contents.
+  const finish = () => {
+    done.resolve();
+    return first;
+  };
+  const error = await run([...places], finish).catch((err) => err);
+  await finish();
+  for (const [i, clipboard] of places.entries()) {
+    assert.deepEqual(await clipboard.contents(), originals[i]);
+    assert.deepEqual(clipboard.log, ["write", "write"]);
+  }
+  assert.match(error.message, /Another action is pending/);
+  await run(places);
+});
+
 test("write nothing unless every clipboard can be saved", async () => {
   const unreadable = {
     "read fails": Object.assign(place(), {

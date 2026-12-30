@@ -1,4 +1,9 @@
-const { spokenStop, whisperLanguage } = require("./languages");
+const {
+  afterName,
+  almostName,
+  spokenStop,
+  whisperLanguage,
+} = require("./languages");
 const { cleanTranscript, local } = require("./commands");
 const { numberCommand } = require("./controls/numbers");
 const { translate, language: interfaceLanguage } = require("./i18n");
@@ -15,9 +20,26 @@ function endpoint(name, env = process.env) {
   return "http://127.0.0.1:" + port;
 }
 // The speech server packaged with Opensky. Without it, people run their own.
-let packaged = null;
-function usePackagedWhisper(server) {
+let packaged = null,
+  // Whether somebody set up Opensky when their download had none.
+  earlier = null;
+function usePackagedWhisper(server, before) {
   packaged = server;
+  earlier = before;
+}
+// Somebody who added their own then can have a better model in it, so it goes
+// on for as long as it runs.
+async function ownWhisper(request, signal) {
+  if (!earlier?.()) return false;
+  const limit = AbortSignal.any([
+    AbortSignal.timeout(500),
+    ...(signal ? [signal] : []),
+  ]);
+  const health = await get("whisper", "/health", request, limit).catch(
+    () => null,
+  );
+  signal?.throwIfAborted();
+  return health?.status === "ok";
 }
 function canPreviewSpeech(intervalMs) {
   // The packaged server transcribes silence at startup. Use its time until
@@ -105,6 +127,7 @@ async function verifyOllama(model, request = fetch, signal) {
 }
 async function ready(name, request = fetch, signal) {
   if (name === "whisper" && packaged) {
+    if (await ownWhisper(request, signal)) return;
     // Never look for another speech server when this installation is damaged.
     if (packaged.incomplete)
       throw new WhisperUnavailable(
@@ -465,10 +488,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       "Whisper has no speech model for this language. Type a command or choose another connection.",
     );
   // Start the server before the time limit for this clip begins.
-  const server = packaged;
-  const url = server
-    ? await ready("whisper", request, signal)
-    : endpoint("whisper");
+  let server = packaged;
+  let url = server && (await ready("whisper", request, signal));
+  if (!url) {
+    server = null;
+    url = endpoint("whisper");
+  }
   const audio = Buffer.from(wav.split(",")[1], "base64");
   const limit = whisperTimeout * parts(audio);
   const frames = server && speechPositions(audio);
@@ -505,11 +530,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       ? punctuated
       : bare
         ? null
-        : server?.smallModel && spoken === "en"
-          ? frames < 40
-            ? shortEnglish
-            : smallEnglish
-          : hintFor(spoken, language);
+        : (clip?.hint ??
+          (server?.smallModel && spoken === "en"
+            ? frames < 40
+              ? shortEnglish
+              : smallEnglish
+            : hintFor(spoken, language)));
     // Words read after the plain list come with Small's probability that
     // nobody spoke.
     const figure = !!source && hint === smallEnglish;
@@ -571,13 +597,19 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     }).catch((error) => {
       if (error.message !== "fetch failed") throw timeout(error);
       if (requestSignal.aborted) throw timeout(requestSignal.reason);
-      if (server?.crowded) throw Error(memoryFull);
+      // While memory is full, it may only need a moment. The second time in a
+      // row it takes no connections any more, and a new one has to.
+      if (server?.crowded && server.lost !== url) {
+        server.lost = url;
+        throw Error(memoryFull);
+      }
       // Our own program can still be running when nobody answers there.
       throw failed(
         "Local Whisper disconnected. Restart whisper-server and try again.",
       );
     });
     if (requestSignal.aborted) throw timeout(requestSignal.reason);
+    if (server) server.lost = null;
     if (!res.ok)
       throw failed("Local speech recognition failed. Check whisper-server.");
     const data = await res.json().catch((error) => {
@@ -642,12 +674,13 @@ async function transcribe(wav, request, signal, language, tr, clip) {
   let heard = first;
   let spoken = guess;
   // Nobody waits for the words shown while somebody speaks, and an answer to
-  // “Allow?” has rules of its own. Everything else can be read once more, on
-  // a computer that is fast enough for it.
+  // “Allow?” has rules and a hint of its own. Everything else can be read once
+  // more, on a computer that is fast enough for it.
   const patient =
     short &&
     !clip?.preview &&
     !clip?.useFirstReading &&
+    !clip?.hint &&
     ((performance.now() - started) * fullWindow) / shortWindow < secondReading;
   // The same clip in English with the full window, once at most, and how
   // long that took. Without an answer in time, or with a failure, the words
@@ -763,10 +796,12 @@ async function transcribe(wav, request, signal, language, tr, clip) {
       text = again.text;
   }
   // A sound without a voice may still be a whisper, so it has to be heard twice.
+  // The number of a question is proof enough.
   const script = Object.hasOwn(misled, spoken) && misled[spoken];
   if (
     text &&
     script &&
+    !clip?.hint &&
     hintFor(spoken, language) &&
     ourSound(audio) &&
     !voiced(audio.subarray(44))
@@ -797,6 +832,48 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     clip.extraMs = (extra ?? 0) + checked;
   return text;
 }
+// Reads the first two seconds of what somebody says, only to find out if it's
+// “Hey Opensky”. Returns the words after it, or undefined for anything else.
+// The text goes nowhere. Without a list of names Whisper writes what it hears.
+// With “Hey Opensky” in mind it understands the phrase in a noisy room, but also
+// hears it in “Hey, open Skype”, so that only settles what was close already.
+async function heardName(wav, request, signal) {
+  if (!packaged) return;
+  const audio = Buffer.from(wav.split(",")[1], "base64");
+  if (onlyHiss(audio)) return;
+  const url = await ready("whisper", request, signal);
+  async function read(prompt) {
+    const form = new FormData();
+    form.append("file", new Blob([audio], { type: "audio/wav" }), "name.wav");
+    const fields = {
+      // Room for five seconds. One guess, whatever it says.
+      audio_ctx: 256,
+      temperature: "0",
+      temperature_inc: "0",
+      language: "en",
+      translate: "false",
+      no_timestamps: "true",
+      no_speech_thold: "2",
+      response_format: "json",
+      ...(prompt && { prompt }),
+    };
+    for (const [name, value] of Object.entries(fields))
+      form.append(name, value);
+    const res = await request(url + "/inference", {
+      method: "POST",
+      body: form,
+      redirect: "error",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+    });
+    // Whoever said it will say it again.
+    const text = res.ok && (await res.json())?.text;
+    return typeof text === "string" ? plain(text) : "";
+  }
+  const text = await read();
+  const words = afterName(text);
+  if (words !== undefined || !almostName(text)) return words;
+  return afterName(await read("Hey Opensky."));
+}
 module.exports = {
   WhisperUnavailable,
   usePackagedWhisper,
@@ -812,5 +889,6 @@ module.exports = {
   studioModel,
   verifyOllama,
   transcribe,
+  heardName,
   timeoutError,
 };

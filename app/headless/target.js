@@ -106,6 +106,12 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
     // Before every input of the approved batch. A thrown error with
     // `retarget` names the first step that needs a new approval.
     async verify(step, method) {
+      // After the pointer read, only ask who has the keyboard again.
+      // The step has already passed its full check, so never retarget it.
+      if (method === "focus") {
+        if (!window || (await focus()) !== window) throw changed();
+        return;
+      }
       await display();
       const checkPatch = review && (method === "click" || method === "scroll");
       const ok = keyboard(step.action)

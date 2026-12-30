@@ -22,13 +22,13 @@
 
 ## Download e instalação
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Compilação a partir do código-fonte](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Compilação a partir do código-fonte](#build-from-source)
 
 | Plataforma | Descarregar | Instalação |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | No Mac, arraste o Opensky do DMG para **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | No Windows, execute `Setup.exe`. Para o ZIP portátil, extrair toda a pasta e iniciar `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — No Linux, instale as ferramentas, extraia o arquivo e execute `./opensky`. [Guia de Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | No Mac, arraste o Opensky do DMG para **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | No Windows, execute `Setup.exe`. Para o ZIP portátil, extrair toda a pasta e iniciar `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — No Linux, instale as ferramentas, extraia o arquivo e execute `./opensky`. [Guia de Linux](../linux.md) |
 
 Procure atualizações na bandeja ou em **Settings → More → Updates**. O Opensky baixa novas versões do GitHub uma vez por dia e as instala quando você o fecha. O `tar.gz` você atualiza por conta própria.
 
@@ -52,11 +52,11 @@ Na demonstração, o Opensky encontra uma Instax Mini 13 rosa na JB Hi-Fi, abre 
 
 1. Abra o Opensky e siga a configuração. Ela testa o microfone, ajuda você a escolher uma IA e pede o acesso necessário.
 2. Não tem conta? Escolha **Decide later** e conclua a configuração. Depois digite `label Olá` na barra e pressione <kbd>Enter</kbd>. Um rótulo aparece por um instante. [`open downloads`](../commands.md) abre sua pasta de downloads.
-3. O Opensky pergunta antes de enviar, comprar, apagar, mover ou gravar algo. Pressione ou diga **Allow**. Para pagar ou apagar, é preciso clicar ou usar as teclas.
+3. O Opensky pergunta antes de enviar, comprar, apagar, mover ou gravar algo. Pressione ou diga **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-A voz já vem no Mac e no Windows. Neles, por padrão, sua fala vira texto no seu computador. Em uma conversa ao vivo, sua voz vai para aquela IA. O ChatGPT também ouve você diretamente se **Turn speech into text on this computer** estiver desativado, como no início no Linux. Confira **Settings → Voice** antes de falar. Se o microfone estiver desativado, abra **Settings → Access**.
+A voz já vem no Mac, no Windows e no Linux. Neles, por padrão, sua fala vira texto no seu computador. Em uma conversa ao vivo, sua voz vai para aquela IA. O ChatGPT também ouve você diretamente se **Turn speech into text on this computer** estiver desativado. Confira **Settings → Voice** antes de falar. Se o microfone estiver desativado, abra **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Encerre a sessão pela barra ou pelo menu da bandeja do sistema. Gemini Live e MiniCPM Live compartilham o áudio do microfone e a tela principal mesmo durante o silêncio. O MiniCPM processa esse fluxo no computador. **Start listening when Opensky opens** — Com essa opção ativa, o compartilhamento começa assim que você abre o Opensky. Feche janelas privadas e acompanhe as ações. [Privacidade e fluxos de dados](../../SECURITY.md)
@@ -141,7 +141,7 @@ Os pedidos mais longos dependem do modelo. Para a fala offline use Whisper multi
 ## Modelos locais
 
 - **Keep it on this Mac** / **this PC** — Privado e grátis depois de um único download de 1.9 GB.
-- **Connect your own server** — No Linux, ou para usar seu próprio modelo, inicie um servidor e digite o endereço. A voz no Linux precisa do Whisper.
+- **Connect your own server** — No Linux, ou para usar seu próprio modelo, inicie um servidor e digite o endereço.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

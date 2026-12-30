@@ -126,10 +126,13 @@ class Unseen {
 }
 
 // Use the driver's coordinate space. Grid 1000 is the last pixel of this
-// display, even when a different display starts immediately beside it.
+// display, even when a different display starts immediately beside it. A place
+// belongs to the pixel that it's in. Rounded up, the last half pixel of
+// Maximize would be on Close. The tiny amount makes up for how numbers are
+// stored, so a pixel's own place always leads back to it.
 function gridPoint(bounds, { x, y }) {
   const offset = (value, extent) =>
-    Math.min(extent - 1, Math.round((value * extent) / 1000));
+    Math.min(extent - 1, Math.floor((value * extent) / 1000 + 1e-6));
   return {
     x: bounds.x + offset(x, bounds.width),
     y: bounds.y + offset(y, bounds.height),

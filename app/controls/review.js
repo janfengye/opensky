@@ -6,7 +6,7 @@ const {
   screen,
   nativeImage,
 } = require("electron");
-const { question } = require("./question");
+const { question, newNumber } = require("./question");
 const { clickPatch } = require("./map");
 const { everywhere, onTop } = require("../visibility");
 
@@ -334,7 +334,8 @@ function approve(
   if (signal.aborted || pending) return Promise.resolve(false);
   const mac = process.platform === "darwin";
   const keys = globalKeys ? (mac ? "⌘ ⇧ Return" : "Ctrl + Shift + Enter") : "";
-  const words = question(proposal, tr, { voice: !!listen, keys });
+  const number = listen && newNumber();
+  const words = question(proposal, tr, { number, keys });
   const { picture, marker } = pictureOf(step, frame, proposal.item);
   return new Promise((resolve) => {
     const { workArea } = display || screen.getPrimaryDisplay();
@@ -412,22 +413,34 @@ function approve(
           const now = performance.now();
           const repeats = now - turned < 1000;
           if (!read || repeats) turned = now;
-          if (!read) panel.webContents.send("page");
+          if (!read) turn();
           else if (!repeats) finish(true, "allow");
         });
-      // Start after the question is on screen. Only a whole “Allow” counts,
-      // and paying, deleting and running commands can’t be allowed this way.
+      // Start after the question is on screen, so only what's said from now on
+      // can answer it.
       if (listen)
         voice = listen({
-          words: { yes: words.yes, no: words.no },
-          answer: (yes) => {
+          words: words.spoken,
+          answer: (said) => {
             if (pending !== panel) return;
-            if (!yes) finish(false, "no");
-            else if (words.spoken && read) finish(true, "allow");
+            if (!said) finish(false, "no");
+            else if (said === "up") turn(-1);
+            else if (said === "down" || !read) turn();
+            else finish(true, "allow");
           },
           level: (value) =>
             panel.isDestroyed() || panel.webContents.send("level", value),
         });
+    };
+    let timer;
+    const waitAgain = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(false, "timeout"), wait);
+    };
+    // Reading a long text takes time, so each page gets as much as the first.
+    const turn = (pages = 1) => {
+      panel.webContents.send("page", pages);
+      waitAgain();
     };
     const finish = (answer = false, why = "gone") => {
       if (pending !== panel) return;
@@ -448,7 +461,7 @@ function approve(
     const cancel = () => finish(false);
     pending = panel;
     counter++;
-    const timer = setTimeout(() => finish(false, "timeout"), wait);
+    waitAgain();
     signal.addEventListener("abort", cancel, { once: true });
     ipcMain.on("opensky:review", respond);
     ipcMain.on("opensky:painted", painted);
@@ -473,9 +486,11 @@ function approve(
           platform: process.platform,
           waiting: tr("Waiting for you"),
           stop: tr("Stop"),
-          scroll: keys
-            ? tr("Scroll to the end first, or press {keys}", { keys })
-            : tr("Scroll to the end first"),
+          scroll: number
+            ? tr("Say “Scroll down” to read on")
+            : keys
+              ? tr("Scroll to the end first, or press {keys}", { keys })
+              : tr("Scroll to the end first"),
         });
       })
       .catch(cancel);

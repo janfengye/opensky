@@ -174,8 +174,8 @@ test("numbering keeps duplicate names distinct, hides private data and consumes 
   assert(events[0][0].x < events[0][1].x);
   // The badge sits beside the control, so its name can be read. Clicking
   // still targets the real center.
-  assert.deepEqual(events[0][0], { x: save.x - 19, y: save.y + 15 });
-  assert.deepEqual(Object.keys(events[0][0]).sort(), ["x", "y"]);
+  // Its name stays behind.
+  assert.deepEqual(events[0][0], { x: save.x - 19, y: save.y + 15, number: 1 });
   guard.reset(numbers.active);
   guard.reset(numbers.active);
   assert(!events.includes("close"));
@@ -189,6 +189,90 @@ test("numbering keeps duplicate names distinct, hides private data and consumes 
   assert(!numbers.active);
   await numbers.run(2);
   assert.equal(events.filter((e) => e[0] === "press").length, 1);
+});
+
+// Which number each button gets, by its name and place.
+async function looks(t, ...lists) {
+  const { numbers, guard } = setup(t);
+  const seen = [];
+  for (const controls of lists) {
+    // A Mac names the window and its buttons anew after every request.
+    guard.access.run = async () => ({
+      window: "window" + seen.length,
+      controls: controls.map((c, i) => ({ ...c, id: seen.length + "-" + i })),
+    });
+    await numbers.run("show");
+    seen.push(
+      Object.fromEntries(
+        [...numbers.targets].map(([number, { target }]) => {
+          const { name, y } = target.control;
+          return [name + " " + y, number];
+        }),
+      ),
+    );
+  }
+  return seen;
+}
+const at = (name, y) => ({ ...save, name, y });
+
+test("a button keeps its number when somebody asks again", async (t) => {
+  const page = [at("Back", 50), at("Reply", 150), at("Archive", 250)];
+  const [first, again, more, scrolled, fewer] = await looks(
+    t,
+    page,
+    page,
+    // A new button above the others takes the next free number.
+    [at("Undo", 10), ...page],
+    [at("Back", 50), at("Reply", 100), at("Archive", 200)],
+    [at("Archive", 200), at("Print", 300)],
+  );
+  assert.deepEqual(first, { "Back 50": 1, "Reply 150": 2, "Archive 250": 3 });
+  assert.deepEqual(again, first);
+  assert.deepEqual(more, { "Undo 10": 4, ...first });
+  assert.deepEqual(scrolled, {
+    "Back 50": 1,
+    "Reply 100": 2,
+    "Archive 200": 3,
+  });
+  assert.deepEqual(fewer, { "Archive 200": 3, "Print 300": 1 });
+});
+
+test("buttons with the same name keep their numbers by their place", async (t) => {
+  const row = [at("Open", 100), at("Open", 200), at("Open", 300)];
+  const [, gone, back] = await looks(t, row, [row[0], row[2]], row);
+  assert.deepEqual(gone, { "Open 100": 1, "Open 300": 3 });
+  assert.deepEqual(back, { "Open 100": 1, "Open 200": 2, "Open 300": 3 });
+});
+
+test("another page is numbered from the top, even with a button in common", async (t) => {
+  const [, next] = await looks(
+    t,
+    [at("Search", 50), at("News", 150), at("Back", 250)],
+    [at("Home", 50), at("Prices", 150), at("Back", 250)],
+  );
+  assert.deepEqual(next, { "Home 50": 1, "Prices 150": 2, "Back 250": 3 });
+});
+
+test("a kept number selects the button that carries it", async (t) => {
+  const { numbers, guard, events } = setup(t);
+  await numbers.run("show");
+  const read = guard.access.run;
+  const added = { ...save, id: "new", name: "Undo", y: 5 };
+  guard.access.run = (method, target) =>
+    method === "snapshot"
+      ? { window: "local", controls: [added, other, save] }
+      : read(method, target);
+  await numbers.run("show");
+  events.length = 0;
+  await numbers.run(2);
+  assert.deepEqual(events.slice(1), [
+    ["matches", "b"],
+    ["review", "b", 2],
+    ["press", "b"],
+  ]);
+  await numbers.run("show");
+  await numbers.run(3);
+  assert.deepEqual(events.at(-1), ["press", "new"]);
 });
 
 test("skip ambiguous hits, private labels and colliding badges; keep edge badges on screen", async (t) => {
@@ -328,7 +412,7 @@ test("only the newest number list can be shown and expire", async (t) => {
   t.mock.timers.tick(10000);
   slow.resolve({ window: "old", controls: [save] });
   assert.equal(await pending, undefined);
-  assert.equal(numbers.targets.length, 2);
+  assert.equal(numbers.targets.size, 2);
   assert.equal(events.filter(Array.isArray).length, 1);
   t.mock.timers.tick(10000);
   assert.equal(numbers.active, false);
@@ -463,7 +547,7 @@ test("a restricted window only numbers native buttons, keeping ambiguous control
   };
   await numbers.run("show");
   assert.deepEqual(
-    numbers.targets.map((item) => item.target.control.id),
+    [...numbers.targets.values()].map((item) => item.target.control.id),
     ["b"],
   );
   const covered = setup(t, [link, { ...save, id: "c" }]);

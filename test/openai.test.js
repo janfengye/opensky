@@ -531,6 +531,32 @@ test("OpenAI is asked again only if streaming was the reason", async () => {
   assert.deepEqual([requests, log.errors, log.done], [1, [], []]);
 });
 
+test("a complete action decoded after the deadline cannot run", async (t) => {
+  const deadline = new AbortController();
+  t.mock.method(AbortSignal, "timeout", () => deadline.signal);
+  let requests = 0;
+  const { bot, log } = client(async () => {
+    if (requests++) return stream(completed(message("Finished")));
+    const reply = completed(
+      call([{ action: "scroll", effect: "none", dy: 600 }]),
+    );
+    const response = Response.json(reply.response);
+    const decode = response.json.bind(response);
+    // The body is already buffered. Reading it can still succeed after timeout.
+    response.json = async () => {
+      const result = await decode();
+      deadline.abort(new DOMException("deadline", "TimeoutError"));
+      return result;
+    };
+    return response;
+  });
+  await bot.ask("Go down");
+  assert.deepEqual(log.acts, []);
+  assert.deepEqual([requests, log.done], [1, []]);
+  assert.equal(log.errors.length, 1);
+  assert.match(log.errors[0], /timed out/);
+});
+
 test("an answer in one piece that never ends is a timeout", async (t) => {
   const deadline = new AbortController();
   t.mock.method(AbortSignal, "timeout", () => deadline.signal);

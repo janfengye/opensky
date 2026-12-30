@@ -22,15 +22,15 @@
 
 ## பதிவிறக்கம்
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 ட்ரேயில் அல்லது **Settings → More → Updates** இல் புதுப்பிப்புகளைத் தேடுங்கள். Opensky தினமும் ஒருமுறை GitHub-இலிருந்து புதிய பதிப்புகளைப் பெற்று, நீங்கள் அதை மூடும்போது நிறுவும். `tar.gz`-ஐ நீங்களே புதுப்பிக்க வேண்டும்.
 
 | OS | பதிவிறக்கம் | நிறுவுதல் |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG கோப்பைத் திறந்து Opensky ஐ **Applications** கோப்புறைக்கு இழுக்கவும். |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | நிறுவியை இயக்கவும். ZIP என்றால் முழுக் கோப்புறையையும் பிரித்த பின் `Opensky.exe` இயக்கவும். |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage இயக்க `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** · [டெஸ்க்டாப் கருவிகளை](../linux.md) நிறுவி, கோப்புகளைப் பிரித்து `./opensky` இயக்கவும். |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG கோப்பைத் திறந்து Opensky ஐ **Applications** கோப்புறைக்கு இழுக்கவும். |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | நிறுவியை இயக்கவும். ZIP என்றால் முழுக் கோப்புறையையும் பிரித்த பின் `Opensky.exe` இயக்கவும். |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage இயக்க `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [டெஸ்க்டாப் கருவிகளை](../linux.md) நிறுவி, கோப்புகளைப் பிரித்து `./opensky` இயக்கவும். |
 
 Mac மற்றும் Windows கோப்புகள் மின்னணுக் கையொப்பம் பெற்றவை. Mac செயலியையும் வட்டு படிமத்தையும் Apple சான்றளித்துள்ளது. Omarchy / Hyprland பயன்படுத்தும்போது ஒரே ஒரு திரையை மட்டும் இயக்கவும். X11 இல் `xdotool` பயன்படுகிறது.
 
@@ -52,11 +52,11 @@ JB Hi-Fi தளத்தில் இளஞ்சிவப்பு Instax Mini 
 
 1. Opensky-ஐத் திறந்து அமைப்பைப் பின்பற்றுங்கள். அது மைக்ரோஃபோனைச் சோதிக்கும், AI தேர்வு செய்ய உதவும், தேவையான அனுமதியைக் கேட்கும்.
 2. கணக்கு இல்லையா? **Decide later** தேர்ந்தெடுத்து அமைப்பை முடிக்கவும். பிறகு பட்டியில் `label வணக்கம்` எனத் தட்டச்சு செய்து <kbd>Enter</kbd> அழுத்தவும். ஒரு லேபிள் சிறிது நேரம் தோன்றும். [`open downloads`](../commands.md) உங்கள் பதிவிறக்கக் கோப்புறையைத் திறக்கும்.
-3. எதையாவது அனுப்ப, வாங்க, நீக்க, நகர்த்த அல்லது பதிவு செய்யும் முன் Opensky கேட்கும். **Allow** அழுத்துங்கள் அல்லது சொல்லுங்கள். பணம் செலுத்த அல்லது நீக்க, கிளிக் செய்ய வேண்டும் அல்லது விசைகளை அழுத்த வேண்டும்.
+3. எதையாவது அனுப்ப, வாங்க, நீக்க, நகர்த்த அல்லது பதிவு செய்யும் முன் Opensky கேட்கும். **Allow** அழுத்துங்கள் அல்லது சொல்லுங்கள்.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac மற்றும் Windows இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். Linux இல் தொடக்கத்தில் அது அணைந்திருக்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும்.
+Mac, Windows மற்றும் Linux இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும்.
 
 > [!IMPORTANT]
 > பட்டை அல்லது கணினித் தட்டில் **Stop** அமர்வை முடிக்கும். கணினி முழுவதும் குறுக்குவிசை இயங்கினால் <kbd>Esc</kbd> வேலை நிறுத்தும், ஒரு வினாடிக்குள் மீண்டும் அழுத்தினால் பட்டை மறையும். Hyprland இல் <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> உடன் `opensky --stop` இணைக்கலாம். **பேசாத நேரத்திலும் Gemini Live மற்றும் MiniCPM Live மைக்ரோஃபோனையும் முதன்மைத் திரையையும் பகிரும்.** MiniCPM இதே கணினியில் செயலாக்கும். **Start listening when Opensky opens** இருந்தால் செயலியைத் திறந்ததுமே பகிர்வு தொடங்கும். தனிப்பட்ட சாளரங்களை மூடி ஒவ்வொரு செயலையும் கவனிக்கவும். ஏற்கெனவே நடந்த செயலை **Stop** திரும்பப் பெறாது.
@@ -126,7 +126,7 @@ Mac மற்றும் Windows இல் குரல் வசதி சே�
 ## உங்கள் கணினியிலேயே இயக்குதல்
 
 - **Keep it on this Mac** / **this PC** — ஒருமுறை 1.9 GB பதிவிறக்கிய பிறகு தனிப்பட்டது, இலவசம்.
-- **Connect your own server** — Linux இல் அல்லது உங்கள் சொந்த மாடலுக்கு, ஒரு சர்வரைத் தொடங்கி அதன் முகவரியை உள்ளிடுங்கள். Linux இல் குரலுக்கு Whisper தேவை.
+- **Connect your own server** — Linux இல் அல்லது உங்கள் சொந்த மாடலுக்கு, ஒரு சர்வரைத் தொடங்கி அதன் முகவரியை உள்ளிடுங்கள்.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky இலவசம். உள்ளமைக்கப்பட்ட கட
 
 ## சிக்கல் தீர்வு
 
-Mac மற்றும் Windows இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். Linux இல் தொடக்கத்தில் அது அணைந்திருக்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும். [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows மற்றும் Linux இல் குரல் வசதி சேர்ந்தே வருகிறது. அங்கு உங்கள் பேச்சு இயல்பாக உங்கள் கணினியிலேயே உரையாக மாறும். நேரடி உரையாடலில் உங்கள் குரல் அந்த AI-க்குச் செல்லும். **Turn speech into text on this computer** அணைந்திருந்தால் ChatGPT-யும் உங்களை நேரடியாகக் கேட்கும். பேசுவதற்கு முன் **Settings → Voice** பாருங்கள். மைக்ரோஃபோன் அணைந்திருந்தால் **Settings → Access** திறக்கவும். [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

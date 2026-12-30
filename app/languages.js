@@ -81,6 +81,25 @@ function withoutCommandPrefix(input) {
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
+// What followed “Hey Opensky”, or undefined if it didn't start with that. In a
+// noisy room, or with an accent, it reads as “They open sky” or “He opens sky”.
+const nameHeard =
+  /^\W*(?:t?hey|hay|hi|he|here|k|key|ok(?:ay)?|pay|say|stay|take)\W+open(?:s|ed)?[ -]?sk(?:y|ies)(?![\p{L}\p{N}])/iu;
+function afterName(text) {
+  const name = text.match(nameHeard)?.[0];
+  if (name) return text.slice(name.length).replace(/^[\s\p{P}]+/u, "");
+}
+// Close enough for a second look: “Hey, open style”, “Hail the sky” or, from
+// somebody who says it their own way, “Hey, Openski”. A label for a sound, such
+// as “(water splashing)”, isn't.
+const almostName = (text) =>
+  /^[^\p{L}([]*(?:\p{L}{1,5}\W+)?opens?\W*[sckg5]/iu.test(text) ||
+  /^[^\p{L}([]*\p{L}[^([]{0,15}?(?:(?:\b|open)(?:s[ckpt]|5)|n\W?s[ak])/iu.test(
+    text,
+  );
+// It only says who is meant.
+const onlyName = (text) =>
+  /^\W*(?:hey|hi|ok(?:ay)?)\W+open[ -]?sky\W*$/i.test(text);
 function spoken(input) {
   const text = withoutTrailingPunctuation(input.trim().toLowerCase())
     .trim()
@@ -113,6 +132,17 @@ const stops = new Set(
 // Somebody in a hurry says it more than once.
 const once = (text) => text.replace(/^(\p{L}.*?)(?:[\s\p{P}]*\1)+$/u, "$1");
 const spokenStop = (text) => stops.has(once(stopText(spoken(text))));
+// “Stop” ends the work first. “Stop listening” always ends listening too.
+const stopsListening = (text) =>
+  spokenStop(text) && /listening|듣기|聆[听聽]/iu.test(text);
+// Opens Opensky's own settings, not the computer's. Whisper has no single way to
+// write the name, and “your settings” is what it always hears.
+const settingsCommand = (text) =>
+  /^(?:hey )?(?:open |show )?open[ -]?s[kp]e?ys? settings?$|^(?:open|show(?: me)?|change) your settings$|^(?:open ?sky|오픈 ?스카이) ?설정(?: ?열어(?: ?줘)?)?$|^(?:打开|打開|開啟)? ?open ?sky ?的? ?(?:设置|設定)$/u.test(
+    withoutTrailingPunctuation(
+      text.normalize("NFKC").toLowerCase().replace(/[’',]/g, ""),
+    ).trim(),
+  );
 // Never fuzzy-match a transcript or treat a fragment of a request as an action.
 // Keep the phrasebook limited to scroll and opening two known applications.
 const shortcuts = new Map();
@@ -185,4 +215,9 @@ module.exports = {
   withoutTrailingPunctuation,
   spokenStop,
   quickCommand,
+  stopsListening,
+  settingsCommand,
+  afterName,
+  almostName,
+  onlyName,
 };

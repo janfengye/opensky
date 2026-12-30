@@ -22,13 +22,13 @@
 
 ## Λήψη και εγκατάσταση
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Μεταγλώττιση από τον πηγαίο κώδικα](#build-from-source)
 
 | Πλατφόρμα | Κατεβάστε | Εγκατάσταση |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Σε Mac, σύρετε το Opensky από το DMG στο **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Στα Windows εκτελέστε το `Setup.exe`. Για το φορητό ZIP, αφαιρέστε ολόκληρο το φάκελο και ξεκινήστε `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — Στο Linux εγκαταστήστε τα εργαλεία, αποσυμπιέστε το αρχείο και εκτελέστε το `./opensky`. [Οδηγός Linux](../linux.md) |
 
 Βρείτε ενημερώσεις από την περιοχή ειδοποιήσεων ή στο **Settings → More → Updates**. Το Opensky κατεβάζει νέες εκδόσεις από το GitHub μία φορά την ημέρα και τις εγκαθιστά όταν το κλείνετε. Το `tar.gz` το ενημερώνετε εσείς.
 
@@ -52,11 +52,11 @@
 
 1. Ανοίξτε το Opensky και ακολουθήστε τη ρύθμιση. Δοκιμάζει το μικρόφωνο, σας βοηθά να διαλέξετε AI και ζητά την πρόσβαση που χρειάζεται.
 2. Δεν έχετε λογαριασμό; Επιλέξτε **Decide later** και ολοκληρώστε τη ρύθμιση. Μετά γράψτε `label Γεια` στη γραμμή και πατήστε <kbd>Enter</kbd>. Εμφανίζεται για λίγο μια ετικέτα. Το [`open downloads`](../commands.md) ανοίγει τον φάκελο λήψεων.
-3. Το Opensky ρωτά πριν στείλει, αγοράσει, διαγράψει, μετακινήσει ή καταγράψει κάτι. Πατήστε ή πείτε **Allow**. Για πληρωμή ή διαγραφή χρειάζεται κλικ ή τα πλήκτρα.
+3. Το Opensky ρωτά πριν στείλει, αγοράσει, διαγράψει, μετακινήσει ή καταγράψει κάτι. Πατήστε ή πείτε **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Η φωνή περιλαμβάνεται σε Mac και Windows. Εκεί, από προεπιλογή, η ομιλία μετατρέπεται σε κείμενο στον υπολογιστή σας. Σε ζωντανή συνομιλία η φωνή σας πηγαίνει σε εκείνο το AI. Και το ChatGPT σας ακούει απευθείας αν το **Turn speech into text on this computer** είναι κλειστό, όπως είναι αρχικά σε Linux. Δείτε το **Settings → Voice** πριν μιλήσετε. Αν το μικρόφωνο είναι κλειστό, ανοίξτε **Settings → Access**.
+Η φωνή περιλαμβάνεται σε Mac, Windows και Linux. Εκεί, από προεπιλογή, η ομιλία μετατρέπεται σε κείμενο στον υπολογιστή σας. Σε ζωντανή συνομιλία η φωνή σας πηγαίνει σε εκείνο το AI. Και το ChatGPT σας ακούει απευθείας αν το **Turn speech into text on this computer** είναι κλειστό. Δείτε το **Settings → Voice** πριν μιλήσετε. Αν το μικρόφωνο είναι κλειστό, ανοίξτε **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Τερματίστε τη συνεδρία από τη γραμμή ή το μενού της περιοχής ειδοποιήσεων. Το Gemini Live και το MiniCPM Live μεταδίδουν ήχο από το μικρόφωνο και εικόνα της κύριας οθόνης ακόμη και στη σιωπή. Το MiniCPM επεξεργάζεται τη ροή τοπικά. **Start listening when Opensky opens** — Με αυτή τη ρύθμιση, η μετάδοση ξεκινά όταν ανοίγετε το Opensky. Κλείστε τα ιδιωτικά παράθυρα και παρακολουθήστε τις ενέργειες. [Προστασία της ιδιωτικής ζωής και ροές δεδομένων](../../SECURITY.md)
@@ -141,7 +141,7 @@
 ## Τοπικά μοντέλα
 
 - **Keep it on this Mac** / **this PC** — Ιδιωτικό και δωρεάν μετά από μία λήψη 1.9 GB.
-- **Connect your own server** — Σε Linux ή για δικό σας μοντέλο, ξεκινήστε έναν διακομιστή και γράψτε τη διεύθυνσή του. Η φωνή σε Linux χρειάζεται το Whisper.
+- **Connect your own server** — Σε Linux ή για δικό σας μοντέλο, ξεκινήστε έναν διακομιστή και γράψτε τη διεύθυνσή του.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

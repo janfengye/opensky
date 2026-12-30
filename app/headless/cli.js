@@ -77,6 +77,14 @@ function parse(argv) {
 }
 
 function selectProvider(options, env = process.env, table = providers) {
+  if (options.provider?.trim() === "")
+    throw usageError("Pass --provider with a provider ID.");
+  if (options.model?.trim() === "")
+    throw usageError("Pass --model with a model ID.");
+  // Only automatic selection can defer a missing provider or gateway model
+  // until a request actually needs one.
+  const automatic =
+    options.provider === undefined && options.model === undefined;
   const id =
     options.provider ??
     Object.keys(table).find((name) => table[name].env && env[table[name].env]);
@@ -92,7 +100,7 @@ function selectProvider(options, env = process.env, table = providers) {
         local.join("|") +
         ".",
     );
-    throw Object.assign(error, { unconfigured: true });
+    throw Object.assign(error, { unconfigured: automatic });
   }
   const entry = Object.hasOwn(table, id) ? table[id] : null;
   if (!entry)
@@ -110,10 +118,7 @@ function selectProvider(options, env = process.env, table = providers) {
     const error = usageError(
       "Pass --model with the model ID your gateway uses.",
     );
-    // Only an auto-detected gateway may be ignored for local commands.
-    if (options.provider === undefined && options.model === undefined)
-      error.unconfigured = true;
-    throw error;
+    throw Object.assign(error, { unconfigured: automatic });
   }
   return {
     id,

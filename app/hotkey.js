@@ -97,6 +97,7 @@ class Hotkey {
     Object.assign(this, { globalShortcut, toggle, platform, run, needsShift });
     this.platform ??= process.platform;
     this.current = null;
+    this.paused = false;
   }
   register(value) {
     try {
@@ -108,10 +109,14 @@ class Hotkey {
   async start(saved) {
     const wanted = parse(saved, this.platform) ? [saved] : [];
     for (const value of [...new Set([...wanted, ...standards])]) {
-      if (value !== saved && (await conflict(value, this.platform, this.run)))
-        continue;
+      const owner =
+        value !== saved && (await conflict(value, this.platform, this.run));
+      // Settings may already have saved a shortcut while macOS was checking.
+      if (this.current) return this.current;
+      if (owner) continue;
       if (this.register(value)) {
         this.current = value;
+        if (this.paused) this.globalShortcut.unregister(value);
         // Say so when the keys they picked stopped being available.
         this.lost = !!wanted.length && value !== saved;
         return value;
@@ -121,9 +126,11 @@ class Hotkey {
   }
   // While someone presses new keys, the old ones must not hide the window.
   pause() {
+    this.paused = true;
     if (this.current) this.globalShortcut.unregister(this.current);
   }
   resume() {
+    this.paused = false;
     if (!this.current || this.globalShortcut.isRegistered(this.current)) return;
     if (!this.register(this.current)) {
       // Another app may have claimed these keys while we were recording.
@@ -152,7 +159,7 @@ class Hotkey {
       if (!same) this.globalShortcut.unregister(value);
       return { error: "unsaved" };
     }
-    if (!same) this.pause();
+    if (!same && this.current) this.globalShortcut.unregister(this.current);
     this.current = value;
     this.lost = false;
     return { value };

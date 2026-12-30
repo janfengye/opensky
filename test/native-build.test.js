@@ -66,7 +66,7 @@ test("only Whisper applies its patch and a changed patch invalidates its build",
         "test",
       );
     }
-    return { status: 0 };
+    return { status: 0, stdout: "  NEEDED               libc.so.6\n" };
   });
   const { compile } = require("../scripts/native-build");
   const build = (target) =>
@@ -118,5 +118,29 @@ test("Windows ARM builds use the portable Clang toolset and no x86 instructions"
       assert(x64["whisper-server-compat.exe"].includes("-DGGML_AVX=OFF"));
     } else assert.equal(Object.keys(x64).length, 1);
     assert.deepEqual(serverBuilds(target, "darwin", "arm64"), { [target]: [] });
+  }
+});
+
+test("Linux gets a build for older processors and needs nothing but the C library", (t) => {
+  const { checkLibraries, serverBuilds } = require("../scripts/native-build");
+  const { programs } = require("../app/whisper");
+  const builds = serverBuilds("whisper-server", "linux", "x64");
+  assert.deepEqual(Object.keys(builds), programs("linux", "x64"));
+  assert.deepEqual(builds["whisper-server"], ["-DGGML_AVX2=ON"]);
+  assert(builds["whisper-server-compat"].includes("-DGGML_AVX=OFF"));
+  const arm = serverBuilds("whisper-server", "linux", "arm64");
+  assert.deepEqual(arm, { "whisper-server": [] });
+  assert.deepEqual(Object.keys(arm), programs("linux", "arm64"));
+  let needed = [];
+  t.mock.method(childProcess, "spawnSync", () => ({
+    stdout: needed.map((name) => `  NEEDED               ${name}\n`).join(""),
+  }));
+  const check = () => checkLibraries("whisper-server", "built");
+  assert.throws(check, /needs an unknown library/);
+  needed = ["libm.so.6", "libc.so.6", "ld-linux-x86-64.so.2"];
+  check();
+  for (const extra of ["libstdc++.so.6", "libgomp.so.1", "libggml.so.0"]) {
+    needed = ["libc.so.6", extra];
+    assert.throws(check, new RegExp("needs " + extra.replaceAll("+", "\\+")));
   }
 });

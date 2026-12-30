@@ -8,7 +8,7 @@ const path = require("node:path");
 const { runInNewContext } = require("node:vm");
 const { gzipSync } = require("node:zlib");
 const { Hotkey, parse, labels, conflict } = require("../app/hotkey");
-const { download } = require("../app/download");
+const { download, DownloadError } = require("../app/download");
 const { extract } = require("../app/connector");
 const { OnDevice, ModelServer, model, total } = require("../app/on-device");
 const { trouble, unanswered } = require("../app/trouble");
@@ -88,6 +88,55 @@ test("keys that macOS keeps for itself are never offered", async () => {
   const run = apple(used(60, control));
   const hotkey = new Hotkey(keyboard(), () => {}, { platform: "darwin", run });
   assert.equal(await hotkey.start(), "Alt+Space");
+});
+
+// The bar is usable while macOS is still listing its own shortcuts.
+function startingShortcut() {
+  const keys = keyboard();
+  const pending = Promise.withResolvers();
+  const hotkey = new Hotkey(keys, () => {}, {
+    platform: "darwin",
+    run: () => pending.promise,
+  });
+  const started = hotkey.start();
+  hotkey.pause();
+  const finish = (taken) => {
+    const input = { enabled: true, value: { parameters: [32, 49, 1 << 18] } };
+    pending.resolve(apple(taken ? { 60: input } : {})());
+    return started;
+  };
+  return { keys, hotkey, finish };
+}
+
+test("a late startup check never replaces a newly saved shortcut", async () => {
+  for (const taken of [false, true]) {
+    const { keys, hotkey, finish } = startingShortcut();
+    let saved;
+    await hotkey.change("Control+K", (value) => (saved = value));
+    assert.equal(saved, "Control+K");
+    assert.equal(await finish(taken), saved);
+    assert.equal(hotkey.current, saved);
+    assert.deepEqual([...keys.held.keys()], [saved]);
+  }
+});
+
+test("a failed shortcut save still allows startup to find a fallback", async () => {
+  const { keys, hotkey, finish } = startingShortcut();
+  const result = await hotkey.change("Control+K", () => {
+    throw Error("Cannot write sample settings");
+  });
+  assert.equal(result.error, "unsaved");
+  assert.equal(keys.held.size, 0);
+  assert.equal(await finish(true), "Alt+Space");
+  assert.deepEqual([...keys.held.keys()], ["Alt+Space"]);
+});
+
+test("a shortcut found during recording stays paused until Cancel", async () => {
+  const { keys, hotkey, finish } = startingShortcut();
+  assert.equal(await finish(false), "Control+Space");
+  assert.equal(keys.held.size, 0);
+  hotkey.resume();
+  assert.deepEqual([...keys.held.keys()], ["Control+Space"]);
 });
 
 test("a digit that needs Shift is never saved as a shortcut on a Mac", async () => {
@@ -224,6 +273,7 @@ async function shortcutPage(platform = "win32", save) {
     refresh() {},
     closeSheet() {},
     stopListening() {},
+    setPaged() {},
     fail: assert.fail,
     sky: {
       async invoke(channel, action, value) {
@@ -383,6 +433,63 @@ test("a stopped download continues where it was and is checked before use", asyn
   assert.equal(range, "bytes=100-");
   assert.deepEqual(fs.readFileSync(file), body);
 });
+
+for (const [scenario, kind] of [
+  ["finishes short writes", null],
+  ["resumes after a zero-byte write", "failed"],
+  ["resumes after the disk fills", "space"],
+  ["resumes after cancellation during a short write", "cancelled"],
+])
+  test("a download " + scenario, async (t) => {
+    const file = path.join(folder(t), "model");
+    const controller = new AbortController();
+    const open = fs.promises.open;
+    const limit = 97;
+    let writes = 0;
+    t.mock.method(fs.promises, "open", async (...args) => {
+      const handle = await open(...args);
+      const write = handle.write.bind(handle);
+      handle.write = async (data, offset = 0) => {
+        if (++writes === 2) {
+          if (kind === "failed") return { bytesWritten: 0 };
+          if (kind === "space")
+            throw Object.assign(Error("disk full"), { code: "ENOSPC" });
+        }
+        const result = await write(data.subarray(offset, offset + limit));
+        if (kind === "cancelled") controller.abort();
+        return result;
+      };
+      return handle;
+    });
+    const progress = [];
+    const running = download(item, file, {
+      request: async () => reply(body),
+      signal: controller.signal,
+      progress: (done) => progress.push(done),
+    });
+    if (kind) {
+      await assert.rejects(running, { kind });
+      assert.ok(!progress.includes(body.length));
+      assert.ok(!fs.existsSync(file));
+      assert.deepEqual(
+        fs.readFileSync(file + ".part"),
+        body.subarray(0, limit),
+      );
+      t.mock.restoreAll();
+      let range;
+      await download(item, file, {
+        request: async (_, { headers }) => {
+          range = headers.Range;
+          return reply(body.subarray(limit), 206);
+        },
+      });
+      assert.equal(range, `bytes=${limit}-`);
+    } else {
+      await running;
+      assert.equal(progress.at(-1), body.length);
+    }
+    assert.deepEqual(fs.readFileSync(file), body);
+  });
 
 test("a download carries on by itself after the connection drops", async (t) => {
   const file = path.join(folder(t), "model");
@@ -574,6 +681,37 @@ test("only the expected program leaves the ChatGPT connector's package", async (
   ]);
 });
 
+for (const [scenario, kind] of [
+  ["finishes short writes", null],
+  ["can retry after a zero-byte write", "failed"],
+  ["can retry after the disk fills", "space"],
+])
+  test("connector extraction " + scenario, async (t) => {
+    const dir = folder(t);
+    const archive = path.join(dir, "connector.tgz");
+    const output = path.join(dir, "codex");
+    const wanted = "package/vendor/bin/codex";
+    const program = Buffer.from("synthetic connector");
+    fs.writeFileSync(archive, tar([[wanted, program]]));
+    const write = fs.writeSync;
+    let writes = 0;
+    t.mock.method(fs, "writeSync", (fd, data, offset = 0) => {
+      if (++writes === 2) {
+        if (kind === "failed") return 0;
+        if (kind === "space")
+          throw Object.assign(Error("disk full"), { code: "ENOSPC" });
+      }
+      return write(fd, data, offset, Math.min(3, data.length - offset));
+    });
+    if (kind) {
+      await assert.rejects(extract(archive, wanted, output), { kind });
+      assert.deepEqual(fs.readdirSync(dir), ["connector.tgz"]);
+      t.mock.restoreAll();
+    }
+    await extract(archive, wanted, output);
+    assert.deepEqual(fs.readFileSync(output), program);
+  });
+
 // Only the network is replaced. Exercise the installer on every package layout.
 for (const [platform, arch, target, ext] of [
   ["win32", "x64", "x86_64-pc-windows-msvc", ".exe"],
@@ -606,7 +744,7 @@ for (const [platform, arch, target, ext] of [
         (name) =>
           name === "./download"
             ? {
-                DownloadError: require("../app/download").DownloadError,
+                DownloadError,
                 async download(info, archive) {
                   downloads++;
                   assert.equal(info.algorithm, "sha512");
@@ -739,6 +877,50 @@ test("a cancelled resume keeps its partial file if the server ignores the range"
   assert.deepEqual(fs.readFileSync(file + ".part"), first);
 });
 
+for (const interruption of ["cancel", "disconnect", "short body"]) {
+  test(`a server restarting from zero keeps saved progress on ${interruption}`, async (t) => {
+    const file = path.join(folder(t), "model");
+    const partial = body.subarray(0, 100);
+    fs.writeFileSync(file + ".part", partial);
+    const controller = new AbortController();
+    const ranges = [];
+    let started = false;
+    async function* restarted() {
+      started = true;
+      if (interruption === "cancel") controller.abort();
+      if (interruption === "disconnect") throw Error("offline");
+      yield body.subarray(0, 30);
+    }
+    await assert.rejects(
+      download(item, file, {
+        signal: controller.signal,
+        request: async (_, { headers }) => {
+          ranges.push(headers.Range);
+          return { status: 200, body: restarted() };
+        },
+      }),
+      { kind: interruption === "cancel" ? "cancelled" : "stopped" },
+    );
+    assert.ok(started);
+    assert.deepEqual(fs.readFileSync(file + ".part"), partial);
+    await download(item, file, {
+      request: async (_, { headers }) => {
+        ranges.push(headers.Range);
+        return reply(body.subarray(100), 206);
+      },
+    });
+    assert.deepEqual(ranges, ["bytes=100-", "bytes=100-"]);
+    assert.deepEqual(fs.readFileSync(file), body);
+  });
+}
+
+test("a full restart replaces the old prefix when the server ignores the range", async (t) => {
+  const file = path.join(folder(t), "model");
+  fs.writeFileSync(file + ".part", Buffer.alloc(100));
+  await download(item, file, { request: async () => reply(body) });
+  assert.deepEqual(fs.readFileSync(file), body);
+});
+
 test("an oversized response discards the partial model before a clean retry", async (t) => {
   for (const resumed of [false, true]) {
     const file = path.join(folder(t), "model");
@@ -792,6 +974,34 @@ test("cancelling verification preserves unverified bytes only as a part file", a
   assert.equal(fs.existsSync(file), false);
   assert.equal(fs.statSync(file + ".part").size, body.length);
   await download(item, file, { request: assert.fail });
+  assert.deepEqual(fs.readFileSync(file), body);
+});
+
+test("cancelling during the final flush keeps the model ready to resume", async (t) => {
+  const file = path.join(folder(t), "model");
+  const part = file + ".part";
+  fs.writeFileSync(part, body);
+  const controller = new AbortController();
+  const open = fs.promises.open;
+  t.mock.method(fs.promises, "open", async (...args) => {
+    const handle = await open(...args);
+    const sync = handle.sync.bind(handle);
+    handle.sync = () => {
+      const pending = sync();
+      controller.abort();
+      return pending;
+    };
+    return handle;
+  });
+  await assert.rejects(
+    download(item, file, { signal: controller.signal, request: assert.fail }),
+    (error) => error instanceof DownloadError && error.kind === "cancelled",
+  );
+  assert.equal(fs.existsSync(file), false);
+  assert.deepEqual(fs.readFileSync(part), body);
+  t.mock.restoreAll();
+  await download(item, file, { request: assert.fail });
+  assert.equal(fs.existsSync(part), false);
   assert.deepEqual(fs.readFileSync(file), body);
 });
 

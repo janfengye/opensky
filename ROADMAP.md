@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.20 and reliability
+## Now · 0.9.21 and reliability
+
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) needs your hands less. You can answer every question by voice, press the buttons in its messages and change its settings. If you turn it on, “Hey Opensky” opens the bar. The Linux download includes the speech program. “Scroll down” works wherever your mouse is, a button keeps its number, and requests start on an empty workspace in Hyprland. An `AGENTS.md` of your own no longer changes what Opensky does. More than 30 rarer problems are fixed, most of them found by [MoncefAfif](https://github.com/MoncefAfif).
 
 [Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) carries on when you answer a question with the mouse on Linux, and with Safari on a Mac with two screens. If a list moves just before a click, it looks again instead of pressing the same button in another row. It asks before a button that says just “Accept” or “Agree”. An AI that makes mistakes with close-ups goes on with the whole screen, and its answer stays if a scroll couldn’t be confirmed.
 
@@ -69,7 +71,6 @@ We still need a Windows 11 result with Smart App Control enabled. The issues bel
 
 ## In progress · A simpler Opensky
 
-- **Linux.** Include speech in the download, as on Mac and Windows. Today it needs [Whisper set up separately](docs/local.md#add-voice-with-whisper).
 - **What’s left of the new design.** [What’s built so far](DESIGN.md#whats-built) lists the parts still to come.
 
 ## Later · Larger changes

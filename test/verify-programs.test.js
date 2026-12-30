@@ -17,11 +17,12 @@ for (const [platform, key, arch] of [
   ["darwin", "mac", "x64"],
   ["win32", "win", "x64"],
   ["win32", "win", "arm64"],
+  ["linux", "linux", "x64"],
 ]) {
   const model = key === "mac" ? "ggml-model.bin" : base;
   const folders = {
     whisper: files(platform, arch),
-    llama: [program(platform), "LICENSE"],
+    ...(key !== "linux" && { llama: [program(platform), "LICENSE"] }),
     ...(key === "win" && { controls: [helperFile] }),
   };
   test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
@@ -67,7 +68,12 @@ for (const [platform, key, arch] of [
     assert.throws(check, /does not match its checksum/);
   });
   test(`${key} ${arch} has a package rule for every native file`, () => {
-    for (const { to, filter } of build[key].extraResources) {
+    const rules = build[key].extraResources.filter(({ from }) => from);
+    assert.deepEqual(
+      rules.map(({ to }) => to).sort(),
+      Object.keys(folders).sort(),
+    );
+    for (const { to, filter } of rules) {
       const allowed =
         key === "win" && arch === "arm64"
           ? filter.filter((name) => name !== "whisper-server-compat.exe")

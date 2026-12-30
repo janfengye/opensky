@@ -323,7 +323,6 @@ function createKeys(
       if (helper === current && !current.ready) startup.failures++;
       close(current);
     };
-    current.gone = gone;
     const { child } = current;
     child.once("error", gone).once("close", gone);
     child.stdin.once("error", gone);
@@ -372,10 +371,10 @@ function createKeys(
       }
       current.named = request.named === true;
       const id = ++count;
-      // A helper that never answers is stuck, so it goes. The first answer can
-      // take several seconds on a slow computer.
+      // Close a stuck reader without counting a slow first answer as a failed
+      // start. The next request can try a fresh reader.
       const stuck = setTimeout(
-        () => current.gone(),
+        () => close(current),
         current.ready ? 5000 : 30_000,
       );
       stuck.unref();

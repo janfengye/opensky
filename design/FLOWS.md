@@ -42,7 +42,7 @@ Nothing is asked for, installed or sent on this screen.
 | They turn it on there | Opensky notices within a second and continues by itself | `voice-try` |
 | Windows blocks the microphone | The same page says so, before or after they press the button. **Open Microphone Settings** opens the switch, and turning it on continues by itself | `off-mic` |
 | They choose **Continue without voice** or **Type instead** | Setup carries on, and every later step says “type” instead of “say” | `ai` |
-| They’re on Linux | Opensky checks for local Whisper. When it’s ready, they can turn on the microphone. Otherwise they can open the guide or type. Coming back from the guide checks again | `linux-voice`, `mic` |
+| They’re on Linux, with a copy that was built without speech | Opensky checks for local Whisper. When it’s ready, they can turn on the microphone. Otherwise they can open the guide or type. Coming back from the guide checks again | `linux-voice`, `mic` |
 | Nothing is heard for 8 seconds | The sentence under the heading suggests checking the right microphone is selected. **Skip** stays | `voice-try` |
 
 ### 3. Choose your AI
@@ -185,12 +185,12 @@ Stop works from every state and goes straight to Idle.
 | Open, scroll, find, read, point | No | | |
 | Click and type along the way | No | | |
 | Move or rename files | Yes | How many, and where they go | `practice-3` |
-| Delete anything | Yes, and not by voice | What, and whether it can be undone | `ask-delete` |
+| Delete anything | Yes. By voice only with the number | What, and whether it can be undone | `ask-delete` |
 | Send, post or share | Yes | To whom, and the exact words | `ask-send`, `ask-click` |
-| Pay, order or book | Yes, and not by voice | The amount first, then who and from what | `ask-pay` |
+| Pay, order or book | Yes. By voice only with the number | The amount first, then who and from what | `ask-pay` |
 | Record the screen | Yes | How long, and that there’s no sound | `ask-record` |
 | Type words for someone else to read | Yes, or always with “Every click and keystroke” | The exact words and where | `ask-type` |
-| Replace text, choose an option or click a control in the separate browser | Always, by hand | Site, control and any named group with the replacement text, chosen option or a local click preview. Cancel leaves the page alone. A changed target or unconfirmed result returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
+| Replace text, choose an option or click a control in the separate browser | Always. By voice only with the number | Site, control and any named group with the replacement text, chosen option or a local click preview. Cancel leaves the page alone. A changed target or unconfirmed result returns to the bar. | `ask-type`, `ask-click`, `bar-reply` |
 
 | Answer | Then | Screen |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Stop works from every state and goes straight to Idle.
 | Nothing for 24 seconds | Cancels, says nothing was sent | `ask-timeout` |
 | Moving the mouse somewhere else | Nothing. The question stays until it’s answered or times out | |
 
-“Allow” counts only when it’s the whole sentence and it was said after the question appeared. Paying and deleting need a click or a key, because a video playing on the computer could say it too. Saying the other button always works.
+“Allow 47” counts only when it’s the whole sentence and it was said after the question appeared. The number is new for each question. Without it, “Allow” is enough for less serious questions, but not for paying and deleting, because a video playing on the computer could say it too. Three wrong numbers mean no. Saying the other button always works.
 
 ### Marks on the screen
 
@@ -239,14 +239,14 @@ flowchart LR
   settings-more --> settings-updates
 ```
 
-Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Changes apply at once, so there’s no Save, except for instructions.
+Settings opens inside the bar, one page at a time. The × on every page closes it, and so does a click anywhere else. Opened by voice (`settings-spoken`), it keeps the listening bar on top of every page and stays open until somebody says “Close”. Changes apply at once, so there’s no Save, except for instructions.
 
 | Page | Contains | Screen |
 | --- | --- | --- |
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
 | Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists. On a local server, **More models** lists and searches without loading any model. Switching checks only the new choice and keeps the previous model on failure | `settings-ai`, `settings-ai-google` |
 | Switch AI | Offers the four setup options. Back on any of them shows all four, and **Keep** there closes setup. If an OpenRouter environment key is available, choosing its row checks the key before switching. The old AI stays connected until the new one works | `settings-switch` |
-| Voice | On or off, language, listen when opened. With ChatGPT, whether speech becomes text on this computer. If that’s off and the model can’t hear, the page says so and offers another model. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-deaf`, `settings-voice-google` |
+| Voice | On or off, language, listen when opened, start with “Hey Opensky” (`settings-wake`). With ChatGPT, whether speech becomes text on this computer. If that’s off and the model can’t hear, the page says so and offers another model. With any other AI, one line says who hears you | `settings-voice`, `settings-voice-chatgpt`, `settings-voice-deaf`, `settings-voice-google` |
 | Language | Automatic, recent ones, search | `settings-language` |
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Check my computer runs local checks without sending input. Back returns to permissions. Closing before the test starts skips it. A failed check has help and Check again | `settings-access`, `settings-checks`, `settings-checks-off` |
@@ -274,7 +274,7 @@ Each of these says what happened, what still works and the next step. None of th
 | Opensky couldn’t confirm an action | Gives help for the last step. **Look again** checks a model result without sending input. Local commands only offer dismissal. After a scroll, the AI’s answer stays and the help goes below it | `off-unsure` |
 | Windows protects the window | They do one step, then **Carry on** | `off-protected` |
 
-After any of these, the original request is kept, so nobody has to say it again.
+After any of these, the original request is kept, so nobody has to say it again. If they were speaking, Opensky listens again while the message is open. They say the name of a button, such as “Try again”, or something new.
 
 ## Updates
 

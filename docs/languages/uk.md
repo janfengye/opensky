@@ -22,13 +22,13 @@
 
 ## Завантаження й установлення
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Збирання з вихідного коду](#build-from-source)
 
 | Платформа | Завантаження | Інсталяція |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | На Mac відкрийте файл DMG і перетягніть Opensky до папки **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — У Linux установіть потрібні інструменти, розпакуйте архів і виконайте `./opensky`. [Руководство Linux](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | На Mac відкрийте файл DMG і перетягніть Opensky до папки **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | У Windows запустіть `Setup.exe`. Для портативного ZIP витягнути всю папку і запустити `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — У Linux установіть потрібні інструменти, розпакуйте архів і виконайте `./opensky`. [Руководство Linux](../linux.md) |
 
 Шукайте оновлення в системному лотку або в **Settings → More → Updates**. Opensky раз на день завантажує нові версії з GitHub і встановлює їх, коли ви його закриваєте. Архів `tar.gz` оновлюйте самостійно.
 
@@ -52,11 +52,11 @@
 
 1. Відкрийте Opensky і пройдіть налаштування. Воно перевірить мікрофон, допоможе вибрати ШІ й попросить потрібний доступ.
 2. Немає облікового запису? Виберіть **Decide later** і завершіть налаштування. Потім введіть `label Привіт` у рядку й натисніть <kbd>Enter</kbd>. Ненадовго з’явиться підпис. [`open downloads`](../commands.md) відкриває теку завантажень.
-3. Opensky запитує, перш ніж щось надіслати, купити, видалити, перемістити чи записати. Натисніть **Allow** або скажіть це. Для оплати чи видалення потрібно клацнути або натиснути клавіші.
+3. Opensky запитує, перш ніж щось надіслати, купити, видалити, перемістити чи записати. Натисніть **Allow** або скажіть це.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-На Mac і в Windows голосове керування вже вбудоване. Там мовлення типово перетворюється на текст на вашому комп’ютері. У живій розмові ваш голос надсилається вибраному ШІ. ChatGPT теж чує вас напряму, якщо **Turn speech into text on this computer** вимкнено, як це спочатку буває в Linux. Перш ніж говорити, перевірте **Settings → Voice**. Якщо мікрофон вимкнено, відкрийте **Settings → Access**.
+На Mac, у Windows і в Linux голосове керування вже вбудоване. Там мовлення типово перетворюється на текст на вашому комп’ютері. У живій розмові ваш голос надсилається вибраному ШІ. ChatGPT теж чує вас напряму, якщо **Turn speech into text on this computer** вимкнено. Перш ніж говорити, перевірте **Settings → Voice**. Якщо мікрофон вимкнено, відкрийте **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Завершіть сеанс із панелі або меню в області сповіщень. Gemini Live та MiniCPM Live передають звук мікрофона й зображення основного екрана навіть у тиші. MiniCPM обробляє потік локально. **Start listening when Opensky opens** — Коли цей параметр увімкнений, передавання починається одразу після запуску Opensky. Закрийте приватні вікна й стежте за діями. [Конфиденциальність та потоки даних](../../SECURITY.md)
@@ -141,7 +141,7 @@
 ## Локальні моделі
 
 - **Keep it on this Mac** / **this PC** — Приватно й безкоштовно після одного завантаження 1.9 GB.
-- **Connect your own server** — У Linux або для власної моделі запустіть сервер і введіть його адресу. Для голосу в Linux потрібен Whisper.
+- **Connect your own server** — У Linux або для власної моделі запустіть сервер і введіть його адресу.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

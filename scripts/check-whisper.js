@@ -11,6 +11,7 @@ const { WhisperServer, programs } = require("../app/whisper");
 const { transcribe, usePackagedWhisper } = require("../app/local-services");
 const { spokenStop } = require("../app/languages");
 const { wave } = require("../app/speech");
+const { os } = require("./native-build");
 const spokenWorkflow = require("./spoken-workflow");
 
 const sample = {
@@ -24,11 +25,7 @@ const sample = {
 };
 const folder = path.resolve(
   process.argv[2] ||
-    path.join(
-      __dirname,
-      "../vendor/whisper",
-      (process.platform === "win32" ? "win" : "mac") + "-" + process.arch,
-    ),
+    path.join(__dirname, "../vendor/whisper", os + "-" + process.arch),
 );
 
 // Only the pinned bytes are ever used, whoever sends them.

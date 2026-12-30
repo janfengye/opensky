@@ -773,6 +773,41 @@ const unusable = {
 };
 for (const streamed of [false, true]) {
   const way = streamed ? "as a stream" : "in one piece";
+  test(`a request to replace steps sent as text also asks for each effect (${way})`, async () => {
+    const steps = [
+      { action: "open", text: "browser" },
+      { action: "wait", seconds: 1.5 },
+      { action: "press", key: "primary+l" },
+      { action: "type", text: "private words" },
+      { action: "press", key: "enter" },
+      { action: "wait", seconds: 2 },
+    ];
+    const text = planned(
+      "first",
+      JSON.stringify({ steps: JSON.stringify(steps) }),
+    );
+    const log = await answered(
+      [text, planned("second", JSON.stringify({ steps }))],
+      { streamed },
+    );
+    assert.deepEqual(log.acts, []);
+    assert.equal(log.sent.length, 2);
+    assert.match(log.errors[0], /invalid response/);
+    const hint = log.sent[1].at(-1).text;
+    assert.match(hint, /JSON array/);
+    assert.match(hint, /every step an effect/);
+    assert.doesNotMatch(JSON.stringify(log.sent), /private words/);
+
+    const fixed = await answered(
+      [text, planned("new", clickAt(100)), [{ content: "Saved" }, "stop"]],
+      { streamed },
+    );
+    assert.deepEqual(
+      [fixed.acts, fixed.errors, fixed.done],
+      [[100], [], ["Saved"]],
+    );
+  });
+
   test(`every unusable reply can be corrected, but not twice in a row (${way})`, async () => {
     for (const [why, wrong] of Object.entries(unusable)) {
       const right = [100, 300, 500];

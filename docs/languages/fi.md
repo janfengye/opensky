@@ -22,13 +22,13 @@
 
 ## Lataus ja asennus
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
 
 | Alusto | Lasketaan | Asennus |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | Avaa Macissa DMG-tiedosto ja vedä Opensky kansioon **Applications**. |
-| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | Suorita Windowsissa `Setup.exe`. Lähetettävän ZIP:n osalta otetaan koko kansion ja käynnistetään `Opensky.exe`. |
-| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.20-linux-x64.AppImage` → `./Opensky-0.9.20-linux-x64.AppImage`. **tar.gz** — Asenna Linuxissa tarvittavat työkalut, pura paketti ja suorita `./opensky`. [Linux-ohje](../linux.md) |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | Avaa Macissa DMG-tiedosto ja vedä Opensky kansioon **Applications**. |
+| Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | Suorita Windowsissa `Setup.exe`. Lähetettävän ZIP:n osalta otetaan koko kansion ja käynnistetään `Opensky.exe`. |
+| Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.9.21-linux-x64.AppImage` → `./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** — Asenna Linuxissa tarvittavat työkalut, pura paketti ja suorita `./opensky`. [Linux-ohje](../linux.md) |
 
 Etsi päivityksiä ilmaisinalueelta tai kohdasta **Settings → More → Updates**. Opensky hakee uudet versiot GitHubista kerran päivässä ja asentaa ne, kun suljet sen. Päivitä `tar.gz` itse.
 
@@ -52,11 +52,11 @@ Esittelyssä Opensky löytää JB Hi-Fi -kaupasta vaaleanpunaisen Instax Mini 13
 
 1. Avaa Opensky ja seuraa käyttöönottoa. Se kokeilee mikrofonia, auttaa valitsemaan tekoälyn ja pyytää tarvitsemansa luvat.
 2. Eikö sinulla ole tiliä? Valitse **Decide later** ja vie käyttöönotto loppuun. Kirjoita sitten palkkiin `label Hei` ja paina <kbd>Enter</kbd>. Näkyviin tulee hetkeksi selite. [`open downloads`](../commands.md) avaa latauskansion.
-3. Opensky kysyy ennen kuin se lähettää, ostaa, poistaa, siirtää tai tallentaa mitään. Paina tai sano **Allow**. Maksaminen ja poistaminen vaativat napsautuksen tai näppäimet.
+3. Opensky kysyy ennen kuin se lähettää, ostaa, poistaa, siirtää tai tallentaa mitään. Paina tai sano **Allow**.
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Puhe kuuluu Mac- ja Windows-versioihin. Niissä puheesi muuttuu oletuksena tekstiksi omalla tietokoneellasi. Live-keskustelussa äänesi menee kyseiselle tekoälylle. Myös ChatGPT kuulee sinut suoraan, jos **Turn speech into text on this computer** on pois päältä, kuten se Linuxissa aluksi on. Katso **Settings → Voice** ennen kuin puhut. Jos mikrofoni on pois päältä, avaa **Settings → Access**.
+Puhe kuuluu Mac-, Windows- ja Linux-versioihin. Niissä puheesi muuttuu oletuksena tekstiksi omalla tietokoneellasi. Live-keskustelussa äänesi menee kyseiselle tekoälylle. Myös ChatGPT kuulee sinut suoraan, jos **Turn speech into text on this computer** on pois päältä. Katso **Settings → Voice** ennen kuin puhut. Jos mikrofoni on pois päältä, avaa **Settings → Access**.
 
 > [!IMPORTANT]
 > **Stop** — Lopeta istunto palkista tai ilmaisinalueen valikosta. Gemini Live ja MiniCPM Live lähettävät mikrofonin ääntä ja ensisijaisen näytön kuvaa myös hiljaisuuden aikana. MiniCPM käsittelee lähetteen paikallisesti. **Start listening when Opensky opens** — Kun asetus on käytössä, jakaminen alkaa heti Opensky-sovelluksen avautuessa. Sulje yksityiset ikkunat ja seuraa toimintoja. [Yksityisyys ja tietolähteet](../../SECURITY.md)
@@ -141,7 +141,7 @@ Pitemmät pyynnöt riippuvat mallista. Käytä monikielistä Whisperia offline-p
 ## Paikalliset mallit
 
 - **Keep it on this Mac** / **this PC** — Yksityinen ja maksuton yhden 1.9 GB:n latauksen jälkeen.
-- **Connect your own server** — Linuxissa tai omaa mallia varten käynnistä palvelin ja anna sen osoite. Puhe vaatii Linuxissa Whisperin.
+- **Connect your own server** — Linuxissa tai omaa mallia varten käynnistä palvelin ja anna sen osoite.
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git

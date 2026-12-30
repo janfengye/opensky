@@ -52,6 +52,7 @@ async function readResponse(response, signal, onText, label = "the model") {
     ? wholeResponse(response, signal)
     : events(response.body, signal);
   for await (const event of parts) {
+    signal?.throwIfAborted();
     if (event?.type === "response.output_text.delta") {
       if (typeof event.delta !== "string") break;
       text += event.delta;

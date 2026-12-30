@@ -35,6 +35,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
   const original = {
     scroll: driver.scroll,
     move: driver.move,
+    bare: driver.bare,
     focus: driver.focus,
     isFocused: bar.isFocused,
     map: Guard.prototype.map,
@@ -52,6 +53,8 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
       offset += Math.sign(dy) * 17;
     };
     driver.move = () => assert.fail("unexpected pointer movement");
+    // The page is synthetic. A hosted machine only has its desktop there.
+    driver.bare = () => false;
     Guard.prototype.map = async () => [];
     if (process.platform === "darwin")
       systemPreferences.isTrustedAccessibilityClient = () => true;
@@ -132,6 +135,7 @@ module.exports = async function testReplay({ bar, driver, send, check }) {
   } finally {
     driver.scroll = original.scroll;
     driver.move = original.move;
+    driver.bare = original.bare;
     driver.focus = original.focus;
     bar.isFocused = original.isFocused;
     Guard.prototype.map = original.map;

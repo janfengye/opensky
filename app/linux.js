@@ -6,7 +6,9 @@ const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { plainKeys } = require("./input-method");
 const { waylandCommands, scrollSteps } = require("./wayland");
+const { keyTaker } = require("./x11-focus");
 const { spareKeys } = require("./x11-keys");
+const { x11Bare } = require("./x11-pointer");
 
 function run(file, args, stdin, signal) {
   signal?.throwIfAborted();
@@ -245,9 +247,9 @@ opensky_quiet:set_enabled(true)
 hl.timer(function() opensky_quiet:set_enabled(false) end, { timeout = 400, type = "oneshot" })`;
 // Changing the focus moves the pointer to the middle of the window. Put it back
 // if it was over that window. Elsewhere, it would take the keyboard along.
-const giveBack = (window) => `
+const giveBack = (address) => `
 local at = hl.get_cursor_pos()
-hl.dispatch(hl.dsp.focus({ ${window} }))
+hl.dispatch(hl.dsp.focus({ window = "address:${address}" }))
 local now = hl.get_active_window()
 if at and now and at.x >= now.at.x and at.y >= now.at.y
   and at.x < now.at.x + now.size.x and at.y < now.at.y + now.size.y then
@@ -292,6 +294,8 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     if (output.toString().trim() !== "ok")
       throw Error("Hyprland rejected the action. Check your Hyprland version.");
   }
+  const known = (address) =>
+    typeof address === "string" && /^0x[1-9a-f][0-9a-f]{0,15}$/i.test(address);
   async function hyprWindow(signal) {
     const data = await exec(
       "hyprctl",
@@ -309,12 +313,41 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     }
     const { pid, address, xwayland } = window ?? {};
     const [x, y, width, height] = [window?.at, window?.size].flat();
-    return Number.isSafeInteger(pid) &&
-      pid > 0 &&
-      typeof address === "string" &&
-      /^0x[1-9a-f][0-9a-f]{0,15}$/i.test(address)
+    return Number.isSafeInteger(pid) && pid > 0 && known(address)
       ? { pid, address, xwayland, frame: { x, y, width, height } }
       : null;
+  }
+  // The window that had the keyboard before Opensky's. One on another workspace
+  // doesn't count, because Hyprland would take the person there.
+  async function windowBefore(signal) {
+    const read = async (what) =>
+      JSON.parse(await exec("hyprctl", ["-j", what], undefined, signal));
+    let windows, shown;
+    try {
+      const [clients, monitors] = await Promise.all([
+        read("clients"),
+        read("monitors"),
+      ]);
+      shown = new Set(
+        monitors.flatMap(({ activeWorkspace, specialWorkspace }) =>
+          [activeWorkspace?.id, specialWorkspace?.id].filter(Boolean),
+        ),
+      );
+      windows = clients.filter(
+        ({ pid, address, mapped, hidden, pinned, workspace }) =>
+          pid !== process.pid &&
+          mapped !== false &&
+          !hidden &&
+          (pinned || shown.has(workspace?.id)) &&
+          known(address),
+      );
+    } catch {
+      signal?.throwIfAborted();
+      throw Error("Cannot read the Wayland session.");
+    }
+    // The latest one has the lowest number. Without one, it never had the keys.
+    const age = ({ focusHistoryID: id }) => (id >= 0 ? id : Number.MAX_VALUE);
+    return windows.sort((a, b) => age(a) - age(b))[0];
   }
   function target(window) {
     return window && window.pid !== process.pid
@@ -424,6 +457,7 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     ...(hypr && { windowAt: hyprWindowAt }),
     ...(x11 && {
       windowAt,
+      bare: x11Bare({ env }),
       frame: async (signal) => {
         const at = await windowAt(signal);
         return at && at.frame;
@@ -439,17 +473,16 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       return window && { pid: window.pid, address: window.address };
     },
     // Without a window, the one before Opensky's gets the keyboard. A window
-    // comes from activeWindow, which checks its address.
+    // comes from activeWindow, which checks its address. Resolves to false if
+    // the person sees no other window that could take it.
     async release(signal, window) {
-      if (hypr)
-        await script(
-          giveBack(
-            window ? `window = "address:${window.address}"` : "last = true",
-          ),
-          signal,
-        );
+      if (!hypr) return;
+      window ??= await windowBefore(signal);
+      if (!window) return false;
+      await script(giveBack(window.address), signal);
     },
     ...(hypr && {
+      takeKeys: keyTaker({ env }),
       steady: () => script(barRules),
       quiet: (signal) => script(quietBar, signal),
     }),
@@ -476,13 +509,16 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
         return dispatch("hl.dsp.cursor.move({ x = " + x + ", y = " + y + " })");
       await exec("xdotool", ["mousemove", String(x), String(y)]);
     },
-    async click(_, button, count) {
+    async click(_, button, count, signal) {
       supported();
       // Ctrl and Shift may still be down after keyboard approval. Let xdotool
       // clear them for each input, including wheel events and plain text.
       if (hypr) {
-        for (let i = 0; i < count; i++)
+        // Let each press and release finish, but Stop can cancel the next one.
+        for (let i = 0; i < count; i++) {
+          signal?.throwIfAborted();
           await exec("wlrctl", ["pointer", "click", button]);
+        }
       } else
         // xdotool also waits after the last click, 100 ms unless told otherwise.
         // A key the person presses meanwhile looks as if it came before the

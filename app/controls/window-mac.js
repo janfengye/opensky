@@ -113,6 +113,19 @@ module.exports.topAt = (point, own) => {
     return null;
   }
 };
+// Whether a point is on the desktop, the Dock (layer 20), the menu bar (24) or its
+// icons (25). False if that's unclear.
+module.exports.bareAt = (point) => {
+  try {
+    const id = (hit ??= createHit())(point);
+    const windows = find(() => true, true);
+    if (!windows) return false;
+    const layer = windows.find((w) => w.id === id)?.layer;
+    return layer === undefined || layer < 0 || [20, 24, 25].includes(layer);
+  } catch {
+    return false;
+  }
+};
 // The app whose window would get a click at each of these points, also if it's
 // this one. Null where there's none.
 module.exports.ownersAt = (points) => {

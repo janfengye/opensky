@@ -300,6 +300,40 @@ test("a sign-in that is lost before the first request can be replaced too", asyn
   }
 });
 
+const lostOutput = {
+  "a read error": (child) =>
+    child.stdout.emit("error", Error("read ECONNRESET")),
+  "the end of output": (child) => child.stdout.end(),
+  "a closed pipe": (child) => child.stdout.destroy(),
+};
+
+for (const [name, stop] of Object.entries(lostOutput))
+  test("the connector closes once after " + name, async (t) => {
+    for (const state of ["active", "idle", "closed"]) {
+      const { server, child } = withFakeCodex(t);
+      const errors = [];
+      server.onError = (message) => errors.push(message);
+      const open = server.open();
+      child.stdout.write('{"id":1,"result":{}}\n');
+      await open;
+      if (state === "active") {
+        // The start reply arrived. No request timer watches the rest of the turn.
+        const start = server.request("turn/start");
+        child.stdout.write('{"id":2,"result":{"turn":{"id":"t"}}}\n');
+        await start;
+      } else if (state === "closed") server.close();
+      stop(child);
+      await tick();
+      assert.ok(child.killed, state);
+      child.emit("exit", 1);
+      assert.deepEqual(
+        errors,
+        state === "closed" ? [] : ["Codex disconnected."],
+        state,
+      );
+    }
+  });
+
 test("a ChatGPT connector that stops doesn’t ask anyone to sign in again", async (t) => {
   const { trouble } = require("../app/trouble");
   const shown = (message) =>
@@ -307,6 +341,7 @@ test("a ChatGPT connector that stops doesn’t ask anyone to sign in again", asy
   const stops = {
     exit: (child) => child.emit("exit", 1),
     pipe: (child) => child.stdin.emit("error", Error("write EPIPE")),
+    ...lostOutput,
   };
   for (const [name, stop] of Object.entries(stops)) {
     const { server, child } = withFakeCodex(t);

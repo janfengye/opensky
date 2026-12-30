@@ -82,7 +82,14 @@ class Extract extends Writable {
     while (data.length) {
       if (this.left) {
         const part = data.subarray(0, this.left);
-        if (this.file != null) fs.writeSync(this.file, part);
+        if (this.file != null) {
+          let offset = 0;
+          while (offset < part.length) {
+            const written = fs.writeSync(this.file, part, offset);
+            if (!written) throw new DownloadError("failed");
+            offset += written;
+          }
+        }
         this.left -= part.length;
         data = data.subarray(part.length);
         if (!this.left && this.file != null) {

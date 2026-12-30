@@ -3394,9 +3394,9 @@
           });
         },
         voice() {
-          if (S.os === "linux")
+          if (S.mute)
             return view(
-              `<div class="demo in" style="display:grid;place-items:center"><div class="micbig" style="animation:none">${I.mic}</div></div>${copy("Voice needs one more step", "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.")}${foot('<button class="link" data-a="novoice" style="margin-right:10px">Open the guide</button><button class="btn pri" data-a="novoice">Type for now</button>')}`,
+              `<div class="demo in" style="display:grid;place-items:center"><div class="micbig" style="animation:none">${I.mic}</div></div>${copy("Voice needs one more step", "This copy of Opensky came without speech. You can add it with a short guide, or type for now.")}${foot('<button class="link" data-a="novoice" style="margin-right:10px">Open the guide</button><button class="btn pri" data-a="novoice">Type for now</button>')}`,
             );
           const no = off("mic") && mac();
           view(
@@ -3997,7 +3997,6 @@
                   "Don’t pay",
                   "",
                   "Paid",
-                  "Click Allow to pay. Voice can’t approve this.",
                 ),
               ),
             adelete: () =>
@@ -4010,7 +4009,6 @@
                   "Keep them",
                   "",
                   "Moved to " + (mac() ? "Trash" : "the Recycle Bin"),
-                  "Click Allow to delete. Voice can’t approve this.",
                 ),
               ),
             label: () => {
@@ -4055,13 +4053,13 @@
         );
       const b1 = (l, a) => `<button class="btn sec" ${a}>${l}</button>`,
         b2 = (l, a) => `<button class="btn pri" ${a}>${l}</button>`;
-      const approval = (h, p, no = "Cancel", pic = "", hand = "") =>
+      const approval = (h, p, no = "Cancel", pic = "") =>
         sheet(
           bar("wait", "Waiting for you"),
-          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${hand ? `<div class="hear">${hand}</div>` : S.voice ? `<div class="hear">${I.mic}Say “Allow” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow”</button>` : ""}`,
+          `<b class="sh">${h}</b><p class="sp2">${p}</p>${pic}<div class="two"><button class="btn sec" id="no">${no}</button><button class="btn pri" id="yes">Allow</button></div>${S.voice ? `<div class="hear">${I.mic}Say “Allow 47” or “${no}”</div><button class="proto" id="said" style="margin-top:10px">Mock: say “Allow 47”</button>` : ""}`,
         );
-      function ask(h, p, no, pic, hand) {
-        dock(approval(h, p, no, pic, hand));
+      function ask(h, p, no, pic) {
+        dock(approval(h, p, no, pic));
         const t = tok;
         return new Promise((res, j) => {
           const f = (v) => (e) => {
@@ -4077,7 +4075,7 @@
               go(async () => {
                 const x = $("#dock .t");
                 x.className = "t caret";
-                await say("Allow", (w) => (x.textContent = w));
+                await say("Allow 47", (w) => (x.textContent = w));
                 $("#yes")?.classList.add("hit");
                 await sleep(260);
                 f(true)();
@@ -4166,9 +4164,9 @@
             ? "31px"
             : (b.top - z.top) / scale - m.offsetHeight - 12 + "px";
       }
-      async function yesno(h, p, no, pic, done, hand) {
+      async function yesno(h, p, no, pic, done) {
         const m = S.mode,
-          ok = await ask(h, p, no, pic, hand);
+          ok = await ask(h, p, no, pic);
         if (S.mode !== m) return;
         if (ok) {
           dock(bar("ok", done, { w: 270 }));
@@ -4242,7 +4240,7 @@
       const seg = (k, l, now) =>
         `<span class="where" role="group">${l.map(([v, t]) => `<button data-seg="${k}:${v}" aria-pressed="${now === v}">${t}</button>`).join("")}</span>`;
       const page = (t, body, back = "main") =>
-        `<div class="glass sheet"><div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}<button class="x" data-m="idle" aria-label="Close">${I.close}</button></div><div class="set in">${body}</div></div>`;
+        `<div class="glass sheet">${S.aloud ? bar("listen") : ""}<div class="ph2"><button data-pg="${back}" aria-label="Back">${I.back}</button>${t}<button class="x" data-m="idle" aria-label="Close">${I.close}</button></div><div class="set in">${body}</div></div>`;
       const PAGES = {
         main() {
           const bad = off("mic") || off("ctl") || off("scr");
@@ -4314,7 +4312,7 @@
         voice() {
           return page(
             "Voice",
-            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${
+            `${line("Voice", S.voice ? "Say it instead of typing" : "You can still type", sw(S.voice, "voice", "Voice"))}${link("Language", ["Automatic", "English", "日本語", "Español", "العربية"][S.set.lang || 0], "", 'data-pg="lang"')}${line("Start listening when Opensky opens", "", sw(S.set.auto !== false, "auto", "Start listening when Opensky opens"))}${line("Start with “Hey Opensky”", S.set.wake ? `The microphone stays on. Only ${here()} listens for it.` : "Say it to begin without touching anything", sw(S.set.wake, "wake", "Start with “Hey Opensky”"))}${
               S.ai === "ChatGPT"
                 ? line(
                     `Turn speech into text on ${here()}`,
@@ -4448,6 +4446,7 @@
               ["“Press Command A”", "Any keys"],
               ["“Type Hello”", "Where you’re typing"],
               ["“Show numbers”", "Then “Click 6”"],
+              ["“Open your settings”", "Then the name of a row"],
               ["“Point to the Search button”", ""],
               ["“Take a screenshot”", "To the clipboard"],
               ["“Record 10”", "Seconds of video"],
@@ -5666,9 +5665,12 @@
             ],
             [
               "linux-voice",
-              "Linux: voice",
-              "Honest about what isn’t built in yet.",
-              () => at("voice"),
+              "Linux: a copy without speech",
+              "Only if it was built without it, or your own server is off.",
+              () => {
+                S.mute = true;
+                at("voice");
+              },
               "linux",
             ],
             [
@@ -5835,13 +5837,13 @@
             [
               "ask-pay",
               "Pay",
-              "Amount first. Needs a click or a key, so a video can’t say yes.",
+              "Amount first. The number is new each time, so a video can’t say yes.",
               () => mode("apay"),
             ],
             [
               "ask-delete",
               "Delete",
-              "Names the files. Needs a click or a key too.",
+              "Names the files. By voice, it needs the number too.",
               () => mode("adelete"),
             ],
             [
@@ -5928,6 +5930,24 @@
               "Voice",
               "On or off, the language, and where the sound goes.",
               () => sett("voice"),
+            ],
+            [
+              "settings-wake",
+              "Start with “Hey Opensky”",
+              "Off until somebody turns it on. Says that the microphone stays on.",
+              () => {
+                S.set.wake = 1;
+                sett("voice");
+              },
+            ],
+            [
+              "settings-spoken",
+              "Settings by voice",
+              "Say “Open your settings”, then the name of a row. The wave and Stop stay.",
+              () => {
+                S.aloud = true;
+                sett("voice");
+              },
             ],
             [
               "settings-voice-chatgpt",
@@ -6364,6 +6384,7 @@
           sv: 0,
           mode: "idle",
           heard: false,
+          aloud: false,
           set: {},
           page: "main",
         });

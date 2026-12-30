@@ -23,6 +23,8 @@ module.exports = async function testChecks({
   };
   let reads = 0,
     releases = 0;
+  // An X11 desktop also checks the packages that button names need.
+  const rows = process.platform === "linux" ? 6 : 5;
   try {
     await run('sky.invoke("set","voice",false)');
     screen.getCursorScreenPoint = () => ({ x: 50, y: 50 });
@@ -49,12 +51,12 @@ module.exports = async function testChecks({
     const inspect = async (label) => {
       await run(row(label) + ".click()");
       await check(
-        'page==="checks" && !checking && $("settings").querySelectorAll(".ln").length===5',
+        `page==="checks" && !checking && $("settings").querySelectorAll(".ln").length===${rows}`,
       );
       assert(await run("panel.scrollWidth<=panel.clientWidth"));
     };
     await inspect("Check my computer");
-    assert(await run("checkResults[0].ok && checkResults[4].skipped"));
+    assert(await run("checkResults[0].ok && checkResults.at(-1).skipped"));
     await inspect("Check again");
     assert(await run("!checkResults[0].ok && checkResults[1].ok"));
     assert.equal(reads, 2);

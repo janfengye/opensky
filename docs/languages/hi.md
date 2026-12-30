@@ -22,15 +22,15 @@
 
 ## डाउनलोड
 
-[Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.20/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 अपडेट ट्रे से या **Settings → More → Updates** में देखें। Opensky दिन में एक बार GitHub से नए संस्करण लाता है और बंद करने पर उन्हें इंस्टॉल करता है। `tar.gz` आपको खुद अपडेट करना होगा।
 
 | OS | डाउनलोड | इंस्टॉल करें |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.20 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-mac-arm64.zip) | DMG खोलें और Opensky को **Applications** फ़ोल्डर में खींचें। |
-| Windows · x64 · 0.9.20 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-win-x64.zip) | इंस्टॉलर चलाएँ। ZIP के लिए पूरा फ़ोल्डर निकालकर `Opensky.exe` चलाएँ। |
-| Linux · x64 · 0.9.20 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.20/Opensky-0.9.20-linux-x64.tar.gz) | AppImage के लिए `chmod +x Opensky-0.9.20-linux-x64.AppImage && ./Opensky-0.9.20-linux-x64.AppImage` चलाएँ। **tar.gz** · [डेस्कटॉप टूल](../linux.md) इंस्टॉल करें। आर्काइव निकालकर `./opensky` चलाएँ। |
+| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG खोलें और Opensky को **Applications** फ़ोल्डर में खींचें। |
+| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | इंस्टॉलर चलाएँ। ZIP के लिए पूरा फ़ोल्डर निकालकर `Opensky.exe` चलाएँ। |
+| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage के लिए `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage` चलाएँ। **tar.gz** · [डेस्कटॉप टूल](../linux.md) इंस्टॉल करें। आर्काइव निकालकर `./opensky` चलाएँ। |
 
 Mac और Windows डाउनलोड डिजिटल रूप से हस्ताक्षरित हैं। Apple ने Mac ऐप और डिस्क इमेज का नोटरीकरण किया है। Omarchy / Hyprland में सिर्फ़ एक डिस्प्ले चालू रखें। X11 में `xdotool` इस्तेमाल होता है।
 
@@ -52,11 +52,11 @@ Mac और Windows डाउनलोड डिजिटल रूप से ह
 
 1. Opensky खोलें और सेटअप पूरा करें। यह माइक्रोफ़ोन आज़माता है, AI चुनने में मदद करता है और ज़रूरी अनुमति माँगता है।
 2. खाता नहीं है? **Decide later** चुनें और सेटअप पूरा करें। फिर बार में `label नमस्ते` लिखें और <kbd>Enter</kbd> दबाएँ। थोड़ी देर के लिए एक लेबल दिखेगा। [`open downloads`](../commands.md) आपका डाउनलोड फ़ोल्डर खोलता है।
-3. कुछ भेजने, खरीदने, मिटाने, हटाकर कहीं और रखने या रिकॉर्ड करने से पहले Opensky पूछता है। **Allow** दबाएँ या बोलें। भुगतान करने या मिटाने के लिए क्लिक करना या कुंजियाँ दबाना ज़रूरी है।
+3. कुछ भेजने, खरीदने, मिटाने, हटाकर कहीं और रखने या रिकॉर्ड करने से पहले Opensky पूछता है। **Allow** दबाएँ या बोलें।
 
 <kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Ask Opensky**
 
-Mac और Windows पर आवाज़ साथ आती है। वहाँ आपकी बात डिफ़ॉल्ट रूप से आपके कंप्यूटर पर ही टेक्स्ट बनती है। लाइव बातचीत में आपकी आवाज़ उस AI तक जाती है। **Turn speech into text on this computer** बंद हो तो ChatGPT भी आपको सीधे सुनता है। Linux पर शुरू में यह बंद रहता है। बोलने से पहले **Settings → Voice** देखें। माइक्रोफ़ोन बंद हो तो **Settings → Access** खोलें।
+Mac, Windows और Linux पर आवाज़ साथ आती है। वहाँ आपकी बात डिफ़ॉल्ट रूप से आपके कंप्यूटर पर ही टेक्स्ट बनती है। लाइव बातचीत में आपकी आवाज़ उस AI तक जाती है। **Turn speech into text on this computer** बंद हो तो ChatGPT भी आपको सीधे सुनता है। बोलने से पहले **Settings → Voice** देखें। माइक्रोफ़ोन बंद हो तो **Settings → Access** खोलें।
 
 > [!IMPORTANT]
 > बार या ट्रे में **Stop** से सत्र समाप्त करें। वैश्विक शॉर्टकट चलने पर <kbd>Esc</kbd> से काम रोकें और एक सेकंड में फिर दबाकर बार छिपाएँ। Hyprland में `opensky --stop` को <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> से बाँध सकते हैं। **Gemini Live और MiniCPM Live चुप रहने पर भी माइक और मुख्य स्क्रीन साझा करते हैं।** MiniCPM इसी कंप्यूटर पर काम करता है। **Start listening when Opensky opens** चालू होने पर ऐप खोलते ही साझाकरण शुरू होता है। निजी विंडो बंद रखें और हर क्रिया देखें। पहले से हुए क्लिक या टाइप **Stop** से वापस नहीं होते।
@@ -126,7 +126,7 @@ Mac और Windows पर आवाज़ साथ आती है। वह�
 ## अपने कंप्यूटर पर चलाएँ
 
 - **Keep it on this Mac** / **this PC** — एक बार 1.9 GB डाउनलोड के बाद निजी और मुफ़्त।
-- **Connect your own server** — Linux पर या अपने मॉडल के लिए सर्वर चालू करें और उसका पता लिखें। Linux पर आवाज़ के लिए Whisper चाहिए।
+- **Connect your own server** — Linux पर या अपने मॉडल के लिए सर्वर चालू करें और उसका पता लिखें।
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -190,7 +190,7 @@ Opensky मुफ़्त है। अंतर्निर्मित कम
 
 ## समस्या का समाधान
 
-Mac और Windows पर आवाज़ साथ आती है। वहाँ आपकी बात डिफ़ॉल्ट रूप से आपके कंप्यूटर पर ही टेक्स्ट बनती है। लाइव बातचीत में आपकी आवाज़ उस AI तक जाती है। **Turn speech into text on this computer** बंद हो तो ChatGPT भी आपको सीधे सुनता है। Linux पर शुरू में यह बंद रहता है। बोलने से पहले **Settings → Voice** देखें। माइक्रोफ़ोन बंद हो तो **Settings → Access** खोलें। [GitHub Issues](https://github.com/saadkamal/opensky/issues)
+Mac, Windows और Linux पर आवाज़ साथ आती है। वहाँ आपकी बात डिफ़ॉल्ट रूप से आपके कंप्यूटर पर ही टेक्स्ट बनती है। लाइव बातचीत में आपकी आवाज़ उस AI तक जाती है। **Turn speech into text on this computer** बंद हो तो ChatGPT भी आपको सीधे सुनता है। बोलने से पहले **Settings → Voice** देखें। माइक्रोफ़ोन बंद हो तो **Settings → Access** खोलें। [GitHub Issues](https://github.com/saadkamal/opensky/issues)
 
 [Linux / Omarchy](../linux.md) · [`opensky.lua`](../../packaging/omarchy/opensky.lua) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml)
 

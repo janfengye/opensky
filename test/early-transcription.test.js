@@ -894,6 +894,69 @@ test("a slow computer decides about each clip after it ends, and Stop drops both
   }
 });
 
+// A recognizer can finish clips out of order, even after cancellation.
+function delayedSpeech() {
+  const readings = [];
+  const { speech, events, input } = busySpeech((_, signal) => {
+    const { promise, resolve } = Promise.withResolvers();
+    readings.push({ signal, resolve });
+    return promise;
+  });
+  speech.onPartial = null;
+  async function say(pause = 65) {
+    await input(20, 20);
+    await input(pause);
+    return readings.at(-1);
+  }
+  return { speech, events, input, say };
+}
+
+test("an older command or Stop cannot interrupt newer words that arrived first", async () => {
+  // The newer words can be recognized during the pause or after it ends.
+  for (const pause of [6, 65]) {
+    for (const words of ["Scroll down", "Stop"]) {
+      const { speech, events, input, say } = delayedSpeech();
+      const first = await say();
+      const second = await say(pause);
+      second.resolve("Scroll up");
+      await tick();
+      assert.equal(first.signal.aborted, true);
+      assert.equal(second.signal.aborted, false);
+      assert.equal(speech.unclear, false);
+      await input(60);
+      first.resolve(words);
+      await tick();
+      assert.deepEqual(events, ["start", "submit Scroll up"]);
+    }
+  }
+});
+
+test("only words cancel an earlier clip, and never a later one", async () => {
+  for (const words of ["", "Scroll down"]) {
+    const { speech, events, say } = delayedSpeech();
+    const first = await say();
+    const middle = await say();
+    const last = await say();
+    middle.resolve(words);
+    await tick();
+    assert.equal(first.signal.aborted, !!words);
+    if (!words) assert.deepEqual(events, []);
+    first.resolve("Scroll up");
+    await tick();
+    assert.equal(last.signal.aborted, false);
+    assert.equal(speech.unclear, true);
+    last.resolve("Stop");
+    await tick();
+    assert.deepEqual(events, [
+      "start",
+      "submit " + (words || "Scroll up"),
+      "start",
+      "submit Stop",
+    ]);
+    assert.equal(speech.unclear, false);
+  }
+});
+
 test("a slow computer makes no previews and one early guess", async () => {
   for (const working of [true, false]) {
     let calls = 0;

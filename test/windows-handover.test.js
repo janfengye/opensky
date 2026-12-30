@@ -1477,6 +1477,36 @@ test("at 150% the pointer, label and click use one physical pixel, including the
   }
 });
 
+test("a click at the edge of Maximize at 150% scale never lands on Close", async (t) => {
+  for (const [x, name, pixel] of [
+    [972, "Maximize", 2488],
+    [(2490 * 1000) / 2560, "Maximize", 2490],
+    [973, "Maximize", 2490], // 2490.88 is still in the last pixel of Maximize.
+    [(2491 * 1000) / 2560, "Close", 2491],
+    [974, "Close", 2493],
+  ]) {
+    const desk = scaled(t);
+    desk.snapshot = () => ({
+      window: "editor",
+      controls: ["Maximize", "Close"].map((name, i) => ({
+        id: name,
+        name,
+        role: "button",
+        x: 2422 + i * 69,
+        y: 0,
+        width: 69,
+        height: 45,
+      })),
+    });
+    desk.matches = () => true;
+    await desk.api.look();
+    await desk.api.act([{ action: "click", x, y: 15 }]);
+    assert.equal(desk.proposal.item.name, name);
+    assert.deepEqual(desk.sent, [{ x: pixel, y: 21 }]);
+    assert.deepEqual(desk.at, { x: 1, y: 1 });
+  }
+});
+
 test("a model click without coordinates reviews the original physical cursor before any input", async (t) => {
   for (const action of ["click", "double_click", "right_click"]) {
     const desk = scaled(t);
@@ -1485,8 +1515,8 @@ test("a model click without coordinates reviews the original physical cursor bef
       desk.at = { x: 600, y: 450 };
     };
     await desk.api.act([{ action }]);
-    const { step, hand } = desk.proposal;
-    assert.equal(hand, false); // The question shows a picture, so “Allow” is enough.
+    const { step, strict } = desk.proposal;
+    assert.equal(strict, false); // The question shows a picture, so “Allow” is enough.
     assert.equal(step.x, 1000 / 2560);
     assert.equal(step.y, 1000 / 1440);
     assert.deepEqual(desk.sent, [{ x: 1, y: 1 }]);

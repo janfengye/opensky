@@ -15,7 +15,7 @@ function ask(options) {
     webContents = Object.assign(new EventEmitter(), {
       mainFrame: {},
       setWindowOpenHandler() {},
-      send: (name) => (state.pages += name === "page"),
+      send: (name, pages) => (state.pages += name === "page" ? pages : 0),
     });
     constructor() {
       super();
@@ -105,4 +105,42 @@ test("a short text needs only one press", async () => {
   question.tell("opensky:read");
   assert.equal(await question.after(500), true);
   assert.equal(question.pages, 0);
+});
+
+test("a long text can be read and allowed without a hand", async () => {
+  let said;
+  const question = ask({
+    listen({ words, answer }) {
+      assert.match(words.hint, /^Allow \d\d\. Allow \d\d\.$/);
+      said = answer;
+      return { close() {} };
+    },
+  });
+  for (const word of ["down", "down", "up"]) said(word);
+  assert.equal(question.pages, 1);
+  // Nobody can allow what they haven't read, so this only reads on.
+  said(true);
+  await new Promise(setImmediate);
+  assert.equal(question.pages, 2);
+  assert.equal(question.answer, "open");
+  question.tell("opensky:read");
+  said(true);
+  await new Promise(setImmediate);
+  assert.equal(question.answer, true);
+});
+
+test("each page of a long text gets the full time, and then the answer is no", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let said;
+  const question = ask({
+    listen: ({ answer }) => ((said = answer), { close() {} }),
+  });
+  t.mock.timers.tick(23000);
+  said("down");
+  t.mock.timers.tick(23000);
+  await Promise.resolve();
+  assert.equal(question.answer, "open");
+  t.mock.timers.tick(1000);
+  await new Promise(setImmediate);
+  assert.equal(question.answer, false);
 });

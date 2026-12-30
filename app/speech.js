@@ -120,6 +120,12 @@ class Speech {
     this.pending?.controller.abort();
     this.pending = null;
   }
+  // Clips wait in the order they were spoken, even if the words come
+  // back in a different order. Remove them before cancelling the reads.
+  discardLate(count = this.late.length) {
+    for (const { pending } of this.late.splice(0, count))
+      pending.controller.abort();
+  }
   discardPartial() {
     if (!this.partialRequest) return;
     // Cancelling the response doesn't guarantee the server stopped working.
@@ -253,7 +259,8 @@ class Speech {
   }
   // The new instruction takes over. start() forgets every clip, and the person
   // may still be speaking.
-  interject() {
+  interject(older) {
+    this.discardLate(older);
     const { ...clip } = this;
     this.pending = this.partialRequest = null;
     this.late = [];
@@ -263,10 +270,13 @@ class Speech {
   // A clip that ended before it was turned into text. If that failed, nobody
   // knows what was said. It could have been “stop”.
   arrive(clip) {
-    this.late = this.late.filter((late) => late !== clip);
+    const index = this.late.indexOf(clip);
+    if (index < 0) return;
+    this.late.splice(index, 1);
     if (!clip.pending.text && !clip.pending.error && !clip.pending.uncertain)
       return;
-    this.interject();
+    // Only earlier clips are superseded. The next one may still be Stop.
+    this.interject(index);
     this.submit(clip.audio, clip.pending);
   }
   // The shortest pause is over. A whole command ends the request. Anything
@@ -306,8 +316,7 @@ class Speech {
   }
   reset() {
     this.clear();
-    for (const { pending } of this.late) pending.controller.abort();
-    this.late = [];
+    this.discardLate();
     // Set when the longest clip was sent while somebody was still talking. What
     // they say until they pause belongs to it, so it can't replace it.
     this.overflow = false;
@@ -420,4 +429,4 @@ class Speech {
     }
   }
 }
-module.exports = { Speech, wave, isLoud, noTranscript };
+module.exports = { Speech, Room, wave, isLoud, noTranscript };

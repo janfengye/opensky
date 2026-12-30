@@ -119,6 +119,9 @@
   letter-spacing: -0.012em;
   margin-left: -8px;
 }
+.head > span {
+  flex: 1;
+}
 .head .rnd {
   background: none;
 }

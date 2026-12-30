@@ -2,7 +2,7 @@
 
 # Every screen
 
-112 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+114 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
@@ -11,7 +11,7 @@
 - [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
-- [Settings](#settings) (22)
+- [Settings](#settings) (24)
 - [Menus](#menus) (6)
 - [When something is off](#when-something-is-off) (16)
 - [Updates](#updates) (5)
@@ -185,11 +185,11 @@
 
 <img src="screens/access-done.jpg" width="500" alt="Both on" />
 
-### Linux: voice
+### Linux: a copy without speech
 
-`linux-voice` · Linux · Honest about what isn’t built in yet.
+`linux-voice` · Linux · Only if it was built without it, or your own server is off.
 
-<img src="screens/linux-voice.jpg" width="500" alt="Linux: voice" />
+<img src="screens/linux-voice.jpg" width="500" alt="Linux: a copy without speech" />
 
 ### Linux: share your screen
 
@@ -319,13 +319,13 @@
 
 ### Pay
 
-`ask-pay` · Amount first. Needs a click or a key, so a video can’t say yes.
+`ask-pay` · Amount first. The number is new each time, so a video can’t say yes.
 
 <img src="screens/ask-pay.jpg" width="500" alt="Pay" />
 
 ### Delete
 
-`ask-delete` · Names the files. Needs a click or a key too.
+`ask-delete` · Names the files. By voice, it needs the number too.
 
 <img src="screens/ask-delete.jpg" width="500" alt="Delete" />
 
@@ -404,6 +404,18 @@
 `settings-voice` · On or off, the language, and where the sound goes.
 
 <img src="screens/settings-voice.jpg" width="500" alt="Voice" />
+
+### Start with “Hey Opensky”
+
+`settings-wake` · Off until somebody turns it on. Says that the microphone stays on.
+
+<img src="screens/settings-wake.jpg" width="500" alt="Start with “Hey Opensky”" />
+
+### Settings by voice
+
+`settings-spoken` · Say “Open your settings”, then the name of a row. The wave and Stop stay.
+
+<img src="screens/settings-spoken.jpg" width="500" alt="Settings by voice" />
 
 ### Voice heard by ChatGPT
 

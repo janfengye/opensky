@@ -1154,6 +1154,40 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
   assert.equal(actions.length, 2);
 });
 
+for (const provider of ["gemini", "routerlive"]) {
+  test(
+    provider + " holds back a repeated click even if the parallel calls change",
+    async (t) => {
+      for (const parallelFirst of [true, false]) {
+        const { bot, actions, errors } = setup(t, provider, {
+          observe: async () => "",
+        });
+        bot.bind = () => bot.act;
+        await start(bot);
+        await bot.ask("Tick both boxes");
+        const click = (x) => ({ action: "click", effect: "none", x, y: 100 });
+        let id = 0;
+        const send = (...points) =>
+          bot.receive({
+            calls: points.map((x) => ({
+              id: String(++id),
+              name: "desktop",
+              args: { steps: [click(x)] },
+            })),
+          });
+        const both = [100, 900];
+        await send(...(parallelFirst ? both : [100]));
+        await send(...(parallelFirst ? [100] : both));
+        assert.deepEqual(actions, [[click(100)]]);
+        // A call held back for a new picture can still run on that picture.
+        await send(900);
+        assert.deepEqual(actions, [[click(100)], [click(900)]]);
+        assert.deepEqual(errors, []);
+      }
+    },
+  );
+}
+
 test("an input that wasn't sent can follow again, and a built-in one is never called done", async (t) => {
   const { bot, actions, answers, errors } = setup(t);
   let sent = false;

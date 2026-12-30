@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.9.20 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). KDE Plasma and COSMIC on Wayland aren’t supported yet. If your login screen offers an X11 session, use that one. Run Opensky as your regular user.
+The 0.9.21 Linux x64 downloads support **X11**, and **Omarchy with Hyprland** on one active display. On X11 with several displays, Opensky works on the one you’re using. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). KDE Plasma and COSMIC on Wayland aren’t supported yet. If your login screen offers an X11 session, use that one. Run Opensky as your regular user.
 
 ## 1. Install the desktop tools
 
@@ -11,7 +11,15 @@ sudo pacman -S --needed grim wtype xorg-xwayland
 yay -S --needed wlrctl
 ```
 
-**On X11**, install `xdotool` instead. The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
+**On X11**, install `xdotool` instead. For “show numbers”, button names and One window only, Opensky also needs these packages. Without them everything else works, and Opensky says what’s missing when you ask for numbers.
+
+```sh
+sudo apt install xdotool at-spi2-core python3-dbus python3-xlib
+```
+
+On Fedora the names are the same, with `dnf` instead of `apt`. On Arch, the last two are `python-dbus` and `python-xlib`. On openSUSE, they’re `python3-dbus-python` and `python3-python-xlib`.
+
+The optional [One window only](commands.md#keep-other-windows-private) mode needs a 100% display scale and a window visible to the X11 and AT-SPI helpers. Wayland sessions use their existing sharing controls.
 
 **On GNOME with Wayland**, Ubuntu usually has everything already. If yours lacks something, install the portal and its Python library, then log out and back in.
 
@@ -19,11 +27,13 @@ yay -S --needed wlrctl
 sudo apt install python3-gi xdg-desktop-portal-gnome
 ```
 
+Speech recognition is included. It needs glibc 2.34 or newer, as in Ubuntu 22.04, Debian 12, Fedora 35 and anything newer. On an older system you can type, or [run your own speech server](local.md#add-voice-with-whisper).
+
 For the tray icon, your desktop needs a status notifier host. To save an API key, unlock Secret Service or KWallet.
 
 ## 2. Install Opensky
 
-Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.20](https://github.com/saadkamal/opensky/releases/tag/v0.9.20). From your downloads folder, verify the file you downloaded.
+Download the Linux x64 AppImage or tar.gz archive and `SHA256SUMS` from [Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21). From your downloads folder, verify the file you downloaded.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -36,8 +46,8 @@ Check that the exact filename you downloaded shows `OK`. Choose one installation
 Keep the AppImage in a writable directory. Run these commands from that directory.
 
 ```sh
-chmod +x Opensky-0.9.20-linux-x64.AppImage
-./Opensky-0.9.20-linux-x64.AppImage
+chmod +x Opensky-0.9.21-linux-x64.AppImage
+./Opensky-0.9.21-linux-x64.AppImage
 ```
 
 The AppImage keeps itself up to date if it’s in a folder you can write to. Once a day, it gets new versions from GitHub and installs them when you quit. A message tells you before the first check. You can turn it off under **Settings → More → Updates**, or choose **Check for updates** there or in the tray. For the Omarchy bindings below, use the full path to the AppImage in place of `opensky`.
@@ -48,8 +58,8 @@ If your distribution can’t run AppImages, unpack the archive and link the exec
 
 ```sh
 mkdir -p ~/.local/opt ~/.local/bin
-tar -xzf Opensky-0.9.20-linux-x64.tar.gz -C ~/.local/opt
-ln -s ~/.local/opt/Opensky-0.9.20-linux-x64/opensky ~/.local/bin/opensky
+tar -xzf Opensky-0.9.21-linux-x64.tar.gz -C ~/.local/opt
+ln -s ~/.local/opt/Opensky-0.9.21-linux-x64/opensky ~/.local/bin/opensky
 ~/.local/bin/opensky
 ```
 
