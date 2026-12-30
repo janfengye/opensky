@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.21 and reliability
+## Now · 0.9.22 and reliability
+
+[Opensky 0.9.22](https://github.com/saadkamal/opensky/releases/tag/v0.9.22) keeps short answers on the screen until you’ve read them. On Windows, the keyboard goes to the window you’d expect after you switch, click Opensky in the taskbar or put the bar away. Gemini Live remembers what you talked about after a pause. Ten rarer problems are fixed too, all found by [MoncefAfif](https://github.com/MoncefAfif).
 
 [Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) needs your hands less. You can answer every question by voice, press the buttons in its messages and change its settings. If you turn it on, “Hey Opensky” opens the bar. The Linux download includes the speech program. “Scroll down” works wherever your mouse is, a button keeps its number, and requests start on an empty workspace in Hyprland. An `AGENTS.md` of your own no longer changes what Opensky does. More than 30 rarer problems are fixed, most of them found by [MoncefAfif](https://github.com/MoncefAfif).
 

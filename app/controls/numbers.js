@@ -61,13 +61,15 @@ function numberCommand(input, active = false, language) {
   const value = match[1].replaceAll("-", " ");
   const index = selection(value, words);
   if (index) return index;
-  if (!active && !/^click number\b/.test(text) && names(value)) return;
+  if (active || /^click number(?:\b|\p{Nd})/u.test(text)) return 0;
+  // A transcript can put a pause in “click two, twice”. Don't mistake
+  // that for a name, or turn an unfamiliar digit into a valid choice.
+  const paused = /^([a-z]+)[.,;:!?]+(?: |$)/.exec(value);
+  if (paused && numerals.has(paused[1])) return 0;
+  if (names(value)) return;
   if (
-    active ||
-    /^click (?:number\b|[+\-#]?\d|(?:fifty|sixty|seventy|eighty|ninety)\b)/.test(
-      text,
-    ) ||
-    words.includes(value.split(" ")[0])
+    /^click (?:[+\-#] ?)?\p{Nd}/u.test(text) ||
+    numerals.has(/^([a-z]+)\b/.exec(value)?.[1])
   )
     return 0;
 }

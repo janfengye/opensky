@@ -22,15 +22,15 @@
 
 ## ダウンロード
 
-[Opensky 0.9.21](https://github.com/saadkamal/opensky/releases/tag/v0.9.21) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.21/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Opensky 0.9.22](https://github.com/saadkamal/opensky/releases/tag/v0.9.22) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.9.22/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 更新はトレイまたは **Settings → More → Updates** から確認できます。Opensky は 1 日 1 回 GitHub から新しいバージョンを取得し、終了時にインストールします。`tar.gz` 版は手動で更新してください。
 
 | OS | ダウンロード | インストール |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.9.21 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
-| Windows · x64 · 0.9.21 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
-| Linux · x64 · 0.9.21 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.21/Opensky-0.9.21-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.9.21-linux-x64.AppImage && ./Opensky-0.9.21-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
+| macOS · Apple Silicon · 0.9.22 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-mac-arm64.zip) | DMG を開き、Opensky を **Applications** にドラッグします。 |
+| Windows · x64 · 0.9.22 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-win-x64.zip) | セットアップを実行します。ZIP の場合はフォルダー全体を展開し、`Opensky.exe` を開きます。 |
+| Linux · x64 · 0.9.22 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.9.22/Opensky-0.9.22-linux-x64.tar.gz) | AppImage の場合 `chmod +x Opensky-0.9.22-linux-x64.AppImage && ./Opensky-0.9.22-linux-x64.AppImage`. **tar.gz** · [デスクトップ用ツール](../linux.md)を導入し、展開したフォルダーで `./opensky` を実行します。 |
 
 Mac と Windows の配布物は署名済みです。Mac のアプリとディスクイメージは Apple の公証も済んでいます。X11 では `xdotool` が必要です。Omarchy / Hyprland では、ディスプレイを 1 台だけ有効にしてください。
 

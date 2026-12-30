@@ -1288,6 +1288,28 @@ for (const platform of ["win32", "darwin"])
     // The last move hands the mouse back. It isn't left on the target.
     assert.notDeepEqual(desk.moves.at(-1), [700, 300]);
   });
+for (const platform of ["win32", "darwin"])
+  test(
+    platform + " never sends a local click back to the start of a drag",
+    async () => {
+      for (const action of ["click", "double_click", "right_click"]) {
+        const desk = desktop(platform);
+        let held = true;
+        desk.driver.pressing = () => {
+          if (!held) return false;
+          held = false;
+          desk.x = 700;
+          return true;
+        };
+        await assert.rejects(desk.act([{ action }], true), /You took control/);
+        assert.deepEqual(desk.clicks, []);
+        assert.deepEqual(desk.moves, []);
+        // A fresh command can click exactly where the pointer is now.
+        await desk.act([{ action }], true);
+        assert.deepEqual(desk.clicks, [[700, 500]]);
+      }
+    },
+  );
 test("darwin brings a window forward first, then clicks once", async () => {
   const desk = desktop("darwin");
   const seen = [];

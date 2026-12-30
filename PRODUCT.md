@@ -4,7 +4,7 @@ Everything Opensky does, in one place: what each feature is for, how it behaves,
 
 It’s written for someone who joined today. You don’t need to know the code to follow it. If you do want the code, every feature ends with the files and tests behind it.
 
-This guide describes **Opensky 0.9.21**.
+This guide describes **Opensky 0.9.22**.
 
 **On this page**
 
@@ -120,6 +120,8 @@ flowchart TD
 
 **A live conversation is different.** With Gemini Live or OpenAI Realtime, the AI hears you directly. Gemini Live also gets your screen about once a second while it listens. Google is asked to look at those pictures closely, because small buttons and text would be too blurry otherwise. After each step it gets the new picture in full detail. If Google sends back nothing at all, Opensky looks again and asks up to twice more. It never says “Done” because of a missing answer. The answers are shown as text. Opensky has no voice of its own, and the AI is told so. The checks, the questions and Stop are the same. If Google supplies matching written text, the finished reply can restore missing spaces between transcription fragments. This never changes a command.
 
+If a live conversation asks to open Calculator and click 8 in one go, Opensky opens Calculator first. The click needs a new picture. If the next reply is empty while that click is still missing, Opensky pauses instead of saying “Done”.
+
 ### The 14 actions
 
 An AI has one tool, called `desktop`, and these are the only things it can do with it.
@@ -140,6 +142,8 @@ An AI has one tool, called `desktop`, and these are the only things it can do wi
 With every step, the AI must also say what the step causes: pay, delete, send, move, run, agree or nothing. That can only make Opensky ask more often, never less.
 
 An AI gets one chance to correct a plan that Opensky can’t run, such as one with an app that isn’t on the list, a position outside the screen, a click that names a button but not where it is, a missing effect, too many steps or a close-up that isn’t possible. Opensky discards the entire plan before any action runs and tells the AI what was wrong. After a plan that can run, the AI gets a new chance for a later mistake. Two mistakes in a row end the request, unless they’re about a close-up. Then the AI gets the whole screen again, and the request goes on without close-ups. The correction uses the same screen and counts toward the 20 rounds. Stop and the usual target checks still apply. In a live conversation, the AI gets a new picture with the reason, as after every step. Two mistakes in a row end the conversation. If the AI stays silent after a plan that didn’t run, Opensky pauses and never calls it done.
+
+With a local model, a blank reply can finish a request after the last step ran. If Opensky opened Calculator but rejected the next click, a blank reply pauses the request. Opening Calculator alone doesn’t mean the button was pressed.
 
 An AI behind an API key or your own server can also correct a reply that was cut off, is empty or has a broken or unknown call. If a step worked and the AI then sends an empty reply twice, Opensky says that it can’t tell if the task is finished. It never calls that done. An action only runs once the reply says that it’s complete. Google ends it like an ordinary answer, and that counts too. OpenAI streams some models only to accounts it has verified. If it refuses for that reason, Opensky asks for the same answer in one piece. A call that Opensky has seen before and a reply that the AI’s safety filter blocked always end the request.
 
@@ -178,7 +182,7 @@ The order matters. Voice comes before the AI, because hearing it work is the mom
 | Rule | What must stay true |
 | --- | --- |
 | **SETUP-1** | Setup can always be finished. Every “no”, “not now” and failure has a way on. The whole window fits on the screen, also with very large text. |
-| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. |
+| **SETUP-2** | Nothing is downloaded, installed or sent until someone presses the button for it. Holding Enter advances only once. Pressing Enter to finish composing text leaves you on the same step. |
 | **SETUP-3** | Closing the window keeps what’s done. Opening Opensky again, also with a click on its icon, returns to the same step. |
 | **SETUP-4** | While you try your voice, nothing reaches an AI, and nothing you say is acted on outside the setup window. Closing setup, leaving this step or pressing Stop cancels the trial even while Whisper starts or transcribes a clip. |
 | **SETUP-5** | Practice uses the real bar and the real questions. The bar announces the instructions. Tab reaches the practice panel and Shift+Tab from the command field reaches **Skip** directly. No request is required to continue. The panel and its buttons stay on the screen at every display scale and text size, also when that changes while it’s open. On a narrow screen the panel first gives up the space on its sides. Then everything in it gets smaller. |
@@ -252,7 +256,7 @@ In **More models**, you can search by the name you see, such as “Claude Haiku 
 
 **What the private AI does with a request.** It first decides from your words alone whether you want an answer or want something done. Then it either explains what it sees, or acts step by step. It’s a small model. It finds single buttons well and often loses its way in longer tasks. [The results](docs/desktop-benchmarks.md#the-private-ai-on-this-computer) show how often.
 
-**Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen.
+**Follow-up questions.** With an API key, ChatGPT or your own server, Opensky remembers the conversation while the connection is open. With a key or your own server, that’s the last four questions and answers. A request you interrupt counts too, so “No, make it green” still makes sense. If you ask in English about something it just said, it can answer from memory without another picture of your screen. Gemini Live with a Google key remembers everything you said while it’s connected, and after a pause too (STOP-5).
 
 **From before 0.9.** If someone connected Ollama, MonstarX Studio or MiniCPM Live in 0.8, it keeps working. New connections to Ollama and Studio go through **Connect your own server**. MiniCPM Live can’t be chosen any more.
 
@@ -379,16 +383,16 @@ Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a M
 | Asking | The next step could cost you something | You answer, or 24 seconds pass |
 | Paused | You typed, or opened the bar, while it worked | **Carry on** or Stop. <kbd>Enter</kbd> in the empty bar carries on too. To ask for something else, type it or open the bar again |
 | Recording | You asked it to record the screen | Time’s up or Stop |
-| Done | It worked and there’s nothing to add | 2 seconds later |
-| Reply | There’s an answer to read | You ask something else or choose **Close** to clear the finished reply and hide the bar |
+| Done | It worked and there’s nothing to add, such as “Done” or “Opened Chrome” | 2 seconds later |
+| Reply | There’s an answer to read, even if it’s only a number or “Yes” | You ask something else or choose **Close** to clear the finished reply and hide the bar |
 
 ### Rules
 
 | Rule | What must stay true |
 | --- | --- |
 | **BAR-1** | Pointing at the idle bar reveals Settings without moving the microphone. Typing widens it. **Stop** is in the same place whenever Opensky is listening, working, recording or waiting. |
-| **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. Numbered steps in a reply keep their numbers. |
-| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. Opening it from its icon in the Windows taskbar, or while Start is open, gives it to the window you used before that, and the bar opens on that window’s screen. An AI’s text never goes to the taskbar, because that opens Windows Search. A Mac brings Opensky forward when you click the bar or start Opensky, so Opensky brings your app forward again, also when you hide the bar after a click. On Windows, the bar can take a moment to notice it lost focus. Opensky waits briefly for the bar and Windows to agree. If you return to the bar or another window gets the keyboard, it pauses. |
+| **BAR-2** | The bar says what it’s doing, but never shows the words it’s typing. Numbered steps in a reply keep their numbers. Links keep parentheses inside a web address and leave the surrounding punctuation outside. |
+| **BAR-3** | It gives the keyboard back to the window you came from before it acts there. Opening it from its icon in the Windows taskbar, or while Start is open, gives it to the window you used before that, and the bar opens on that window’s screen. An AI’s text never goes to the taskbar, because that opens Windows Search. A Mac brings Opensky forward when you click the bar or start Opensky, so Opensky brings your app forward again, also when you hide the bar after a click. On Windows, hiding the bar gives the keyboard back too, so you can go on typing. There, the bar can take a moment to notice it lost focus. Opensky waits briefly for the bar and Windows to agree. If you return to the bar or another window gets the keyboard, it pauses. |
 | **BAR-4** | It stays visible while your words become text. It hides for a screen capture or a click below it, then comes back, even if you interrupt with a new request. The bar returns without taking the keyboard while a local vision model studies a picture. For other foreground pictures and close-ups it comes back if the model is still thinking after 600 ms. It hides again before another picture or an action. A click back in the bar pauses the task. Opensky still checks the target against the original picture. If you hid the bar, it stays hidden. |
 | **BAR-5** | The bar can’t approve anything. Questions have their own window. |
 | **BAR-6** | If something goes wrong, your request is kept, so you don’t have to say it again. If a new spoken request fails before its words come through, **Try again** listens for it. It never repeats the previous request. |
@@ -568,6 +572,8 @@ The command `browser click Find` also recognizes a button drawn with `<input typ
 | **WEB-4** | Stop cancels pending work. It leaves the page open. Neither the pointer nor the system keyboard is needed to perform the action. A site may ignore it or execute its own code. |
 | **WEB-5** | Wait up to 1.5 seconds for readiness without acting. A named row or group must be unique. Stay inside the active modal dialog. Check selections, checkboxes, radio buttons and reported expansion changes locally. Tell the person if the result is unclear. Once the page got the action, it may change its address or open another page of the site. That’s no reason to ask for the action again. Never repeat an action automatically. |
 
+An image’s alternative text can be part of a control’s name. For example, `browser click Checkout` finds a button containing an image with `alt="Checkout"`. If another button has the same name, Opensky asks for a unique match.
+
 **Code and tests.** [Commands](app/browser-commands.js), [browser](app/browser/index.js), [page controls](app/browser/control.js), [approval tests](test/browser-commands.test.js), [browser tests](test/browser.test.js) and [Chromium smoke test](scripts/browser-smoke.js).
 
 ## Seeing the screen
@@ -616,6 +622,8 @@ On Windows, the first command after choosing a screen or pressing **Carry on** c
 ## Clicking and typing
 
 On a Mac and on Windows, Opensky has its own blue pointer, so you can see where it’s about to act and keep using your mouse. It appears near the first target, then moves between targets. If it knows the button, it can often press it without a mouse at all. Otherwise it borrows your mouse for a few hundredths of a second, clicks and puts it back. To scroll on Windows, it lets your mouse rest there for a tenth of a second first, because some apps would otherwise scroll twice as far.
+
+On Mac and Windows, a built-in command such as “double click” uses the place you’re pointing at. If it has to wait for you to let go of a mouse button and your pointer ends up somewhere else, Opensky pauses without clicking either place. You can ask again at the new spot.
 
 If Windows can’t tell Opensky where the mouse is before a click, Opensky stops. If Windows won’t let it read or move the mouse when putting it back, Opensky leaves the mouse where it is. It keeps the result of the click and never repeats it.
 
@@ -823,7 +831,7 @@ You never have to fight Opensky for your computer.
 | **STOP-2** | Pressing Stop also ends the microphone, screen sharing and the connection to the AI. Saying it during work ends the work first (VOICE-12). |
 | **STOP-3** | A late answer from an AI can’t start anything again. A request that reaches a closed connection can’t take a new picture or replace the last reply. |
 | **STOP-4** | Stop can’t undo a click that already reached an app, and Opensky doesn’t pretend that it can. |
-| **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. A live conversation keeps none of your words, so the bar listens again there. It never repeats something you typed earlier. |
+| **STOP-5** | **Carry on** looks at the screen before resuming a request, because part of the work may be done already. If no words came through yet and the microphone is still on, the bar returns to **Listening** with the same microphone. A live conversation keeps none of your words, so the bar listens again there. With a Google key it still knows what you talked about, unless you choose **Stop** or ten minutes pass. It’s told that the last request was cut off, so it doesn’t call that done and doesn’t go on with it by itself. Google can forget the conversation after a few minutes. Then a new one starts. It never repeats something you typed earlier. |
 | **STOP-6** | On Windows, every key with a character counts as typing, also one that only some keyboards have, such as the key beside the left Shift on a German keyboard. A key that doesn’t type anything and is already stuck down when you send a request or start listening doesn’t count as typing. That covers input method keys such as Hangul or Kanji, Caps Lock, F13 to F24, and media and volume keys. Pressing it again counts as keyboard use. Another key that stays down, such as Ctrl, still pauses, because it would change what Opensky types. The pause says so. |
 | **STOP-7** | Opening the bar during work pauses it. A pending local search can’t go on to ask the AI, and a delayed app launch is cancelled. The next spoken request can give the keyboard back unless you typed in the bar. |
 
@@ -872,6 +880,8 @@ If you name a button exactly, Opensky looks for it on your computer first. It ca
 
 A way to click by voice without describing anything. Say “Show numbers” and the visible buttons Opensky recognizes in the target window get numbers. Say “Click 7”, check the picture and say “Allow” with the number in the question. It doesn’t need an AI.
 
+On Windows, Opensky allows up to 0.6 seconds to find buttons after it identifies the window. The time limit for the whole request still applies.
+
 ### Rules
 
 | Rule | What must stay true |
@@ -879,7 +889,7 @@ A way to click by voice without describing anything. Say “Show numbers” and 
 | **NUM-1** | Up to 48 numbers, for 20 seconds. |
 | **NUM-2** | A number is used once. After that, or if the window changes, ask for new ones. Hiding the numbers or asking for a new list cancels any earlier lookup or pending preview. |
 | **NUM-3** | Clicking a number always asks first and shows which button it is. Speech can mishear a number. |
-| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI. **Try again** and **Carry on** keep a numbered selection local even after the numbers disappear. Without numbers on the screen, a request that names something, such as “Click three dots”, “Click one of the results” or “Click 10:30”, is no selection and goes to the AI. |
+| **NUM-4** | A number that isn’t there is never guessed, and never passed on to an AI. Unclear choices such as “Click two, twice” or “Click # 2” also stay local and click nothing. **Try again** and **Carry on** keep a numbered selection local even after the numbers disappear. Without numbers on the screen, a request that names something, such as “Click three dots”, “Click one of the results” or “Click 10:30”, is no selection and goes to the AI. |
 | **NUM-5** | Buttons with an unclear position are left out instead of getting a wrong number. |
 | **NUM-6** | A button that’s still there keeps its number the next time you ask, also after it moved. New buttons take the lowest free numbers. If most buttons are new, the count starts over from the top. |
 | **NUM-7** | If numbers can’t be shown at all, Opensky says why. On X11 it names the packages to install. On a Wayland desktop it says that this doesn’t work there yet. |
@@ -1061,6 +1071,7 @@ The shortcut is Ctrl + Space. If that isn’t free, Opensky tries Alt + Space an
 | **HOME-5** | **Quit Opensky** really quits, including its speech and AI programs. |
 | **HOME-6** | There’s only ever one Opensky running. Opening it again brings back the bar. |
 | **HOME-7** | On Mac, **Dock** and **Both** show the full Opensky app icon at launch and after opening a window. **Menu bar** hides it. If the Dock can’t appear, the menu stays available. |
+| **HOME-8** | On Windows, Opensky’s button in the taskbar opens the bar, and you can type in it at once. Alt + Tab and the view of all windows leave Opensky out, so they go to the window you used before. |
 
 ### Screens
 
@@ -1090,6 +1101,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 | There’s no internet | Try again. Built-in commands still work |
 | The connection to ChatGPT breaks during an answer | Nothing to do. Opensky says that it’s connecting again and carries on without repeating a click. After about half a minute without a connection, it says that it can’t reach ChatGPT |
 | The company or your own server didn’t accept your key | Paste a new one. For your server, that’s next to its address |
+| Your own server stops answering while setup checks a model | **Try again** refreshes the list. The model you picked stays selected if it’s still available and you haven’t edited the address or key. Press **Continue** to try that model again. |
 | You reached your plan’s limit or a budget you set for your key, or your ChatGPT workspace is out of credits, also if the service only says so in the middle of a reply | Use another AI |
 | Vercel wants a payment card before it answers | Add one there, then try again |
 | ChatGPT signed you out | Sign in |
@@ -1114,7 +1126,7 @@ Things go wrong: the internet drops, a key expires, a plan runs out. Opensky say
 
 | Rule | What must stay true |
 | --- | --- |
-| **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Opensky asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. |
+| **FIX-1** | Never a dead end. Every problem offers a next step. If Ollama’s model can’t see pictures, Opensky asks you to choose one that can. If Ollama or Studio takes more than two minutes, it suggests a smaller model or a shorter request. If a local server reports an error or refusal alongside a plan, Opensky skips all its steps. |
 | **FIX-2** | No error codes. Name the company or the thing, then the way out. If the local model can’t start, the steps help you with that model. A failed download has its own recovery steps. If a reply contains an error instead of an answer, Opensky keeps the service’s raw reply private. The same goes for the web addresses and request numbers that Codex adds when ChatGPT refuses a request. If the AI sends steps that Opensky can’t run, people don’t get the technical reason either. |
 | **FIX-3** | Messages and logs never contain a key. |
 | **FIX-4** | Opensky offers another AI. It never switches for you. When Google or OpenAI explicitly declines because of your location, setup, live voice and every other request explain why, and never blame your key. You can choose another AI. |

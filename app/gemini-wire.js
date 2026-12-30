@@ -17,6 +17,11 @@ const nextStep =
 // A spoken request whose answer Google lost. Its words are in the conversation.
 const spokenAgain =
   "Your answer to what I just said got lost, and nothing was done. This is the screen now. Do what I asked.";
+// Google remembers a request that never got its answer, and would say that it's
+// done. New instructions don't count in an old conversation, so it hears this
+// first. The next request may be spoken.
+const cutOff =
+  "Note from Opensky: the user stopped your last request before it was finished. Its last step may not have run, so don’t say that it’s done. Do nothing about it now. If the user asks you to carry on, look at the screen and do what is missing then.";
 
 // Whether the account has run out, by what the service says about an error. Its
 // words can hold private details, so nobody gets to see them.
@@ -87,6 +92,13 @@ function google(key, model, preferences, tool = baseTool) {
       realtimeInput: { video: { mimeType: "image/jpeg", data } },
     }),
     text: (text, data) => [turn(text, data)],
+    // Adds to the conversation without asking for an answer.
+    cutOff: {
+      clientContent: {
+        turns: [{ role: "user", parts: [{ text: cutOff }] }],
+        turnComplete: false,
+      },
+    },
     // Google shrinks a picture inside of a result to a thumbnail, without
     // saying so. The next click then misses by far. So the results wait
     // silently for the picture, which arrives in full as its own turn.

@@ -64,6 +64,44 @@ test("local vision rejects a blank answer when no steps ran", async () => {
     }
   }
 });
+test("a blank correction cannot finish a request after a rejected click", async () => {
+  const open = { action: "open", text: "calculator", effect: "none" };
+  const click = { action: "click", x: 1200, y: 400, effect: "none" };
+  for (const provider of ["ollama", "studio"]) {
+    for (const answer of ["", "   "]) {
+      const { client, calls, events } = setup(
+        [
+          { answer: "", steps: [open] },
+          { answer: "", steps: [click] },
+          { answer, steps: [] },
+        ],
+        { provider },
+      );
+      await client.ask("Open Calculator and click 8");
+      assert.equal(calls.length, 3);
+      assert.deepEqual(events, [[open], "Paused. Ask to continue."]);
+      assert.deepEqual(client.history, []);
+    }
+  }
+});
+test("a blank reply pauses after a click that was never sent", async () => {
+  const steps = [{ action: "click", x: 560, y: 420, effect: "none" }];
+  const { client, events } = setup(
+    [
+      { answer: "", steps },
+      { answer: "", steps: [] },
+    ],
+    {
+      bind: () =>
+        Object.assign(async () => "The click was not sent.", {
+          unsent: () => true,
+        }),
+    },
+  );
+  await client.ask("Click the 8 button in Calculator");
+  assert.deepEqual(events, ["Paused. Ask to continue."]);
+  assert.deepEqual(client.history, []);
+});
 test("local vision can finish without text after running steps", async () => {
   const steps = [{ action: "scroll", effect: "none", dy: 200 }];
   const { client, events } = setup([

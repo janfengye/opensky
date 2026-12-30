@@ -101,6 +101,8 @@ function loadPresence(electron, platform) {
   return loadMenu({ screen, ...electron }, platform).Presence;
 }
 
+const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+
 test("the tray replaces a destroyed popup and ignores its late load", () => {
   const WindowsPresence = loadPresence(
     { app: new EventEmitter(), ipcMain: new EventEmitter() },
@@ -285,7 +287,7 @@ test("the menu of a hidden Windows icon opens where it was clicked", () => {
   assert.equal(open().x, 587);
 });
 
-test("a click on the icon does what “Ask Opensky” does", () => {
+test("a click on the icon does what “Ask Opensky” does", async () => {
   for (const platform of ["win32", "linux"]) {
     const trays = [];
     const windows = [];
@@ -311,7 +313,9 @@ test("a click on the icon does what “Ask Opensky” does", () => {
           }
           setOpacity() {}
           minimize() {}
+          setSkipTaskbar() {}
           isDestroyed = () => false;
+          getNativeWindowHandle = () => Buffer.alloc(8);
         },
       },
       platform,
@@ -320,6 +324,7 @@ test("a click on the icon does what “Ask Opensky” does", () => {
       state: () => ({ tr, keys: [] }),
       choose: (id) => chosen.push(id),
       tr,
+      shrink() {},
     });
     presence.createTray();
     trays[0].emit("click");
@@ -328,6 +333,7 @@ test("a click on the icon does what “Ask Opensky” does", () => {
     // The button in the taskbar is a minimized window.
     presence.taskbar(true);
     windows[0].emit("restore");
+    await tick();
     assert.deepEqual(chosen, ["show", "show"]);
   }
 });
@@ -406,6 +412,83 @@ test("a Mac started as an accessory gets the full app icon and a working Dock me
   assert.ok(presence.tray);
 });
 
+test("the hidden window behind the Windows taskbar button isn't one that Alt+Tab goes to", () => {
+  const calls = [];
+  const electron = {
+    app: new EventEmitter(),
+    ipcMain: new EventEmitter(),
+    BrowserWindow: class extends EventEmitter {
+      constructor({ focusable }) {
+        super();
+        calls.push(["focusable", focusable]);
+      }
+      setOpacity() {}
+      minimize() {
+        calls.push(["minimize"]);
+      }
+      setSkipTaskbar(skip) {
+        calls.push(["skip", skip]);
+      }
+    },
+  };
+  const WindowsPresence = loadPresence(electron, "win32");
+  new WindowsPresence({ state: () => ({}), choose() {}, tr }).taskbar(true);
+  // Windows leaves out a window that can't be focused, also in the taskbar.
+  // Only there it comes back.
+  assert.deepEqual(calls, [
+    ["focusable", false],
+    ["minimize"],
+    ["skip", false],
+  ]);
+});
+
+test("a click on the Windows taskbar button gives the keyboard to the bar", async () => {
+  const calls = [];
+  let button;
+  const electron = {
+    app: new EventEmitter(),
+    ipcMain: new EventEmitter(),
+    BrowserWindow: class extends EventEmitter {
+      constructor() {
+        super();
+        button = this;
+      }
+      setOpacity() {}
+      minimize() {
+        calls.push("minimize");
+      }
+      setSkipTaskbar() {}
+      isDestroyed = () => !!this.gone;
+      getNativeWindowHandle = () => Buffer.from([7, 0, 0, 0, 0, 0, 0, 0]);
+    },
+  };
+  const WindowsPresence = loadPresence(electron, "win32");
+  const presence = new WindowsPresence({
+    state: () => ({}),
+    choose: (id) => calls.push(id),
+    tr,
+    shrink: (window) => calls.push(window),
+  });
+  assert.equal(presence.holds(7n), false);
+  presence.taskbar(true);
+  assert.equal(presence.holds(7n), true);
+  assert.equal(presence.holds(8n), false);
+  assert.equal(presence.holds(null), false);
+  calls.length = 0;
+  // Windows gives this window the keyboard right after it says so.
+  button.emit("restore");
+  assert.deepEqual(calls, []);
+  // Minimizing it as usual gives the keyboard to the window behind it.
+  await tick();
+  assert.deepEqual(calls, [7n, "show"]);
+  // Settings can take the button away meanwhile.
+  button.emit("restore");
+  button.gone = true;
+  await tick();
+  assert.deepEqual(calls, [7n, "show"]);
+  assert.equal(presence.holds(7n), false);
+});
+
 test("the hidden window behind the Windows taskbar button lets Opensky quit", () => {
   const app = new EventEmitter();
   const windows = [];
@@ -419,6 +502,7 @@ test("the hidden window behind the Windows taskbar button lets Opensky quit", ()
       }
       setOpacity() {}
       minimize() {}
+      setSkipTaskbar() {}
       isDestroyed = () => false;
     },
   };

@@ -97,6 +97,13 @@ function copy(title, text, top) {
 const link = (text, onclick) => h("button.link", { onclick }, text);
 const primary = (text, onclick, props) =>
   btn("pri", text, onclick, { id: "next", ...props });
+// Connect can become Continue while the key is still down.
+function freshEnter(event) {
+  if (event.key !== "Enter" || event.isComposing || event.defaultPrevented)
+    return false;
+  if (event.repeat) event.preventDefault();
+  return !event.repeat;
+}
 const foot = (...right) =>
   h(
     ".foot.in.d3",
@@ -815,7 +822,7 @@ const screens = {
       read();
     };
     field.onkeydown = (event) => {
-      if (event.key === "Enter" && !next.disabled) next.click();
+      if (freshEnter(event) && !next.disabled) next.click();
     };
     show(
       copy(
@@ -921,7 +928,11 @@ const screens = {
         named.value = "";
         // The same server again doesn't change the model somebody chose.
         const had = root === prefs.customBaseUrl && prefs.models?.custom;
-        const visible = models.filter((m, i) => i < 40 || m.id === had);
+        // A retry can bring the same models back in a different order.
+        // Editing the key or address already cleared the unsaved choice.
+        const visible = models.filter(
+          (m, i) => i < 40 || m.id === had || m.id === chosen,
+        );
         function showModels() {
           const first = visible.find((m) => m.sees !== false);
           if (!first)
@@ -930,9 +941,9 @@ const screens = {
             );
           tag.replaceChildren(h("i.st.ok"), tr("Connected"));
           key.hidden = true;
-          chosen = (
-            visible.find((m) => m.id === had && m.sees !== false) || first
-          ).id;
+          const available = (id) =>
+            visible.find((m) => m.id === id && m.sees !== false);
+          chosen = (available(chosen) || available(had) || first).id;
           below.replaceChildren(
             choices(
               tr("Model"),
@@ -1051,7 +1062,7 @@ const screens = {
     };
     for (const field of [address, key, named])
       field.onkeydown = (event) => {
-        if (event.key === "Enter" && !next.disabled) next.click();
+        if (freshEnter(event) && !next.disabled) next.click();
       };
     show(
       copy(
@@ -1510,8 +1521,7 @@ sky.on((name, data) => {
 });
 $("close").onclick = () => sky.send("close");
 document.onkeydown = (event) => {
-  if (event.isComposing) return;
-  if (event.key === "Enter" && event.target === view.querySelector("h1"))
+  if (freshEnter(event) && event.target === view.querySelector("h1"))
     $("next")?.click();
 };
 // System Settings may have changed something while this window was away.

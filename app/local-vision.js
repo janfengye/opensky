@@ -287,6 +287,15 @@ class LocalVision {
     if (requestSignal.aborted) throw requestError();
     const choice = data?.choices?.[0];
     const message = studio ? choice?.message : data?.message;
+    // A local server can return HTTP 200 and leave a plan in a failed reply.
+    if (
+      data?.error != null ||
+      data?.type === "error" ||
+      choice?.error != null ||
+      message?.error != null ||
+      message?.refusal
+    )
+      throw Error("Invalid local model response.");
     if (typeof message?.content !== "string")
       throw Error("Missing local model response.");
     // A token limit can leave parseable JSON or coordinates. Older servers
@@ -373,7 +382,7 @@ class LocalVision {
       const view = new View(this);
       let box,
         rejected = false,
-        acted = false,
+        lastRan = false,
         retry;
       const past = [];
       for (let i = 0; i < maxRounds; i++) {
@@ -457,10 +466,15 @@ class LocalVision {
         if (!Array.isArray(steps) || typeof answer !== "string")
           throw Error("Invalid model response.");
         if (!steps.length) {
-          if (!acted && !answer.trim())
+          if (!lastRan && !answer.trim()) {
+            if (past.length || view.unsent)
+              return this.done("Paused. Ask to continue.");
             throw Error("Missing local model response.");
+          }
           return this.answer(text, answer);
         }
+        // An earlier step can't stand in for a rejected or unsent one.
+        lastRan = false;
         await beforeAction?.();
         if (signal.aborted) return;
         messages[messages.length - 1] = { role: "user", content: prompt };
@@ -505,8 +519,8 @@ class LocalVision {
           );
         const result = await view.act(checked);
         if (signal.aborted) return;
-        if (!view.unsent) past.push(comparison);
-        acted = true;
+        lastRan = !view.unsent;
+        if (lastRan) past.push(comparison);
         if (result) messages.push({ role: "user", content: result });
       }
       throw Error(longPause);

@@ -324,7 +324,7 @@ async function app({ config = {}, locked = false, hint = "no" } = {}) {
       bar = pretend;
       whisper = { start: async () => "http://127.0.0.1:1" };
       visibility = { park: () => false, restore() {}, cancelFocus() {}, review() {} };
-      presence = { setToolTip: (tip) => tips.push(tip), refresh() {} };
+      presence = { setToolTip: (tip) => tips.push(tip), refresh() {}, holds() {} };
       followScreen = async () => {};
       refreshSettings = () => { earOpen = waits(); };
       refreshSettings();

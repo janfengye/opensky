@@ -54,6 +54,7 @@ const {
   languageCatalog,
   languageCode,
   languageInstructions,
+  nothingToAdd,
   quickCommand,
   settingsCommand,
   spokenStop,
@@ -375,6 +376,8 @@ const trace = (text, values) => {
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
   acted = false,
+  // The last step came from a built-in command, not from an AI.
+  builtIn = false,
   // Whether a request is under way, and whether speech just interrupted one.
   working = false,
   interrupted = false,
@@ -1713,7 +1716,9 @@ const lastApp =
     delay,
   });
 // Without this, the keyboard stays with Opensky after somebody clicked the bar.
+// Windows even leaves it with a bar that nobody can see.
 function hideBar() {
+  if (windows && bar.isFocused()) letGo(bar, origin(), driver.focus);
   bar.hide();
   if (mac) lastApp.restore(guard.signal, 1).catch(() => {});
 }
@@ -1722,7 +1727,7 @@ function hideBar() {
 // the window from before, unless that's gone.
 function noteWindow() {
   const window = driver.active?.();
-  if (!driver.passing?.(window)) previous = window;
+  if (!driver.passing?.(window) && !presence?.holds(window)) previous = window;
   else if (!driver.standing(previous)) previous = undefined;
 }
 // Start and Windows Search close when the bar opens. If they got the keyboard,
@@ -1934,6 +1939,7 @@ async function release() {
   let window;
   const forced = letGo(bar, origin(), (target) => {
     window = driver.focus?.(target) ? target : undefined;
+    return window;
   });
   return { forced, window };
 }
@@ -2162,9 +2168,26 @@ function goesOn(message) {
     original !== "Paused · You took control" &&
     !/microphone/i.test(original) &&
     // After a lost connection, an AI that hears them directly isn't called again.
-    (!hearsDirectly() ||
-      /^(?:Paused · |(?:Action c|C)ancelled$)/.test(original))
+    (!hearsDirectly() || onlyPaused(original))
   );
+}
+const onlyPaused = (original) =>
+  /^(?:Paused · |(?:Action c|C)ancelled$)/.test(original);
+// What a live conversation was about when it paused. The words stay with its
+// service. Stop, another AI or ten minutes end it for good.
+let unfinished = null;
+const chosenAI = () =>
+  provider() + " " + modelSettings(config, providerEnv)[provider()];
+function keepConversation(message) {
+  const past = live?.past?.();
+  if (!onlyPaused(originals.get(message) || message)) unfinished = null;
+  else if (past)
+    unfinished = { past, ai: chosenAI(), until: Date.now() + 600000 };
+}
+function takeConversation() {
+  const last = unfinished;
+  unfinished = null;
+  if (last?.ai === chosenAI() && Date.now() < last.until) return last.past;
 }
 function stop(message = "", { listen = false } = {}) {
   const again = listen && goesOn(message);
@@ -2181,6 +2204,7 @@ function stop(message = "", { listen = false } = {}) {
   sharing.end();
   pictures = [];
   left = { pictures };
+  keepConversation(message);
   live?.close();
   live = null;
   // Ends GNOME's screen sharing. Only a new command or voice session opens it.
@@ -3277,13 +3301,21 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         await pointer.free(check);
         // A command at the pointer can outlive a screen check or a drag.
         // Check the click position and the pointer that receives the wheel.
-        if (split && pointerInput) {
-          checkPoint(at);
-          checkPoint(pointer.cursor());
+        if (pointerInput) {
+          const current = pointer.cursor();
+          if (split) {
+            checkPoint(at);
+            checkPoint(current);
+          }
+          // “Click” has no target other than the person's pointer. Don't
+          // jump back to where a drag started or click what it landed on.
+          if (a.includes("click") && !samePlace(at, current))
+            throw Error("Paused · You took control");
+          await send(pointer.toScreen(at));
+        } else {
+          // Hovering only works while the real pointer stays there.
+          await driver.move(pointer.toScreen(at));
         }
-        // Hovering only works while the real pointer stays there.
-        if (pointerInput) await send(pointer.toScreen(at));
-        else await driver.move(pointer.toScreen(at));
       }
     } else if (p) {
       steering = false;
@@ -3562,6 +3594,7 @@ function connect() {
     }, 600);
   }
   const client = new Client(key, {
+    ...takeConversation(),
     prepare,
     tr: trace,
     provider: mode,
@@ -3640,7 +3673,7 @@ function connect() {
         return tr("Type browser commands in the bar.");
       }
       rememberRequest(text);
-      acted = false;
+      acted = builtIn = false;
       if (!isWorkflow(text)) return undefined;
       return inPlace(() => runWorkflow(text, true));
     },
@@ -3675,6 +3708,7 @@ function connect() {
       numbers.clear();
     },
     act: async (steps, localOnly) => {
+      builtIn = !!localOnly;
       if (!localOnly) return act(steps);
       const token = epoch;
       await followScreen({ pointer: await aimed(steps) });
@@ -3697,13 +3731,20 @@ function connect() {
           listen: true,
         });
       // After doing something, a few words are enough. An answer stays open.
+      const own =
+        builtIn ||
+        request === null ||
+        ranHere(request) ||
+        message === "Listening…";
+      // The bar has one line of plain text. Workflow names keep every character.
+      const words = own ? message : message.replace(/\*\*([^*\n]+)\*\*/g, "$1");
+      const brief =
+        acted &&
+        words.length <= 48 &&
+        !/[\n?]|^Paused\b/.test(words) &&
+        (own || nothingToAdd(words));
       const end = () =>
-        finish(
-          tr(message),
-          acted && message.length <= 48 && !/[\n?]|^Paused\b/.test(message)
-            ? "done"
-            : "reply",
-        );
+        finish(tr(brief ? words : message), brief ? "done" : "reply");
       // A workflow stopped at the step it couldn't confirm. That stays so.
       if (!guard.uncertain || lesson || ranHere(request)) return end();
       const token = epoch;
@@ -4339,6 +4380,7 @@ let updateSequence = 0;
 ipcMain.on("next", (event, act, updateRequest) => {
   if (event.sender !== bar?.webContents || typeof act !== "string") return;
   offers = [];
+  if (act === "dismiss") unfinished = null;
   if (act === "update" || act === "dismiss") {
     if (updateRequest !== updateSequence) return;
     const answer = confirmUpdate;
@@ -4418,7 +4460,7 @@ async function run(input, command, scroll) {
   }
   if (browserCommand(input))
     return end("note", tr("Type browser commands in the bar."));
-  acted = false;
+  acted = builtIn = false;
   working = heard = true;
   if (command === undefined) numbers.clear();
   const step =
@@ -4746,7 +4788,12 @@ else
         refreshSettings();
         presence.refresh();
       });
-    presence = new Presence({ state: presenceState, choose, tr });
+    presence = new Presence({
+      state: presenceState,
+      choose,
+      tr,
+      shrink: driver.shrink,
+    });
     applyPresence();
     for (const event of ["lock-screen", "suspend", "user-did-resign-active"])
       powerMonitor.on(event, () => goAway(true));

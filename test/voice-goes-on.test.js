@@ -235,6 +235,47 @@ test("an AI that hears people directly gets no sound after a lost connection", a
   }
 });
 
+test("a live conversation is remembered after a pause, but not after Stop", async (t) => {
+  const target = "Paused · The target changed. Ask again.";
+  let now = 1000;
+  t.mock.method(Date, "now", () => now);
+  for (const [what, end, kept] of [
+    ["a pause", ({ client }) => client().error(target), "so far"],
+    ["a no", ({ client }) => client().error("Action cancelled"), "so far"],
+    ["Stop", ({ stop }) => stop()],
+    ["a problem", ({ client }) => client().error("Something unexpected.")],
+    [
+      "Stop on the message",
+      ({ client, press }) => {
+        client().error(target);
+        press("dismiss");
+      },
+    ],
+    [
+      "a long break",
+      ({ client }) => {
+        client().error(target);
+        now += 11 * 60000;
+      },
+    ],
+  ]) {
+    const desk = await talk({ direct: true });
+    const { listen, client, clients } = desk;
+    client().past = () => ({ handle: "so far", cut: true });
+    client().status("Listening…");
+    end(desk);
+    assert(await listen("again"), what);
+    assert.equal(clients.length, 2);
+    assert.equal(client().handle, kept, what);
+    assert.equal(client().cut, kept && true, what);
+    // It counts once. If going on with it fails, the next one starts over.
+    client().status("Listening…");
+    client().error(target);
+    assert(await listen("again"), what);
+    assert.equal(client().handle, undefined, what);
+  }
+});
+
 test("Opensky's settings open by voice, and the names there never reach an AI", async () => {
   const { say, seen, naming, listening, client } = await talk();
   say("Opensky settings");

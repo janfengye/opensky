@@ -285,6 +285,7 @@ class Live {
     try {
       const result = await (this.bind ? this.invoke(steps) : this.act(steps));
       if (this.closed || g !== this.generation) return;
+      if (/\bnot sent\b/i.test(result)) this.partly = g;
       this.report(call, result || "Executed");
     } catch (error) {
       if (!this.closed && g === this.generation) throw error;
@@ -423,12 +424,15 @@ class Live {
         }
         if (!calls.length) {
           this.invoke = null;
-          // Silence after a plan that didn't run doesn't mean that it's done.
-          const paused = this.corrected === g && !this.reply.trim();
+          // A rejected plan or a click held for a new picture is still missing.
+          const unfinished = this.corrected === g || this.partly === g;
+          const paused = unfinished && !this.reply.trim();
           this.done(paused ? "Paused. Ask to continue." : this.reply || "Done");
           return;
         }
         this.corrected = wrong && g;
+        // Only the first call can use this picture.
+        this.partly = this.bind && calls.length > 1 ? g : null;
         if (++this.rounds > maxRounds) throw Error(longPause);
         for (const [i, call] of calls.entries()) {
           if (wrong || (this.bind && i > 0)) {

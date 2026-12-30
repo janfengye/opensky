@@ -553,6 +553,32 @@ test("a reply is shown as text, with only bold, lists and web addresses formatte
   assert.deepEqual([...last.children], ["http://example.com"]);
 });
 
+test("reply links keep parentheses in the address and leave surrounding punctuation alone", async () => {
+  const article = "https://example.com/wiki/Python_(programming_language)";
+  const file = "https://example.com/report_(part_(2)).pdf";
+  const plain = "https://example.com/notes";
+  const opened = [];
+  const { get, ui, text } = loadBar({
+    invoke: async (...args) => opened.push(args),
+  });
+  const line = `See ${article}, [report](${file}) and (${plain}).`;
+  await ui("end", { kind: "reply", text: line });
+  const links = get("sheet").firstChild.firstChild.children.filter(
+    (node) => node.localName === "a",
+  );
+  assert.equal(text("sheet"), line);
+  const addresses = [article, file, plain];
+  assert.deepEqual(
+    links.map((link) => link.firstChild),
+    addresses,
+  );
+  for (const link of links) link.onclick();
+  assert.deepEqual(
+    opened,
+    addresses.map((url) => ["openLink", url]),
+  );
+});
+
 test("steps in a reply keep their numbers across blank lines and bullets", async () => {
   const { get, ui } = loadBar();
   for (const [text, expected] of [

@@ -89,6 +89,7 @@ test("numbers accept exact commands, digits and spoken numbers, never model step
 test("an ordinary request that starts with a number isn't a selection", () => {
   for (const text of [
     "Click three dots.",
+    "Click Three.js.",
     "click 3 dots menu",
     "click one of the results",
     "click one more time",
@@ -129,6 +130,30 @@ test("an ordinary request that starts with a number isn't a selection", () => {
     "click 7.5",
   ])
     assert.equal(numberCommand(text), 0, text);
+});
+
+test("unclear number choices stay local even after the badges expire", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { numbers, events } = setup(t);
+  for (const text of [
+    "Click two, twice.",
+    "Click two. Then scroll.",
+    "Click one, two.",
+    "click # 2",
+    "click number2",
+    "click fifty, then scroll",
+    "click ２",
+    "click ٢",
+  ]) {
+    await numbers.run("show");
+    assert.equal(numberCommand(text, numbers.active), 0, text);
+    t.mock.timers.tick(20000);
+    assert.equal(numbers.active, false);
+    const command = numberCommand(text, numbers.active);
+    assert.equal(command, 0, text);
+    assert.match(await numbers.run(command), /No matching number/);
+  }
+  assert(!events.some((e) => e[0] === "review" || e[0] === "press"));
 });
 
 test("Chinese number commands require a precise selection in either script", () => {

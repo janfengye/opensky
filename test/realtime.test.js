@@ -516,6 +516,53 @@ test("Realtime validates the completed response before spending one screen", asy
   client.close();
 });
 
+test("Realtime silence cannot confirm a click held for a new picture", async () => {
+  const { upToNextLook } = require("../app/controls/guard");
+  const ran = [];
+  const { client, ws, done } = setup({
+    bind: () => async (plan) => {
+      const { steps, note } = upToNextLook(plan);
+      ran.push(...steps);
+      return note;
+    },
+  });
+  ws.open();
+  const first = { action: "open", effect: "none", text: "calculator" };
+  const second = { action: "click", effect: "none", x: 800, y: 100 };
+  let id = 0;
+  const send = (turn, ...calls) =>
+    client.receive({
+      type: "response.done",
+      response: {
+        metadata: { turn: String(turn) },
+        status: "completed",
+        output: calls.map((steps) => ({
+          type: "function_call",
+          name: "desktop",
+          call_id: "call" + ++id,
+          arguments: JSON.stringify({ steps }),
+        })),
+      },
+    });
+  await client.ask("Open Calculator and click 8");
+  await send(1, [first, second]);
+  await send(1);
+  assert.deepEqual(ran, [first]);
+  assert.deepEqual(done, ["Paused. Ask to continue."]);
+  await client.ask("Open Calculator and click 8");
+  await send(2, [first], [second]);
+  await send(2);
+  assert.deepEqual(ran, [first, first]);
+  assert.equal(done[1], "Paused. Ask to continue.");
+  await client.ask("Open Calculator and click 8");
+  await send(3, [first, second]);
+  await send(3, [second]);
+  await send(3);
+  assert.equal(done[2], "Done");
+  assert.deepEqual(ran, [first, first, first, second]);
+  client.close();
+});
+
 test("Realtime hears why a plan can't run and plans again, but not twice in a row", async () => {
   const ran = [];
   const { client, ws, done, errors } = setup({

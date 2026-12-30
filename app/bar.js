@@ -202,10 +202,27 @@ function openSheet(kind, ...nodes) {
   refresh();
 }
 
+// A closing parenthesis can belong to the address or the sentence around it.
+function linkParts(part) {
+  if (!part.startsWith("https://")) return part;
+  let depth = 0;
+  let end = 0;
+  for (let i = 0; i < part.length; i++) {
+    const c = part[i];
+    if (c === "(") depth++;
+    if (c === ")") {
+      if (!depth) break;
+      depth--;
+    }
+    if (!".,;:!?".includes(c)) end = i + 1;
+  }
+  return [part.slice(0, end), part.slice(end)];
+}
 // Replies are data. Only bold, lists and web addresses get any formatting.
 function inline(text) {
   return text
-    .split(/(\*\*[^*\n]+\*\*|https:\/\/[^\s<>"”)\]]+[^\s<>"”)\].,;:!?])/)
+    .split(/(\*\*[^*\n]+\*\*|https:\/\/[^\s<>"”\]]+)/)
+    .flatMap(linkParts)
     .filter(Boolean)
     .map((part) =>
       part.startsWith("**") && part.endsWith("**") && part.length > 4

@@ -84,7 +84,7 @@ On Mac, Windows and X11, live video follows the active window between requests. 
 
 - **Google AI Studio** uses the [Gemini Live WebSocket](https://aistudio.google.com/docs/live-api/capabilities) with 16 kHz PCM audio and JPEG frames. Gemini 4 Live uses its default fast mode with [non-blocking functions](https://aistudio.google.com/docs/live-api/tools#async-function-calling). Opensky runs desktop steps in order while streaming continues.
 - **OpenRouter** uses [Gemini 3.8 Live](https://openrouter.ai/google/gemini-3.8-live) with 24 kHz PCM audio and images over a persistent WebSocket. This service is in alpha. The separate **OpenRouter API** option sends a completed voice clip.
-- **Session recovery** on Google uses [context compression and session resumption](https://aistudio.google.com/docs/live-api/session-management). Opensky keeps the resumption handle in memory. When Google signals an upcoming disconnect, Opensky tries to renew the connection while idle. A disconnect can still end the session.
+- **Session recovery** on Google uses [context compression and session resumption](https://aistudio.google.com/docs/live-api/session-management). Opensky keeps the resumption handle in memory. When Google signals an upcoming disconnect, Opensky tries to renew the connection while idle. A disconnect can still end the session. After a pause, the next connection continues that conversation and says that its last request was cut off. In a test on 31 December 2026, Google still knew the conversation after almost five minutes, but not after five and a half.
 
 Press **Stop** in the bar or tray to end sharing. [Read the privacy notes](../SECURITY.md) before trying a live model.
 

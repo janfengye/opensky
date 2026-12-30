@@ -296,6 +296,49 @@ test("setup waits for the microphone's switch in Windows, then goes on by itself
   assert.equal(page.heading, "The microphone is off");
 });
 
+test("holding Enter to list models doesn't load the first one", async () => {
+  const root = "http://localhost:11434/v1";
+  const tests = [];
+  const page = renderSetup(
+    { platform: "win32", customBaseUrl: root },
+    async (name, address, key, model) => {
+      if (name !== "inspectServer") return new Promise(() => {});
+      tests.push(model);
+      return { root, deferred: true, models: [{ id: "one", sees: null }] };
+    },
+  );
+  let field;
+  const element = page.h;
+  Object.assign(page, {
+    safe() {},
+    choices() {},
+    h(tag, ...args) {
+      const node = {
+        ...element(tag, ...args),
+        value: "",
+        replaceChildren() {},
+      };
+      if (tag === "input.field") field = node;
+      return node;
+    },
+  });
+  page.emit("go", "server");
+  const { button } = page;
+  button.click = () => button.onclick();
+  const enter = async (props) => {
+    field.onkeydown({ key: "Enter", preventDefault() {}, ...props });
+    await new Promise(setImmediate);
+  };
+  await enter();
+  assert.equal(button.textContent, "Continue");
+  await enter({ repeat: true });
+  assert.deepEqual(tests, [""]);
+  await enter({ isComposing: true });
+  assert.deepEqual(tests, [""]);
+  await enter();
+  assert.deepEqual(tests, ["", "one"]);
+});
+
 test("a rejected ChatGPT choice stays in setup and does not advance", async () => {
   const page = renderSetup(
     { platform: "darwin", onboarded: true, provider: "here" },
@@ -405,6 +448,78 @@ test("a new key for the same service keeps the model somebody chose", async () =
     // What Opensky suggests stays visible.
     assert.equal(list.options.filter((o) => o.badge).length, 1);
     assert.equal(list.options[0].badge, "Suggested");
+  }
+});
+
+test("retrying a server check keeps the chosen model until the connection changes", async () => {
+  const root = "http://localhost:11434/v1";
+  for (const edit of ["", "address", "key", "removed"]) {
+    const tests = [];
+    let selected, choose, saved;
+    const fields = [];
+    const page = renderSetup(
+      {
+        platform: "win32",
+        onboarded: true,
+        customBaseUrl: root,
+        models: { custom: "previous" },
+      },
+      async (name, address, key, model) => {
+        if (name === "connect") return (saved = address);
+        if (name !== "inspectServer") return new Promise(() => {});
+        if (model) {
+          tests.push(model);
+          if (tests.length === 1) throw Error("No answer from this address.");
+          return { models: [{ id: model, sees: true }] };
+        }
+        const ids = ["first", "previous"];
+        // The refreshed list can put the choice past the first 40.
+        if (tests.length) for (let i = 0; i < 40; i++) ids.push("model-" + i);
+        if (!tests.length || edit !== "removed") ids.push("chosen");
+        return {
+          root: address,
+          deferred: true,
+          models: ids.map((id) => ({ id, sees: null })),
+        };
+      },
+    );
+    const element = page.h;
+    Object.assign(page, {
+      safe() {},
+      choices(_, options, value, change) {
+        assert.ok(options.some((o) => o.value === value && !o.disabled));
+        selected = value;
+        choose = change;
+      },
+      h(tag, ...args) {
+        const node = {
+          ...element(tag, ...args),
+          value: "",
+          replaceChildren() {},
+        };
+        if (tag.startsWith("input")) fields.push(node);
+        return node;
+      },
+    });
+    page.emit("go", "server");
+    await page.button.onclick();
+    choose("chosen");
+    await page.button.onclick();
+    assert.equal(page.button.textContent, "Try again");
+    assert.equal(saved, undefined);
+    if (edit === "address" || edit === "key") {
+      const field = fields[edit === "address" ? 0 : 1];
+      field.value = edit === "address" ? "http://localhost:1234/v1" : "test";
+      field.oninput();
+    }
+    await page.button.onclick();
+    const expected =
+      edit === "address" ? "first" : edit ? "previous" : "chosen";
+    assert.equal(selected, expected);
+    assert.deepEqual(tests, ["chosen"]);
+    await page.button.onclick();
+    assert.deepEqual(tests, ["chosen", expected]);
+    assert.equal(saved.model, expected);
   }
 });
 

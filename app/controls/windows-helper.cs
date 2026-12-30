@@ -85,7 +85,7 @@ public sealed class ActiveWindow {
   readonly AutomationElement root;
   readonly CacheRequest cache = new CacheRequest();
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
-  readonly Stopwatch timer = Stopwatch.StartNew();
+  readonly Stopwatch timer = new Stopwatch();
   int remaining = 512;
   AutomationElement target;
 
@@ -288,7 +288,12 @@ public sealed class ActiveWindow {
     return truncated;
   }
 
-  public void Walk(bool named) { Visit(root, 0, named); }
+  public void Walk(bool named) {
+    // Opening a window through UI Automation can take the whole 600 ms.
+    // The caller still limits the entire request, including startup.
+    timer.Restart();
+    Visit(root, 0, named);
+  }
 
   void Visit(AutomationElement parent, int depth, bool named) {
     if (Done(named) || (!named && depth >= 32)) return;

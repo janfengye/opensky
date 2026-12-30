@@ -292,6 +292,8 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
         carry: () => ipcMain.listeners("next")[0]({ sender: bar.webContents }, "carry"),
         next: (act) => ipcMain.listeners("next")[0]({ sender: bar.webContents }, act),
         set setup(value) { setup = value; },
+        set presence(value) { presence = value; },
+        hide: () => ipcMain.listeners("hide")[0](),
         point: (text) => guard.point(text),
         shared: () => shared().id,
         cancel: () => cancel(),
@@ -2133,6 +2135,67 @@ test("a final double-click needs a visible result before reporting success", asy
   }
 });
 
+test("a short answer after an action stays until the next request", async (t) => {
+  for (const [message, kind, shown = message] of [
+    // Something to read, however short (#1143).
+    ["The number in memory is 15.", "reply"],
+    ["Made **6 clicks**", "reply"],
+    ["Yes.", "reply"],
+    ["Blue", "reply"],
+    ["15", "reply"],
+    ["Clicked 6 times", "reply"],
+    ["Opened “Notes”, which has two lines", "reply"],
+    ["Opened Chrome. It shows an error.", "reply"],
+    ["Done. It costs 9 dollars.", "reply"],
+    ["Hecho: 15", "reply"],
+    ["Done?", "reply"],
+    // Nothing to add, so the bar gets out of the way.
+    ["Done", "done"],
+    ["Done.", "done"],
+    ["All done!", "done"],
+    ["Opened Chrome.", "done"],
+    ["I’ve clicked the blue button.", "done"],
+    ["Erledigt.", "done"],
+    ["Feito!", "done"],
+    ["완료했습니다.", "done"],
+    ["已完成。", "done"],
+    // Its marks were in the bar as well (#1142).
+    ["**Done**", "done", "Done"],
+    ["**Opened Chrome.**", "done", "Opened Chrome."],
+  ])
+    await t.test(message, async (t) => {
+      const desk = working(t);
+      const client = desk.api.localVoice();
+      desk.onClick = () => desk.frame++;
+      client.workflow("Click the button and tell me the result");
+      await desk.api.look();
+      await client.act([click]);
+      await client.done(message);
+      assert.deepEqual(desk.sent, [["click"]]);
+      assert.deepEqual(ends(desk), [kind]);
+      assert.equal(desk.ended[0].text, shown);
+    });
+});
+
+test("a built-in command says briefly that it’s done, whatever its words", async (t) => {
+  const desk = working(t);
+  const client = desk.api.localVoice();
+  desk.onClick = () => desk.frame++;
+  desk.driver.scroll = () => desk.frame++;
+  client.workflow("Click the button");
+  await desk.api.look();
+  await client.act([click]);
+  await client.done("It says **15**");
+  // The person's own words, with every character in them.
+  for (const words of ["scroll down 2 times", "find **15** on this page"]) {
+    client.workflow(words);
+    await client.act([{ action: "scroll", dy: 500 }], true);
+    await client.done("Done · " + words);
+  }
+  assert.deepEqual(ends(desk), ["reply", "done", "done"]);
+  assert.equal(desk.ended.at(-1).text, "Done · find **15** on this page");
+});
+
 test("a result can show while the AI is already answering", async (t) => {
   for (const [step, shows, outcome] of [
     [{ ...click, action: "double_click" }, 900, "done"],
@@ -2643,25 +2706,53 @@ test("clicking the bar between two spoken requests isn’t a takeover", async (t
 });
 
 test("opening the bar from its icon gives the keyboard to the last window, not the taskbar", async (t) => {
-  for (const [closed, lands] of [
-    [[], "editor"],
+  for (const [closed, lands, front] of [
+    [[], "editor", "taskbar"],
     // It closed meanwhile, so the bar only lets go.
-    [["editor"], "next"],
+    [["editor"], "next", "taskbar"],
+    // The hidden window behind the button is in front until the bar is.
+    [[], "editor", "behind the button"],
+    [["editor"], "next", "behind the button"],
   ]) {
     const desk = desktop(t);
     Object.assign(desk.bar, { show() {}, focus() {} });
+    desk.api.presence = {
+      holds: (window) => window === "behind the button",
+      refresh() {},
+      setToolTip() {},
+    };
     desk.api.previous = undefined;
     desk.barFocused = false;
     desk.front = "editor";
     await desk.api.open();
     // A click on the icon.
-    desk.front = "taskbar";
+    desk.front = front;
     desk.closed = closed;
     await desk.api.open();
     desk.front = "bar";
     desk.barFocused = true;
     assert(await desk.api.listen());
     await desk.pass(50);
+    assert.equal(desk.front, lands);
+  }
+});
+
+test("hiding the bar gives the keyboard back to the window from before", async (t) => {
+  for (const [focused, lands] of [
+    [true, "editor"],
+    // They went back themselves, or to another window.
+    [false, "browser"],
+  ]) {
+    const desk = desktop(t);
+    let hidden = false;
+    // Windows leaves the keyboard with a window that disappears.
+    desk.bar.hide = () => (hidden = true);
+    desk.api.previous = "editor";
+    desk.barFocused = focused;
+    desk.front = focused ? "bar" : "browser";
+    desk.api.hide();
+    await desk.pass(50);
+    assert.equal(hidden, true);
     assert.equal(desk.front, lands);
   }
 });

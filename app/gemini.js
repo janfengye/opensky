@@ -261,6 +261,11 @@ class Gemini {
       });
       ws.on("close", (code, reason) => {
         if (!current()) return;
+        // Google doesn't know that conversation any more. Start a new one.
+        if (opened && !this.ready && this.handle) {
+          this.handle = this.before = null;
+          return retryHandshake();
+        }
         if (this.direct && code === 1007) {
           const message = googleLocationError(reason?.toString());
           if (message) return fail(this.tr?.(message) ?? message);
@@ -281,6 +286,7 @@ class Gemini {
           clearTimeout(this.timeout);
           this.ready = true;
           this.finishConnect = null;
+          if (this.handle && this.cut) this.send(this.wire.cutOff);
           this.screen = new ScreenStream(
             // Whether somebody asked for something, or it's only listening.
             (background) => this.frame(background, !!this.turn),
@@ -327,6 +333,9 @@ class Gemini {
   }
   begin() {
     this.turn?.controller.abort();
+    // Google gives out no new handle during a request. After a pause, this one
+    // still leads back to the conversation, with this request in it.
+    this.before = this.handle ?? this.before;
     const turn = (this.turn = {
       rounds: 0,
       again: 0,
@@ -500,10 +509,12 @@ class Gemini {
       if (lost && turn.asked && turn.again < 2) return this.again(turn);
       turn.controller.abort();
       this.turn = null;
+      if (!lost) this.cut = false;
       clearTimeout(this.timer);
       const reply = finalReply(turn).trim();
-      // Silence after a plan that didn't run doesn't mean that it's done.
-      if (!lost && (reply || !turn.corrected)) this.done(reply || "Done");
+      // A rejected plan or a click held for a new picture is still missing.
+      const unfinished = turn.corrected || turn.partly;
+      if (!lost && (reply || !unfinished)) this.done(reply || "Done");
       else if (turn.rounds) this.done("Paused. Ask to continue.");
       // Without any words it was only a noise.
       else this.missed(!turn.asked);
@@ -674,7 +685,7 @@ class Gemini {
         });
       }
       // It can send the same again because it heard that the rest is missing.
-      if (!wrong)
+      if (!wrong && !repeat)
         turn.partly = results.some(({ response }) =>
           /\bnot sent\b/i.test(response.output),
         );
@@ -684,6 +695,7 @@ class Gemini {
         for (const message of this.wire.results(results, null, true))
           this.send(message);
         this.turn = null;
+        this.cut = false;
         turn.controller.abort();
         clearTimeout(this.timer);
         this.done(turn.target ? "Marked · " + turn.target : "Done");
@@ -711,6 +723,7 @@ class Gemini {
     if (!this.turn) return;
     this.turn.controller.abort();
     this.turn = null;
+    this.cut = true;
     clearTimeout(this.timer);
     this.cancel();
     this.done("Listening…");
@@ -719,9 +732,10 @@ class Gemini {
     this.turn?.controller.abort();
     this.cancel();
     if (this.turn || this.speaking) {
+      const { handle = null, cut = false } = this.past() ?? {};
+      Object.assign(this, { handle, cut });
       this.turn = null;
       this.speaking = false;
-      this.handle = null;
       this.disconnect();
       if (this.streaming) this.connect().catch((e) => this.fail(e.message));
     }
@@ -739,8 +753,16 @@ class Gemini {
     this.finishConnect?.();
     this.finishConnect = null;
   }
+  // Google keeps the conversation for a while. This only says where to go on,
+  // and whether its last request never got an answer.
+  past() {
+    const handle = (!this.turn && this.handle) || this.before;
+    return handle ? { handle, cut: !!(this.turn || this.cut) } : null;
+  }
   close() {
     this.turn?.controller.abort();
+    this.before = (!this.turn && this.handle) || this.before;
+    this.cut ||= !!this.turn;
     this.closed = true;
     this.turn = null;
     this.disconnect();

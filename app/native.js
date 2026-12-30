@@ -157,6 +157,7 @@ function windows() {
   const keyFor = lib.func("int16_t VkKeyScanExW(uint16_t, void *)");
   const visible = lib.func("int IsWindowVisible(void *)");
   const minimized = lib.func("int IsIconic(void *)");
+  const show = lib.func("int ShowWindow(void *, int)");
   const classOf = lib.func("int GetClassNameW(void *, void *, int)");
   const keyboard = windowsKeyboard(lib.func("int16_t GetAsyncKeyState(int)"));
   const held = countPresses(keyboard);
@@ -322,6 +323,8 @@ function windows() {
     },
     standing,
     cloaked,
+    // Minimizes a window without giving the keyboard to the one behind it.
+    shrink: (window) => show(window, 7 /* SHOWMINNOACTIVE */),
     // The app window people see on top, which is the one they used last. Null
     // without one. The taskbar, Start and floating tools don't count.
     latest() {

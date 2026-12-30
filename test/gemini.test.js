@@ -585,6 +585,103 @@ test("Google refreshes only an idle session and ignores old socket messages", as
   ws.message({ toolCall: { functionCalls: [call] } });
   assert.deepEqual(actions, []);
 });
+const resumes = (ws) => ws.sent[0].setup.sessionResumption;
+// Google also remembers the request itself, and would say that it's done.
+const warned = (ws) => {
+  const notes = ws.sent.filter(
+    ({ clientContent: c }) => c && c.turnComplete === false,
+  );
+  assert(notes.length < 2);
+  if (!notes.length) return false;
+  assert.equal(ws.sent.indexOf(notes[0]), 1);
+  assert.match(notes[0].clientContent.turns[0].parts[0].text, /may not have/);
+  return true;
+};
+const known = (newHandle) => ({
+  sessionResumptionUpdate: { resumable: !!newHandle, newHandle },
+});
+test("a live conversation goes on after a pause and knows that the request was cut off", async (t) => {
+  const { bot, actions } = setup(t);
+  const ws = await start(bot);
+  assert.deepEqual(resumes(ws), {});
+  assert(!warned(ws));
+  ws.message(known("before"));
+  const asking = bot.ask("Switch to the other window");
+  // Google can't resume in the middle of an answer.
+  ws.message(known());
+  await asking;
+  bot.interrupt();
+  const again = bot.voiceReady();
+  assert.notEqual(bot.ws, ws);
+  bot.ws.open();
+  assert.deepEqual(resumes(bot.ws), { handle: "before" });
+  bot.ws.message({ setupComplete: {} });
+  assert(warned(bot.ws));
+  await again;
+  // What the old request still wanted never runs.
+  bot.ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  assert.deepEqual(actions, []);
+});
+test("a pause in a step keeps the conversation", async (t) => {
+  const { bot, errors } = setup(t, "gemini", {
+    act: async () => {
+      throw Error("Paused · The target changed. Ask again.");
+    },
+  });
+  assert.equal(bot.past(), null);
+  const ws = await start(bot);
+  ws.message(known("before"));
+  await bot.ask("Switch to the other window");
+  ws.message(known("half of it"));
+  ws.message({ toolCall: { functionCalls: [call] } });
+  await flush();
+  await flush();
+  assert.deepEqual(errors, ["Paused · The target changed. Ask again."]);
+  assert.deepEqual(bot.past(), { handle: "before", cut: true });
+  // Between requests, everything so far counts.
+  const next = setup(t, "gemini", bot.past()).bot;
+  const resumed = await start(next);
+  assert.deepEqual(resumes(resumed), { handle: "before" });
+  assert(warned(resumed));
+  assert.deepEqual(next.past(), { handle: "before", cut: true });
+  // An answer makes up for the request that was cut off.
+  await next.ask("What can you see?");
+  resumed.message({
+    serverContent: { outputTranscription: { text: "A form" } },
+  });
+  resumed.message({ serverContent: { turnComplete: true } });
+  resumed.message(known("after"));
+  next.close();
+  assert.deepEqual(next.past(), { handle: "after", cut: false });
+  const later = setup(t, "gemini", next.past()).bot;
+  assert(!warned(await start(later)));
+});
+test("a conversation that Google no longer knows starts over", async (t) => {
+  const { bot, errors } = setup(t, "gemini", {
+    handle: "too old",
+    cut: true,
+  });
+  const ready = bot.voiceReady();
+  const first = bot.ws;
+  bot.Socket = class extends Socket {
+    constructor(...args) {
+      super(...args);
+      queueMicrotask(() => {
+        this.open();
+        this.message({ setupComplete: {} });
+      });
+    }
+  };
+  first.open();
+  assert.deepEqual(resumes(first), { handle: "too old" });
+  first.emit("close", 1008, "BidiGenerateContent session not found");
+  await ready;
+  assert.deepEqual(resumes(bot.ws), {});
+  assert(!warned(bot.ws));
+  assert.deepEqual(errors, []);
+  assert.equal(bot.past(), null);
+});
 test("Gemini Live retries a reset before the socket opens, without replaying input", async (t) => {
   const { bot } = setup(t);
   const ready = bot.voiceReady();
@@ -1525,6 +1622,35 @@ test("Gemini can restore missing spaces only where matching visible text confirm
   );
   assert(!status.some((s) => s.includes("private thought")));
   assert.deepEqual(actions, []);
+});
+
+test("OpenRouter silence cannot confirm a click held for a new picture", async (t) => {
+  const ran = [];
+  const { bot, answers } = setup(t, "routerlive", {
+    bind: () => async (plan) => {
+      const { steps, note } = upToNextLook(plan);
+      ran.push(...steps);
+      return note;
+    },
+  });
+  await start(bot);
+  const first = { action: "open", effect: "none", text: "calculator" };
+  const second = { action: "click", effect: "none", x: 800, y: 100 };
+  const send = (id, steps) =>
+    bot.receive({ calls: [{ id, name: "desktop", args: { steps } }] });
+  await bot.ask("Open Calculator and click 8");
+  await send("a", [first, second]);
+  // Skipping a duplicate plan doesn't complete the part that was held.
+  await send("again", [first, second]);
+  await bot.receive({ done: true });
+  assert.deepEqual(ran, [first]);
+  assert.deepEqual(answers, ["Paused. Ask to continue."]);
+  await bot.ask("Open Calculator and click 8");
+  await send("b", [first, second]);
+  await send("c", [second]);
+  await bot.receive({ done: true });
+  assert.deepEqual(ran, [first, first, second]);
+  assert.equal(answers.at(-1), "Done");
 });
 
 test("Gemini hears which part of a repeated plan is still missing", async (t) => {

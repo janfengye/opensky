@@ -209,6 +209,7 @@ test("LocalVision accepts completed replies with or without a stop reason", asyn
     { message, done: true },
     { choices: [{ message, finish_reason: "stop" }] },
     { choices: [{ message }] },
+    { error: null, choices: [{ message: { ...message, refusal: null } }] },
   ]) {
     const provider = reply.choices ? "studio" : "ollama";
     const { client } = setup({ provider }, async () => ok(reply));
@@ -218,6 +219,39 @@ test("LocalVision accepts completed replies with or without a stop reason", asyn
       new AbortController().signal,
     );
     assert.equal(result, message.content);
+  }
+});
+
+test("LocalVision never runs a click from a failed or refused reply", async () => {
+  const steps = [{ action: "click", x: 560, y: 420, effect: "none" }];
+  const message = { content: JSON.stringify({ answer: "", steps }) };
+  const error = "Private server details";
+  for (const reply of [
+    { error, message, done: true, done_reason: "stop" },
+    { message: { ...message, error } },
+    { type: "error", choices: [{ message }] },
+    { error: { message: error }, choices: [{ message }] },
+    { choices: [{ error, message, finish_reason: "stop" }] },
+    { choices: [{ message: { ...message, refusal: error } }] },
+  ]) {
+    const actions = [];
+    let calls = 0;
+    const { client, errors, done } = setup(
+      {
+        ...(reply.choices ? {} : { provider: "ollama", model: "test" }),
+        act: (steps) => actions.push(...steps),
+      },
+      async (url) => {
+        if (url.endsWith("/v1/models")) return studioInfo();
+        if (url.endsWith("/api/show")) return ok({ capabilities: ["vision"] });
+        return ++calls === 1 ? ok(reply) : ok(null);
+      },
+    );
+    await client.ask("Click 8 in Calculator");
+    assert.deepEqual(actions, []);
+    assert.equal(calls, 1);
+    assert.deepEqual(done, []);
+    assert.deepEqual(errors, ["Invalid local model response."]);
   }
 });
 

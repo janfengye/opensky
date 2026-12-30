@@ -253,11 +253,15 @@ function watchActiveWindow(win, onActive, intervalMs = 200) {
   return () => clearInterval(timer);
 }
 
-// Give the keyboard back to the window people came from. Windows can leave the
-// bar focused after both steps, and Opensky would take that for a takeover.
+// Give the keyboard back to the window people came from. On Windows, only the
+// app in front may do that, and blur() puts whatever is next in front, even the
+// taskbar. Windows can leave the bar focused after both steps, and Opensky would
+// take that for a takeover.
 function letGo(win, target, focus, platform = process.platform) {
-  win.blur();
-  if (target) focus?.(target);
+  if (!target || !focus?.(target)) {
+    win.blur();
+    if (target) focus?.(target);
+  }
   if (platform !== "win32" || !win.isVisible() || !win.isFocused())
     return false;
   win.hide();

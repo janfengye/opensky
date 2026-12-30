@@ -69,18 +69,29 @@ function locate(action, name, origin, scope, choice) {
   // sits inside an element that provides the label for another control.
   function labelText(el) {
     if (!el) return "";
-    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const walk = document.createTreeWalker(
+      el,
+      NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+    );
     const parts = [];
     let n = 0;
-    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    // An image can supply all or part of a name, even as the label itself.
+    for (let node = el; node; node = walk.nextNode()) {
+      const image = node instanceof HTMLImageElement;
+      if (!image && node.nodeType !== Node.TEXT_NODE) continue;
       if (++n > 256) throw Error();
       if (
-        node.parentElement.closest(
+        (image ? node : node.parentElement).closest(
           "textarea,input,select,[contenteditable],script,style,[hidden],[aria-hidden=true i]",
         )
       )
         continue;
-      parts.push(node.data);
+      if (
+        image &&
+        (!visible(node) || node.matches("[role=none i],[role=presentation i]"))
+      )
+        continue;
+      parts.push(image ? node.alt : node.data);
     }
     return parts.join(" ");
   }

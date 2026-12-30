@@ -486,7 +486,7 @@ test(
 
 // Only its small parts that need no window, called from another program.
 test(
-  "the Windows helper refuses impossible places",
+  "the Windows helper checks places and gives a slow window time to list buttons",
   { skip: process.platform !== "win32" },
   (t) => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-helper-"));
@@ -497,13 +497,27 @@ test(
       at("check.cs"),
       // Also where Windows writes a comma in numbers, as in Brazil or Germany.
       `using System;
+using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
+using System.Runtime.Serialization;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows;
 static class Check {
   static void Main() {
     Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR", false);
+    // Skip the native constructor. With no walker there are no children.
+    // A slow start must not truncate the walk before its first lookup.
+    var type = typeof(ActiveWindow);
+    var view = (ActiveWindow)FormatterServices.GetUninitializedObject(type);
+    view.controls = new System.Collections.Generic.List<ControlInfo>();
+    const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+    type.GetField("remaining", fields).SetValue(view, 512);
+    type.GetField("timer", fields).SetValue(view, Stopwatch.StartNew());
+    Thread.Sleep(650);
+    view.Walk(false);
+    Console.WriteLine(view.truncated);
     Console.WriteLine(0.5.ToString());
     foreach (var box in new[] {
       new Rect(-279.5, 50, 101, 37), Rect.Empty, new Rect(0, 0, 0.5, 9),
@@ -532,12 +546,14 @@ static class Check {
       { encoding: "utf8", windowsHide: true },
     );
     assert.equal(built.status, 0, built.stdout);
-    const { stdout } = spawnSync(at("check.exe"), [], {
+    const { stdout, status } = spawnSync(at("check.exe"), [], {
       encoding: "utf8",
       windowsHide: true,
       timeout: 15_000,
     });
-    const [half, place, ...others] = stdout.trim().split(/\r?\n/);
+    assert.equal(status, 0);
+    const [truncated, half, place, ...others] = stdout.trim().split(/\r?\n/);
+    assert.equal(truncated, "False");
     assert.equal(half, "0,5");
     assert.deepEqual(JSON.parse(place), {
       id: null,

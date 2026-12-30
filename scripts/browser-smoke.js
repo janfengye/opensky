@@ -438,6 +438,22 @@ async function testControls(page, wc) {
   assert.equal(await page("targetClicks.at(-1)"), "nativeEdit");
   await page("native.close(); targetClicks.length = 0");
   await page(`
+    area.innerHTML = '<button id="cart"><img alt="Checkout"></button>' +
+      '<button id="remove">Remove <img alt="Paris"></button>' +
+      '<button id="save"><img alt=""><img hidden alt="Checkout"><img aria-hidden="true" alt="Star">' +
+      '<img style="display:none" alt="Busy"><img role="presentation" alt="Icon">Save</button>' +
+      '<button aria-label="Return"><img alt="Checkout"></button>';
+  `);
+  await run(click("Checkout"), allow);
+  await run(click("Remove Paris"), allow);
+  await run(click("Save"), allow);
+  await page(
+    "area.insertAdjacentHTML('beforeend', '<button>Checkout</button>')",
+  );
+  await refuse(click("Checkout"));
+  assert.deepEqual(await page("targetClicks"), ["cart", "remove", "save"]);
+  await page("targetClicks.length = 0");
+  await page(`
     area.innerHTML = '<section><h2>Flights</h2><label>Search <input id="searchCity"></label>' +
       '<button id="searchButton">Search</button></section>' +
       '<div id="cover" style="position:fixed;inset:0;opacity:0" hidden></div>';

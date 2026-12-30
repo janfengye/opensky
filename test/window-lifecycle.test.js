@@ -220,6 +220,25 @@ test("the bar really gives the keyboard back on Windows", () => {
   assert.equal(letGo(parked, null, focus, "win32"), false);
   assert.equal(parked.isVisible(), false);
 });
+test("the taskbar doesn't get the keyboard on its way back from the bar", () => {
+  for (const [agrees, expected] of [
+    [true, ["notes"]],
+    // Only then it goes to whatever is next, and the window gets a second try.
+    [false, ["notes", "blur", "notes"]],
+  ]) {
+    const calls = [];
+    const win = fakeWindow();
+    win.setFocused(true);
+    win.blur = () => (calls.push("blur"), win.setFocused(false));
+    const focus = (window) => {
+      calls.push(window);
+      if (agrees) win.setFocused(false);
+      return agrees ? 1 : 0;
+    };
+    assert.equal(letGo(win, "notes", focus, "win32"), false);
+    assert.deepEqual(calls, expected);
+  }
+});
 test("a bar that Windows refused the keyboard doesn't count as clicked", () => {
   const win = fakeWindow();
   const handle = Buffer.alloc(8);
