@@ -61,8 +61,17 @@ function region(frame, step, marker, area) {
 }
 // A text box is small, so it gets what a click's patch gets.
 const few = 78;
-// About a button and what lights up around it.
+// About a button and what lights up around it. Both are smaller in the picture of
+// a big screen, whose longest side comes with the click.
 const beside = { width: 360, height: 108 };
+function litUp(size, click) {
+  const { width, height } = size;
+  const scale = Math.min(1, Math.max(width, height) / (click.longest || 1));
+  return around(size, click, {
+    width: Math.round(beside.width * scale),
+    height: Math.round(beside.height * scale),
+  });
+}
 // With `except`, whether everything but what's around that click is the same.
 function patchMatches(old, current, step, area, except) {
   if (!old || !current) return false;
@@ -81,7 +90,7 @@ function patchMatches(old, current, step, area, except) {
     320,
     Math.max(area ? few : 0, Math.ceil((first.length / 4) * 0.003)),
   );
-  const own = except && around(size, except, beside);
+  const own = except && litUp(size, except);
   const known = (i) => {
     const x = (i % size.width) - own.x,
       y = Math.floor(i / size.width) - own.y;
@@ -257,7 +266,7 @@ function smallChange(old, current, area, except) {
   if (width !== other.width || height !== other.height) return false;
   const full = nativeImage.createFromDataURL(old).getSize();
   const place = placeOf(full, step, area) ?? { x: 0, y: 0 };
-  const own = except && around(full, except, beside);
+  const own = except && litUp(full, except);
   const spared = (x, y) =>
     x >= own.x && y >= own.y && x < own.x + own.width && y < own.y + own.height;
   const first = a.toBitmap(),

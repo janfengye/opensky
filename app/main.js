@@ -156,6 +156,7 @@ const {
 const browser = createBrowser();
 const { Guard, needsReview, needsFocus } = require("./controls/guard");
 const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
+const { around } = require("./zoom");
 const { Answer, spokenButton } = require("./controls/answer");
 const {
   frontApp,
@@ -640,6 +641,12 @@ const guard = new Guard({
   multiple,
   oneStep: () => provider() === "here",
   area: sharedArea,
+  longest: () => {
+    // The picture of a window is seldom shrunk.
+    if (windowOnly.active) return;
+    const { width, height } = shared().bounds;
+    return Math.max(width, height);
+  },
   windowFrame,
   windowAt: () => driver.windowAt?.(guard.signal).catch(() => null),
   // Without any window in view, keys can't reach one on another screen.
@@ -3691,6 +3698,21 @@ function connect() {
         media,
         patchMatches,
       }),
+    closer: (step) => {
+      if (windowOnly.active) return;
+      const { bounds, scaleFactor } = shared();
+      const pixels = (length) => length * scaleFactor;
+      const { width, height } = bounds;
+      return around({ width: pixels(width), height: pixels(height) }, step);
+    },
+    // A small model aims badly in a small picture, even if it shows everything.
+    larger: (frame) => {
+      const image = nativeImage.createFromDataURL(frame);
+      const { width, height } = image.getSize();
+      const scale = 1280 / Math.max(width, height);
+      if (!(scale > 1)) return frame;
+      return jpeg(image.resize({ width: Math.round(width * scale) }), 92);
+    },
     zoom: async (box, _frame, bound) => {
       const token = epoch;
       const hiding = hideThinkingBar();

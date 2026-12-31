@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { CustomGateway } = require("../app/vercel");
 const { OpenAI } = require("../app/openai");
-const { View, validRegion } = require("../app/zoom");
+const { View, around, validRegion } = require("../app/zoom");
 const LocalVision = require("../app/local-vision");
 const { tool, validate } = require("../app/commands");
 
@@ -388,6 +388,185 @@ test("a model on this computer goes on without close-ups too", async () => {
   const never = await ask(wide, wide, wide, wide, act, end);
   assert.deepEqual(never.log.errors, ["Invalid region"]);
   assert.deepEqual(never.log.actions, []);
+});
+
+test("the part around a click is in the picture and at its full size", () => {
+  for (const [width, height] of [
+    [1024, 768],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [3024, 1964],
+    [5120, 1440],
+    [1440, 2560],
+    [7680, 4320],
+  ])
+    for (const x of [0, 3, 500, 998, 1000])
+      for (const y of [0, 3, 500, 998, 1000]) {
+        const box = around({ width, height }, { x, y });
+        const size = `${width}x${height} at ${x},${y}`;
+        assert(validRegion(box), size);
+        assert(box.x <= x && x <= box.x + box.w, size);
+        assert(box.y <= y && y <= box.y + box.h, size);
+        // Nothing in it is shrunk.
+        assert((box.w * width) / 1000 <= 1448, size);
+        assert((box.h * height) / 1000 <= 1448, size);
+      }
+});
+
+// A small model on this computer, a big screen and what the model says.
+async function onBigScreen(provider, replies, more = {}) {
+  const { callbacks, log } = setup();
+  const asked = [];
+  const wrapped = replies.map((steps) =>
+    Array.isArray(steps) ? { answer: "", steps } : steps,
+  );
+  if (provider === "here") wrapped.unshift({ kind: "do" });
+  const client = new LocalVision(
+    null,
+    {
+      ...callbacks,
+      closer: () => region,
+      provider,
+      model: "qwen3-vl:2b-instruct",
+      server: async () => "http://127.0.0.1:1/private",
+      ...more,
+    },
+    async (url, init) => {
+      if (url.endsWith("/api/show"))
+        return Response.json({ capabilities: ["vision"] });
+      if (url.endsWith("/v1/models"))
+        return Response.json({
+          data: [{ id: "qwen3-vl:2b-instruct", owned_by: "monstarx-studio" }],
+        });
+      const { messages } = JSON.parse(init.body);
+      const { content, images } = messages.at(-1);
+      asked.push({
+        text: images ? content : content[1].text,
+        image: images
+          ? "data:image/jpeg;base64," + images[0]
+          : content[0].image_url?.url,
+        messages,
+      });
+      const reply = JSON.stringify(wrapped.shift());
+      return Response.json(
+        provider === "ollama"
+          ? { message: { content: reply } }
+          : { choices: [{ message: { content: reply } }] },
+      );
+    },
+  );
+  await client.ask("Click the small icon");
+  client.close();
+  if (provider === "here") asked.shift();
+  return { ...log, asked };
+}
+const rough = { action: "click", x: 640, y: 300, effect: "none" };
+const finished = { answer: "Finished", steps: [] };
+
+test("a model on this computer looks closer before it clicks on a big screen", async () => {
+  for (const provider of ["here", "studio", "ollama"]) {
+    const { asked, actions, zooms, errors, done } = await onBigScreen(
+      provider,
+      [[rough], [click], finished],
+    );
+    assert.deepEqual(errors, [], provider);
+    assert.deepEqual(done, ["Finished"], provider);
+    assert.deepEqual(zooms, [{ box: region, source: full }], provider);
+    // Only the click from the close-up is sent, once.
+    assert.deepEqual(actions, [{ frame: updated, steps: [mapped] }], provider);
+    // It gets the same question about both pictures.
+    assert.equal(asked.length, 3, provider);
+    assert.deepEqual(
+      asked.map(({ image }) => image),
+      [full, closeup, full],
+      provider,
+    );
+    assert.match(asked[0].text, /Click the small icon$/, provider);
+    assert.equal(asked[1].text, "Click the small icon", provider);
+    assert.equal(asked[1].messages.length, asked[0].messages.length, provider);
+    // Later it only knows the click that was sent, and nothing of a close-up.
+    assert.match(asked[2].text, /Here is the updated screen\./, provider);
+    assert.doesNotMatch(asked[2].text, /Full screen again/, provider);
+    const said = JSON.stringify(asked[2].messages);
+    assert(said.includes("700") && !said.includes("640"), provider);
+  }
+});
+
+test("a closer look changes only where to click", async () => {
+  const send = async (first, ...then) =>
+    (await onBigScreen("ollama", [[first], ...then, finished])).actions.map(
+      ({ steps }) => steps,
+    );
+  const buy = { ...rough, action: "double_click", effect: "pay" };
+  assert.deepEqual(await send(buy, [click]), [[{ ...buy, x: 700, y: 280 }]]);
+  // A reason to ask that shows only in the close-up counts too.
+  assert.deepEqual(await send(rough, [{ ...click, effect: "delete" }]), [
+    [{ ...mapped, effect: "delete" }],
+  ]);
+  // Without a click there, the first one goes ahead as before.
+  for (const nothing of [
+    finished,
+    [{ action: "wait", effect: "none" }],
+    [{ action: "type", text: "hello", effect: "none" }],
+    [click, click],
+    [{ ...click, x: 2000 }],
+  ])
+    assert.deepEqual(await send(rough, nothing), [[rough]]);
+});
+
+test("a part of the screen that keeps changing gets one closer look", async () => {
+  let looks = 0;
+  const zoom = async () => {
+    looks++;
+    throw Object.assign(Error("changed"), { outdated: true });
+  };
+  const { actions, errors, asked } = await onBigScreen(
+    "ollama",
+    [[rough], [rough], finished],
+    { zoom },
+  );
+  assert.deepEqual(errors, []);
+  assert.equal(looks, 1);
+  assert.equal(asked[1].text, asked[0].text);
+  assert.deepEqual(actions, [{ frame: full, steps: [rough] }]);
+});
+
+test("no closer look on a slow computer, for other steps or after Stop", async () => {
+  const none = async (steps, more) =>
+    (await onBigScreen("ollama", [steps, finished], more)).zooms;
+  assert.deepEqual(await none([rough], { pace: { slow: true } }), []);
+  assert.deepEqual(await none([rough], { closer: () => undefined }), []);
+  assert.deepEqual(
+    await none([{ action: "scroll", dy: 300, effect: "none" }]),
+    [],
+  );
+  const { callbacks, log } = setup();
+  const client = new LocalVision(
+    null,
+    {
+      ...callbacks,
+      closer: () => region,
+      provider: "ollama",
+      model: "qwen3-vl:2b-instruct",
+      zoom: async () => {
+        client.interrupt();
+        return { image: closeup, frame: updated, region };
+      },
+    },
+    async (url) =>
+      Response.json(
+        url.endsWith("/api/show")
+          ? { capabilities: ["vision"] }
+          : {
+              message: {
+                content: JSON.stringify({ answer: "", steps: [rough] }),
+              },
+            },
+      ),
+  );
+  await client.ask("Click the small icon");
+  assert.deepEqual([log.actions, log.errors, log.done], [[], [], []]);
 });
 
 test("only one point on the close-up can be acted upon and bindings are single use", async () => {

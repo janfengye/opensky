@@ -87,6 +87,8 @@ Each click, text replacement or drop-down selection asks for approval, even if y
 
 On supported desktop tool connections, the selected model may request up to three higher-detail regions during a request. Each comes from the screen already being shared. A region can reveal text too small to read in the full view. Only the crop goes to that same service for the close-up. If that part of the screen has changed since the model saw it, Opensky discards the crop and sends the whole shared screen again at its usual detail. It never goes to a second provider, a file or the clipboard. Live video does not use this tool.
 
+With the private AI, Ollama or MonstarX Studio, Opensky itself takes one close-up around the first click of a request before it sends that click. The same model gets it, and the same checks and approvals apply. The close-up can change only where the click goes. It can add a reason to ask, but never remove one.
+
 The action binding stays in memory. A new observation, a cancelled request or a consumed view invalidates it. A second click needs another screen. Opensky checks the live target again after approval, including the original window for a coordinate click when available. It can still miss a visual change between the last check and dispatch.
 
 ### Active window controls

@@ -63,6 +63,8 @@ const places = {
   clock: box(1300, 0, 140, 24),
   caret: box(920, 410, 4, 16),
   digit: box(300, 200, 12, 28),
+  // Right above the button in the middle, as in a small window.
+  near: box(736, 380, 8, 28),
   cursor: box(330, 190, 4, 44),
   ring: box(690, 420, 60, 4),
   search: box(900, 400, 300, 32),
@@ -136,6 +138,7 @@ function desktop({ focus, approve = () => true, time = {} } = {}) {
     leftText,
     smallChange,
     movement,
+    longest: () => desk.longest,
     approve: async () => approve(desk),
     showLabel() {},
     delay: async () => {
@@ -292,6 +295,27 @@ test("a click counts when only the rest of its window shows what it did", async 
   const more = await go({ how: { handed: true }, next: enter });
   assert.match(more.said, /skipped/);
   assert.equal(more.guard.unverified, true);
+});
+// The picture of a very wide screen is so small that a whole calculator fits
+// where a button lights up on a laptop.
+test("a click counts on a wide screen when a small window shows what it did", async () => {
+  const step = { ...click, effect: "none" };
+  const works = async (longest, what) => {
+    const desk = desktop();
+    desk.longest = longest;
+    await desk.look();
+    await desk.guard.before(step, fine);
+    const hand = { ...desk.guard.hands(), own: {} };
+    desk.draw(what, 0);
+    await desk.guard.after(step, false, { settle: true, arrived: true, hand });
+    return !desk.guard.unverifiedClick;
+  };
+  assert.equal(await works(2560, "near"), true);
+  // On a laptop, this could be the button under the mouse.
+  for (const longest of [720, 600, undefined])
+    assert.equal(await works(longest, "near"), false);
+  // The button itself still doesn't count.
+  assert.equal(await works(2560, "ring"), false);
 });
 test("the same click isn't sent again if something else can be the reason for a change", async () => {
   const arrow = { ...click, effect: "none" };
