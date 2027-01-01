@@ -59,6 +59,8 @@ const {
   settingsCommand,
   spokenStop,
   stopsListening,
+  takenBack,
+  cancels,
   whisperLanguage,
   onlyName,
 } = require("./languages");
@@ -3639,8 +3641,10 @@ function connect() {
     // Only current, final local transcripts reach this hook. Consume Stop
     // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
-      if (spokenStop(text)) {
-        if (!interrupted || stopsListening(text)) {
+      if (spokenStop(text) || (interrupted && cancels(text))) {
+        // “Open Chrome. Stop!” only takes that back.
+        const idle = !interrupted && takenBack(text) === undefined;
+        if (idle || stopsListening(text)) {
           stop();
           return tr("Stopped");
         }

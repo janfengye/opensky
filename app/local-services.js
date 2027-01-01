@@ -1,6 +1,7 @@
 const {
   afterName,
   almostName,
+  maybeStop,
   spokenStop,
   whisperLanguage,
 } = require("./languages");
@@ -795,6 +796,17 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     )
       text = again.text;
   }
+  // “Fill that in stop” or “Go to the bus stop”? The punctuated list brings back
+  // the comma of somebody who takes a request back. Only that can change.
+  const final = !clip?.preview && !clip?.hint && !clip?.useFirstReading;
+  if (server?.smallModel && spoken === "en" && final && maybeStop(text)) {
+    const before = performance.now();
+    const other = await read("en", { like: heard }).catch(() => {
+      signal.throwIfAborted();
+    });
+    if (other && spokenStop(other.text)) text = other.text;
+    checked += performance.now() - before;
+  }
   // A sound without a voice may still be a whisper, so it has to be heard twice.
   // The number of a question is proof enough.
   const script = Object.hasOwn(misled, spoken) && misled[spoken];
@@ -841,7 +853,10 @@ async function heardName(wav, request, signal) {
   if (!packaged) return;
   const audio = Buffer.from(wav.split(",")[1], "base64");
   if (onlyHiss(audio)) return;
-  const url = await ready("whisper", request, signal);
+  // Never a server that people run themselves. It could keep what's said in the
+  // room.
+  const url = await packaged.start();
+  signal.throwIfAborted();
   async function read(prompt) {
     const form = new FormData();
     form.append("file", new Blob([audio], { type: "audio/wav" }), "name.wav");

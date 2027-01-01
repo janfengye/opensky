@@ -1769,6 +1769,74 @@ test("words that Small only hears after its plain list are not a request", async
   assert.deepEqual(failed.asked, checked);
 });
 
+test("Small looks again for the pause before a “stop” at the end", async (t) => {
+  const { wave } = require("../app/speech");
+  const { spokenStop } = require("../app/languages");
+  const { server } = fixture({ platform: "darwin", arch: "arm64" });
+  t.after(() => {
+    server.close();
+    usePackagedWhisper(null);
+    expectLanguages([]);
+  });
+  expectLanguages(["en"]);
+  await server.start();
+  const data = wave(Buffer.alloc(640 * 80, 8), 16000);
+  // What it writes after the plain list, and then after the one with commas.
+  async function hear(plain, commas, { small = true, clip, fail } = {}) {
+    let checks = 0;
+    usePackagedWhisper(small ? server : null);
+    const controller = new AbortController();
+    const text = await transcribe(
+      data,
+      async (_, { body }) => {
+        if (!small || !body.get("prompt").includes(","))
+          return ok({ text: plain });
+        checks++;
+        if (fail === "cancel") controller.abort();
+        return fail ? { ok: false } : ok({ text: commas });
+      },
+      controller.signal,
+      "en",
+      undefined,
+      clip,
+    );
+    return [text, checks];
+  }
+  const taken = await hear("fill that in stop", "Fill that in, stop.");
+  assert.deepEqual(taken, ["Fill that in, stop", 1]);
+  assert(spokenStop(taken[0]));
+  assert.deepEqual(
+    await hear("open the calendar nevermind", "Open the calendar. Never mind."),
+    ["Open the calendar. Never mind", 1],
+  );
+  // Any other words stay as they were heard first.
+  for (const [plain, commas] of [
+    ["go to the bus stop", "Go to the bus stop."],
+    ["find the last stop", "Find the last step."],
+    ["when it's done stop", "When it's done, stop."],
+  ])
+    assert.deepEqual(await hear(plain, commas), [plain, 1]);
+  // Nothing else costs a look.
+  for (const plain of ["Click stop", "type go to the bus stop", "Stop"])
+    assert.deepEqual(await hear(plain, "Click, stop"), [plain, 0]);
+  const preview = { clip: { preview: true } };
+  assert.equal((await hear("fill that in stop", "", preview))[1], 0);
+  const answer = { clip: { useFirstReading: () => false } };
+  assert.equal((await hear("allow it to stop", "", answer))[1], 0);
+  assert.deepEqual(await hear("fill that in stop", "", { small: false }), [
+    "fill that in stop",
+    0,
+  ]);
+  // If it fails, the first words count. If somebody ends it, nothing does.
+  assert.deepEqual(await hear("fill that in stop", "", { fail: "server" }), [
+    "fill that in stop",
+    1,
+  ]);
+  await assert.rejects(hear("fill that in stop", "", { fail: "cancel" }), {
+    name: "AbortError",
+  });
+});
+
 test("the answer to a question is read once, with its own hint and in its language", async (t) => {
   const { wave } = require("../app/speech");
   const { server } = fixture({ platform: "darwin", arch: "arm64" });

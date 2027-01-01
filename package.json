@@ -230,6 +230,7 @@
     "@electron/asar": "$@electron/asar",
     "tar": "8.2.2",
     "minimatch@>=7": "11.0.25",
+    "glob@>=10.4": "15.0.5",
     "semver@7": "7.8.6",
     "plist": "5.0.1"
   }

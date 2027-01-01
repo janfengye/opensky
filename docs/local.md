@@ -38,7 +38,7 @@ This applies to your own server, Vercel AI Gateway, OpenRouter and TrustedRouter
 
 ## Add voice with Whisper
 
-Once you’re listening with Whisper, you can say “Stop” on its own to end what Opensky is doing. It keeps listening, so you can say what you want instead. Say “Stop” again to end listening, or “Stop listening” to do both at once. “Stop, please”, “停止” and “중지” also work. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
+Once you’re listening with Whisper, you can say “Stop” on its own to end what Opensky is doing. It keeps listening, so you can say what you want instead. Say “Stop” again to end listening, or “Stop listening” to do both at once. “Stop, please”, “Never mind”, “停止” and “중지” also work, and “Fill that in. Stop!” takes that request back. Wait for the normal pause at the end of your sentence. To stop immediately, or when a live model hears you directly, press **Stop**. During a spoken approval, “Stop” declines the pending action.
 
 **The app includes Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice and stops it when you quit. While it’s in use, your audio stays on this computer. A live conversation sends your voice to that AI instead. Check **Settings → Voice** before you speak. It shows who hears you.
 

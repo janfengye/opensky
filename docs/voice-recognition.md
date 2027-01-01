@@ -275,6 +275,24 @@ After the merge was committed, the held-out clips, the recordings and the sounds
 
 Main has since made “Please stop” the same as Stop. Nine of the 4,464 clips are that sentence, and every number in this document counts them as a request for an AI. Scored as Stop, each version has eight more right commands, of 2,118: 1,142, 1,559 and 1,561. No other reading is scored differently, and no sound became a Stop.
 
+### Taking a request back
+
+On 31 December 2026 we tested what happens when somebody says “Fill that in. Stop!” in one breath. Six macOS voices said 149 sentences in a quiet room and with two levels of noise, which makes 2,682 clips for each model. Both ran on the Mac above. Until then, none of the first four rows ended anything.
+
+| Said | Counts as Stop, Base | Small |
+| --- | ---: | ---: |
+| A request, then “stop” or “no, stop” | 566 of 774 | 623 of 774 |
+| A request, then “never mind” | 450 of 522 | 458 of 522 |
+| “Wait, stop”, “No, stop” and the like | 155 of 180 | 169 of 180 |
+| “Never mind”, “Cancel that”, “Forget it” alone | 119 of 144 | 127 of 144 |
+| “If you find an error, stop” and other conditions, which are requests | 11 of 432 | 8 of 432 |
+| “Go to the bus stop”, “Click stop” and other requests | 3 of 630 | 4 of 630 |
+
+- **What tells them apart is the pause.** Whisper marks it with a comma or a full stop. It never put one into “Go to the bus stop” or “Click stop”. A rule for a separate last sentence alone missed three of four with Small.
+- **Small leaves the comma out** after its plain list of names. So a request that ends with “stop” or “never mind” is read once more after the list with commas. This took 40 ms at the median, and applies to 126 of the 73,242 readings that we kept from earlier tests.
+- **What’s missed** was said without any pause, or misheard: “Fill that in, stock”. Saying “Stop” again always works.
+- **In those 73,242 readings,** six more now count as Stop: “Type stop”, heard as “Talk, stop”, and “Type please stop”, heard as “Talk, please. Stop”.
+
 ## What other voice apps do
 
 ### Wispr Flow

@@ -131,10 +131,59 @@ const stops = new Set(
 );
 // Somebody in a hurry says it more than once.
 const once = (text) => text.replace(/^(\p{L}.*?)(?:[\s\p{P}]*\1)+$/u, "$1");
-const spokenStop = (text) => stops.has(once(stopText(spoken(text))));
+// What people say first when they change their mind: “Wait, stop!”
+const wait =
+  /^(?:(?:wait|no|oh|ok|okay|hey|whoa|actually|never ?mind)(?![\p{L}\p{M}])[\s\p{P}]*)+(?=\p{L})/u;
+const inShort = (text) =>
+  once(stopText(spoken(spoken(text).replace(wait, ""))));
+const offIt = /^(?:never ?mind|forget it)$/;
+const onlyStop = (text) => {
+  const words = inShort(text);
+  return stops.has(words) || offIt.test(words);
+};
+// “If you find an error, stop” is a request, and so is “Select start, then stop”.
+const condition =
+  /(?:^|\s)(?:if|when|once|until|till|unless)\s|(?:^|[,;] |\sand )(?:after|before|while|as soon as|at the end)(?!\p{L})|(?:^|\s)(?:then|and|or|click|press|hit|tap|select|choose|says?)$|^(?:wenn|sobald|falls|als|wanneer|zodra|si|quand|dès|lorsque|cuando|se|quando|hvis|når|om|när)\s/u;
+// What comes after these is always taken as it is.
+const typed = /^(?:type|label)(?![\p{L}\p{M}])/iu;
+// “Fill that in. Stop!” takes a request back in the same breath. Whisper marks the
+// pause before it with a comma or a full stop, and writes “Go to the bus stop”
+// without one. Returns the words after that pause.
+function takenBack(text) {
+  const whole = withoutCommandPrefix(text.trim());
+  if (onlyStop(whole) || typed.test(whole)) return;
+  // The last few words are enough, however long the rest is.
+  const from = Math.max(0, whole.length - 80);
+  const pauses = /[,;–—.!?…]\s+|[。！？।؟]\s*/gu;
+  for (const pause of whole.slice(from).matchAll(pauses)) {
+    const end = from + pause.index;
+    const words = whole.slice(end + pause[0].length);
+    if (!onlyStop(words)) continue;
+    const said = inShort(words);
+    // “No, stop” isn't part of a condition, but “stop” can be.
+    const sure = offIt.test(said) || wait.test(spoken(words));
+    const before = whole
+      .slice(0, end)
+      .split(/[.!?…]\s/)
+      .at(-1);
+    if (!sure && condition.test(before.toLowerCase())) return;
+    // Those are the words of a few languages. Elsewhere a comma isn't enough.
+    if (/^[,;–—]/.test(pause[0]) && !sure && !said.startsWith("stop")) return;
+    return words;
+  }
+}
+const spokenStop = (text) => onlyStop(text) || takenBack(text) !== undefined;
+// Somebody who speaks fast gets no comma from Small, so this can be both: “Fill
+// that in stop” and “Go to the bus stop”.
+const maybeStop = (text) =>
+  /^\P{L}*\p{L}+\s.*\s(?:stop|never ?mind)\P{L}*$/iu.test(text) &&
+  !typed.test(withoutCommandPrefix(text.trim())) &&
+  !spokenStop(text);
 // “Stop” ends the work first. “Stop listening” always ends listening too.
 const stopsListening = (text) =>
-  spokenStop(text) && /listening|듣기|聆[听聽]/iu.test(text);
+  spokenStop(text) && /listening|듣기|聆[听聽]/iu.test(takenBack(text) ?? text);
+// Without any work under way, this is for a button on the screen.
+const cancels = (text) => /^cancel(?: that)?$/.test(inShort(text));
 // Opens Opensky's own settings, not the computer's. Whisper has no single way to
 // write the name, and “your settings” is what it always hears.
 const settingsCommand = (text) =>
@@ -233,6 +282,9 @@ module.exports = {
   withoutCommandPrefix,
   withoutTrailingPunctuation,
   spokenStop,
+  takenBack,
+  maybeStop,
+  cancels,
   quickCommand,
   stopsListening,
   settingsCommand,

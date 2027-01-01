@@ -116,6 +116,27 @@ test("the beginning is read on this computer, and once more only if it's close",
   assert.equal(asked.length, 1);
 });
 
+test("somebody's own speech server never hears what's said before “Hey Opensky”", async (t) => {
+  t.after(() => usePackagedWhisper(null));
+  const audio = wave(Buffer.concat(Array(60).fill(block(3000))), 16000);
+  const asked = [];
+  const hear = () =>
+    heardName(
+      audio,
+      async (url) => {
+        asked.push(url);
+        if (url.endsWith("/health")) return Response.json({ status: "ok" });
+        return Response.json({ text: "Hey Opensky, scroll down." });
+      },
+      new AbortController().signal,
+    );
+  const included = { start: async () => "http://127.0.0.1:1/secret" };
+  // They set up Opensky before it came with one, and theirs is running.
+  usePackagedWhisper(included, () => true);
+  assert.equal(await hear(), "scroll down.");
+  assert.deepEqual(asked, ["http://127.0.0.1:1/secret/inference"]);
+});
+
 test("a request in the same breath goes on to the bar, whole and in order", async () => {
   const { wake, reads, push, heard } = waiting(["open"]);
   await push(100, 20);

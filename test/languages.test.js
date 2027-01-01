@@ -9,6 +9,10 @@ const {
   languageCode,
   settingsCommand,
   spokenStop,
+  stopsListening,
+  takenBack,
+  maybeStop,
+  cancels,
   whisperLanguage,
 } = require("../app/languages");
 const phrases = require("../app/phrases.json");
@@ -131,6 +135,33 @@ test("a spoken stop can be polite, addressed to Opensky or said twice", () => {
     "¡Para, para!",
     "停止停止",
     "停止，停止。",
+    // After a word that everybody says first.
+    "Wait, stop!",
+    "Wait stop",
+    "No, stop.",
+    "No no stop!",
+    "Oh no, stop!",
+    "Okay, stop listening.",
+    "Hey Opensky, wait, please stop",
+    // At the end of a request, in one breath.
+    "Fill that in. Stop!",
+    "Open the calendar! Please stop.",
+    "Write an email to Anna... No, stop.",
+    "Hey Opensky, open the calendar. Never mind.",
+    "打开日历。停止。",
+    // Whisper often writes a comma for that pause.
+    "Click the blue button, stop",
+    "Scroll down and open the first link, stop!",
+    "Close it when you’re ready, no, stop.",
+    "Click the blue button, nevermind",
+    "Never mind, stop.",
+    "Whoa, stop!",
+    "Forget it.",
+    // Calling it off.
+    "Never mind.",
+    "Nevermind!",
+    "Oh, never mind.",
+    "Actually, never mind, please.",
   ])
     assert.equal(spokenStop(text), true, text);
   for (const text of [
@@ -141,14 +172,89 @@ test("a spoken stop can be polite, addressed to Opensky or said twice", () => {
     "Stop, then stop the video",
     "Stop stopping",
     "Opensky, please",
+    "Wait, stop the video",
+    "No, don't stop",
+    "Stop, no",
+    "Wait",
+    "No stopping",
+    "Go to the bus stop",
+    "Stop. Open the calendar.",
+    "Fill that in. Don't stop.",
+    "Click play. Then click stop.",
+    // Here the comma or the full stop is only a pause.
+    "If you find an error, stop.",
+    "When the download is done. Stop",
+    "Open the report. When it’s there, stop.",
+    "Click next until it says finished, then stop.",
+    "Click next until it says finished, stop.",
+    "Scroll down, and at the end, stop",
+    "Select start, then select, stop",
+    "Als je klaar bent, stop.",
+    "Si encuentras un error, para.",
+    "Fill that in stop",
+    "Never mind, open the other one",
+    "Never mind the popup. Click save.",
+    "Open the file called never mind",
+    // What comes after “type” is typed as it is.
+    "Type thanks for coming. Stop.",
+    "Type, stop",
+    "Please type arriving on Monday. Stop.",
+    "Label the red box. Stop.",
+    // It can also mean a button on the screen.
+    "Cancel that",
     "please",
     "",
     // Never slow, whatever a long recording turns into.
     ".".repeat(5000) + "stop it",
     "stop ".repeat(5000) + "it",
     "!. ".repeat(5000) + "a",
+    "wait ".repeat(5000) + "it",
+    "no. ".repeat(5000) + "it",
   ])
     assert.equal(spokenStop(text), false, text.slice(0, 40));
+});
+
+test("without a comma, a second look decides who stops", () => {
+  for (const text of [
+    "Fill that in stop",
+    "go to the bus stop",
+    "open the calendar nevermind",
+    "Send the message never mind",
+  ])
+    assert.equal(maybeStop(text), true, text);
+  for (const text of [
+    "Stop",
+    "Click stop",
+    "Fill that in, stop",
+    "Stop the video",
+    "Find a stopwatch",
+    "Type go to the bus stop",
+    "stop ".repeat(5000) + "it",
+    "",
+  ])
+    assert.equal(maybeStop(text), false, text.slice(0, 40));
+});
+
+test("only the words that say stop decide what ends", () => {
+  assert.equal(stopsListening("Fill that in. Stop listening."), true);
+  assert.equal(stopsListening("I was listening to music. Stop."), false);
+  assert.equal(takenBack("Fill that in. Stop!"), "Stop!");
+  assert.equal(takenBack("Fill that in, no, stop"), "no, stop");
+  for (const text of ["Stop!", "Stop. Stop.", "No. Stop.", "Never mind"])
+    assert.equal(takenBack(text), undefined, text);
+  for (const text of [
+    "Cancel",
+    "Cancel that.",
+    "No, cancel that!",
+    "Cancel that, please",
+  ])
+    assert.equal(cancels(text), true, text);
+  for (const text of [
+    "Cancel that meeting",
+    "Click cancel",
+    "Find the meeting with Tom. Cancel that.",
+  ])
+    assert.equal(cancels(text), false, text);
 });
 
 test("Chinese commands accept either script without changing examples or matching fragments", () => {

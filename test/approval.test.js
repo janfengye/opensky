@@ -689,7 +689,10 @@ test("paying needs the number of this question, and nothing around it", () => {
     "Yes, allow 47",
   ])
     assert.notEqual(spokenAnswer(text, words), true, text);
-  for (const text of ["Don’t pay", "No", "Stop", "Cancel"])
+  for (const text of [
+    ...["Don’t pay", "No", "Stop", "Cancel"],
+    ...["Cancel that", "Never mind.", "No, stop!", "Allow 47. Stop!"],
+  ])
     assert.equal(spokenAnswer(text, words), false, text);
   // Whisper leaves out the space in some languages, or adds one.
   for (const [yes, no, text] of [

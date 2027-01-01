@@ -192,6 +192,35 @@ test("the first “Stop” ends the work, the next one ends listening", async ()
   assert.equal(client().closed, true);
 });
 
+test("a request that ends with “Stop” is dropped, and listening goes on", async () => {
+  for (const text of ["Fill that in. Stop!", "Open the report. Never mind."]) {
+    const { say, listening, client } = await talk();
+    say("Stop");
+    client().done("Stopped");
+    // Nothing is under way, and later something is.
+    assert.equal(say(text), "Stopped", text);
+    client().done("Stopped");
+    assert.equal(listening(), true);
+    assert.equal(say("Book a table for two"), undefined);
+    assert.equal(say(text), "Stopped", text);
+    client().done("Stopped");
+    assert.equal(listening(), true);
+    say("Open the report. Stop listening.");
+    assert.equal(listening(), false);
+  }
+});
+
+test("“Cancel that” ends the work, and is a request without any", async () => {
+  const { say, listening, client } = await talk();
+  say("Stop");
+  client().done("Stopped");
+  assert.equal(say("Cancel that"), undefined);
+  assert.equal(say("Cancel that."), "Stopped");
+  client().done("Stopped");
+  assert.equal(listening(), true);
+  assert.equal(say("Cancel."), undefined, "the work has ended");
+});
+
 test("“Stop listening” and the button always end listening", async () => {
   for (const text of ["Stop listening", "듣기 중지", "停止聆听"]) {
     const { say, listening } = await talk();

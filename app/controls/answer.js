@@ -2,7 +2,13 @@
 // text on this computer, even when a live model was listening before.
 const { Speech } = require("../speech");
 const { measureAudio } = require("../wave");
-const { once, quickCommand, spoken, spokenStop } = require("../languages");
+const {
+  cancels,
+  once,
+  quickCommand,
+  spoken,
+  spokenStop,
+} = require("../languages");
 const { examples } = require("./question");
 
 const bare = (text) =>
@@ -27,7 +33,7 @@ function spokenAnswer(text, { yes, no, number, strict }) {
   const words = once(bare(spoken(text)));
   if ([said, words].some((s) => s === bare(no) || refusals.includes(s)))
     return false;
-  if (spokenStop(text)) return false;
+  if (spokenStop(text) || cancels(text)) return false;
   const { dy } = quickCommand(text, "auto") ?? {};
   if (dy) return dy > 0 ? "down" : "up";
   const allowed = numberSaid(said, yes);
