@@ -6,7 +6,9 @@ Until 31 December 2026, we’re focusing on fixing bugs instead of adding new fe
 
 The [latest release](https://github.com/saadkamal/opensky/releases/latest) tells you what you can download. A change merged into `main` can still be waiting for a release. [Join the discussion about priorities](https://github.com/saadkamal/opensky/discussions/296) or read the [original roadmap conversation](https://github.com/saadkamal/opensky/issues/144).
 
-## Now · 0.9.22 and reliability
+## Now · 0.9.23 and reliability
+
+[Opensky 0.9.23](https://github.com/saadkamal/opensky/releases/tag/v0.9.23) lets you take a request back in the same breath: “Fill that in. Stop!”. Requests also end with music or a TV in the background. A private AI finds the right button on big screens, and Calculator on Windows comes back instead of opening again.
 
 [Opensky 0.9.22](https://github.com/saadkamal/opensky/releases/tag/v0.9.22) keeps short answers on the screen until you’ve read them. On Windows, the keyboard goes to the window you’d expect after you switch, click Opensky in the taskbar or put the bar away. Gemini Live remembers what you talked about after a pause. Ten rarer problems are fixed too, all found by [MoncefAfif](https://github.com/MoncefAfif).
 

@@ -281,6 +281,45 @@ test("“Press Next” means a button, not the Page Down key", () => {
   const [step] = validate([{ action: "press", text: "next" }]);
   assert.equal(step.text, "pagedown");
 });
+test("a key can be called “the … key”, as with the arrows", () => {
+  for (const [input, text] of [
+    ["press the enter key", "enter"],
+    ["Press the Escape key.", "escape"],
+    ["Hey Opensky, please press the Tab key", "tab"],
+    ["press delete key", "delete"],
+    ["press the page down key", "pagedown"],
+    ["press the space bar", "space"],
+    ["press the spacebar", "space"],
+    ["press the a key", "a"],
+    ["press ctrl+enter key", "ctrl+enter"],
+  ]) {
+    const step = new LocalCommands().match(input);
+    assert.deepEqual(step, { action: "press", text }, input);
+    validate([step]);
+    chord(step.text);
+  }
+  for (const input of [
+    "press a key",
+    "press any key",
+    "press the key",
+    "press the next key",
+    "press next key",
+    "press the prior key",
+    // These can be buttons on the screen.
+    "press the enter button",
+    "press the delete",
+    "press the home",
+    "press the shift key",
+    "press the enter key twice",
+    "press the enter key and click",
+    "don't press the enter key",
+  ])
+    assert.equal(new LocalCommands().match(input), undefined, input);
+  assert.throws(
+    () => validate([{ action: "press", text: "the enter key" }]),
+    /Unsupported shortcut/,
+  );
+});
 test("spoken modifiers keep an exact shortcut local without widening the model contract", () => {
   for (const [input, text] of [
     ["Press Command A", "primary+a"],
@@ -637,4 +676,27 @@ test("open still rejects web addresses and anything unlisted", () => {
       /Unsupported app/,
       text,
     );
+});
+
+test("a single Windows key request opens Start, and an ordinary letter stays one press", () => {
+  for (const [phrase, key] of [
+    ["Press the Windows key.", "ctrl+escape"],
+    ["Press Win key", "ctrl+escape"],
+    ["press the W key", "w"],
+    ["Press W key", "w"],
+  ]) {
+    assert.deepEqual(local(phrase, "en", "win32"), {
+      action: "press",
+      text: key,
+    });
+  }
+  for (const phrase of [
+    "Press the Windows key and type Spotify",
+    "Don't press W key",
+    "press the W key twice",
+    "press the Windows key + R",
+  ])
+    assert.equal(local(phrase, "en", "win32"), undefined);
+  for (const os of ["darwin", "linux"])
+    assert.equal(local("press the Windows key", "en", os), undefined);
 });

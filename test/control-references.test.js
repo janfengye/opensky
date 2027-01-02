@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { Guard } = require("../app/controls/guard");
 const { bindScreen } = require("../app/controls/detail");
 const { controlMap, findLabel, hints, hit } = require("../app/controls/map");
+const { gridPoint } = require("../app/pointer");
 const { validate } = require("../app/commands");
 const { View, desktopTool } = require("../app/zoom");
 const { CustomGateway } = require("../app/vercel");
@@ -389,6 +390,40 @@ test("a replacement view while native matching is pending cannot revive an old t
   );
 });
 
+test("a shared list row center does not round up into its Edit button", async () => {
+  const bounds = { x: 0, y: 0, width: 1920, height: 1080 };
+  const row = {
+    ...button,
+    role: "listitem",
+    name: "Draft",
+    y: 100,
+    height: 32,
+  };
+  const edit = { ...row, id: "edit", role: "button", name: "Edit", height: 16 };
+  const controls = [row, edit];
+  const { hint } = await setup({ bounds, controls }).observe();
+  const [[, , x, y]] = rows(hint);
+  const items = controlMap({ window: "sample", controls }, bounds);
+  assert.equal(hit(items, Math.round(x), Math.round(y))?.target.control, edit);
+  assert.equal(hit(items, x, y)?.target.control, row);
+  assert.equal(gridPoint(bounds, { x, y }).y, 116);
+});
+
+test("a shared center stays on a thin control when copied into a coordinate click", async () => {
+  const bounds = { x: -2160, y: 0, width: 2160, height: 3840 };
+  const thin = { ...button, x: -1800, y: 100, height: 3 };
+  const above = { ...thin, id: "above", name: "Undo", y: 70, height: 30 };
+  const { hint } = await setup({ bounds, controls: [thin, above] }).observe();
+  const [[, , x, y]] = rows(hint);
+  // The center is on row 101. Rounding y to 26 lands on row 99 in Undo.
+  assert.equal(gridPoint(bounds, { x, y }).y, 101);
+  const items = controlMap(
+    { window: "sample", controls: [thin, above] },
+    bounds,
+  );
+  assert.equal(hit(items, x, y)?.target.control, thin);
+});
+
 test("tiny controls use the exact center and indistinguishable labels receive no refs", async () => {
   const first = { ...button, x: 100, width: 3 };
   const second = { ...first, x: 104, id: "second", name: "Rename" };
@@ -404,7 +439,9 @@ test("tiny controls use the exact center and indistinguishable labels receive no
   });
   const { hint, run } = await observe();
   const [a, b] = rows(hint);
-  assert.equal(a[2], b[2]);
+  assert.equal(Math.round(a[2]), Math.round(b[2]));
+  assert.equal(gridPoint(bounds, { x: a[2], y: a[3] }).x, 101);
+  assert.equal(b[2], 13); // The rounded point still hits the second control.
   assert.notEqual(a[4], b[4]);
   await run([choose(b[4])]);
   assert.equal(events.find((e) => e.method === "press").target.control, second);

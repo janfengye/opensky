@@ -220,6 +220,9 @@ test("without a comma, a second look decides who stops", () => {
     "go to the bus stop",
     "open the calendar nevermind",
     "Send the message never mind",
+    "Open the calendar stop listening",
+    "Send the email forget it",
+    "Open the calendar stop please",
   ])
     assert.equal(maybeStop(text), true, text);
   for (const text of [
@@ -229,6 +232,11 @@ test("without a comma, a second look decides who stops", () => {
     "Stop the video",
     "Find a stopwatch",
     "Type go to the bus stop",
+    "Type open the calendar stop listening",
+    "Label the box forget it",
+    "Stop listening, please",
+    "Open the calendar. Stop listening!",
+    "Show me how to stop listening to music",
     "stop ".repeat(5000) + "it",
     "",
   ])

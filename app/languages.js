@@ -176,7 +176,9 @@ const spokenStop = (text) => onlyStop(text) || takenBack(text) !== undefined;
 // Somebody who speaks fast gets no comma from Small, so this can be both: “Fill
 // that in stop” and “Go to the bus stop”.
 const maybeStop = (text) =>
-  /^\P{L}*\p{L}+\s.*\s(?:stop|never ?mind)\P{L}*$/iu.test(text) &&
+  /^\P{L}*\p{L}+\s.*\s(?:stop(?: listening)?|never ?mind|forget it)(?:,? please)?\P{L}*$/iu.test(
+    text,
+  ) &&
   !typed.test(withoutCommandPrefix(text.trim())) &&
   !spokenStop(text);
 // “Stop” ends the work first. “Stop listening” always ends listening too.

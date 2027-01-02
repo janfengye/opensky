@@ -215,6 +215,8 @@ async function foreground(
 
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
 // receiving window time to process each code point, including surrogate pairs.
+// While the app is busy, characters that wait for it can all become the last one.
+// So the next one waits until the caret has moved.
 // The caller must supply the window selected before any approval wait.
 async function typeWindowsText(text, driver, check, delay, target) {
   const characters = [...text.replace(/\r\n?/g, "\n")];
@@ -227,6 +229,21 @@ async function typeWindowsText(text, driver, check, delay, target) {
     if (!target || now !== target)
       throw Error("Paused · The target changed. Ask again.");
   }
+  // Where the caret is once it has left the old place. An app can stand still for
+  // seconds when it starts. After eight, the rest goes on without asking, because
+  // a box can also ignore a character.
+  let asks = !!driver.caret;
+  async function caret(old) {
+    const until = performance.now() + 8000;
+    while (asks) {
+      const place = driver.caret();
+      if (place === undefined || (place !== null && place !== old))
+        return place;
+      asks = performance.now() < until;
+      await check();
+      await delay(15);
+    }
+  }
   let restore;
   try {
     if (characters.length && driver.literal) {
@@ -234,10 +251,12 @@ async function typeWindowsText(text, driver, check, delay, target) {
       restore = driver.literal();
     }
     // Focus can move while Windows checks the input method.
+    let place = await caret();
     for (const character of characters) {
       await checkTarget();
       await driver.type(character);
       await delay(15);
+      place = await caret(place);
     }
     // The app can still be busy with the last characters.
     if (restore) await delay(100);

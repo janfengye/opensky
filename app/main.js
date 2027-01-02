@@ -2623,6 +2623,7 @@ function restPointer() {
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
+  if (windows) driver.letForward();
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
@@ -3241,6 +3242,37 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
     if (a === "open") {
       if (!localOnly) await check();
       signal.throwIfAborted();
+      // A calculation can start from an earlier result. If Calculator
+      // already exists, never type keys intended for a blank window. In a live
+      // conversation, only the client knows the words.
+      const asked = (request?.text ?? live?.words ?? "").trim();
+      if (
+        windows &&
+        s.text === "calculator" &&
+        !resolveStep &&
+        !lesson &&
+        !windowOnly.active &&
+        !guard.concurrent &&
+        (localOnly ||
+          (/^(?:open (?:the )?calculator\b|calculate\b|what(?: is|’s|'s) [0-9])/i.test(
+            asked,
+          ) &&
+            !/\b(?:new|another|second|separate|fresh)\b/i.test(asked)))
+      ) {
+        checkCapture?.();
+        const existing = await driver.reuseCalculator(signal);
+        signal.throwIfAborted();
+        if (existing) {
+          if (localOnly) return;
+          hand.there = true;
+          hand.atApp = () => driver.active() === existing;
+          await verify();
+          signal.throwIfAborted();
+          if (!hand.atApp())
+            throw Error("Paused · The target changed. Ask again.");
+          return "Calculator was already open. No following steps were sent. Check the display before continuing.";
+        }
+      }
       if (localOnly) {
         await openLocal(s.text, signal);
         returned = null;
@@ -3387,7 +3419,8 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       }
       if (a === "scroll") {
         await check();
-        await driver.scroll(s.dy);
+        if (driver.hypr) await driver.scroll(s.dy, signal, check);
+        else await driver.scroll(s.dy);
       }
       // It arrived. Where the mouse goes now makes no difference to it.
       steering = false;

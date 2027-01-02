@@ -105,6 +105,7 @@ function desktop(t, { locale = "en", gap = 8, access } = {}) {
     desktop: (window) => window === "desktop",
     cursorPixels: () => state.at ?? { x: 500, y: 500 },
     monitorPixels: (estimate) => state.pixels ?? estimate,
+    letForward() {},
     move() {},
     click: () => {
       state.sent.push(["click"]);

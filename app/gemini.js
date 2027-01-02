@@ -41,6 +41,32 @@ function finalReply({ reply, written, splits }) {
   }
   return at === reply.length ? written : reply;
 }
+// The key that a request such as “Press the Windows key” or “Press Ctrl C” names.
+// “Press 5”, “Press Home” or “Press Next” can also mean a button on the screen,
+// and then the AI decides.
+const maybeButton = /^(?:.|delete|home|end|left|right|up|down)$/;
+function namedKey(words, language, platform) {
+  const text = words?.trim() ?? "";
+  if (!/\bpress (?!next\b|prior\b)/i.test(text)) return;
+  const step = local(text, language, platform);
+  if (step?.action !== "press") return;
+  if (maybeButton.test(step.text) && !/\b(?:key|arrow)\b/i.test(text)) return;
+  return step.text;
+}
+// Ctrl and primary are the same key unless it's a Mac, in any order.
+function sameKey(one, other, platform) {
+  const keys = (text) =>
+    text
+      .toLowerCase()
+      .replaceAll(/\s/g, "")
+      .split("+")
+      .map((key) => (key === "ctrl" && platform !== "darwin" ? "primary" : key))
+      .sort()
+      .join();
+  return keys(one) === keys(other);
+}
+// These don't click or type anything.
+const looks = ["wait", "move", "label", "box", "line", "copy_region", "zoom"];
 
 // Before the socket opens, a transport error says nothing about the API key.
 // Match only known codes. The error text can contain a credential or URL.
@@ -331,6 +357,10 @@ class Gemini {
       if (this.loud >= 4) this.barge();
     }
   }
+  // What they asked for, typed or as Google heard it so far.
+  get words() {
+    return this.turn?.words;
+  }
   begin() {
     this.turn?.controller.abort();
     // Google gives out no new handle during a request. After a pause, this one
@@ -385,7 +415,7 @@ class Gemini {
     turn.invoke = this.bind?.(frame);
     turn.observed = true;
     turn.preparing = false;
-    turn.asked = text;
+    turn.asked = turn.words = text;
     for (const message of this.wire.text(
       hint ? hint + "\n" + text : text,
       data,
@@ -474,6 +504,7 @@ class Gemini {
       turn.heard = this.direct
         ? (turn.heard || "") + e.transcript
         : e.transcript;
+      turn.words = turn.heard;
       this.expect(turn, turn.heard);
     }
     if (e.delta || e.visible || e.calls?.length) turn.answered = true;
@@ -573,6 +604,11 @@ class Gemini {
     if (turn.rounds + calls.length > maxRounds) throw Error(longPause);
     const ids = new Set();
     let wrong;
+    // All of its words have usually arrived by now.
+    let key =
+      !single && !turn.acted
+        ? namedKey(turn.words, this.language, this.platform)
+        : null;
     const batches = calls.map((c) => {
       if (
         c.name !== "desktop" ||
@@ -584,10 +620,27 @@ class Gemini {
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
       try {
-        return modelSteps(c.args?.steps, this, single ? null : turn.invoke);
+        const steps = modelSteps(
+          c.args?.steps,
+          this,
+          single ? null : turn.invoke,
+        );
+        const first = steps.find((s) => !looks.includes(s.action));
+        if (key && first) {
+          if (
+            first.action !== "press" ||
+            !sameKey(first.text, key, this.platform)
+          )
+            throw new InvalidPlan("Action did not match the spoken command.");
+          // The next call comes after that key.
+          key = null;
+        }
+        return steps;
       } catch (e) {
         // Nothing ran yet, so it can hear why and plan again, not twice in a row.
         if (single || turn.corrected || !(e instanceof InvalidPlan)) throw e;
+        if (key)
+          e.hint = `The user asked for a key. Start with press ${key}, and don't click anything instead.`;
         wrong ??= e;
         return [];
       }
@@ -677,7 +730,8 @@ class Gemini {
           // Nothing ran, so it isn't done, and the same call isn't a repeat.
           if (single) throw Error("Paused · The target changed. Ask again.");
           turn.previous = null;
-        }
+        } else if (!skip && input.some((s) => !looks.includes(s.action)))
+          turn.acted = true;
         results.push({
           id: calls[i].id,
           name: "desktop",

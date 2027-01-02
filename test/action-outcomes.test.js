@@ -493,12 +493,16 @@ test("a final launch must reach the named app even when another window opens", a
   await guard.observe("first");
   const step = { action: "open", text: "notes" };
   await guard.before(step, noop);
-  await guard.after(step, false, {
+  const said = await guard.after(step, false, {
     settle: true,
     hand: { atApp: () => false },
   });
   assert.equal(guard.unverified, true);
   assert.equal(guard.reason, "open");
+  // Its window can be on the screen, behind the one in use. An AI that hears
+  // that nothing changed opens another one.
+  assert.match(said, /not in front yet.*Do not open it again/);
+  assert.doesNotMatch(said, /No visible change/);
 });
 test("a cancelled result check discards a late change without consuming another frame", async () => {
   const late = Promise.withResolvers();

@@ -203,11 +203,19 @@ function local(input, language, platform = process.platform) {
   for (const candidate of [input.trim(), withoutCommandPrefix(spaced), text]) {
     const chord = key.exec(candidate);
     if (!chord) continue;
+    // “The enter key” and “the space bar” name a key. “The delete” alone may
+    // be a button, and “a key” is any key, not the letter.
+    const named = /^(?!a key$)(?:the )?(.+) key$|^the (space ?bar)$/i.exec(
+      chord[1],
+    );
     // Speech often omits the plus signs. Only split leading modifiers,
     // leaving names like "page down" and the model's grammar intact.
     // A hyphen between words joins them, as in "Ctrl-C" or "Page-Down".
     let press = normalizeShortcut(
-      chord[1].replace(/([a-z])-(?=[a-z0-9])/gi, "$1 "),
+      (named?.[1] ?? named?.[2] ?? chord[1]).replace(
+        /([a-z])-(?=[a-z0-9])/gi,
+        "$1 ",
+      ),
     );
     // Whisper can write just one plus in “Command Shift + P”. Preserve
     // every explicit separator, including the empty keys in “Ctrl ++ P”.
@@ -281,7 +289,7 @@ class LocalCommands {
       return { action: "scroll", dy: previous.direction * 200 };
     // A person who says "Press Next" means a button. These names for Page Down
     // and Page Up are only for a model's shortcuts and saved workflow steps.
-    if (/^press (?:next|prior)$/.test(spoken(input))) return;
+    if (/^press (?:the )?(?:next|prior)(?: key)?$/.test(spoken(input))) return;
     return local(input, language, platform);
   }
   completed(step) {

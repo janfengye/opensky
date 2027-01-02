@@ -171,7 +171,11 @@ test("scroll and screenshot use fixed argv and one verified output", async () =>
   await s.send("scroll up");
   await s.send("screenshot");
   assert.deepEqual(s.calls, [
-    ["wlrctl", ["pointer", "scroll", "-6", "0"], undefined],
+    ...Array.from({ length: 6 }, () => [
+      "wlrctl",
+      ["pointer", "scroll", "-15", "0"],
+      undefined,
+    ]),
     ["grim", ["-o", "DP-1", "-t", "png", "-l", "1", "-"], undefined],
     ["wl-copy", ["--type", "image/png"], image],
   ]);
@@ -201,4 +205,15 @@ test("Stop during capture never replaces the clipboard", async () => {
     s.calls.map(([file]) => file),
     ["grim"],
   );
+});
+
+test("the next scroll step never goes to another window", async () => {
+  for (const desktop of [niri, sway]) {
+    const s = session(desktop);
+    s.run = () => {
+      s.active = { ...window, id: 123 };
+    };
+    await assert.rejects(s.send("scroll down"), /target changed/);
+    assert.equal(s.calls.length, 1);
+  }
 });

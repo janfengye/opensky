@@ -182,7 +182,13 @@ function createRunner({
       }
       if (a === "scroll") {
         await check();
-        await send("scroll", s.dy);
+        if (driver.hypr)
+          await send("scroll", s.dy, signal, async () => {
+            const point = await check();
+            if (s.x != null && (point.x !== last.x || point.y !== last.y))
+              throw Error("Paused · The pointer moved off target");
+          });
+        else await send("scroll", s.dy);
       }
       if (a === "press") await send("press", s.text, signal, keyTarget);
       // Paced like the app, stopping once the foreground window changes. Each
@@ -201,7 +207,8 @@ function createRunner({
         );
       else if (a === "type") {
         // One code point per helper on Linux, so focus, takeover and cancel
-        // are checked before each one, and a cancel stops the running helper.
+        // are checked before each one. A cancel lets the running helper finish,
+        // so that its key doesn't stay down.
         // A Mac gets the same key events as in the app, in parts of at most 60
         // characters. A line break never goes out alone.
         const chunks = linux

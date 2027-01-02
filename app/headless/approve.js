@@ -92,7 +92,7 @@ function terminalApprover({
   open = openTerminal,
   code = () => String(randomInt(1000, 10000)),
 } = {}) {
-  return async function approve(steps, signal) {
+  return async function approve(steps, signal, changed = false) {
     // A cancelled batch must not show its prompt over the next request's.
     if (signal?.aborted) throw Error("Cancelled");
     const terminal = open();
@@ -104,7 +104,9 @@ function terminalApprover({
     const lines = createInterface({ input: terminal.input, terminal: false });
     try {
       terminal.write(
-        "\nOpensky wants to:\n" +
+        (changed
+          ? "\nThe target changed. Check the button under the pointer before allowing this click.\n"
+          : "\nOpensky wants to:\n") +
           steps.map((s) => "  " + describe(s) + "\n").join("") +
           `Type ${expected} and press Enter to allow, anything else to refuse: `,
       );
@@ -112,6 +114,7 @@ function terminalApprover({
       if (reply === null)
         throw Error("Action cancelled. Nobody answered within 24 seconds.");
       if (reply.trim() !== expected) throw Error("Action cancelled");
+      if (changed) return true;
     } finally {
       lines.close();
       terminal.input.destroy();

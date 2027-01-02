@@ -94,7 +94,7 @@ Nothing is typed if the CLI can’t tell that your terminal is on another comput
 - With X11 forwarding, or if you connect from the computer to itself.
 - If the window in front can show a terminal itself, for example xterm or VS Code, or doesn’t say which program it belongs to.
 
-Screenshots must match exactly. A hover highlight or an animation near the target can keep them from matching until the wait runs out. Then nothing is sent, and you can ask again. A blinking caret usually matches again within the wait. To avoid this, answer the prompt with the keyboard and leave the mouse where it is.
+Screenshots must match exactly. On Linux, if the button changes under the pointer during a single click request, the CLI can ask you to inspect the new target and enter a fresh code. A different button can look like a hover effect. Refuse if you’re unsure. Answer with the keyboard and switch back to the original window. A moved pointer, changed display or another change to the button prevents the click. A blinking caret usually matches again within the wait. To avoid this, answer the prompt with the keyboard and leave the mouse where it is.
 
 Typing and key presses from the model are bound to the focused window even when the batch needs no approval. Moving the pointer can change focus too, so the focused window is checked again before every key, and the batch stops before any key if it no longer matches.
 

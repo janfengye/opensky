@@ -453,6 +453,53 @@ test("a stalled server is stopped instead of hanging voice", async () => {
   );
 });
 
+for (const late of ["health", "body", "abort"]) {
+  test(
+    "speech startup keeps one deadline during warm-up: " + late,
+    async (t) => {
+      let deadline;
+      t.mock.method(AbortSignal, "timeout", () => {
+        deadline = new AbortController();
+        return deadline.signal;
+      });
+      const expire = () =>
+        deadline.abort(new DOMException("late", "TimeoutError"));
+      let calls = 0;
+      const { server, launched } = fixture({
+        request: async (url) => {
+          if (url.endsWith("/health"))
+            return {
+              ok: true,
+              json: async () => {
+                if (late === "health") expire();
+                return { status: "ok" };
+              },
+            };
+          calls++;
+          return {
+            ok: true,
+            arrayBuffer: async () => {
+              expire();
+              if (late === "abort")
+                throw new DOMException("aborted", "AbortError");
+              return new ArrayBuffer(0);
+            },
+          };
+        },
+      });
+      await assert.rejects(server.start(), { name: "TimeoutError" }, late);
+      assert.equal(calls, late === "health" ? 0 : 1);
+      assert.equal(launched.length, 1);
+      assert(launched[0].killed);
+      assert(!server.url);
+      server.request = healthy;
+      assert(await server.start());
+      assert.equal(launched.length, 2);
+      server.close();
+    },
+  );
+}
+
 test("closing Opensky stops the server, even while it starts", async () => {
   const running = fixture();
   await running.server.start();
@@ -1809,11 +1856,23 @@ test("Small looks again for the pause before a “stop” at the end", async (t)
     await hear("open the calendar nevermind", "Open the calendar. Never mind."),
     ["Open the calendar. Never mind", 1],
   );
+  for (const [plain, punctuated] of [
+    ["open the calendar stop listening", "Open the calendar. Stop listening"],
+    ["send the email forget it", "Send the email. Forget it"],
+    ["close the window stop please", "Close the window, stop please"],
+  ]) {
+    const [text, checks] = await hear(plain, punctuated);
+    assert.equal(checks, 1, plain);
+    assert.equal(text, punctuated);
+    assert(spokenStop(text));
+  }
   // Any other words stay as they were heard first.
   for (const [plain, commas] of [
     ["go to the bus stop", "Go to the bus stop."],
     ["find the last stop", "Find the last step."],
     ["when it's done stop", "When it's done, stop."],
+    ["when it's done stop listening", "When it's done, stop listening."],
+    ["play the song forget it", "Play the song Forget It."],
   ])
     assert.deepEqual(await hear(plain, commas), [plain, 1]);
   // Nothing else costs a look.
@@ -2394,4 +2453,81 @@ test("Automatic leaves English on Small only for a command or a clear other lang
   assert.equal(clip.uncertain, true);
   assert.equal(clip.rememberLanguage, undefined);
   assert.deepEqual(typed.readings, ["en 512 true", "ms  false"]);
+});
+
+test("a Windows speech crash during Arabic recognition changes the next start, without replaying audio", async (t) => {
+  for (const after of [false, true]) {
+    const { server, launched } = fixture();
+    t.after(() => {
+      server.close();
+      usePackagedWhisper(null);
+    });
+    usePackagedWhisper(server);
+    let calls = 0;
+    const say = () =>
+      transcribe(
+        wav,
+        async (url, { body }) => {
+          calls++;
+          assert.equal(body.get("language"), "ar");
+          if (launched.length === 1) {
+            const fail = () => launched[0].emit("exit", 0xc0000005);
+            if (after) setImmediate(fail);
+            else fail();
+            throw TypeError("fetch failed");
+          }
+          return ok({ text: "افتح التقويم" });
+        },
+        new AbortController().signal,
+        "ar",
+      );
+    await assert.rejects(say(), /Voice stopped unexpectedly/);
+    await new Promise(setImmediate);
+    assert.equal(calls, 1);
+    assert.equal(launched.length, 1);
+    assert.equal(await say(), "افتح التقويم");
+    assert.equal(launched[1].program, "whisper-server-compat.exe");
+    assert.equal(calls, 2);
+  }
+});
+
+test("two native Windows crashes in warm-up try the bundled compatible speech program", async (t) => {
+  const { server, launched } = fixture({
+    request: async (url) => {
+      const child = launched.at(-1);
+      if (
+        child.program === "whisper-server.exe" &&
+        url.endsWith("/inference")
+      ) {
+        child.emit("exit", 0xc0000005);
+        throw TypeError("fetch failed");
+      }
+      return healthy(url);
+    },
+  });
+  t.after(() => server.close());
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    ["whisper-server.exe", "whisper-server.exe", "whisper-server-compat.exe"],
+  );
+});
+
+test("an ordinary exit followed by one native crash still gives the usual server a second try", async (t) => {
+  const { server, launched } = fixture({
+    request: async (url) => {
+      const child = launched.at(-1);
+      if (launched.length < 3 && url.endsWith("/inference")) {
+        child.emit("exit", launched.length === 1 ? 1 : 0xc0000005);
+        throw TypeError("fetch failed");
+      }
+      return healthy(url);
+    },
+  });
+  t.after(() => server.close());
+  await server.start();
+  assert.deepEqual(
+    launched.map((c) => c.program),
+    Array(3).fill("whisper-server.exe"),
+  );
 });

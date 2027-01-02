@@ -81,6 +81,58 @@ test("Windows types one line break for each, however the text writes it", async 
   assert.equal(typed.join(""), "a\nb\nc\n\nd");
 });
 
+test("Windows sends the next character once the one before has arrived", async (t) => {
+  let now = 0;
+  t.mock.method(performance, "now", () => now);
+  const run = async ({ arrives = [], check = () => {}, box = true } = {}) => {
+    const typed = [];
+    let place = 7,
+      late = 0,
+      asked = 0;
+    const problem = await typeWindowsText(
+      "abcd",
+      {
+        active: () => 1n,
+        type(value) {
+          // Nothing else may wait with it, or it would become the last one.
+          assert(late <= now || late === Infinity, typed.join("") + value);
+          typed.push(value);
+          late = now + (arrives[typed.length - 1] ?? 0);
+        },
+        caret() {
+          asked++;
+          if (!box) return;
+          if (now >= late) return place + typed.length;
+          // Too busy to answer, or not there yet.
+          return asked % 2 ? null : place + typed.length - 1;
+        },
+      },
+      () => check(now),
+      async (ms) => void (now += ms),
+      1n,
+    ).catch((e) => e.message);
+    return [typed.join(""), problem];
+  };
+  assert.deepEqual(await run(), ["abcd", undefined]);
+  assert.deepEqual(await run({ arrives: [0, 5000, 30] }), ["abcd", undefined]);
+  // A box that ignores a character gets the rest too, after one wait.
+  now = 0;
+  assert.deepEqual(await run({ arrives: [0, Infinity] }), ["abcd", undefined]);
+  assert(now >= 8000 && now < 8200, String(now));
+  // Stop also works while it waits.
+  now = 0;
+  const check = (at) => {
+    if (at > 300) throw Error("Cancelled");
+  };
+  assert.deepEqual(await run({ arrives: [0, 2000], check }), [
+    "ab",
+    "Cancelled",
+  ]);
+  // Other boxes don't say where the caret is.
+  now = 0;
+  await run({ box: false });
+  assert.equal(now, 60);
+});
 test("Stop or takeover during a Windows typing pause prevents further input", async () => {
   for (const reason of ["Cancelled", "You took control"]) {
     const typed = [];

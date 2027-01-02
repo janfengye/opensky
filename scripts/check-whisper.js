@@ -174,6 +174,20 @@ async function main() {
       if (program === first) await checkLanguages(server.url, pcm, limit);
       await checkSilence(server.url, pcm, limit);
       console.log(`${program} reports its own silence figure for every clip`);
+      // A synthetic Arabic request exercises the real language hint and
+      // response on each bundled program, including older Windows CPUs.
+      const calendar = readFileSync(
+        path.join(__dirname, "../test/fixtures/calendar-ar.pcm"),
+      );
+      const arabic = await transcribe(
+        wave(calendar, 16000),
+        fetch,
+        signal,
+        "ar",
+      );
+      assert.match(arabic, /التقويم/u, "Missing the Arabic word for calendar");
+      assert.equal(server.child.exitCode, null);
+      console.log(program + " read an Arabic request");
       // Both commands fit Small's shorter window even on a busy machine.
       for (const slow of [false, true]) {
         const expected = server.smallModel ? "512" : slow ? "1024" : null;

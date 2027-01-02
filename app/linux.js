@@ -5,13 +5,45 @@ const { join } = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { plainKeys } = require("./input-method");
-const { waylandCommands, scrollSteps } = require("./wayland");
+const { waylandCommands, scrollSteps, scrollDeltas } = require("./wayland");
 const { keyTaker } = require("./x11-focus");
 const { spareKeys } = require("./x11-keys");
 const { x11Bare } = require("./x11-pointer");
 
+// A terminal sends Ctrl+C to the whole group. Give the helper for the
+// current character its own group and wait for key-up before returning.
+function character(file, args, text) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(file, args, {
+      detached: true,
+      stdio: ["pipe", "ignore", "ignore"],
+      timeout: 6000,
+    });
+    const failed = () =>
+      reject(
+        Error(file + " failed. Check your desktop session and permissions."),
+      );
+    child.on("error", (error) =>
+      error.code === "ENOENT"
+        ? reject(Error("Install " + file + " to use this command."))
+        : failed(),
+    );
+    let broken = false;
+    child.stdin.on("error", () => {
+      broken = true;
+    });
+    child.on("close", (code) => (code === 0 && !broken ? resolve() : failed()));
+    child.stdin.end(text);
+  });
+}
+
 function run(file, args, stdin, signal) {
   signal?.throwIfAborted();
+  if (
+    (file === "wtype" && args[0] === "-") ||
+    (file === "xdotool" && args[0] === "type")
+  )
+    return character(file, args, stdin);
   return new Promise((resolve, reject) => {
     const child = execFile(
       file,
@@ -513,31 +545,43 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
       supported();
       // Ctrl and Shift may still be down after keyboard approval. Let xdotool
       // clear them for each input, including wheel events and plain text.
-      if (hypr) {
-        // Let each press and release finish, but Stop can cancel the next one.
-        for (let i = 0; i < count; i++) {
-          signal?.throwIfAborted();
-          await exec("wlrctl", ["pointer", "click", button]);
-        }
-      } else
-        // xdotool also waits after the last click, 100 ms unless told otherwise.
-        // A key the person presses meanwhile looks as if it came before the
-        // click, and the text that follows would go wherever that key led.
-        await exec("xdotool", [
-          "click",
-          "--clearmodifiers",
-          "--repeat",
-          String(count),
-          ...(count === 1 ? ["--delay", "12"] : []),
-          button === "right" ? "3" : "1",
-        ]);
+      // Let each press and release finish, but Stop can cancel the next one.
+      for (let i = 0; i < count; i++) {
+        signal?.throwIfAborted();
+        if (hypr) await exec("wlrctl", ["pointer", "click", button]);
+        else
+          // Leave the usual gap between clicks. A long wait after the last
+          // one would make a key pressed afterwards look like a takeover.
+          await exec("xdotool", [
+            "click",
+            "--clearmodifiers",
+            "--repeat",
+            "1",
+            "--delay",
+            i + 1 < count ? "100" : "12",
+            button === "right" ? "3" : "1",
+          ]);
+      }
     },
-    async scroll(dy) {
+    async scroll(dy, signal, check) {
       supported();
       if (!dy) return;
       const steps = scrollSteps(dy);
-      if (hypr) await exec("wlrctl", ["pointer", "scroll", String(steps), "0"]);
-      else
+      if (hypr) {
+        signal?.throwIfAborted();
+        const focus = check && target(await hyprWindow(signal));
+        for (const distance of scrollDeltas(dy)) {
+          signal?.throwIfAborted();
+          if (check) {
+            await check();
+            signal?.throwIfAborted();
+            if (!focus || target(await hyprWindow(signal)) !== focus)
+              throw Error("Paused · The target changed. Ask again.");
+            signal?.throwIfAborted();
+          }
+          await exec("wlrctl", ["pointer", "scroll", String(distance), "0"]);
+        }
+      } else
         await exec("xdotool", [
           "click",
           "--clearmodifiers",
@@ -604,7 +648,9 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
         if (window.xwayland)
           throw Error("Paused · Open the app in Wayland mode to type.");
         signal?.throwIfAborted();
-        await exec("wtype", ["-"], text, signal);
+        // Ending wtype or xdotool between key down and key up leaves the key
+        // down. Let this character finish. Stop is checked before the next.
+        await exec("wtype", ["-"], text);
       } else {
         await keys(text, async (waited) => {
           if (waited) await check?.();
@@ -613,7 +659,6 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
             "xdotool",
             ["type", "--clearmodifiers", "--delay", "12", "--file", "-"],
             text,
-            signal,
           );
         });
       }

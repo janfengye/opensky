@@ -22,6 +22,10 @@ const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
 const uncertainClick =
   "No visible change near the click. Inspect the new image for effects elsewhere. Do not repeat the click or assume it worked.";
+// Its window can be there all the same. An AI that hears that nothing changed
+// opens another one.
+const notInFront =
+  "The app is not in front yet. It may still be starting, or be behind another window. Do not open it again. Look for its window or its icon in the new image.";
 const nearby =
   "The window changed, but not near the click. Check in the new image whether the click did that before you decide what comes next.";
 const elsewhere =
@@ -1670,7 +1674,8 @@ class Guard {
       }
     }
     signal.throwIfAborted();
-    if (opening && hand?.atApp?.() === false) same = true;
+    const hidden = opening && hand?.atApp?.() === false;
+    if (hidden) same = true;
     const captured = performance.now();
     const expected = expectedState(step, target?.control);
     let unconfirmed = false;
@@ -1889,7 +1894,7 @@ class Guard {
       );
     if (sent) return beside ? nearby : uncertainClick;
     return this.unverified
-      ? (local ? uncertainClick : uncertain) +
+      ? (hidden ? notInFront : local ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")
       : changed;
   }

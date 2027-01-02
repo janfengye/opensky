@@ -389,6 +389,13 @@ test("a Mac started as an accessory gets the full app icon and a working Dock me
   assert.equal(app.dock.isVisible(), true);
   assert.equal(path.basename(icon.file), "icon.png");
   assert.ok(!presence.tray);
+  app.isPackaged = true;
+  icon = undefined;
+  for (const mode of ["both", "bar", "dock"]) {
+    await presence.apply(mode);
+    assert.equal(icon, undefined, "macOS sizes the bundled icon");
+    assert.equal(app.dock.isVisible(), mode !== "bar");
+  }
   // A failed Dock-only transition must leave a way to reach the app.
   await presence.apply("bar");
   app.setActivationPolicy = () => {

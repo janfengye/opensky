@@ -23,3 +23,33 @@ test("the meter reads zero without a complete sample", () => {
   assert.equal(loudness(Buffer.alloc(0)), 0);
   assert.equal(loudness(Uint8Array.of(255)), 0);
 });
+
+test("the waveform resizes its bitmap when only its height changes", () => {
+  const fs = require("node:fs");
+  const vm = require("node:vm");
+  const context = new Proxy({}, { get: () => () => {} });
+  const canvas = {
+    clientWidth: 100,
+    clientHeight: 26,
+    width: 0,
+    height: 0,
+    getContext: () => context,
+  };
+  const sandbox = {
+    devicePixelRatio: 2,
+    getComputedStyle: () => ({ getPropertyValue: () => "#ffffff" }),
+    canvas,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    fs.readFileSync(require.resolve("../app/wave"), "utf8"),
+    sandbox,
+  );
+  vm.runInContext("drawWave(canvas, 0.5, 0)", sandbox);
+  assert.equal(canvas.width, 200);
+  assert.equal(canvas.height, 52);
+  canvas.clientHeight = 42;
+  vm.runInContext("drawWave(canvas, 0.5, 0)", sandbox);
+  assert.equal(canvas.width, 200);
+  assert.equal(canvas.height, 84);
+});

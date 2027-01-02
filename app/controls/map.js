@@ -114,8 +114,7 @@ function controlMap(snapshot, bounds, named = false) {
 const pressable = (item) =>
   item?.role === "button" && !item.target?.control?.pointer;
 
-// Round only for the label sent to the model. On a wide display, rounding a
-// small control's center to thousandths can put it outside that control.
+// A reference always uses the exact center, even on a large display.
 const center = (item) => ({
   x: item.left + item.w / 2,
   y: item.top + item.h / 2,
@@ -145,7 +144,10 @@ function hints(items, refs = new Map(), { buttonsOnly = false } = {}) {
       continue;
     const ref = prefix + (rows.length + 1);
     refs.set(ref, item);
-    rows.push([role, name, x, y, ref]);
+    // A model may copy the hint into a coordinate click. Keep the compact
+    // integers only if they still identify the same control.
+    const at = hit(items, x, y) === item ? item : p;
+    rows.push([role, name, at.x, at.y, ref]);
     if (rows.length === 48) break;
   }
   if (!rows.length) return "";

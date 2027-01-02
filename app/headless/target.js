@@ -1,6 +1,7 @@
 // The terminal prompt takes focus and can cover the target, and the user may
 // move the pointer while answering. So a guarded batch is bound to what was on
 // screen when the prompt appeared, and only runs once that is back.
+const { gridPoint } = require("../pointer");
 const { setTimeout: sleep } = require("node:timers/promises");
 
 const pointer = (a) => a.includes("click") || a === "scroll";
@@ -22,7 +23,11 @@ function patch({ x, y }, bounds) {
 // `review` is whether the batch will be approved. With or without a prompt,
 // model keys are bound to the focused window, so they need one that can be
 // read: even a pointer move can shift focus under focus-follows-mouse.
-async function bindTarget(steps, screen, { signal, review = true } = {}) {
+async function bindTarget(
+  steps,
+  screen,
+  { signal, review = true, approve, patience = 15000, interval = 150 } = {},
+) {
   // Every capture can be slow, and a cancelled batch must not take another.
   const read = async (promise) => {
     const value = await promise;
@@ -92,6 +97,44 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
     for (const s of patches.keys()) if (!(await shown(s))) return false;
     return true;
   };
+  // A hover highlight and a replacement can look alike. The first
+  // permission never covers changed pixels. For a single click only, ask
+  // the person to inspect the new target while the pointer stays on it.
+  const inspect =
+    review &&
+    approve &&
+    bound.length === 1 &&
+    bound[0].action === "click" &&
+    screen.focus;
+  let beforeMove;
+  const inspectAgain = async (step) => {
+    if (!beforeMove || (await focus()) !== beforeMove) throw changed();
+    const point = gridPoint(bounds, step);
+    const still = async () => {
+      const current = await read(screen.cursor());
+      if (current.x !== point.x || current.y !== point.y) throw changed();
+      await display();
+    };
+    await still();
+    const now = await look(step);
+    await still();
+    if ((await focus()) !== beforeMove || !same(await look(step), now))
+      throw changed();
+    await still();
+    if ((await read(approve([step], signal, true))) !== true) throw changed();
+    // Answering in the terminal can cover the button. Let the original
+    // window return, without moving the mouse or sending an input.
+    const deadline = Date.now() + patience;
+    for (;;) {
+      await still();
+      if ((await focus()) === beforeMove) break;
+      if (Date.now() >= deadline) throw changed();
+      await sleep(interval, undefined, { signal });
+    }
+    if (!same(await look(step), now) || (await focus()) !== beforeMove)
+      throw changed();
+    await still();
+  };
   const started = new Set();
   const mismatch = (step) => {
     if (!later.has(step) || started.has(step)) return changed();
@@ -113,11 +156,19 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
         return;
       }
       await display();
+      if (inspect && method === "move" && beforeMove === undefined) {
+        beforeMove = await focus();
+        if (!(await shown(step))) throw changed();
+      }
       const checkPatch = review && (method === "click" || method === "scroll");
       const ok = keyboard(step.action)
         ? (await focus()) === window
         : !checkPatch || (await shown(step));
-      if (!ok) throw mismatch(step);
+      if (!ok) {
+        if (!inspect || method !== "click" || started.has(step))
+          throw mismatch(step);
+        await inspectAgain(step);
+      }
       // Moving onto a target sends nothing it could receive.
       if (method !== "move") started.add(step);
     },
